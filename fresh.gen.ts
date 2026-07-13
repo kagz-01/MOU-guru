@@ -31,6 +31,7 @@ import * as $MOUExecution from "./islands/MOUExecution.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
+import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
 import * as $ThemeToggle from "./islands/ThemeToggle.tsx";
 import type { Manifest } from "$fresh/server.ts";
 
@@ -67,6 +68,7 @@ const manifest = {
     "./islands/MouWizard.tsx": $MouWizard,
     "./islands/PartyManager.tsx": $PartyManager,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,
+    "./islands/PuterAIDemo.tsx": $PuterAIDemo,
     "./islands/ThemeToggle.tsx": $ThemeToggle,
   },
   baseUrl: import.meta.url,

@@ -1,7 +1,7 @@
-// routes/index.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
 import { IconAlert, IconDocument, IconTarget } from "../components/Icons.tsx";
+import PuterAIDemo from "../islands/PuterAIDemo.tsx";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -12,6 +12,7 @@ export const handler: Handlers = {
 export default function Home(_props: PageProps) {
   return (
     <PublicLayout>
+      <script src="https://js.puter.com/v2/"></script>
       <div class="max-w-7xl mx-auto space-y-32 pb-32">
         {/* Brutalist Hero Section */}
         <section class="relative pt-12">
@@ -85,6 +86,11 @@ export default function Home(_props: PageProps) {
               </p>
             </div>
           ))}
+        </section>
+
+        {/* Puter.js AI Demo Section */}
+        <section class="max-w-4xl mx-auto">
+          <PuterAIDemo />
         </section>
 
         {/* Call to Action - Monolithic Slab */}
