@@ -1,8 +1,8 @@
 // utils/notifications.ts
 // Phase 3: Autonomous Reminder Notifications
-import type { Reminder } from "../db/models/reminder.ts";
-import type { Obligation } from "../db/models/obligation.ts";
-import type { MOU } from "../db/models/mou.ts";
+import type { Reminder } from "../database/models/reminder.ts";
+import type { Obligation } from "../database/models/obligation.ts";
+import type { MOU } from "../database/models/mou.ts";
 
 const SMTP_HOST = Deno.env.get("SMTP_HOST");
 const SMTP_PORT = Deno.env.get("SMTP_PORT");
@@ -263,3 +263,4 @@ async function getAllAdminUsers() {
     conn.release();
   }
 }
+

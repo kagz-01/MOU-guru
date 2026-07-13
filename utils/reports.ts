@@ -1,5 +1,5 @@
 // utils/reports.ts
-import { getAllMOUs } from "../db/models/mou.ts";
+import { getAllMOUs } from "../database/models/mou.ts";
 
 export async function ensureReportsDir(path = "reports") {
   try {
@@ -46,3 +46,4 @@ export async function saveMOUReport(
 
   return fullpath;
 }
+

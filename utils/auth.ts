@@ -1,6 +1,6 @@
 // utils/auth.ts
 import { create, verify } from "https://deno.land/x/djwt@v2.8/mod.ts";
-import { getUserByEmail, User } from "../db/models/user.ts";
+import { getUserByEmail, User } from "../database/models/user.ts";
 import { compare, hash } from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
 
 // This should be set as an environment variable in production
@@ -44,6 +44,7 @@ async function getSigningKey(): Promise<CryptoKey> {
 export interface JWTPayload {
   iss?: string;
   sub: string;
+  user_id?: string;
   name?: string;
   email?: string;
   role?: string;
@@ -58,8 +59,13 @@ export async function verifyJWT(token: string): Promise<JWTPayload | null> {
       string,
       unknown
     >;
+    const sub = typeof payload.sub === "string" ? payload.sub : "";
     // Map to JWTPayload; callers still need to check for presence of required fields
-    return payload as JWTPayload;
+    return {
+      ...(payload as JWTPayload),
+      sub,
+      user_id: sub,
+    };
   } catch (err) {
     console.error("JWT verification failed:", err);
     return null;
@@ -78,3 +84,4 @@ export async function authenticateUser(
 
   return user;
 }
+

@@ -1,6 +1,6 @@
 // utils/reminders.ts
-import { getConnection } from "../db/connection.ts";
-import { createReminder } from "../db/models/reminder.ts";
+import { getConnection } from "../database/connection.ts";
+import { createReminder } from "../database/models/reminder.ts";
 
 export async function createMOUExpiryReminders() {
   const conn = await getConnection();
@@ -32,3 +32,4 @@ export async function createMOUExpiryReminders() {
     conn.release();
   }
 }
+

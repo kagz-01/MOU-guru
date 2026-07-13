@@ -1,43 +1,34 @@
 # MOU-Guru
 
-MOU-Guru is the absolute standard for enterprise organizations to establish,
-enforce, and log Memoranda of Understanding with zero ambiguity. It brings
-clarity, security, and intelligence to the MOU creation process.
+MOU-Guru is a Fresh-based app for creating, managing, and tracking Memoranda of Understanding. It covers drafting, party management, clause analysis, obligation extraction, reminder automation, and report generation.
 
-## Key Features (Phase 2 Complete)
+## Live Structure
 
-1. **Dynamic Clause Toggling / Enforceability Visualizer**: Visually
-   distinguishes binding vs. non-binding clauses in the UI and enforces split
-   signing where signatories explicitly approve binding terms.
+- `backend/` contains the Fresh app entry files, middleware, route handlers, and API endpoints.
+- `frontend/` contains shared UI components, islands, and Tailwind configuration.
+- `database/` contains the connection helper, models, schema, and migrations.
+- `automation/` contains the cron scheduler and background jobs.
+- `utils/` contains shared auth, guard, notification, reminder, and reporting helpers.
+- `reports/` stores generated report output.
+- `static/` stores public assets.
+- `tests/` contains unit and end-to-end test scaffolding.
 
-2. **Post-Quantum Cryptography (PQC) Seals**: Generates a blockchain-like
-   immutable signature chain sealed with quantum-resistant signatures (simulated
-   ML-DSA format) to guarantee document integrity.
+## What It Does
 
-3. **AI Pre-signature Drafting (Gemini Integration + Local Fallback)**:
-   Real-time risk analysis, risk-scoring, and playbook suggestions using the
-   Gemini API. Detects "accidental enforceability" (e.g., using "shall" in a
-   non-binding section). If Gemini is unavailable, falls back to a local
-   rules-based engine.
+- Draft and create MOUs
+- Analyze clauses with AI and local fallback logic
+- Extract obligations and create reminders
+- Manage parties, signatories, and attachments
+- Run scheduled background checks and reminder delivery
+- Generate downloadable reports from saved MOUs
 
-## Getting Started
+## Production Notes
 
-1. Clone the repository.
-2. Ensure you have [Deno](https://deno.land/) installed.
-3. Copy `.env.example` to `.env` and fill in the required values (e.g.,
-   `GEMINI_API_KEY`, database settings or `MOCK_DB=true` for local dev).
-4. Run the development server:
-   ```bash
-   deno task start
-   ```
+- Heavy background work should stay off the request path.
+- AI analysis should prefer local parsing first, with API fallback only when needed.
+- Audit logging and compliance controls are documented in [COMPLIANCE.md](COMPLIANCE.md).
+- The app is designed for low-bandwidth usage and can be extended with offline-first behavior.
 
-## Development & Testing
+## Development
 
-- **Formatting:** `deno fmt`
-- **Linting:** `deno lint`
-- **Type Checking:** `deno task check`
-
-## Documentation
-
-For a detailed breakdown of the features and technical implementation, see
-[mou-guru-features.md](mou-guru-features.md).
+Use `deno task start` to run the app, and `deno fmt`, `deno lint`, and `deno task check` to validate changes.

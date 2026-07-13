@@ -14,7 +14,7 @@ export function jsonError(status: number, error: string, message: string) {
  */
 export function forbidGuestWrites(
   req: Request,
-  user: { id: number } | null,
+  user: { id: string } | null,
 ): Response | null {
   const method = req.method.toUpperCase();
   const writeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
