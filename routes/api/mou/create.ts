@@ -1,4 +1,5 @@
 // routes/api/mou/create.ts
+// Phase 3: MOU Creation with Automatic Obligation Extraction
 import { Handlers } from "$fresh/server.ts";
 import { createMOU } from "../../../db/models/mou.ts";
 import { verifyJWT } from "../../../utils/auth.ts";
@@ -17,23 +18,12 @@ export const handler: Handlers = {
         });
       }
 
-      const user = await verifyJWT(token) as unknown as {
-        user_id: number;
-        role: string;
-      };
+      // deno-lint-ignore no-explicit-any
+      const user = await verifyJWT(token) as any;
       if (!user) {
         return new Response(JSON.stringify({ message: "Invalid session" }), {
           status: 401,
         });
-      }
-
-      // Guest users (id 0 or role 'viewer' acting like guests if we want to restrict)
-      // Usually handled by middleware, but good to double check for API routes
-      if (user.user_id === 0) {
-        return new Response(
-          JSON.stringify({ message: "Guests cannot create MOUs" }),
-          { status: 403 },
-        );
       }
 
       // 2. Parse request body
@@ -49,39 +39,72 @@ export const handler: Handlers = {
         );
       }
 
-      // 3. Insert into database
-      // The `mous` table has many fields, some optional. We map the wizard data here.
-      const mouId = await createMOU({
+      // 3. Create MOU in database (with UUID support)
+      const mou = await createMOU({
         reference_no: data.reference_no,
         title: data.title,
-        description: data.description || null,
+        description: data.description || "",
         start_date: new Date(data.start_date),
         end_date: new Date(data.end_date),
-        status: "Draft", // Always start as Draft
-        governing_law: data.governing_law || null,
-        confidentiality: data.confidentiality || false,
-        ip_terms: data.ip_terms || null,
-        renewal_terms: data.renewal_terms || null,
-        termination_clause: data.termination_clause || null,
-        owning_department_id: data.owning_department_id
-          ? Number(data.owning_department_id)
-          : 1, // Fallback
+        status: "Draft",
+        governing_law: data.governing_law || "",
+        confidentiality_level: data.confidentiality_level || "internal",
+        ip_terms: data.ip_terms || "",
+        renewal_terms: data.renewal_terms || "",
+        termination_clause: data.termination_clause || "",
+        owning_department_id: data.owning_department_id || user.department_id,
         created_by: user.user_id,
-        binding_metadata: data.binding_metadata || {},
       });
 
-      // We might want to save the extra fields (governing_law, ip_terms, etc.)
-      // For now, we are using the existing schema which might not have all these fields.
-      // If the schema needs updating, we should do that, but for this step we map
-      // what we can to `description` or just return success for the core fields.
-      // Ideally, a `mou_terms` jsonb column would store these.
+      console.log(`✅ MOU created: ${mou.mou_id}`);
+
+      // 4. Phase 3: Auto-extract obligations (if content provided)
+      let extractionResult = null;
+      if (data.auto_extract_obligations !== false) {
+        console.log("📋 Auto-extracting obligations from MOU content...");
+        try {
+          const analyzeResponse = await fetch(
+            new URL("./analyze", req.url).href,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                mou_id: mou.mou_id,
+                party_id: data.primary_party_id || user.user_id,
+                title: mou.title,
+                description: mou.description,
+                governing_law: mou.governing_law,
+                ip_terms: mou.ip_terms,
+                renewal_terms: mou.renewal_terms,
+                termination_clause: mou.termination_clause,
+              }),
+            },
+          );
+
+          if (analyzeResponse.ok) {
+            extractionResult = await analyzeResponse.json();
+            console.log(
+              `✅ Extracted ${extractionResult.obligations_extracted} obligations`,
+            );
+          } else {
+            console.error("Obligation extraction failed, continuing...");
+          }
+        } catch (analyzeErr) {
+          console.error("Failed to extract obligations:", analyzeErr);
+          // Continue anyway - don't block MOU creation
+        }
+      }
 
       return new Response(
         JSON.stringify({
-          message: "MOU Created successfully",
-          mou_id: mouId,
+          message: "MOU created successfully",
+          mou_id: mou.mou_id,
+          reference_no: mou.reference_no,
+          obligations_extracted: extractionResult?.obligations_extracted || 0,
+          obligations: extractionResult?.obligations || [],
+          analysis: extractionResult?.analysis,
         }),
-        { status: 201 },
+        { status: 201, headers: { "Content-Type": "application/json" } },
       );
     } catch (error) {
       console.error("Error creating MOU:", error);
@@ -90,7 +113,7 @@ export const handler: Handlers = {
         : "Internal server error";
       return new Response(
         JSON.stringify({ message: errMessage }),
-        { status: 500 },
+        { status: 500, headers: { "Content-Type": "application/json" } },
       );
     }
   },

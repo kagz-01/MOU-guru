@@ -1,22 +1,50 @@
 // db/models/reminder.ts
+// Phase 3: Autonomous Reminders & Notifications
 import { getConnection } from "../connection.ts";
 
 export type Reminder = {
-  reminder_id: number;
-  mou_id: number;
-  kind: "Expiry" | "Milestone" | "Custom";
-  fire_on: Date;
-  sent: boolean;
-  channel: "Email" | "SMS" | "Webhook" | "None";
+  reminder_id: string;  // UUID
+  obligation_id: string;  // UUID
+  mou_id: string;  // UUID
+  recipient_contact_id: string;  // UUID
+  reminder_type: "email" | "slack" | "sms" | "in_app";
+  scheduled_for: Date;
+  sent_at?: Date;
+  read_at?: Date;
+  message_template?: string;
+  message_body?: string;
+  status: "Scheduled" | "Sent" | "Failed" | "Cancelled";
+  retry_count: number;
+  error_message?: string;
+  created_at: Date;
 };
 
-export async function getPendingReminders() {
+export async function createReminder(
+  reminder: Omit<Reminder, "reminder_id" | "created_at">,
+): Promise<Reminder> {
   const conn = await getConnection();
   try {
-    const now = new Date();
+    const result = await conn.queryObject<Reminder>`
+      INSERT INTO reminders (
+        obligation_id, mou_id, recipient_contact_id, reminder_type,
+        scheduled_for, message_template, message_body, status, retry_count
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING *
+    `;
+    return result.rows[0]!;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function getScheduledReminders(): Promise<Reminder[]> {
+  const conn = await getConnection();
+  try {
     const result = await conn.queryObject<Reminder>`
       SELECT * FROM reminders
-      WHERE sent = false AND fire_on <= ${now}
+      WHERE status = 'Scheduled'
+      AND scheduled_for <= CURRENT_TIMESTAMP
+      ORDER BY scheduled_for ASC
     `;
     return result.rows;
   } finally {
@@ -24,27 +52,100 @@ export async function getPendingReminders() {
   }
 }
 
-export async function createReminder(reminder: Omit<Reminder, "reminder_id">) {
+export async function getFailedReminders(): Promise<Reminder[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<{ reminder_id: number }>`
-      INSERT INTO reminders (mou_id, kind, fire_on, sent, channel)
-      VALUES (${reminder.mou_id}, ${reminder.kind}, ${reminder.fire_on}, 
-              ${reminder.sent}, ${reminder.channel})
-      RETURNING reminder_id
+    const result = await conn.queryObject<Reminder>`
+      SELECT * FROM reminders
+      WHERE status = 'Failed'
+      AND retry_count < 3
+      ORDER BY created_at ASC
     `;
-    return result.rows[0].reminder_id;
+    return result.rows;
   } finally {
     conn.release();
   }
 }
 
-export async function markReminderSent(id: number) {
+export async function getRemindersByObligation(
+  obligationId: string,
+): Promise<Reminder[]> {
   const conn = await getConnection();
   try {
-    await conn
-      .queryObject`UPDATE reminders SET sent = true WHERE reminder_id = ${id}`;
-    return true;
+    const result = await conn.queryObject<Reminder>`
+      SELECT * FROM reminders
+      WHERE obligation_id = $1
+      ORDER BY created_at DESC
+    `;
+    return result.rows;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function updateReminderStatus(
+  reminderId: string,
+  status: Reminder["status"],
+  errorMessage?: string,
+): Promise<Reminder> {
+  const conn = await getConnection();
+  try {
+    const result = await conn.queryObject<Reminder>`
+      UPDATE reminders
+      SET status = $2,
+          sent_at = CASE WHEN $2 = 'Sent' THEN CURRENT_TIMESTAMP ELSE sent_at END,
+          error_message = $3
+      WHERE reminder_id = $1
+      RETURNING *
+    `;
+    return result.rows[0]!;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function retryFailedReminder(reminderId: string): Promise<Reminder> {
+  const conn = await getConnection();
+  try {
+    const result = await conn.queryObject<Reminder>`
+      UPDATE reminders
+      SET retry_count = retry_count + 1,
+          status = 'Scheduled',
+          error_message = NULL,
+          scheduled_for = CURRENT_TIMESTAMP
+      WHERE reminder_id = $1
+      RETURNING *
+    `;
+    return result.rows[0]!;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function markReminderAsRead(reminderId: string): Promise<Reminder> {
+  const conn = await getConnection();
+  try {
+    const result = await conn.queryObject<Reminder>`
+      UPDATE reminders
+      SET read_at = CURRENT_TIMESTAMP
+      WHERE reminder_id = $1
+      RETURNING *
+    `;
+    return result.rows[0]!;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function deleteOldReminders(daysOld: number): Promise<number> {
+  const conn = await getConnection();
+  try {
+    const result = await conn.query`
+      DELETE FROM reminders
+      WHERE status IN ('Sent', 'Failed', 'Cancelled')
+      AND created_at < CURRENT_TIMESTAMP - INTERVAL '${daysOld} day'
+    `;
+    return result.rowCount || 0;
   } finally {
     conn.release();
   }
