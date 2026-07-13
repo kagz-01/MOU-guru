@@ -24,6 +24,7 @@ export type MOU = {
   created_by: number;
   created_at: Date;
   updated_at: Date;
+  binding_metadata?: Record<string, boolean>;
 };
 
 export async function getAllMOUs() {
@@ -59,11 +60,13 @@ export async function createMOU(
       INSERT INTO mous (
         reference_no, title, description, start_date, end_date, 
         status, governing_law, confidentiality, ip_terms, 
-        renewal_terms, termination_clause, owning_department_id, created_by
+        renewal_terms, termination_clause, owning_department_id, created_by,
+        binding_metadata
       ) VALUES (
         ${mou.reference_no}, ${mou.title}, ${mou.description}, ${mou.start_date}, ${mou.end_date},
         ${mou.status}, ${mou.governing_law}, ${mou.confidentiality}, ${mou.ip_terms},
-        ${mou.renewal_terms}, ${mou.termination_clause}, ${mou.owning_department_id}, ${mou.created_by}
+        ${mou.renewal_terms}, ${mou.termination_clause}, ${mou.owning_department_id}, ${mou.created_by},
+        ${JSON.stringify(mou.binding_metadata || {})}
       ) RETURNING mou_id
     `;
     return result.rows[0].mou_id;
@@ -83,7 +86,9 @@ export async function updateMOU(
     if (entries.length === 0) return false;
 
     const setClause = entries.map(([k], i) => `${k} = $${i + 2}`).join(", ");
-    const values = entries.map(([_, v]) => v);
+    const values = entries.map(([k, v]) =>
+      k === "binding_metadata" ? JSON.stringify(v) : v
+    );
 
     const query = `UPDATE mous SET ${setClause} WHERE mou_id = $1`;
     await conn.queryObject(query, [id, ...values]);

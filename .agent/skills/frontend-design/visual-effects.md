@@ -242,7 +242,8 @@ box-shadow: 0 0 BLUR-1 COLOR, 0 0 BLUR-2 COLOR;
 
 ```css
 @keyframes glow-pulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 SMALL-BLUR COLOR;
   }
   50% {

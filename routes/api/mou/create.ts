@@ -67,6 +67,7 @@ export const handler: Handlers = {
           ? Number(data.owning_department_id)
           : 1, // Fallback
         created_by: user.user_id,
+        binding_metadata: data.binding_metadata || {},
       });
 
       // We might want to save the extra fields (governing_law, ip_terms, etc.)

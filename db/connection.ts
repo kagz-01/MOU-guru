@@ -22,11 +22,20 @@ export const getConnection = async () => {
   if (MOCK_DB) {
     console.log("⚠️ Using Mock Database Connection");
     return {
-      queryObject: (query: any, ...args: any[]) => {
-        console.log("Mock Query:", query, args);
+      queryObject: (query: unknown, ...args: unknown[]) => {
+        console.log("Mock Query (Object):", query, args);
+        return Promise.resolve({ rows: [] });
+      },
+      queryArray: (query: unknown, ...args: unknown[]) => {
+        console.log("Mock Query (Array):", query, args);
+        return Promise.resolve({ rows: [] });
+      },
+      query: (query: unknown, ...args: unknown[]) => {
+        console.log("Mock Query (Generic):", query, args);
         return Promise.resolve({ rows: [] });
       },
       release: () => {},
+      // deno-lint-ignore no-explicit-any
     } as any;
   }
   return await getPool().connect();

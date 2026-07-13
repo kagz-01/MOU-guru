@@ -7,7 +7,9 @@ import * as $_app from "./routes/_app.tsx";
 import * as $_middleware from "./routes/_middleware.ts";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
 import * as $api_auth_signup from "./routes/api/auth/signup.ts";
+import * as $api_mou_id_finalize from "./routes/api/mou/[id]/finalize.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
+import * as $api_mou_analyze from "./routes/api/mou/analyze.ts";
 import * as $api_mou_create from "./routes/api/mou/create.ts";
 import * as $api_parties from "./routes/api/parties.ts";
 import * as $api_reports_generate from "./routes/api/reports/generate.ts";
@@ -25,6 +27,7 @@ import * as $mou_new from "./routes/mou/new.tsx";
 import * as $parties from "./routes/parties.tsx";
 import * as $signup from "./routes/signup.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
+import * as $MOUExecution from "./islands/MOUExecution.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
@@ -38,7 +41,9 @@ const manifest = {
     "./routes/_middleware.ts": $_middleware,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
     "./routes/api/auth/signup.ts": $api_auth_signup,
+    "./routes/api/mou/[id]/finalize.ts": $api_mou_id_finalize,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,
+    "./routes/api/mou/analyze.ts": $api_mou_analyze,
     "./routes/api/mou/create.ts": $api_mou_create,
     "./routes/api/parties.ts": $api_parties,
     "./routes/api/reports/generate.ts": $api_reports_generate,
@@ -58,6 +63,7 @@ const manifest = {
   },
   islands: {
     "./islands/Accordion.tsx": $Accordion,
+    "./islands/MOUExecution.tsx": $MOUExecution,
     "./islands/MouWizard.tsx": $MouWizard,
     "./islands/PartyManager.tsx": $PartyManager,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,

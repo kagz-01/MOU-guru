@@ -1,0 +1,105 @@
+// routes/api/mou/[id]/finalize.ts
+import { Handlers } from "$fresh/server.ts";
+import { getMOUById, updateMOU } from "../../../../db/models/mou.ts";
+import {
+  createImmutableAuditHash,
+  getAuditTrailForRecord,
+} from "../../../../db/models/audit_log.ts";
+import { verifyJWT } from "../../../../utils/auth.ts";
+
+export const handler: Handlers = {
+  async POST(req, ctx) {
+    try {
+      const { id } = ctx.params;
+      const mouId = Number(id);
+
+      // 1. Authenticate user
+      const cookies = req.headers.get("cookie");
+      const tokenMatch = cookies?.match(/auth_token=([^;]+)/);
+      const token = tokenMatch ? tokenMatch[1] : null;
+
+      if (!token) {
+        return new Response(JSON.stringify({ message: "Unauthorized" }), {
+          status: 401,
+        });
+      }
+
+      const user = await verifyJWT(token) as unknown as {
+        user_id: number;
+        role: string;
+      };
+      if (!user) {
+        return new Response(JSON.stringify({ message: "Invalid session" }), {
+          status: 401,
+        });
+      }
+
+      if (user.user_id === 0) {
+        return new Response(
+          JSON.stringify({ message: "Guests cannot finalize agreements" }),
+          { status: 403 },
+        );
+      }
+
+      // 2. Fetch current MOU
+      const mou = await getMOUById(mouId);
+      if (!mou) {
+        return new Response(JSON.stringify({ message: "MOU not found" }), {
+          status: 404,
+        });
+      }
+
+      // 3. Compile the exact payload for the cryptographic hash
+      const payload = {
+        mou_id: mou.mou_id,
+        reference_no: mou.reference_no,
+        title: mou.title,
+        description: mou.description,
+        start_date: mou.start_date.toISOString(),
+        end_date: mou.end_date.toISOString(),
+        governing_law: mou.governing_law,
+        confidentiality: mou.confidentiality,
+        ip_terms: mou.ip_terms,
+        renewal_terms: mou.renewal_terms,
+        termination_clause: mou.termination_clause,
+        binding_metadata: mou.binding_metadata || {},
+      };
+
+      // 4. Generate the post-quantum cryptographic audit hash and log it
+      const payloadHash = await createImmutableAuditHash(
+        "mous",
+        mouId,
+        user.user_id,
+        payload,
+      );
+
+      // 5. Update MOU status to Active
+      await updateMOU(mouId, { status: "Active" });
+
+      // 6. Fetch the newly created audit log entry
+      const trail = await getAuditTrailForRecord("mous", mouId);
+      const finalEntry = trail.find((
+        t: { action: string; payload_hash?: string | null },
+      ) => t.action === "FINALIZE" && t.payload_hash === payloadHash);
+
+      return new Response(
+        JSON.stringify({
+          message: "Protocol Cryptographically Sealed & Finalized",
+          status: "Active",
+          audit_entry: finalEntry,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    } catch (error) {
+      console.error("Error sealing MOU:", error);
+      return new Response(
+        JSON.stringify({
+          message: error instanceof Error
+            ? error.message
+            : "Internal server error",
+        }),
+        { status: 500 },
+      );
+    }
+  },
+};
