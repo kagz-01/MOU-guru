@@ -358,3 +358,20 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   INDEX idx_expires_at (expires_at),
   INDEX idx_token_hash (token_hash)
 );
+
+-- ============================================================================
+-- COLLABORATION (Comments)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS mou_comments (
+  comment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  clause_reference VARCHAR(100),
+  comment_text TEXT NOT NULL,
+  status VARCHAR(50) DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_user_id (user_id)
+);

@@ -55,6 +55,7 @@ export default function MouWizard() {
   const [riskScore, setRiskScore] = useState<number | null>(null);
   const [flaggedRisks, setFlaggedRisks] = useState<FlaggedRisk[]>([]);
   const [suggestions, setSuggestions] = useState<Record<string, string>>({});
+  const [isExtracting, setIsExtracting] = useState(false);
 
   const totalSteps = 3;
 
@@ -143,6 +144,45 @@ export default function MouWizard() {
     }
   };
 
+  const handleFileUpload = async (e: Event) => {
+    const target = e.target as HTMLInputElement;
+    if (!target.files || target.files.length === 0) return;
+
+    const file = target.files[0];
+    const formData = new FormData();
+    formData.append("file", file);
+
+    setIsExtracting(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/mou/extract", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error("Failed to extract data from document.");
+
+      const result = await response.json();
+      
+      // Auto-populate the form
+      setData((prev) => ({
+        ...prev,
+        title: result.title || prev.title,
+        description: result.description || prev.description,
+        start_date: result.start_date || prev.start_date,
+        end_date: result.end_date || prev.end_date,
+        governing_law: result.governing_law || prev.governing_law,
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to extract document");
+    } finally {
+      setIsExtracting(false);
+      // Reset input
+      target.value = "";
+    }
+  };
+
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     if (step !== totalSteps) return;
@@ -218,6 +258,31 @@ export default function MouWizard() {
             {/* Step 1: Core Details */}
             {step === 1 && (
               <div class="space-y-8 animate-fade-in">
+                {/* AI Document Upload */}
+                <div class="p-6 border-2 border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 transition-colors relative group">
+                  <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-primary text-primary-foreground flex items-center justify-center font-bold text-xl">
+                      ⚡
+                    </div>
+                    <div>
+                      <h4 class="font-bold uppercase tracking-widest text-sm">AI Auto-Extract</h4>
+                      <p class="text-xs text-muted-foreground mt-1">Upload a drafted MOU PDF or Word document to auto-populate fields below.</p>
+                    </div>
+                  </div>
+                  <input 
+                    type="file" 
+                    accept=".pdf,.docx,.txt"
+                    onChange={handleFileUpload}
+                    disabled={isExtracting}
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait"
+                  />
+                  {isExtracting && (
+                    <div class="absolute inset-0 bg-background/80 flex items-center justify-center font-bold uppercase tracking-widest text-primary animate-pulse">
+                      Analyzing Document...
+                    </div>
+                  )}
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div class="space-y-3">
                     <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">

@@ -6,42 +6,42 @@
 @import url("https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;700&display=swap");
 
 @layer base {
-  /* Premium Deep Navy & Cream Palette */
+  /* Trust & Authority Theme */
   :root {
-    --background: 40 30% 98%; /* Cream/Off-white */
-    --foreground: 222 47% 11%; /* Deep Navy */
+    --background: 210 40% 98%; /* Slate #F8FAFC */
+    --foreground: 222 47% 11%; /* Deep text */
 
-    --primary: 222 47% 11%; /* Deep Navy primary for light mode */
-    --primary-foreground: 40 30% 98%;
+    --primary: 224 64% 33%; /* Navy #1E3A8A */
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 40 20% 92%; /* Subtle Beige */
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 214 32% 91%; /* Slate-200 */
+    --secondary-foreground: 224 64% 33%;
 
-    --accent: 38 92% 50%; /* Golden accent for a touch of class */
-    --accent-foreground: 222 47% 11%;
+    --accent: 26 91% 37%; /* Bronze/Gold #B45309 */
+    --accent-foreground: 210 40% 98%;
 
-    --border: 222 20% 88%;
-    --muted: 40 20% 92%;
-    --muted-foreground: 222 20% 40%;
+    --border: 214 32% 91%;
+    --muted: 214 32% 91%;
+    --muted-foreground: 215 16% 47%;
 
-    --radius: 0px;
+    --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222 47% 8%; /* Darkest Navy */
-    --foreground: 40 30% 95%; /* Cream text */
+    --background: 222 47% 11%; /* Darkest Navy */
+    --foreground: 210 40% 98%; /* Slate */
 
-    --primary: 40 30% 95%; /* Cream primary for dark mode */
-    --primary-foreground: 222 47% 11%;
+    --primary: 210 40% 98%; 
+    --primary-foreground: 224 64% 33%;
 
-    --secondary: 222 47% 15%; /* Deep Navy secondary */
-    --secondary-foreground: 40 30% 95%;
+    --secondary: 215 28% 17%; 
+    --secondary-foreground: 210 40% 98%;
 
-    --accent: 38 92% 50%; /* Golden accent */
-    --accent-foreground: 222 47% 11%;
+    --accent: 26 91% 37%; /* Bronze/Gold */
+    --accent-foreground: 210 40% 98%;
 
-    --border: 222 47% 15%;
-    --muted: 222 47% 15%;
+    --border: 215 28% 17%;
+    --muted: 215 28% 17%;
     --muted-foreground: 215 20.2% 65.1%;
   }
 }

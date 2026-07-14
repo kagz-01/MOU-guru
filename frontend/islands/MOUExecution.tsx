@@ -22,7 +22,7 @@ type AuditLog = {
 };
 
 type MOUExecutionProps = {
-  mouId: number;
+  mouId: string;
   _referenceNo: string;
   initialStatus: string;
   bindingMetadata: Record<string, boolean>;

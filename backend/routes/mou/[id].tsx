@@ -6,6 +6,7 @@ import AppLayout from "../../../frontend/components/AppLayout.tsx";
 
 import Accordion from "../../../frontend/islands/Accordion.tsx";
 import MOUExecution from "../../../frontend/islands/MOUExecution.tsx";
+import MouComments from "../../../frontend/islands/MouComments.tsx";
 import {
   IconActivity,
   IconDocument,
@@ -23,17 +24,17 @@ type MOUViewData = {
 export const handler: Handlers<MOUViewData | null> = {
   async GET(_, ctx) {
     const { id } = ctx.params;
-    const mou = await getMOUById(Number(id));
+    const mou = await getMOUById(id);
     if (!mou) {
       return ctx.renderNotFound();
     }
-    const rawTrail = await getAuditTrailForRecord("mous", Number(id));
+    const rawTrail = await getAuditTrailForRecord("mous", id);
     // Serialize Date objects to ISO strings so the island receives plain JSON
     const auditTrail = rawTrail.map((entry: AuditLog) => ({
       ...entry,
-      changed_at: entry.changed_at instanceof Date
-        ? entry.changed_at.toISOString()
-        : entry.changed_at,
+      created_at: entry.created_at instanceof Date
+        ? entry.created_at.toISOString()
+        : entry.created_at,
     }));
 
     return ctx.render({ mou, auditTrail });
@@ -252,7 +253,7 @@ export default function MOUView({ data, state }: PageProps<MOUViewData>) {
                     Clearance Level
                   </strong>
                   <div>
-                    {mou.confidentiality
+                    {mou.confidentiality_level === 'confidential' || mou.confidentiality_level === 'secret'
                       ? (
                         <span class="px-3 py-1 font-serif text-rose-500 border border-current">
                           Level: RESTRICTED
@@ -333,12 +334,11 @@ export default function MOUView({ data, state }: PageProps<MOUViewData>) {
           </div>
         </div>
 
-        {/* Dynamic split signing & PQC Cryptographic Seal Console */}
         <MOUExecution
           mouId={mou.mou_id}
           _referenceNo={mou.reference_no}
           initialStatus={mou.status}
-          bindingMetadata={mou.binding_metadata || {}}
+          bindingMetadata={(mou.binding_metadata as Record<string, boolean>) || {}}
           clauses={{
             description: mou.description || "",
             governing_law: mou.governing_law || "",
@@ -346,8 +346,12 @@ export default function MOUView({ data, state }: PageProps<MOUViewData>) {
             renewal_terms: mou.renewal_terms || "",
             termination_clause: mou.termination_clause || "",
           }}
-          initialAuditLogs={auditTrail}
+          // deno-lint-ignore no-explicit-any
+          initialAuditLogs={auditTrail as any}
         />
+
+        {/* Lightweight Collaboration Hub */}
+        <MouComments mouId={mou.mou_id} currentUserId={(state.user as { id?: string })?.id} />
       </div>
     </AppLayout>
   );
