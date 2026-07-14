@@ -116,20 +116,50 @@ Roles are hierarchical. Each role inherits the permissions of the one below it.
 
 > *`guest_collaborator` is the future external party role — see Section 7.
 
-### The Permission Matrix
+### Granular Permission Scopes
 
+Instead of simple role checks, we enforce security via action-based permissions (RBAC Scopes):
+
+```typescript
+export type PermissionScope =
+  | "mou:read"
+  | "mou:write"
+  | "mou:delete"
+  | "users:read"
+  | "users:invite"
+  | "tenant:manage"
+  | "synthesis:run";
 ```
-Action                  | superadmin | admin | editor | signatory | viewer
-------------------------|-----------|-------|--------|-----------|-------
-View all tenant MOUs    |    ✅     |  ✅   |   ✅   |    ❌     |   ✅
-Create MOU              |    ✅     |  ✅   |   ✅   |    ❌     |   ❌
-Edit MOU core terms     |    ✅     |  ✅   |   ✅   |    ❌     |   ❌
-Run AI Synthesis        |    ✅     |  ✅   |   ✅   |    ❌     |   ❌
-Sign MOU                |    ✅     |  ✅   |   ❌   |    ✅     |   ❌
-Delete MOU              |    ✅     |  ✅   |   ❌   |    ❌     |   ❌
-Manage users/depts      |    ✅     |  ✅   |   ❌   |    ❌     |   ❌
-Cross-tenant data view  |    ✅     |  ❌   |   ❌   |    ❌     |   ❌
-```
+
+| Action                  | superadmin | admin | editor | signatory | viewer |
+|-------------------------|-----------|-------|--------|-----------|-------|
+| View all tenant MOUs    |    ✅     |  ✅   |   ✅   |    ❌     |   ✅   |
+| Create MOU              |    ✅     |  ✅   |   ✅   |    ❌     |   ❌   |
+| Edit MOU core terms     |    ✅     |  ✅   |   ✅   |    ❌     |   ❌   |
+| Run AI Synthesis        |    ✅     |  ✅   |   ✅   |    ❌     |   ❌   |
+| Invite Users            |    ✅     |  ✅   |   ❌   |    ❌     |   ❌   |
+| Delete MOU              |    ✅     |  ✅   |   ❌   |    ❌     |   ❌   |
+
+The `requirePermission(user, 'users:invite')` guard verifies these specific scopes on every protected API route.
+
+---
+
+## 4.5 Tenant Onboarding & Invitations
+
+A key differentiator between a standard app and a true Multi-Tenant SaaS is how organizations and users are onboarded:
+
+### 1. Self-Service Tenant Creation
+When a new organization signs up (`/signup`), they provide their **Organization Name**. The API:
+1. Generates a new isolated `Tenant` record.
+2. Creates the `User` record linked to this `tenant_id`.
+3. Assigns the `admin` role to the creator.
+
+### 2. User Invitation Flow
+Organization admins do not ask their staff to sign up independently. Instead:
+1. Admin visits **Team Settings** (`/settings/team`).
+2. Submits the email and role of the new staff member.
+3. The API (`/api/auth/invite`) generates a temporary password and creates the user linked directly to the admin's `tenant_id`.
+4. This ensures that users always land in the correct isolated workspace.
 
 ---
 

@@ -40,10 +40,27 @@ export default function Signup(_props: PageProps) {
           >
             <div class="space-y-2 group">
               <label
+                for="org_name"
+                class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors"
+              >
+                Institutional Entity Name (Organization)
+              </label>
+              <input
+                type="text"
+                id="org_name"
+                name="org_name"
+                required
+                class="block w-full px-4 py-4 bg-transparent border-4 border-border text-foreground font-bold focus:outline-none focus:border-primary focus:shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] focus:shadow-primary/20 transition-all duration-300"
+                placeholder="Ministry of Education"
+              />
+            </div>
+
+            <div class="space-y-2 group">
+              <label
                 for="name"
                 class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors"
               >
-                Official Designation (Name)
+                Operator Designation (Your Name)
               </label>
               <input
                 type="text"
@@ -51,7 +68,7 @@ export default function Signup(_props: PageProps) {
                 name="name"
                 required
                 class="block w-full px-4 py-4 bg-transparent border-4 border-border text-foreground font-bold focus:outline-none focus:border-primary focus:shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] focus:shadow-primary/20 transition-all duration-300"
-                placeholder="Ministry of Education"
+                placeholder="Jane Doe"
               />
             </div>
 

@@ -53,3 +53,39 @@ export function forbidExplicitGuestWritesEarly(req: Request): Response | null {
   }
   return null;
 }
+
+// ── Granular Role-Based Access Control (RBAC) ──
+
+export type PermissionScope =
+  | "mou:read"
+  | "mou:write"
+  | "mou:delete"
+  | "users:read"
+  | "users:invite"
+  | "tenant:manage"
+  | "synthesis:run";
+
+const rolePermissions: Record<string, PermissionScope[]> = {
+  superadmin: ["mou:read", "mou:write", "mou:delete", "users:read", "users:invite", "tenant:manage", "synthesis:run"],
+  admin: ["mou:read", "mou:write", "mou:delete", "users:read", "users:invite", "tenant:manage", "synthesis:run"],
+  editor: ["mou:read", "mou:write", "synthesis:run"],
+  viewer: ["mou:read"],
+  guest_collaborator: ["mou:read"], // Restricted to specific MOU, handled at query level
+};
+
+export function hasPermission(role: string, scope: PermissionScope): boolean {
+  const permissions = rolePermissions[role] || [];
+  return permissions.includes(scope);
+}
+
+export function requirePermission(user: { role: string } | null, scope: PermissionScope): Response | null {
+  if (!user) {
+    return jsonError(401, "unauthorized", "Authentication required");
+  }
+  
+  if (!hasPermission(user.role, scope)) {
+    return jsonError(403, "forbidden", `Missing required permission scope: ${scope}`);
+  }
+
+  return null;
+}

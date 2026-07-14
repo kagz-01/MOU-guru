@@ -2,16 +2,18 @@
 import { Handlers } from "$fresh/server.ts";
 import { createJWT, hashPassword } from "../../../../utils/auth.ts";
 import { createUser, getUserByEmail, User } from "../../../../database/models/user.ts";
+import { createTenant } from "../../../../database/models/tenant.ts";
 
 export const handler: Handlers = {
   async POST(req) {
     try {
       const form = await req.formData();
+      const org_name = (form.get("org_name") || "").toString().trim();
       const full_name = (form.get("name") || "").toString().trim();
       const email = (form.get("email") || "").toString().trim().toLowerCase();
       const password = (form.get("password") || "").toString();
 
-      if (!full_name || !email || !password) {
+      if (!org_name || !full_name || !email || !password) {
         return new Response(
           JSON.stringify({ error: "Missing required fields" }),
           { status: 400 },
@@ -28,13 +30,14 @@ export const handler: Handlers = {
 
       const password_hash = await hashPassword(password);
 
-      const defaultTenantId = "11111111-1111-1111-1111-111111111111"; // Demo Default Tenant
+      // Create a new Tenant for this organization
+      const newTenant = await createTenant(org_name);
 
       const userId = await createUser({
         email,
         full_name,
-        role: "viewer",
-        tenant_id: defaultTenantId,
+        role: "admin", // The creator is automatically the admin of their new tenant
+        tenant_id: newTenant.tenant_id,
         password_hash,
         is_active: true,
       });
@@ -44,8 +47,8 @@ export const handler: Handlers = {
         user_id: userId,
         email,
         full_name,
-        role: "viewer",
-        tenant_id: defaultTenantId,
+        role: "admin",
+        tenant_id: newTenant.tenant_id,
       } as unknown as User;
       const token = await createJWT(user);
 
