@@ -21,10 +21,12 @@ export default function App({ Component }: PageProps) {
             __html: `
               (function() {
                 try {
-                  var theme = localStorage.getItem('theme');
+                  var mode = localStorage.getItem('mode');
+                  var theme = localStorage.getItem('theme') || 'executive';
                   var supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
-                  if (!theme && supportDarkMode) theme = 'dark';
-                  if (theme === 'dark') document.documentElement.classList.add('dark');
+                  if (!mode) mode = supportDarkMode ? 'dark' : 'light';
+                  if (mode === 'dark') document.documentElement.classList.add('dark');
+                  document.documentElement.setAttribute('data-theme', theme);
                 } catch (e) {}
               })();
             `,

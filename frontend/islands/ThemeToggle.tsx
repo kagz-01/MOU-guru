@@ -1,73 +1,97 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState, useRef } from "preact/hooks";
+
+const THEMES = [
+  { id: "executive", name: "The Executive" },
+  { id: "terminal", name: "The Terminal" },
+  { id: "chancellor", name: "The Chancellor" },
+  { id: "catalyst", name: "The Catalyst" },
+];
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [isOpen, setIsOpen] = useState(false);
+  const [mode, setMode] = useState<"light" | "dark">("dark");
+  const [activeTheme, setActiveTheme] = useState("executive");
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Check initial theme
-    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-    const initialTheme = savedTheme ||
-      (globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light");
+    // Initial load
+    const savedMode = localStorage.getItem("mode") as "light" | "dark" | null;
+    const initialMode = savedMode || (globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const savedTheme = localStorage.getItem("theme") || "executive";
+    
+    setMode(initialMode);
+    setActiveTheme(savedTheme);
+    
+    document.documentElement.classList.toggle("dark", initialMode === "dark");
+    document.documentElement.setAttribute("data-theme", savedTheme);
 
-    setTheme(initialTheme);
-    document.documentElement.classList.toggle("dark", initialTheme === "dark");
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    setTheme(newTheme);
-    document.documentElement.classList.toggle("dark", newTheme === "dark");
-    localStorage.setItem("theme", newTheme);
+  const toggleMode = () => {
+    const newMode = mode === "light" ? "dark" : "light";
+    setMode(newMode);
+    document.documentElement.classList.toggle("dark", newMode === "dark");
+    localStorage.setItem("mode", newMode);
+  };
+
+  const selectTheme = (themeId: string) => {
+    setActiveTheme(themeId);
+    document.documentElement.setAttribute("data-theme", themeId);
+    localStorage.setItem("theme", themeId);
+    setIsOpen(false);
   };
 
   return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      class="p-2 border-2 border-border hover:bg-secondary transition-colors"
-      aria-label="Toggle theme"
-    >
-      {theme === "light"
-        ? (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        )
-        : (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-        )}
-    </button>
+    <div class="relative" ref={dropdownRef}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        class="flex items-center gap-2 p-2 px-3 border-2 border-border hover:bg-secondary hover:text-foreground transition-colors font-bold uppercase tracking-wider text-[10px]"
+      >
+        <div class="w-2 h-2 bg-primary rounded-full" />
+        {THEMES.find(t => t.id === activeTheme)?.name.split(' ')[1]}
+      </button>
+
+      {isOpen && (
+        <div class="absolute right-0 top-full mt-2 w-56 bg-background border-4 border-foreground shadow-[8px_8px_0px_0px_currentColor] z-50 animate-fade-in p-2">
+          
+          <div class="px-2 py-2 mb-2 border-b-2 border-border flex justify-between items-center">
+            <span class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Mode</span>
+            <button 
+              type="button"
+              onClick={toggleMode}
+              class="flex items-center gap-2 text-xs font-bold uppercase hover:text-primary transition-colors"
+            >
+              {mode === 'dark' ? '☀ Light' : '☾ Dark'}
+            </button>
+          </div>
+
+          <span class="px-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground block mb-2">Palette</span>
+          <div class="flex flex-col gap-1">
+            {THEMES.map((t) => (
+              <button
+                type="button"
+                key={t.id}
+                onClick={() => selectTheme(t.id)}
+                class={`text-left px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  activeTheme === t.id 
+                    ? "bg-foreground text-background" 
+                    : "hover:bg-muted text-foreground"
+                }`}
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

@@ -25,16 +25,28 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
 
         <div class="hidden md:flex items-center gap-8">
           <a
-            href="#features"
+            href="#platform"
             class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
           >
             Platform
           </a>
           <a
-            href="#pricing"
+            href="#solutions"
             class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
           >
-            Scale
+            Solutions
+          </a>
+          <a
+            href="#about"
+            class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
+          >
+            About Us
+          </a>
+          <a
+            href="#contact"
+            class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
+          >
+            Contact
           </a>
           <div class="h-6 w-1 bg-border mx-2"></div>
           <a

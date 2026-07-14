@@ -6,43 +6,124 @@
 @import url("https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;700&display=swap");
 
 @layer base {
-  /* Trust & Authority Theme */
-  :root {
-    --background: 210 40% 98%; /* Slate #F8FAFC */
-    --foreground: 222 47% 11%; /* Deep text */
-
-    --primary: 224 64% 33%; /* Navy #1E3A8A */
+  /* 1. The Executive (Default) - Navy/Bronze */
+  :root, [data-theme="executive"] {
+    --background: 210 40% 98%; /* Slate-50 */
+    --foreground: 222 47% 11%;
+    --primary: 224 64% 33%; /* Navy */
     --primary-foreground: 210 40% 98%;
-
-    --secondary: 214 32% 91%; /* Slate-200 */
+    --secondary: 214 32% 91%;
     --secondary-foreground: 224 64% 33%;
-
-    --accent: 26 91% 37%; /* Bronze/Gold #B45309 */
+    --accent: 26 91% 37%; /* Bronze */
     --accent-foreground: 210 40% 98%;
-
     --border: 214 32% 91%;
     --muted: 214 32% 91%;
     --muted-foreground: 215 16% 47%;
-
-    --radius: 0.5rem;
+    --radius: 0px; /* Brutalist sharp */
   }
 
-  .dark {
-    --background: 222 47% 11%; /* Darkest Navy */
-    --foreground: 210 40% 98%; /* Slate */
-
+  .dark, [data-theme="executive"].dark {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
     --primary: 210 40% 98%; 
     --primary-foreground: 224 64% 33%;
-
     --secondary: 215 28% 17%; 
     --secondary-foreground: 210 40% 98%;
-
-    --accent: 26 91% 37%; /* Bronze/Gold */
+    --accent: 26 91% 37%;
     --accent-foreground: 210 40% 98%;
-
     --border: 215 28% 17%;
     --muted: 215 28% 17%;
     --muted-foreground: 215 20.2% 65.1%;
+  }
+
+  /* 2. The Terminal (Tech/Web3) - Obsidian/Acid Green */
+  [data-theme="terminal"] {
+    --background: 0 0% 95%; 
+    --foreground: 0 0% 10%;
+    --primary: 160 84% 39%; /* Emerald/Acid Green */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 85%;
+    --secondary-foreground: 0 0% 10%;
+    --accent: 0 0% 10%;
+    --accent-foreground: 160 84% 39%;
+    --border: 0 0% 80%;
+    --muted: 0 0% 90%;
+    --muted-foreground: 0 0% 40%;
+    --radius: 0px;
+  }
+
+  [data-theme="terminal"].dark {
+    --background: 0 0% 4%; /* Pure Obsidian */
+    --foreground: 160 84% 39%; /* Acid Green Text */
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 160 84% 39%;
+    --accent: 0 0% 100%;
+    --accent-foreground: 0 0% 4%;
+    --border: 160 84% 39%; /* Acid Green Borders */
+    --muted: 0 0% 10%;
+    --muted-foreground: 160 40% 40%;
+  }
+
+  /* 3. The Chancellor (Academic) - Parchment/Crimson */
+  [data-theme="chancellor"] {
+    --background: 40 33% 93%; /* Warm Parchment */
+    --foreground: 350 30% 15%;
+    --primary: 348 83% 47%; /* Crimson */
+    --primary-foreground: 40 33% 93%;
+    --secondary: 40 20% 85%;
+    --secondary-foreground: 350 30% 15%;
+    --accent: 45 93% 47%; /* Gold */
+    --accent-foreground: 350 30% 15%;
+    --border: 40 20% 80%;
+    --muted: 40 20% 85%;
+    --muted-foreground: 350 20% 40%;
+    --radius: 2px;
+  }
+
+  [data-theme="chancellor"].dark {
+    --background: 350 30% 12%;
+    --foreground: 40 33% 93%;
+    --primary: 45 93% 47%; /* Gold */
+    --primary-foreground: 350 30% 12%;
+    --secondary: 350 20% 20%;
+    --secondary-foreground: 40 33% 93%;
+    --accent: 348 83% 47%;
+    --accent-foreground: 40 33% 93%;
+    --border: 350 20% 25%;
+    --muted: 350 20% 20%;
+    --muted-foreground: 40 20% 60%;
+  }
+
+  /* 4. The Catalyst (Modern) - Carbon/Cyan */
+  [data-theme="catalyst"] {
+    --background: 210 20% 98%;
+    --foreground: 220 50% 10%;
+    --primary: 190 90% 50%; /* Electric Cyan */
+    --primary-foreground: 220 50% 10%;
+    --secondary: 210 20% 90%;
+    --secondary-foreground: 220 50% 10%;
+    --accent: 250 80% 60%; /* Neon Orange */
+    --accent-foreground: 220 50% 10%;
+    --border: 210 20% 85%;
+    --muted: 210 20% 90%;
+    --muted-foreground: 220 20% 40%;
+    --radius: 0px;
+  }
+
+  [data-theme="catalyst"].dark {
+    --background: 220 50% 6%; /* Carbon Black */
+    --foreground: 210 20% 98%;
+    --primary: 190 90% 50%; /* Cyan */
+    --primary-foreground: 220 50% 6%;
+    --secondary: 220 30% 15%;
+    --secondary-foreground: 210 20% 98%;
+    --accent: 30 100% 50%; /* Neon Orange */
+    --accent-foreground: 220 50% 6%;
+    --border: 220 30% 20%;
+    --muted: 220 30% 15%;
+    --muted-foreground: 210 20% 60%;
   }
 }
 

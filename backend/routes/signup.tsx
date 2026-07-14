@@ -9,141 +9,102 @@ export const handler: Handlers = {
 
 export default function Signup(_props: PageProps) {
   return (
-    <div class="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div class="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Left decorative panel */}
-        <div class="hidden md:flex flex-col justify-center px-12 py-16 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 rounded-l-lg text-white">
-          <div class="max-w-lg">
-            <h2 class="text-4xl font-extrabold">
-              Manage your agreements with confidence
-            </h2>
-            <p class="mt-4 text-indigo-100">
-              Create, sign and monitor MOUs. Keep stakeholders aligned, track
-              milestones and generate reports — all in one place.
+    <div class="min-h-screen bg-background text-foreground flex font-sans selection:bg-primary selection:text-primary-foreground">
+      {/* 90/10 Asymmetry: Form Area (90%) */}
+      <div class="flex-1 flex flex-col justify-center px-8 md:px-24 py-12 relative animate-fade-in">
+        
+        {/* Navigation / Header */}
+        <div class="absolute top-8 left-8 right-8 flex justify-between items-center border-b-4 border-foreground pb-4">
+           <a href="/" class="text-2xl font-serif font-black tracking-tighter hover:text-primary transition-colors">
+             M//G
+           </a>
+           <a href="/login" class="text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors">
+             ← Return to Login
+           </a>
+        </div>
+
+        <div class="w-full max-w-xl mx-auto space-y-12">
+          <div>
+            <h1 class="text-5xl md:text-6xl font-serif font-black tracking-tighter uppercase leading-none">
+              Deploy<br />Framework
+            </h1>
+            <p class="mt-6 text-xl font-bold text-muted-foreground uppercase tracking-widest">
+              Establish a new institutional entity.
             </p>
-
-            <div class="mt-8">
-              <a
-                href="/login"
-                class="inline-block mr-3 px-4 py-2 border border-white/30 rounded-md text-sm"
-              >
-                Log in
-              </a>
-              <a
-                href="/signup"
-                class="inline-block px-4 py-2 bg-white text-indigo-700 rounded-md shadow"
-              >
-                Sign up
-              </a>
-            </div>
           </div>
 
-          <div class="mt-10 opacity-90">
-            {/* Simple illustrative SVG */}
-            <svg
-              viewBox="0 0 600 400"
-              class="w-full h-48"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-            >
-              <defs>
-                <linearGradient id="g1" x1="0" x2="1">
-                  <stop offset="0" stop-color="rgba(255,255,255,0.18)" />
-                  <stop offset="1" stop-color="rgba(255,255,255,0.06)" />
-                </linearGradient>
-              </defs>
-              <rect
-                x="20"
-                y="20"
-                rx="16"
-                width="560"
-                height="240"
-                fill="url(#g1)"
+          <form
+            method="POST"
+            action="/api/auth/signup"
+            class="space-y-8"
+          >
+            <div class="space-y-2 group">
+              <label
+                for="name"
+                class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors"
+              >
+                Official Designation (Name)
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                class="block w-full px-4 py-4 bg-transparent border-4 border-border text-foreground font-bold focus:outline-none focus:border-primary focus:shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] focus:shadow-primary/20 transition-all duration-300"
+                placeholder="Ministry of Education"
               />
-            </svg>
-          </div>
-        </div>
-
-        {/* Right form panel */}
-        <div class="flex items-center justify-center px-6 py-12">
-          <div class="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
-            <div class="text-center">
-              <h1 class="text-2xl font-bold text-gray-900">
-                Create your account
-              </h1>
-              <p class="mt-2 text-sm text-gray-600">
-                Get started — it only takes a minute.
-              </p>
             </div>
 
-            <form
-              method="POST"
-              action="/api/auth/signup"
-              class="mt-8 space-y-6"
-            >
-              <div>
-                <label
-                  for="name"
-                  class="block text-sm font-medium text-gray-700"
-                >
-                  Full name
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  required
-                  class="mt-1 block w-full px-3 py-2 border border-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  for="email"
-                  class="block text-sm font-medium text-gray-700"
-                >
-                  Work email
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  class="mt-1 block w-full px-3 py-2 border border-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  for="password"
-                  class="block text-sm font-medium text-gray-700"
-                >
-                  Password
-                </label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  class="mt-1 block w-full px-3 py-2 border border-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <button
-                type="submit"
-                class="w-full mt-2 inline-flex justify-center py-2 px-4 bg-indigo-600 text-white rounded-md shadow hover:bg-indigo-700"
+            <div class="space-y-2 group">
+              <label
+                for="email"
+                class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors"
               >
-                Create account
-              </button>
+                Operator Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                class="block w-full px-4 py-4 bg-transparent border-4 border-border text-foreground font-bold focus:outline-none focus:border-primary focus:shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] focus:shadow-primary/20 transition-all duration-300"
+                placeholder="protocol@institution.edu"
+              />
+            </div>
 
-              <div class="mt-4 text-center text-sm">
-                <span class="text-gray-600">Already registered?</span>
-                <a href="/login" class="ml-2 text-indigo-600 hover:underline">
-                  Log in
-                </a>
-              </div>
-            </form>
-          </div>
+            <div class="space-y-2 group">
+              <label
+                for="password"
+                class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors"
+              >
+                Master Cipher (Password)
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                class="block w-full px-4 py-4 bg-transparent border-4 border-border text-foreground font-bold focus:outline-none focus:border-primary focus:shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] focus:shadow-primary/20 transition-all duration-300"
+                placeholder="••••••••••••"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-primary text-primary-foreground border-4 border-primary hover:bg-transparent hover:text-primary font-black uppercase tracking-widest text-xl px-8 py-6 transition-all duration-300 active:scale-95 shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] shadow-primary/20"
+            >
+              Initialize Node
+            </button>
+          </form>
         </div>
+      </div>
+
+      {/* 10% Asymmetry: Branding Slab (Desktop Only) */}
+      <div class="hidden lg:flex w-32 bg-foreground border-l-8 border-primary items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-background/10 to-transparent opacity-30" />
+        <span class="text-background font-serif font-black text-8xl tracking-tighter rotate-90 whitespace-nowrap opacity-40 pointer-events-none">
+          MOU GURU
+        </span>
       </div>
     </div>
   );
