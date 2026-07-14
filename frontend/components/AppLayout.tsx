@@ -1,6 +1,6 @@
-// components/AppLayout.tsx
 import { ComponentChildren } from "preact";
 import ThemeToggle from "../islands/ThemeToggle.tsx";
+import NotificationBell from "../islands/NotificationBell.tsx";
 import {
   IconDashboard,
   IconDocument,
@@ -83,16 +83,18 @@ export default function AppLayout(
           </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-wrap items-center gap-4">
           <div class="flex flex-col items-end">
             <span class="font-bold text-sm leading-none">{user?.name}</span>
             <span class="text-[10px] uppercase tracking-widest text-primary font-black mt-1">
               [ {user?.role} ]
             </span>
           </div>
-          <div class="h-8 w-[2px] bg-border mx-2"></div>
+          <div class="h-8 w-[2px] bg-border mx-2" />
+          <NotificationBell />
+          <div class="h-8 w-[2px] bg-border mx-2" />
           <ThemeToggle />
-          <div class="h-8 w-[2px] bg-border mx-2"></div>
+          <div class="h-8 w-[2px] bg-border mx-2" />
           <a
             href="/logout"
             class="text-xs border-2 border-border px-4 py-2 font-bold uppercase tracking-wider text-muted-foreground hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors"
