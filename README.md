@@ -1,34 +1,68 @@
-# MOU-Guru
+# MOU-Guru: Cross-Protocol AI Synthesis Engine
 
-MOU-Guru is a Fresh-based app for creating, managing, and tracking Memoranda of Understanding. It covers drafting, party management, clause analysis, obligation extraction, reminder automation, and report generation.
+**Final Year Computer Science Project**
+A hybrid Web3 + AI platform designed to transform how institutions draft, negotiate, execute, and monitor Memoranda of Understanding (MOUs) in Kenya.
 
-## Live Structure
+## 🚀 The Problem & Market Gap
 
-- `backend/` contains the Fresh app entry files, middleware, route handlers, and API endpoints.
-- `frontend/` contains shared UI components, islands, and Tailwind configuration.
-- `database/` contains the connection helper, models, schema, and migrations.
-- `automation/` contains the cron scheduler and background jobs.
-- `utils/` contains shared auth, guard, notification, reminder, and reporting helpers.
-- `reports/` stores generated report output.
-- `static/` stores public assets.
-- `tests/` contains unit and end-to-end test scaffolding.
+Currently, Kenyan institutions (universities, government bodies, private sector) manage MOUs using fragmented, manual processes (Word documents, emails, filing cabinets). This leads to:
+1. **Zero Visibility:** Institutions cannot see cross-protocol risks (e.g., exposing the same IP to multiple competing entities).
+2. **Compliance Failures:** Milestone and obligation tracking is manual, leading to lapsed agreements.
+3. **Lack of Trust:** Once signed, paper documents can be tampered with.
 
-## What It Does
+## 💡 The Solution
 
-- Draft and create MOUs
-- Analyze clauses with AI and local fallback logic
-- Extract obligations and create reminders
-- Manage parties, signatories, and attachments
-- Run scheduled background checks and reminder delivery
-- Generate downloadable reports from saved MOUs
+MOU-Guru bridges traditional legal workflows with **Web3 verification technologies** and **Generative AI**.
 
-## Production Notes
+- **AI Synthesis Engine (Gemini 1.5 Flash):** Analyzes the entire network of active MOUs to identify thematic legal risks, strategic trends, and institutional health insights.
+- **Semantic RAG Search:** Allows users to query the MOU database using natural language (e.g., "show data sharing agreements with government bodies") via Gemini Embeddings and cosine similarity.
+- **Hybrid Blockchain Anchoring (Polygon Amoy):** Hashes finalized MOUs and anchors them to a smart contract to guarantee tamper-proof cryptographic verification without exposing PII.
+- **Autonomous Notification Engine:** Cron-driven scheduler that dispatches reminders via Email (Resend), SMS (Africa's Talking), and In-App alerts.
 
-- Heavy background work should stay off the request path.
-- AI analysis should prefer local parsing first, with API fallback only when needed.
-- Audit logging and compliance controls are documented in [COMPLIANCE.md](COMPLIANCE.md).
-- The app is designed for low-bandwidth usage and can be extended with offline-first behavior.
+## 🛠 Tech Stack
 
-## Development
+- **Framework:** Deno + Fresh (Edge-native, minimal overhead)
+- **Database:** CockroachDB (Distributed SQL, resilient)
+- **Blockchain:** Polygon Amoy Testnet (Smart Contracts via Solidity, Ethers.js)
+- **AI/ML:** Gemini API (1.5 Flash for context parsing, text-embedding-004 for Semantic Search)
+- **Design System:** Brutalist "Trust & Authority" (Navy, Slate, Bronze) using Tailwind CSS v4.
+- **Notifications:** Resend (Email), Africa's Talking (SMS).
 
-Use `deno task start` to run the app, and `deno fmt`, `deno lint`, and `deno task check` to validate changes.
+## 📂 Project Architecture
+
+- `/backend`: Fresh routes, AI services, Blockchain Relayer, and Cron Scheduler.
+- `/frontend`: Preact Islands (Interactive UI components), Layouts.
+- `/database`: CockroachDB connection models and schemas.
+- `/contracts`: Solidity smart contract for the MOU Registry.
+- `/automation`: Autonomous crons for monitoring MOU obligations.
+- `main.ts`: Application entry point.
+
+## 🚦 Getting Started
+
+1. **Environment Setup:**
+   Copy `.env.example` to `.env` and fill in the required keys:
+   - `GEMINI_API_KEY` (Required for AI synthesis and semantic search)
+   - `RELAYER_PRIVATE_KEY` (Server wallet for blockchain anchoring)
+   - `MOU_REGISTRY_ADDRESS` (Deployed Polygon contract)
+   - `DATABASE_URL` (CockroachDB connection string)
+
+2. **Run the Application:**
+   ```bash
+   deno task start
+   ```
+
+3. **Deploy Smart Contract (Optional):**
+   ```bash
+   npx hardhat run contracts/deploy.ts --network amoy
+   ```
+
+## 🎓 Academic Viability
+
+This project addresses key computer science domains:
+1. **Distributed Systems:** CockroachDB and Blockchain integrations.
+2. **Artificial Intelligence:** RAG, NLP embeddings, and context-window synthesis.
+3. **Security:** Cryptographic hashing (SHA-256) and Role-Based Access Control.
+4. **Software Engineering:** Modern full-stack architecture using Edge computing (Deno).
+
+---
+*Built with precision and robust design thinking. Ready for final presentation.*
