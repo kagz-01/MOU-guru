@@ -4,6 +4,7 @@ import * as obligationModel from "../../database/models/obligation.ts";
 import * as reminderModel from "../../database/models/reminder.ts";
 import * as mouModel from "../../database/models/mou.ts";
 import { sendReminderNotification } from "../../utils/notifications.ts";
+import { runEngineCycle } from "../../backend/engine/orchestrator.ts";
 
 // Run every 6 hours
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -31,6 +32,10 @@ async function runCronTasks() {
     // Task 5: Clean up old reminders
     console.log("🧹 Task 5: Cleaning up old processed reminders...");
     await reminderModel.deleteOldReminders(30);
+
+    // Task 6: Trigger MOU-GAE (Autonomous Engine)
+    console.log("🤖 Task 6: Waking up MOU-GAE Autonomous Operatives...");
+    await runEngineCycle();
 
     console.log("✅ All cron tasks completed successfully\n");
   } catch (error) {

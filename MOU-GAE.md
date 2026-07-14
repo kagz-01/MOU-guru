@@ -1,0 +1,125 @@
+# MOU-Guru Autonomous Engine (MOU-GAE)
+
+> The intelligence layer that transitions MOU-Guru from a passive data repository
+> into a proactive, autonomous legal operative team.
+
+---
+
+## Table of Contents
+1. [The Post-SaaS Paradigm](#1-the-post-saas-paradigm)
+2. [Engine Architecture](#2-engine-architecture)
+3. [The Orchestrator](#3-the-orchestrator)
+4. [Agent 1: The Legal Risk Assessor](#4-agent-1-the-legal-risk-assessor)
+5. [Agent 2: The Contract Drafter](#5-agent-2-the-contract-drafter)
+6. [Constrained Tooling & Safety](#6-constrained-tooling--safety)
+7. [The "Human-in-the-Loop" Ethos](#7-the-human-in-the-loop-ethos)
+
+---
+
+## 1. The Post-SaaS Paradigm
+
+Traditional B2B SaaS applications (2010–2024) function essentially as "data tables."
+Humans input data, humans read dashboards, and humans take action.
+
+The **MOU-GAE** represents the 2025+ "Post-SaaS" era. Instead of waiting for a
+human to log in and notice an expiring contract, the Engine autonomously:
+- **Understands Context:** Reads the terms of expiring MOUs.
+- **Predicts Outcomes:** Simulates the financial and legal fallout of missed deadlines.
+- **Takes Action:** Drafts renewal addendums and issues formal notices.
+
+The platform shifts from being a *tool you use* to a *team member you manage*.
+
+---
+
+## 2. Engine Architecture
+
+The engine is completely isolated from the standard web server logic. It lives
+in `backend/engine/` and consists of four main components:
+
+```
+backend/engine/
+├── orchestrator.ts         # The central heartbeat (Cron)
+├── llm.ts                  # Deterministic LLM communication
+├── agents/                 # Specialized autonomous operatives
+│   ├── drafter.ts          
+│   └── risk_assessor.ts    
+└── tools/                  
+    └── db_tools.ts         # Safe, constrained database access
+```
+
+---
+
+## 3. The Orchestrator
+
+The Orchestrator (`orchestrator.ts`) is the brain of the engine. It wakes up on
+a scheduled cron cycle (e.g., daily at midnight) and dispatches the specialized
+agents to perform their duties.
+
+It ensures that:
+1. Operations run silently in the background without blocking the main UI thread.
+2. Agents execute in a specific priority order (e.g., assess risks before drafting renewals).
+
+---
+
+## 4. Agent 1: The Legal Risk Assessor
+
+**Trigger:** Discovers any Obligation marked as `Missed` or `Overdue` that has
+not yet been simulated.
+
+**Operation:**
+1. Extracts the obligation details and the parent MOU context.
+2. Runs a **Dispute Simulation** against the LLM, grounded in East African
+   commercial law.
+3. Calculates the `estimated_impact_financial` penalty.
+4. Assigns a `legal_risk_level` (low, medium, high, critical).
+5. Suggests immediate `recommended_remedies` (e.g., "Issue formal cure notice").
+6. Saves the simulation to the database and alerts the Organization Admin.
+
+---
+
+## 5. Agent 2: The Contract Drafter
+
+**Trigger:** Discovers any active MOU expiring in less than 30 days.
+
+**Operation:**
+1. Checks if a renewal has already been drafted. If not, it proceeds.
+2. Extracts the title, reference number, current end date, and renewal clauses.
+3. Autonomously drafts a **1-Year Renewal Addendum** using the LLM.
+4. Formats the changes into a structured JSON payload (`changes_json`).
+5. Saves the draft into the `amendments` table with a status of `Proposed`.
+6. Sends an in-app notification to the Legal Editors: *"Auto-Draft Ready."*
+
+---
+
+## 6. Constrained Tooling & Safety
+
+Autonomous agents are powerful but prone to hallucination. To prevent the AI
+from accidentally dropping a database table or hallucinating SQL queries, the
+agents are **sandboxed**.
+
+They do not have raw database access. Instead, they must interact through
+`tools/db_tools.ts`. This file exposes strict, strongly-typed functions:
+- `getExpiringMOUs(days)`
+- `logDisputeSimulation(...)`
+- `saveDraftAmendment(...)`
+
+This guarantees structural integrity across the multi-tenant architecture.
+
+---
+
+## 7. The "Human-in-the-Loop" Ethos
+
+**Ethical Design Principle:** *The AI prepares the work; the human makes the decision.*
+
+The MOU-GAE will never unilaterally send a binding legal document to an external
+party, nor will it unilaterally terminate a contract.
+
+Its purpose is to remove the cognitive load of tracking and drafting. By the time
+an Organization Admin logs in, the risk has been calculated and the response has
+been drafted. The human simply reviews the context and clicks **"Approve"**.
+
+This ensures that legal professionals retain strategic control and domain expertise
+while operating at 10x efficiency.
+
+---
+*MOU-Guru Engineering Documentation | 2026*
