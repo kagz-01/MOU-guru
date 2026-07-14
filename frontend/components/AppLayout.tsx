@@ -46,6 +46,16 @@ export default function AppLayout(
       id: "synthesis",
       icon: <IconTarget class="w-6 h-6" />,
     },
+    {
+      label: "Semantic Search",
+      href: "/search",
+      id: "search",
+      icon: (
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+        </svg>
+      ),
+    },
   ];
 
   if (user?.role === "admin") {
