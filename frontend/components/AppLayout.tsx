@@ -5,6 +5,7 @@ import {
   IconDashboard,
   IconDocument,
   IconHandshake,
+  IconTarget,
   IconUsers,
 } from "./Icons.tsx";
 
@@ -38,6 +39,12 @@ export default function AppLayout(
       href: "/parties",
       id: "parties",
       icon: <IconHandshake class="w-6 h-6" />,
+    },
+    {
+      label: "AI Synthesis",
+      href: "/synthesis",
+      id: "synthesis",
+      icon: <IconTarget class="w-6 h-6" />,
     },
   ];
 
