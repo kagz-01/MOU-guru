@@ -1,43 +1,47 @@
+// database/seed.ts
+// Updated to use multi-tenant schema (organizations → tenants)
 import { execute, queryObject } from "./connection.ts";
 
 export async function seedDatabase() {
-  console.log("🌱 Starting Database Seeding...");
+  console.log("🌱 Starting Database Seeding (Multi-Tenant Schema)...");
 
   try {
-    // Basic User and Organization Seed
+    // ── Step 1: Seed Demo Tenants ──────────────────────────────────────────
     await execute(`
-      INSERT INTO organizations (name, description, legal_entity_type)
-      VALUES 
-        ('Ministry of Education', 'Government Body', 'Government'),
-        ('TechHub Kenya', 'Private Tech Incubator', 'Private')
-      ON CONFLICT (name) DO NOTHING;
+      INSERT INTO tenants (tenant_id, name, domain, subscription_tier)
+      VALUES
+        ('11111111-1111-1111-1111-111111111111', 'Ministry of Education Kenya', 'moe.go.ke', 'enterprise'),
+        ('22222222-2222-2222-2222-222222222222', 'TechHub Kenya', 'techhub.co.ke', 'pro')
+      ON CONFLICT (tenant_id) DO NOTHING;
     `);
 
-    // Get Organization IDs
-    const orgs = await queryObject<{organization_id: string, name: string}>(`SELECT organization_id, name FROM organizations`);
-    const govOrg = orgs.find(o => o.name === 'Ministry of Education');
-    const privateOrg = orgs.find(o => o.name === 'TechHub Kenya');
+    // ── Step 2: Seed Departments per Tenant ───────────────────────────────
+    await execute(`
+      INSERT INTO departments (tenant_id, name, description)
+      VALUES
+        ('11111111-1111-1111-1111-111111111111', 'Higher Education Directorate', 'Handles university and tertiary affairs'),
+        ('22222222-2222-2222-2222-222222222222', 'Partnerships', 'Manages B2B and government connections')
+      ON CONFLICT (tenant_id, name) DO NOTHING;
+    `);
 
-    if (govOrg && privateOrg) {
+    // ── Step 3: Fetch Department IDs ──────────────────────────────────────
+    const depts = await queryObject<{ department_id: string; tenant_id: string }>(
+      `SELECT department_id, tenant_id FROM departments ORDER BY name`
+    );
+
+    const moeDept = depts.find((d) => d.tenant_id === "11111111-1111-1111-1111-111111111111");
+    const techDept = depts.find((d) => d.tenant_id === "22222222-2222-2222-2222-222222222222");
+
+    // ── Step 4: Seed Users ────────────────────────────────────────────────
+    if (moeDept && techDept) {
       await execute(`
-        INSERT INTO departments (organization_id, name, description)
-        VALUES 
-          ('${govOrg.organization_id}', 'Higher Education Directorate', 'Handles university affairs'),
-          ('${privateOrg.organization_id}', 'Partnerships', 'Manages B2B connections')
-        ON CONFLICT (organization_id, name) DO NOTHING;
+        INSERT INTO app_users (email, full_name, role, tenant_id, department_id, is_active)
+        VALUES
+          ('admin@moe.go.ke',          'MoE Admin',           'admin',  '11111111-1111-1111-1111-111111111111', '${moeDept.department_id}',  true),
+          ('editor@moe.go.ke',         'MoE Legal Counsel',   'editor', '11111111-1111-1111-1111-111111111111', '${moeDept.department_id}',  true),
+          ('manager@techhub.co.ke',    'Partnership Manager', 'editor', '22222222-2222-2222-2222-222222222222', '${techDept.department_id}', true)
+        ON CONFLICT (email) DO NOTHING;
       `);
-      
-      const depts = await queryObject<{department_id: string}>(`SELECT department_id FROM departments LIMIT 2`);
-
-      if (depts.length > 0) {
-        await execute(`
-          INSERT INTO app_users (email, full_name, role, department_id)
-          VALUES 
-            ('admin@moe.go.ke', 'Admin User', 'admin', '${depts[0].department_id}'),
-            ('manager@techhub.co.ke', 'Partnership Manager', 'editor', '${depts[1].department_id}')
-          ON CONFLICT (email) DO NOTHING;
-        `);
-      }
     }
 
     console.log("✅ Seeding completed successfully!");
