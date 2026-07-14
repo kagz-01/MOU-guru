@@ -1,4 +1,4 @@
-import { type MOU } from "../../../database/models/mou.ts";
+import { type MOU } from "../../database/models/mou.ts";
 
 // ─── Cross-Protocol Thematic Synthesis ───────────────────────────────────────
 

@@ -1,7 +1,7 @@
 // routes/api/attachments/upload/[id].ts
 import { Handlers } from "$fresh/server.ts";
-import { createAttachment } from "../../../../../../database/models/attachment.ts";
-import { forbidGuestWrites } from "../../../../../../utils/guards.ts";
+import { createAttachment } from "../../../../../database/models/attachment.ts";
+import { forbidGuestWrites } from "../../../../../utils/guards.ts";
 
 // Function to save uploaded file to disk
 async function saveFile(file: File, _userId: number): Promise<string> {
@@ -28,7 +28,7 @@ async function saveFile(file: File, _userId: number): Promise<string> {
 
 type UserState = {
   user?: {
-    id: number;
+    id: string;
     // add other user properties if needed
   };
 };

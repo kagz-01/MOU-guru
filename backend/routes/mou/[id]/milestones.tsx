@@ -23,7 +23,7 @@ export const handler: Handlers<PageData | null> = {
     const { id } = ctx.params;
     const mouId = Number(id);
 
-    const mou = await getMOUById(mouId);
+    const mou = await getMOUById(mouId.toString());
     if (!mou) {
       return ctx.renderNotFound();
     }

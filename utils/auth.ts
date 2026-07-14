@@ -24,6 +24,7 @@ export async function createJWT(user: User): Promise<string> {
     name: user.full_name,
     email: user.email,
     role: user.role,
+    tenant_id: user.tenant_id,
     exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, // 24 hours
   };
   const key = await getSigningKey();
@@ -48,6 +49,7 @@ export interface JWTPayload {
   name?: string;
   email?: string;
   role?: string;
+  tenant_id?: string;
   exp?: number;
   [key: string]: unknown;
 }

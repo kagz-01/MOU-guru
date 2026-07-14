@@ -5,7 +5,7 @@ import { Party } from "../../database/models/party.ts";
 import { IconAlert, IconUsers } from "../components/Icons.tsx";
 
 interface PartyManagerProps {
-  mouId: number;
+  mouId: string;
 }
 
 export default function PartyManager({ mouId }: PartyManagerProps) {

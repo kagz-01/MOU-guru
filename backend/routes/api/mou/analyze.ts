@@ -1,7 +1,7 @@
 // routes/api/mou/analyze.ts
 // Phase 3: AI Obligation Extraction & Risk Analysis
 import { Handlers } from "$fresh/server.ts";
-import * as obligationModel from "../../../database/models/obligation.ts";
+import * as obligationModel from "../../../../database/models/obligation.ts";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
@@ -75,7 +75,7 @@ export const handler: Handlers = {
             obligation_type: obligation.type,
             due_date: new Date(obligation.due_date),
             due_date_type: obligation.due_date_type || "fixed",
-            recurring_pattern: obligation.recurring_pattern,
+            recurring_pattern: obligation.recurring_pattern as "monthly" | "quarterly" | "annually" | undefined,
             status: "Pending",
             extracted_by_ai: true,
             ai_confidence_score: obligation.confidence_score,
@@ -339,6 +339,7 @@ function extractObligationsLocally(
 
   return obligations;
 }
+function analyzeLocally(data: MouAnalysisInput) {
   const flaggedRisks: FlaggedRisk[] = [];
   const suggestions: Record<string, string> = {};
   let score = 10; // base risk score

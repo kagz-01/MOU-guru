@@ -7,7 +7,7 @@ import PartyManager from "../../../../frontend/islands/PartyManager.tsx";
 export const handler: Handlers<MOU | null> = {
   async GET(_, ctx) {
     const { id } = ctx.params;
-    const mou = await getMOUById(Number(id));
+    const mou = await getMOUById(id);
     if (!mou) return ctx.renderNotFound();
     return ctx.render(mou);
   },

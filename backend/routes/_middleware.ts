@@ -1,7 +1,7 @@
 // routes/_middleware.ts
 import { MiddlewareHandlerContext } from "$fresh/server.ts";
-import { verifyJWT } from "../../../../utils/auth.ts";
-import { forbidGuestWrites, jsonError } from "../../../../utils/guards.ts";
+import { verifyJWT } from "../../utils/auth.ts";
+import { forbidGuestWrites, jsonError } from "../../utils/guards.ts";
 
 interface State {
   user?: {
@@ -9,6 +9,7 @@ interface State {
     email: string;
     name: string;
     role: string;
+    tenant_id: string;
   };
 }
 
@@ -92,6 +93,7 @@ export async function handler(
     email: typeof payload.email === "string" ? payload.email : "",
     name: typeof payload.name === "string" ? payload.name : "",
     role: typeof payload.role === "string" ? payload.role : "",
+    tenant_id: typeof payload.tenant_id === "string" ? payload.tenant_id : "",
   };
 
   // Now that ctx.state.user is set, run the guest-write guard with the verified user

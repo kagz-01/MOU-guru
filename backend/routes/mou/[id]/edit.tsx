@@ -7,7 +7,7 @@ import AppLayout from "../../../../frontend/components/AppLayout.tsx";
 export const handler: Handlers<MOU | null> = {
   async GET(_, ctx) {
     const { id } = ctx.params;
-    const mou = await getMOUById(Number(id));
+    const mou = await getMOUById(id);
     if (!mou) {
       return ctx.renderNotFound();
     }
@@ -40,7 +40,7 @@ export const handler: Handlers<MOU | null> = {
       binding_metadata,
     };
 
-    await updateMOU(Number(id), updates);
+    await updateMOU(id, updates);
     return new Response("", {
       status: 303,
       headers: { Location: `/mou/${id}` },
@@ -181,7 +181,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
                 <input
                   type="checkbox"
                   name="binding_description"
-                  checked={bm.description}
+                  checked={bm.description === true}
                   class="w-4 h-4 cursor-pointer"
                 />
                 <span class="text-[10px] font-black uppercase tracking-widest text-rose-500">
@@ -213,7 +213,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
                   <input
                     type="checkbox"
                     name="binding_governing_law"
-                    checked={bm.governing_law}
+                    checked={bm.governing_law === true}
                     class="w-4 h-4 cursor-pointer"
                   />
                   <span class="text-[10px] font-black uppercase tracking-widest text-rose-500">
@@ -236,7 +236,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
                   type="checkbox"
                   id="confidentiality"
                   name="confidentiality"
-                  checked={data.confidentiality}
+                  checked={data.confidentiality_level === "confidential"}
                   class="w-6 h-6 outline-none bg-transparent border-2 border-foreground accent-primary cursor-pointer"
                 />
                 <label
@@ -262,7 +262,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
                 <input
                   type="checkbox"
                   name="binding_ip_terms"
-                  checked={bm.ip_terms}
+                  checked={bm.ip_terms === true}
                   class="w-4 h-4 cursor-pointer"
                 />
                 <span class="text-[10px] font-black uppercase tracking-widest text-rose-500">
@@ -294,7 +294,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
                   <input
                     type="checkbox"
                     name="binding_renewal_terms"
-                    checked={bm.renewal_terms}
+                    checked={bm.renewal_terms === true}
                     class="w-4 h-4 cursor-pointer"
                   />
                   <span class="text-[10px] font-black uppercase tracking-widest text-rose-500">
@@ -323,7 +323,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
                   <input
                     type="checkbox"
                     name="binding_termination_clause"
-                    checked={bm.termination_clause}
+                    checked={bm.termination_clause === true}
                     class="w-4 h-4 cursor-pointer"
                   />
                   <span class="text-[10px] font-black uppercase tracking-widest text-rose-500">

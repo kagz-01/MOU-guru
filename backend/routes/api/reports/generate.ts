@@ -8,7 +8,7 @@ export const handler: Handlers = {
     // defense-in-depth: forbid guest writes at the handler level as well
     const blocked = forbidGuestWrites(
       req,
-      (ctx.state.user as { id: number } | null) ?? null,
+      (ctx.state.user as { id: string } | null) ?? null,
     );
     if (blocked) return blocked;
 

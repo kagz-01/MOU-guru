@@ -2,7 +2,7 @@
 // CockroachDB Connection Layer (PostgreSQL-compatible)
 import { Pool } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 
-const MOCK_DB = Deno.env.get("MOCK_DB") === "true";
+const MOCK_DB = Deno.env.get("MOCK_DB") === "true" || (!Deno.env.get("DATABASE_URL") && !Deno.env.get("DB_HOST"));
 let connectionPool: Pool | null = null;
 
 const getPool = () => {
@@ -34,13 +34,13 @@ export const getConnection = async () => {
   if (MOCK_DB) {
     console.log("⚠️ Using Mock Database Connection");
     return {
-      queryObject: (query: unknown, ...args: unknown[]) => {
+      queryObject: <T>(query: unknown, ...args: unknown[]) => {
         console.log("Mock Query (Object):", query, args);
-        return Promise.resolve({ rows: [] });
+        return Promise.resolve({ rows: [] as T[] });
       },
-      queryArray: (query: unknown, ...args: unknown[]) => {
+      queryArray: <T>(query: unknown, ...args: unknown[]) => {
         console.log("Mock Query (Array):", query, args);
-        return Promise.resolve({ rows: [] });
+        return Promise.resolve({ rows: [] as T[][] });
       },
       query: (query: unknown, ...args: unknown[]) => {
         console.log("Mock Query (Generic):", query, args);
@@ -62,6 +62,7 @@ export async function queryObject<T>(
 ): Promise<T[]> {
   const conn = await getConnection();
   try {
+    // @ts-ignore: Mock connection typing causes TS2347
     const result = await conn.queryObject<T>(sql, ...(params || []));
     return result.rows || [];
   } finally {
@@ -78,6 +79,7 @@ export async function queryArray(
 ): Promise<unknown[][]> {
   const conn = await getConnection();
   try {
+    // @ts-ignore: Mock connection typing causes TS2347
     const result = await conn.queryArray(sql, ...(params || []));
     return result.rows || [];
   } finally {

@@ -7,7 +7,8 @@ export type User = {
   email: string;
   full_name: string;
   password_hash?: string;
-  role: "admin" | "editor" | "viewer" | "signatory";
+  role: "admin" | "editor" | "viewer" | "signatory" | "superadmin";
+  tenant_id: string; // UUID
   department_id?: string;  // UUID
   is_active: boolean;
   last_login?: Date;
@@ -27,25 +28,32 @@ export async function getUserByEmail(email: string): Promise<User | null> {
   }
 }
 
-export async function getUserById(userId: string): Promise<User | null> {
+export async function getUserById(userId: string, tenantId?: string): Promise<User | null> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<User>`
-      SELECT * FROM app_users WHERE user_id = $1
-    `;
+    let sql = `SELECT * FROM app_users WHERE user_id = $1`;
+    const params: unknown[] = [userId];
+    
+    if (tenantId) {
+      sql += ` AND tenant_id = $2`;
+      params.push(tenantId);
+    }
+    
+    // @ts-ignore: Mock DB
+    const result = await conn.queryObject<User>(sql, ...params);
     return result.rows[0] || null;
   } finally {
     conn.release();
   }
 }
 
-export async function getAllUsers(): Promise<User[]> {
+export async function getAllUsers(tenantId: string): Promise<User[]> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject<User>`
-      SELECT user_id, email, full_name, role, department_id, is_active, created_at, updated_at
+      SELECT user_id, email, full_name, role, tenant_id, department_id, is_active, created_at, updated_at
       FROM app_users
-      WHERE is_active = true
+      WHERE is_active = true AND tenant_id = ${tenantId}
       ORDER BY full_name
     `;
     return result.rows;
@@ -61,8 +69,8 @@ export async function createUser(
   try {
     const result = await conn.queryObject<User>`
       INSERT INTO app_users (
-        email, full_name, password_hash, role, department_id, is_active
-      ) VALUES ($1, $2, $3, $4, $5, $6)
+        email, full_name, password_hash, role, tenant_id, department_id, is_active
+      ) VALUES (${user.email}, ${user.full_name}, ${user.password_hash}, ${user.role}, ${user.tenant_id}, ${user.department_id}, ${user.is_active})
       RETURNING *
     `;
     return result.rows[0]!;
@@ -106,7 +114,7 @@ export async function updateUser(
       RETURNING *
     `;
 
-    const result = await conn.queryObject<User>(sql, ...params);
+    // @ts-ignore: Mock DB\n    const result = await conn.queryObject<User>(sql, ...params);
     return result.rows[0]!;
   } finally {
     conn.release();

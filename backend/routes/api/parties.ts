@@ -1,7 +1,7 @@
 // routes/api/parties.ts
 import { Handlers } from "$fresh/server.ts";
 import { createParty, getAllParties } from "../../../database/models/party.ts";
-import { verifyJWT } from "../../../../../../utils/auth.ts";
+import { verifyJWT } from "../../../../../utils/auth.ts";
 
 export const handler: Handlers = {
   async GET() {

@@ -28,11 +28,15 @@ export const handler: Handlers = {
 
       const password_hash = await hashPassword(password);
 
+      const defaultTenantId = "11111111-1111-1111-1111-111111111111"; // Demo Default Tenant
+
       const userId = await createUser({
         email,
         full_name,
         role: "viewer",
+        tenant_id: defaultTenantId,
         password_hash,
+        is_active: true,
       });
 
       // Create a JWT and set cookie
@@ -41,7 +45,8 @@ export const handler: Handlers = {
         email,
         full_name,
         role: "viewer",
-      } as User;
+        tenant_id: defaultTenantId,
+      } as unknown as User;
       const token = await createJWT(user);
 
       const headers = new Headers();

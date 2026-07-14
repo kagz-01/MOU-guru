@@ -2,6 +2,24 @@
 -- Designed for Phase 3: Autonomous Agent Layer
 
 -- ============================================================================
+-- MULTI-TENANT: TENANTS (Root B2B Entity)
+-- Every organization using MOU-Guru is a Tenant.
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS tenants (
+  tenant_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(255) NOT NULL,
+  domain VARCHAR(255) UNIQUE,
+  subscription_tier VARCHAR(50) NOT NULL DEFAULT 'free'
+    CHECK (subscription_tier IN ('free', 'pro', 'enterprise')),
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_tenant_domain (domain),
+  INDEX idx_tenant_active (is_active)
+);
+
+-- ============================================================================
 -- USERS & AUTHENTICATION (RBAC Foundation)
 -- ============================================================================
 
@@ -10,40 +28,30 @@ CREATE TABLE IF NOT EXISTS app_users (
   email VARCHAR(255) UNIQUE NOT NULL,
   full_name VARCHAR(255) NOT NULL,
   password_hash VARCHAR(255),
-  role VARCHAR(50) NOT NULL CHECK (role IN ('admin', 'editor', 'viewer', 'signatory')),
+  role VARCHAR(50) NOT NULL CHECK (role IN ('superadmin', 'admin', 'editor', 'viewer', 'signatory')),
+  tenant_id UUID REFERENCES tenants(tenant_id) ON DELETE CASCADE,
   department_id UUID REFERENCES departments(department_id) ON DELETE SET NULL,
   is_active BOOLEAN DEFAULT true,
   last_login TIMESTAMP,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_email (email),
+  INDEX idx_tenant_id (tenant_id),
   INDEX idx_department_id (department_id),
   INDEX idx_is_active (is_active)
 );
 
-CREATE TABLE IF NOT EXISTS organizations (
-  organization_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name VARCHAR(255) NOT NULL UNIQUE,
-  description TEXT,
-  registration_number VARCHAR(100),
-  address TEXT,
-  country VARCHAR(100),
-  legal_entity_type VARCHAR(50),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_name (name)
-);
 
 CREATE TABLE IF NOT EXISTS departments (
   department_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID NOT NULL REFERENCES organizations(organization_id) ON DELETE CASCADE,
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
   name VARCHAR(255) NOT NULL,
   description TEXT,
   manager_id UUID REFERENCES app_users(user_id) ON DELETE SET NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(organization_id, name),
-  INDEX idx_organization_id (organization_id),
+  UNIQUE(tenant_id, name),
+  INDEX idx_tenant_id (tenant_id),
   INDEX idx_manager_id (manager_id)
 );
 
@@ -60,19 +68,21 @@ CREATE TABLE IF NOT EXISTS mous (
   end_date DATE NOT NULL,
   status VARCHAR(50) NOT NULL CHECK (status IN ('Draft', 'Pending Approval', 'Active', 'Expired', 'Terminated', 'Renewed')),
   governing_law VARCHAR(100),
-  confidentiality_level VARCHAR(50) CHECK (confidentiality_level IN ('public', 'internal', 'confidential', 'secret')),
+  confidentiality_level VARCHAR(50) CHECK (confidentiality_level IN ('public', 'internal', 'confidential', 'secret')) DEFAULT 'internal',
   ip_terms TEXT,
   renewal_terms TEXT,
   termination_clause TEXT,
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
   owning_department_id UUID NOT NULL REFERENCES departments(department_id) ON DELETE CASCADE,
   created_by UUID NOT NULL REFERENCES app_users(user_id) ON DELETE RESTRICT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   binding_metadata JSONB,
-  pqc_hash VARCHAR(256),  -- Post-Quantum Cryptography hash for immutability
-  blockchain_tx_hash VARCHAR(255),  -- Phase 4: Blockchain verification
+  pqc_hash VARCHAR(256),
+  blockchain_tx_hash VARCHAR(255),
   is_finalized BOOLEAN DEFAULT false,
   finalized_at TIMESTAMP,
+  INDEX idx_tenant_id (tenant_id),
   INDEX idx_status (status),
   INDEX idx_owning_department_id (owning_department_id),
   INDEX idx_created_by (created_by),
@@ -101,7 +111,7 @@ CREATE TABLE IF NOT EXISTS mou_parties (
 
 CREATE TABLE IF NOT EXISTS parties (
   party_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id UUID REFERENCES organizations(organization_id) ON DELETE SET NULL,
+  tenant_id UUID REFERENCES tenants(tenant_id) ON DELETE CASCADE,
   name VARCHAR(255) NOT NULL,
   party_type VARCHAR(50) CHECK (party_type IN ('organization', 'individual')),
   registration_number VARCHAR(100),
@@ -111,7 +121,7 @@ CREATE TABLE IF NOT EXISTS parties (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_name (name),
   INDEX idx_party_type (party_type),
-  INDEX idx_organization_id (organization_id)
+  INDEX idx_tenant_id (tenant_id)
 );
 
 CREATE TABLE IF NOT EXISTS contacts (

@@ -5,9 +5,7 @@ import type { Obligation } from "../database/models/obligation.ts";
 import type { MOU } from "../database/models/mou.ts";
 
 const SMTP_HOST = Deno.env.get("SMTP_HOST");
-const SMTP_PORT = Deno.env.get("SMTP_PORT");
 const SMTP_USER = Deno.env.get("SMTP_USER");
-const SMTP_FROM = Deno.env.get("SMTP_FROM") || "noreply@mou-guru.com";
 const SLACK_WEBHOOK_URL = Deno.env.get("SLACK_WEBHOOK_URL");
 
 /**
@@ -46,7 +44,7 @@ export async function sendReminderNotification(
 /**
  * Send email reminder (SMTP-based)
  */
-async function sendEmailReminder(
+function sendEmailReminder(
   reminder: Reminder,
   obligation: Obligation,
   mou: MOU,
@@ -56,7 +54,7 @@ async function sendEmailReminder(
       "  ⚠️  SMTP not configured, skipping email send. Set SMTP_HOST, SMTP_USER, SMTP_PASSWORD",
     );
     // Return true anyway so we don't retry forever
-    return true;
+    return Promise.resolve(true);
   }
 
   try {
@@ -70,10 +68,10 @@ async function sendEmailReminder(
 
     // TODO: Integrate with actual SMTP service
     // For now, just log and return success
-    return true;
+    return Promise.resolve(true);
   } catch (error) {
     console.error("  Error sending email:", error);
-    return false;
+    return Promise.resolve(false);
   }
 }
 
@@ -81,7 +79,7 @@ async function sendEmailReminder(
  * Send Slack reminder
  */
 async function sendSlackReminder(
-  reminder: Reminder,
+  _reminder: Reminder,
   obligation: Obligation,
   mou: MOU,
 ): Promise<boolean> {
@@ -148,7 +146,7 @@ async function sendSlackReminder(
 /**
  * Send SMS reminder (placeholder)
  */
-async function sendSMSReminder(
+function sendSMSReminder(
   _reminder: Reminder,
   obligation: Obligation,
   _mou: MOU,
@@ -157,13 +155,13 @@ async function sendSMSReminder(
     `  📱 SMS reminder (not yet implemented): ${obligation.title}`,
   );
   // TODO: Integrate with Twilio or similar SMS service
-  return true;
+  return Promise.resolve(true);
 }
 
 /**
  * Create in-app notification (store in database)
  */
-async function createInAppNotification(
+function createInAppNotification(
   _reminder: Reminder,
   obligation: Obligation,
   mou: MOU,
@@ -172,7 +170,7 @@ async function createInAppNotification(
     `  📲 In-app notification created: ${mou.reference_no} - ${obligation.title}`,
   );
   // TODO: Store notification in a notifications table for in-app display
-  return true;
+  return Promise.resolve(true);
 }
 
 /**
@@ -233,34 +231,5 @@ function buildEmailTemplate(
 </html>
   `;
 }
-      body = `
-        A reminder has been triggered for MOU "${mou.title}" with reference number ${mou.reference_no}.
-        
-        Please log in to the system to check the details.
-      `;
-    }
 
-    // Send notifications based on channel
-    if (reminder.channel === "Email") {
-      for (const admin of admins) {
-        await sendEmail(admin.email, subject, body);
-      }
-    }
-
-    // Mark reminder as sent
-    await markReminderSent(reminder.reminder_id);
-  }
-}
-
-async function getAllAdminUsers() {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject<{ user_id: number; email: string }>`
-      SELECT user_id, email FROM app_users WHERE role = 'admin'
-    `;
-    return result.rows;
-  } finally {
-    conn.release();
-  }
-}
 
