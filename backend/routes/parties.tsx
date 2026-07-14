@@ -1,25 +1,44 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import { getAllParties, Party } from "../../database/models/party.ts";
+import { queryObject } from "../../database/connection.ts";
 import AppLayout from "../../frontend/components/AppLayout.tsx";
-import { IconHandshake } from "../../frontend/components/Icons.tsx";
 
-type PartiesData = {
-  parties: Party[];
+type PartyWithStats = {
+  party_id: string;
+  name: string;
+  type: string;
+  email: string | null;
+  address: string | null;
+  mou_count: number;
+  active_count: number;
 };
 
-export const handler: Handlers<PartiesData> = {
+export const handler: Handlers<{ parties: PartyWithStats[] }> = {
   async GET(_, ctx) {
-    try {
-      const parties = await getAllParties();
-      return ctx.render({ parties });
-    } catch (err) {
-      console.error("Failed to fetch parties:", err);
-      return ctx.render({ parties: [] });
-    }
+    // @ts-ignore: Fresh ctx state typing
+    const user = ctx.state.user as { tenant_id: string } | undefined;
+    const tenantFilter = user?.tenant_id
+      ? `AND m.tenant_id = '${user.tenant_id}'`
+      : "";
+
+    const parties = await queryObject<PartyWithStats>(
+      `SELECT
+        p.party_id, p.name, p.type, p.email, p.address,
+        COUNT(mp.mou_id)::int as mou_count,
+        COUNT(CASE WHEN m.status = 'Active' THEN 1 END)::int as active_count
+       FROM parties p
+       LEFT JOIN mou_parties mp ON p.party_id = mp.party_id
+       LEFT JOIN mous m ON mp.mou_id = m.mou_id ${tenantFilter}
+       GROUP BY p.party_id, p.name, p.type, p.email, p.address
+       ORDER BY mou_count DESC`,
+    );
+
+    return ctx.render({ parties });
   },
 };
 
-export default function Parties({ data, state }: PageProps<PartiesData>) {
+export default function EntityDirectory(
+  { data, state }: PageProps<{ parties: PartyWithStats[] }>,
+) {
   const { parties } = data;
 
   return (
@@ -27,75 +46,107 @@ export default function Parties({ data, state }: PageProps<PartiesData>) {
       user={state.user as { name: string; role: string } | undefined}
       active="parties"
     >
-      <div class="space-y-12 pb-20">
-        <header class="animate-fade-in border-b-4 border-foreground pb-8">
-          <h1 class="text-6xl md:text-8xl font-serif font-black tracking-tighter uppercase leading-none">
-            Entity<br />Directory.
+      <div class="min-h-screen bg-[#0A0F1C] text-gray-200 p-4 md:p-8">
+        {/* ── Header ── */}
+        <header class="mb-12 border-b border-slate-800 pb-8">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></div>
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">
+              Network Map
+            </span>
+          </div>
+          <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
+            Entity Directory
           </h1>
-          <p class="text-xl md:text-2xl font-bold text-muted-foreground mt-6 uppercase tracking-widest">
-            Registered Legal Nodes
+          <p class="text-slate-400 mt-2 text-lg">
+            {parties.length} registered legal entities in the collaboration
+            network.
           </p>
         </header>
 
-        <section class="animate-slide-up">
-          {parties.length === 0
-            ? (
-              <div class="glass-card p-12 border-2 border-dashed border-muted-foreground/30 flex flex-col items-center justify-center text-center">
-                <IconHandshake class="w-16 h-16 text-muted-foreground opacity-20 mb-4" />
-                <h3 class="font-bold uppercase tracking-widest text-lg">
-                  No Entities Found
-                </h3>
-                <p class="text-sm text-muted-foreground mt-2 max-w-sm">
-                  The protocol network is currently empty. Initialize new
-                  entities via the MOU wizard to populate this array.
-                </p>
+        {/* ── Entity Grid ── */}
+        {parties.length === 0
+          ? (
+            <div class="flex flex-col items-center justify-center py-24 text-center">
+              <div class="w-16 h-16 rounded-full border border-slate-700 flex items-center justify-center mb-6">
+                <span class="text-2xl">🤝</span>
               </div>
-            )
-            : (
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {parties.map((party) => (
+              <p class="text-slate-400">
+                No entities found. Add parties via the MOU creation wizard.
+              </p>
+            </div>
+          )
+          : (
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              {parties.map((party) => {
+                const trustScore = party.mou_count === 0
+                  ? 0
+                  : Math.round((party.active_count / party.mou_count) * 100);
+                const trustColor = trustScore >= 70
+                  ? "text-emerald-400"
+                  : trustScore >= 40
+                  ? "text-amber-400"
+                  : "text-rose-400";
+                const trustBorder = trustScore >= 70
+                  ? "border-emerald-900/50 hover:border-emerald-700/60"
+                  : trustScore >= 40
+                  ? "border-amber-900/50 hover:border-amber-700/60"
+                  : "border-slate-800 hover:border-slate-700";
+
+                return (
                   <div
                     key={party.party_id}
-                    class="glass-card p-8 group border-l-8 border-l-primary hover:translate-x-2 transition-transform duration-300"
+                    class={`p-6 rounded-2xl bg-slate-900/40 border backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 ${trustBorder}`}
                   >
-                    <div class="flex justify-between items-start mb-4">
-                      <span class="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-secondary text-secondary-foreground">
+                    {/* Entity Type Badge + Trust Score */}
+                    <div class="flex items-start justify-between mb-4">
+                      <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
                         {party.type || "External Entity"}
                       </span>
-                      <span class="font-mono text-[10px] opacity-50">
-                        NODE_ID: {party.party_id}
-                      </span>
+                      <div class="text-right">
+                        <div class={`text-2xl font-black ${trustColor}`}>
+                          {trustScore}%
+                        </div>
+                        <div class="text-[9px] uppercase tracking-widest text-slate-500">
+                          Active Rate
+                        </div>
+                      </div>
                     </div>
-                    <h3 class="text-3xl font-serif font-black uppercase tracking-tight mb-2 group-hover:text-primary transition-colors">
+
+                    {/* Name */}
+                    <h3 class="text-xl font-bold text-white mb-1 leading-tight">
                       {party.name}
                     </h3>
-                    <p class="text-sm text-muted-foreground font-medium line-clamp-2">
-                      {party.address ||
-                        "No secondary address coordinates provided."}
+                    <p class="text-sm text-slate-500 mb-5 truncate">
+                      {party.email || party.address ||
+                        "No contact details registered."}
                     </p>
 
-                    <div class="mt-8 pt-6 border-t border-border flex justify-between items-center">
-                      <button
-                        type="button"
-                        class="text-[10px] font-black uppercase tracking-widest hover:text-primary transition-colors"
-                      >
-                        View Protocol History {"->"}
-                      </button>
-                      <div class="flex gap-2">
-                        <div class="w-2 h-2 rounded-full bg-primary animate-pulse">
+                    {/* Stats Row */}
+                    <div class="pt-4 border-t border-slate-800 grid grid-cols-2 gap-4">
+                      <div>
+                        <div class="text-xl font-extrabold text-white">
+                          {party.mou_count}
                         </div>
-                        <span class="text-[8px] font-bold uppercase tracking-tighter">
-                          Status: Verified
-                        </span>
+                        <div class="text-[10px] uppercase tracking-widest text-slate-500">
+                          Total MOUs
+                        </div>
+                      </div>
+                      <div>
+                        <div class="text-xl font-extrabold text-emerald-400">
+                          {party.active_count}
+                        </div>
+                        <div class="text-[10px] uppercase tracking-widest text-slate-500">
+                          Active Now
+                        </div>
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-        </section>
+                );
+              })}
+            </div>
+          )}
       </div>
     </AppLayout>
   );
 }
-

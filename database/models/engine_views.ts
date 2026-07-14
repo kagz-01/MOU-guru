@@ -39,6 +39,8 @@ export interface DisputeSimulation {
   mou_id: string;
   mou_title: string;
   scenario_title: string;
+  ai_analysis: string;
+  recommended_remedies: string;
   legal_risk_level: "low" | "medium" | "high" | "critical";
   estimated_impact_financial: number;
   created_at: string;
@@ -93,19 +95,16 @@ export async function getPendingDrafts(
 /**
  * Gets recent high-risk dispute simulations for the tenant's MOUs
  */
-export async function getRecentSimulations(
-  tenantId: string,
-  limit: number = 5,
-): Promise<DisputeSimulation[]> {
+export async function getRecentSimulations(tenantId: string, limit: number = 5): Promise<DisputeSimulation[]> {
   return await queryObject<DisputeSimulation>(
     `SELECT 
-      s.simulation_id, s.mou_id, s.scenario_title, s.legal_risk_level, s.estimated_impact_financial, s.created_at,
+      s.simulation_id, s.mou_id, s.scenario_title, s.ai_analysis, s.recommended_remedies, s.legal_risk_level, s.estimated_impact_financial, s.created_at,
       m.title as mou_title
      FROM dispute_simulations s
      JOIN mous m ON s.mou_id = m.mou_id
      WHERE m.tenant_id = $1
      ORDER BY s.created_at DESC LIMIT $2`,
-    [tenantId, limit],
+    [tenantId, limit]
   );
 }
 
