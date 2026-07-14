@@ -310,12 +310,16 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   new_values JSONB,
   ip_address VARCHAR(45),
   user_agent VARCHAR(500),
+  -- Blockchain-like immutable hash chain (migration 002)
+  payload_hash TEXT,
+  previous_hash TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_mou_id (mou_id),
   INDEX idx_user_id (user_id),
   INDEX idx_action (action),
   INDEX idx_entity_type (entity_type),
-  INDEX idx_created_at (created_at)
+  INDEX idx_created_at (created_at),
+  INDEX idx_audit_logs_payload_hash (payload_hash)
 );
 
 -- ============================================================================
@@ -385,3 +389,37 @@ CREATE TABLE IF NOT EXISTS mou_comments (
   INDEX idx_mou_id (mou_id),
   INDEX idx_user_id (user_id)
 );
+
+-- ============================================================================
+-- IN-APP NOTIFICATIONS (migration 004)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS notifications (
+  notification_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id         UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  title           VARCHAR(255) NOT NULL,
+  body            TEXT NOT NULL,
+  type            VARCHAR(50) NOT NULL DEFAULT 'info'
+    CHECK (type IN ('info', 'warning', 'critical', 'success')),
+  entity_type     VARCHAR(50),  -- 'mou' | 'obligation' | 'milestone'
+  entity_id       UUID,
+  is_read         BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  INDEX idx_notifications_user_unread (user_id, is_read, created_at DESC)
+);
+
+-- ============================================================================
+-- MULTI-TENANT VIEWS (migration 005)
+-- ============================================================================
+
+-- Per-tenant MOU stats for dashboard queries
+CREATE OR REPLACE VIEW tenant_mou_stats AS
+SELECT
+  tenant_id,
+  COUNT(*) as total_mous,
+  COUNT(*) FILTER (WHERE status = 'Active') as active_mous,
+  COUNT(*) FILTER (WHERE status = 'Expired') as expired_mous,
+  COUNT(*) FILTER (WHERE end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days') as expiring_soon,
+  COUNT(*) FILTER (WHERE status = 'Draft') as draft_mous
+FROM mous
+GROUP BY tenant_id;
