@@ -94,9 +94,9 @@ export default function AppLayout(
         <div class="flex items-center gap-4">
           <a
             href="/dashboard"
-            class="w-10 h-10 bg-primary text-primary-foreground flex items-center justify-center border-2 border-primary font-serif font-black text-xl hover:bg-transparent hover:text-primary transition-colors"
+            class="w-10 h-10 bg-background flex items-center justify-center border-2 border-primary hover:border-foreground transition-colors overflow-hidden"
           >
-            M//G
+            <img src="/logo.png" alt="MOU-Guru" class="w-full h-full object-cover" />
           </a>
           <span class="text-xs font-black uppercase tracking-widest text-muted-foreground border-l-2 border-border pl-4 hidden md:block">
             Secure Node Array
