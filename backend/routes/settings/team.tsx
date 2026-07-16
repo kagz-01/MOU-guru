@@ -1,9 +1,9 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../../frontend/components/AppLayout.tsx";
+import AppLayout from "../../components/AppLayout.tsx";
 import { requirePermission } from "../../../utils/guards.ts";
 import { getConnection } from "../../../database/connection.ts";
 import { User } from "../../../database/models/user.ts";
-import InviteForm from "../../../frontend/islands/InviteForm.tsx";
+import InviteForm from "../../islands/InviteForm.tsx";
 
 interface TeamData {
   users: User[];

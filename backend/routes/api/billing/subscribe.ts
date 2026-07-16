@@ -1,9 +1,9 @@
 import { Handlers } from "$fresh/server.ts";
 import { initiateStkPush } from "../../../services/daraja.ts";
-import { pool } from "../../../../database/connection.ts";
+import { queryObject } from "../../../../database/connection.ts";
 
 export const handler: Handlers = {
-  async POST(req, ctx) {
+  async POST(req, _ctx) {
     try {
       const body = await req.json();
       const { phone, tier, tenantId } = body;
@@ -38,7 +38,7 @@ export const handler: Handlers = {
       
       // Save pending transaction to db
       // Using mock DB bypass logic if necessary, but assuming Cockroach is active
-      await pool.queryObject(`
+      await queryObject(`
         INSERT INTO billing_transactions 
         (tenant_id, checkout_request_id, merchant_request_id, phone_number, amount, target_tier)
         VALUES ($1, $2, $3, $4, $5, $6)
@@ -53,7 +53,7 @@ export const handler: Handlers = {
         headers: { "Content-Type": "application/json" }
       });
       
-    } catch (e) {
+    } catch (e: any) {
       console.error("[Billing API Error]:", e);
       return new Response(JSON.stringify({ success: false, error: e.message || "Failed to initiate payment" }), { 
         status: 500,

@@ -3,8 +3,9 @@ import { type Config } from "tailwindcss";
 export default {
   darkMode: "class",
   content: [
-    "backend/routes/**/*.{ts,tsx,js,jsx}",
-    "./frontend/{islands,components}/**/*.{ts,tsx,js,jsx}",
+    "./backend/routes/**/*.{ts,tsx,js,jsx}",
+    "./backend/islands/**/*.{ts,tsx,js,jsx}",
+    "./backend/components/**/*.{ts,tsx,js,jsx}",
     "./static/**/*.css",
     "./backend/static/**/*.css",
   ],

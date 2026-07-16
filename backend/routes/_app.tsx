@@ -15,7 +15,7 @@ export default function App({ Component }: PageProps) {
         <meta property="og:description" content="AI-driven MOU lifecycle management, semantic search, and blockchain anchoring for institutions." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mou-guru.co.ke" />
-        <link rel="stylesheet" href="/main.css" />
+        <link rel="stylesheet" href="/styles.css" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

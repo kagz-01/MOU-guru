@@ -1,5 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../frontend/components/AppLayout.tsx";
+import AppLayout from "../components/AppLayout.tsx";
 import { queryObject } from "../../database/connection.ts";
 
 type AnalyticsData = {

@@ -1,7 +1,7 @@
 // routes/mou/init.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
-import PublicLayout from "../../../frontend/components/PublicLayout.tsx";
-import PublicMouWizard from "../../../frontend/islands/PublicMouWizard.tsx";
+import PublicLayout from "../../components/PublicLayout.tsx";
+import PublicMouWizard from "../../islands/PublicMouWizard.tsx";
 
 export const handler: Handlers = {
   GET(_req, ctx) {

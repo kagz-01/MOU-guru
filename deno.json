@@ -4,8 +4,10 @@
     "check": "deno fmt --check && deno lint && deno check main.ts dev.ts fresh.config.ts tailwind.config.ts cron.ts backend/**/*.ts backend/**/*.tsx frontend/**/*.ts frontend/**/*.tsx database/**/*.ts utils/**/*.ts automation/**/*.ts",
     "cli": "echo \"import '\\$fresh/src/dev/cli.ts'\" | deno run --unstable -A -",
     "manifest": "deno task cli manifest \"$(pwd)\"",
-    "start": "deno run -A --watch=static/,backend/static/,backend/routes/,frontend/ dev.ts",
-    "build": "deno run -A dev.ts build",
+    "css": "npx tailwindcss -i backend/static/main.css -o backend/static/styles.css --config backend/tailwind.config.ts",
+    "css:watch": "npx tailwindcss -i backend/static/main.css -o backend/static/styles.css --config backend/tailwind.config.ts --watch",
+    "start": "deno run -A --env --watch=backend/static/,backend/routes/,backend/islands/,backend/components/ dev.ts",
+    "build": "deno task css && deno run -A dev.ts build",
     "preview": "deno run -A main.ts",
     "update": "deno run -A -r https://fresh.deno.dev/update ."
   },

@@ -1,6 +1,6 @@
 import { PageProps } from "$fresh/server.ts";
-import AppLayout from "../../frontend/components/AppLayout.tsx";
-import SemanticSearch from "../../frontend/islands/SemanticSearch.tsx";
+import AppLayout from "../components/AppLayout.tsx";
+import SemanticSearch from "../islands/SemanticSearch.tsx";
 
 export default function SearchPage({ state }: PageProps) {
   return (

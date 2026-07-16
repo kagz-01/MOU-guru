@@ -96,7 +96,7 @@ export async function execute(
 ): Promise<number> {
   const conn = await getConnection();
   try {
-    const result = await conn.query(sql, ...(params || []));
+    const result = await conn.queryObject(sql, ...(params || []));
     return result.rowCount || 0;
   } finally {
     conn.release();
@@ -108,7 +108,7 @@ export async function execute(
  */
 export async function beginTransaction() {
   const conn = await getConnection();
-  await conn.query("BEGIN");
+  await conn.queryObject("BEGIN");
   return conn;
 }
 
@@ -117,7 +117,7 @@ export async function beginTransaction() {
  */
 export async function commit(conn: Awaited<ReturnType<typeof getConnection>>) {
   try {
-    await conn.query("COMMIT");
+    await conn.queryObject("COMMIT");
   } finally {
     conn.release();
   }
@@ -130,7 +130,7 @@ export async function rollback(
   conn: Awaited<ReturnType<typeof getConnection>>,
 ) {
   try {
-    await conn.query("ROLLBACK");
+    await conn.queryObject("ROLLBACK");
   } finally {
     conn.release();
   }

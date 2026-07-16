@@ -1,7 +1,7 @@
 // routes/synthesis.tsx - Post-SaaS War Room
 import { PageProps } from "$fresh/server.ts";
-import AppLayout from "../../frontend/components/AppLayout.tsx";
-import ThematicSynthesis from "../../frontend/islands/ThematicSynthesis.tsx";
+import AppLayout from "../components/AppLayout.tsx";
+import ThematicSynthesis from "../islands/ThematicSynthesis.tsx";
 
 export default function SynthesisWarRoom({ state }: PageProps) {
   return (

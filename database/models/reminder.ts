@@ -140,10 +140,10 @@ export async function markReminderAsRead(reminderId: string): Promise<Reminder> 
 export async function deleteOldReminders(daysOld: number): Promise<number> {
   const conn = await getConnection();
   try {
-    const result = await conn.query`
+    const result = await conn.queryObject`
       DELETE FROM reminders
       WHERE status IN ('Sent', 'Failed', 'Cancelled')
-      AND created_at < CURRENT_TIMESTAMP - INTERVAL '${daysOld} day'
+      AND created_at < CURRENT_TIMESTAMP - (INTERVAL '1 day' * ${daysOld}::integer)
     `;
     return result.rowCount || 0;
   } finally {

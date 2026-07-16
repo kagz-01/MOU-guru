@@ -1,16 +1,16 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../../frontend/components/AppLayout.tsx";
-import DarajaBillingIsland from "../../../frontend/islands/DarajaBillingIsland.tsx";
-import { pool } from "../../../database/connection.ts";
+import AppLayout from "../../components/AppLayout.tsx";
+import DarajaBillingIsland from "../../islands/DarajaBillingIsland.tsx";
+import { queryObject } from "../../../database/connection.ts";
 
 interface BillingData {
-  user: any;
+  user: unknown;
   tenantId: string;
   currentTier: string;
 }
 
 export const handler: Handlers<BillingData> = {
-  async GET(req, ctx) {
+  async GET(_req, ctx) {
     // @ts-ignore: Deno fresh ctx state typing
     const user = ctx.state.user as { id: string; role: string; tenant_id: string } | undefined;
 
@@ -27,11 +27,11 @@ export const handler: Handlers<BillingData> = {
     }
 
     try {
-      const res = await pool.queryObject<{subscription_tier: string}>(
+      const res = await queryObject<{ subscription_tier: string }>(
         "SELECT subscription_tier FROM tenants WHERE tenant_id = $1", 
         [user.tenant_id]
       );
-      const tier = res.rows[0]?.subscription_tier || "free";
+      const tier = res[0]?.subscription_tier || "free";
 
       return ctx.render({
         user,

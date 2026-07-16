@@ -5,14 +5,26 @@
 import * as $_404 from "./routes/_404.tsx";
 import * as $_app from "./routes/_app.tsx";
 import * as $_middleware from "./routes/_middleware.ts";
+import * as $analytics from "./routes/analytics.tsx";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
+import * as $api_auth_invite from "./routes/api/auth/invite.ts";
 import * as $api_auth_signup from "./routes/api/auth/signup.ts";
+import * as $api_billing_mpesa_callback from "./routes/api/billing/mpesa-callback.ts";
+import * as $api_billing_subscribe from "./routes/api/billing/subscribe.ts";
+import * as $api_engine_action from "./routes/api/engine/action.ts";
+import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
 import * as $api_mou_id_finalize from "./routes/api/mou/[id]/finalize.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
+import * as $api_mou_id_verify_chain from "./routes/api/mou/[id]/verify-chain.ts";
 import * as $api_mou_analyze from "./routes/api/mou/analyze.ts";
 import * as $api_mou_create from "./routes/api/mou/create.ts";
+import * as $api_mou_extract from "./routes/api/mou/extract.ts";
+import * as $api_mou_simulate from "./routes/api/mou/simulate.ts";
+import * as $api_notifications_index from "./routes/api/notifications/index.ts";
 import * as $api_parties from "./routes/api/parties.ts";
 import * as $api_reports_generate from "./routes/api/reports/generate.ts";
+import * as $api_search_index from "./routes/api/search/index.ts";
+import * as $api_synthesis_index from "./routes/api/synthesis/index.ts";
 import * as $dashboard from "./routes/dashboard.tsx";
 import * as $index from "./routes/index.tsx";
 import * as $login from "./routes/login.tsx";
@@ -25,14 +37,25 @@ import * as $mou_id_parties from "./routes/mou/[id]/parties.tsx";
 import * as $mou_init from "./routes/mou/init.tsx";
 import * as $mou_new from "./routes/mou/new.tsx";
 import * as $parties from "./routes/parties.tsx";
+import * as $search from "./routes/search.tsx";
+import * as $settings_billing from "./routes/settings/billing.tsx";
+import * as $settings_team from "./routes/settings/team.tsx";
 import * as $signup from "./routes/signup.tsx";
-import * as $Accordion from "../frontend/islands/Accordion.tsx";
-import * as $MOUExecution from "../frontend/islands/MOUExecution.tsx";
-import * as $MouWizard from "../frontend/islands/MouWizard.tsx";
-import * as $PartyManager from "../frontend/islands/PartyManager.tsx";
-import * as $PublicMouWizard from "../frontend/islands/PublicMouWizard.tsx";
-import * as $PuterAIDemo from "../frontend/islands/PuterAIDemo.tsx";
-import * as $ThemeToggle from "../frontend/islands/ThemeToggle.tsx";
+import * as $synthesis from "./routes/synthesis.tsx";
+import * as $Accordion from "./islands/Accordion.tsx";
+import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
+import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
+import * as $InviteForm from "./islands/InviteForm.tsx";
+import * as $MOUExecution from "./islands/MOUExecution.tsx";
+import * as $MouComments from "./islands/MouComments.tsx";
+import * as $MouWizard from "./islands/MouWizard.tsx";
+import * as $NotificationBell from "./islands/NotificationBell.tsx";
+import * as $PartyManager from "./islands/PartyManager.tsx";
+import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
+import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
+import * as $SemanticSearch from "./islands/SemanticSearch.tsx";
+import * as $ThematicSynthesis from "./islands/ThematicSynthesis.tsx";
+import * as $ThemeToggle from "./islands/ThemeToggle.tsx";
 import type { Manifest } from "$fresh/server.ts";
 
 const manifest = {
@@ -40,14 +63,26 @@ const manifest = {
     "./routes/_404.tsx": $_404,
     "./routes/_app.tsx": $_app,
     "./routes/_middleware.ts": $_middleware,
+    "./routes/analytics.tsx": $analytics,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
+    "./routes/api/auth/invite.ts": $api_auth_invite,
     "./routes/api/auth/signup.ts": $api_auth_signup,
+    "./routes/api/billing/mpesa-callback.ts": $api_billing_mpesa_callback,
+    "./routes/api/billing/subscribe.ts": $api_billing_subscribe,
+    "./routes/api/engine/action.ts": $api_engine_action,
+    "./routes/api/mou/[id]/comments.ts": $api_mou_id_comments,
     "./routes/api/mou/[id]/finalize.ts": $api_mou_id_finalize,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,
+    "./routes/api/mou/[id]/verify-chain.ts": $api_mou_id_verify_chain,
     "./routes/api/mou/analyze.ts": $api_mou_analyze,
     "./routes/api/mou/create.ts": $api_mou_create,
+    "./routes/api/mou/extract.ts": $api_mou_extract,
+    "./routes/api/mou/simulate.ts": $api_mou_simulate,
+    "./routes/api/notifications/index.ts": $api_notifications_index,
     "./routes/api/parties.ts": $api_parties,
     "./routes/api/reports/generate.ts": $api_reports_generate,
+    "./routes/api/search/index.ts": $api_search_index,
+    "./routes/api/synthesis/index.ts": $api_synthesis_index,
     "./routes/dashboard.tsx": $dashboard,
     "./routes/index.tsx": $index,
     "./routes/login.tsx": $login,
@@ -60,16 +95,27 @@ const manifest = {
     "./routes/mou/init.tsx": $mou_init,
     "./routes/mou/new.tsx": $mou_new,
     "./routes/parties.tsx": $parties,
+    "./routes/search.tsx": $search,
+    "./routes/settings/billing.tsx": $settings_billing,
+    "./routes/settings/team.tsx": $settings_team,
     "./routes/signup.tsx": $signup,
+    "./routes/synthesis.tsx": $synthesis,
   },
   islands: {
-    "../frontend/islands/Accordion.tsx": $Accordion,
-    "../frontend/islands/MOUExecution.tsx": $MOUExecution,
-    "../frontend/islands/MouWizard.tsx": $MouWizard,
-    "../frontend/islands/PartyManager.tsx": $PartyManager,
-    "../frontend/islands/PublicMouWizard.tsx": $PublicMouWizard,
-    "../frontend/islands/PuterAIDemo.tsx": $PuterAIDemo,
-    "../frontend/islands/ThemeToggle.tsx": $ThemeToggle,
+    "./islands/Accordion.tsx": $Accordion,
+    "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
+    "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
+    "./islands/InviteForm.tsx": $InviteForm,
+    "./islands/MOUExecution.tsx": $MOUExecution,
+    "./islands/MouComments.tsx": $MouComments,
+    "./islands/MouWizard.tsx": $MouWizard,
+    "./islands/NotificationBell.tsx": $NotificationBell,
+    "./islands/PartyManager.tsx": $PartyManager,
+    "./islands/PublicMouWizard.tsx": $PublicMouWizard,
+    "./islands/PuterAIDemo.tsx": $PuterAIDemo,
+    "./islands/SemanticSearch.tsx": $SemanticSearch,
+    "./islands/ThematicSynthesis.tsx": $ThematicSynthesis,
+    "./islands/ThemeToggle.tsx": $ThemeToggle,
   },
   baseUrl: import.meta.url,
 } satisfies Manifest;

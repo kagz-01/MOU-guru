@@ -1,7 +1,7 @@
 // routes/dashboard.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../frontend/components/AppLayout.tsx";
-import CommandCenterIsland from "../../frontend/islands/CommandCenterIsland.tsx";
+import AppLayout from "../components/AppLayout.tsx";
+import CommandCenterIsland from "../islands/CommandCenterIsland.tsx";
 import {
   DashboardStats,
   getPendingDrafts,

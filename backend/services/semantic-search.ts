@@ -1,4 +1,4 @@
-import { type MOU } from "../../../database/models/mou.ts";
+import { type MOU } from "../../database/models/mou.ts";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const EMBEDDING_MODEL = "text-embedding-004";

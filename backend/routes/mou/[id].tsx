@@ -2,7 +2,7 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import { getMOUById, MOU } from "../../../database/models/mou.ts";
 import { getObligationsByMOU, getCompletionStats, Obligation } from "../../../database/models/obligation.ts";
 import { queryObject } from "../../../database/connection.ts";
-import AppLayout from "../../../frontend/components/AppLayout.tsx";
+import AppLayout from "../../components/AppLayout.tsx";
 import { DisputeSimulation } from "../../../database/models/engine_views.ts";
 
 type MOUViewData = {

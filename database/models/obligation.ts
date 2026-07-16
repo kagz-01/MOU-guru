@@ -86,7 +86,7 @@ export async function getUpcomingObligations(daysAhead: number): Promise<Obligat
     const result = await conn.queryObject<Obligation>`
       SELECT * FROM obligations
       WHERE status IN ('Pending', 'In Progress')
-      AND due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '${daysAhead} day'
+      AND due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + (INTERVAL '1 day' * ${daysAhead}::integer)
       ORDER BY due_date ASC
     `;
     return result.rows;

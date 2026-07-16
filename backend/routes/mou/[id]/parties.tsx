@@ -1,8 +1,8 @@
 // routes/mou/[id]/parties.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { getMOUById, MOU } from "../../../../database/models/mou.ts";
-import AppLayout from "../../../../frontend/components/AppLayout.tsx";
-import PartyManager from "../../../../frontend/islands/PartyManager.tsx";
+import AppLayout from "../../../components/AppLayout.tsx";
+import PartyManager from "../../../islands/PartyManager.tsx";
 
 export const handler: Handlers<MOU | null> = {
   async GET(_, ctx) {

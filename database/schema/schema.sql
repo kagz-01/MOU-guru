@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS app_users (
   password_hash VARCHAR(255),
   role VARCHAR(50) NOT NULL CHECK (role IN ('superadmin', 'admin', 'editor', 'viewer', 'signatory')),
   tenant_id UUID REFERENCES tenants(tenant_id) ON DELETE CASCADE,
-  department_id UUID REFERENCES departments(department_id) ON DELETE SET NULL,
+  department_id UUID,
   is_active BOOLEAN DEFAULT true,
   last_login TIMESTAMP,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -47,13 +47,21 @@ CREATE TABLE IF NOT EXISTS departments (
   tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
   name VARCHAR(255) NOT NULL,
   description TEXT,
-  manager_id UUID REFERENCES app_users(user_id) ON DELETE SET NULL,
+  manager_id UUID,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(tenant_id, name),
   INDEX idx_tenant_id (tenant_id),
   INDEX idx_manager_id (manager_id)
 );
+
+ALTER TABLE IF EXISTS app_users
+  ADD CONSTRAINT fk_app_users_department
+    FOREIGN KEY (department_id) REFERENCES departments(department_id) ON DELETE SET NULL;
+
+ALTER TABLE IF EXISTS departments
+  ADD CONSTRAINT fk_departments_manager
+    FOREIGN KEY (manager_id) REFERENCES app_users(user_id) ON DELETE SET NULL;
 
 -- ============================================================================
 -- MOU CORE ENTITIES
