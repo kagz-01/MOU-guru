@@ -22,17 +22,24 @@ export type AuditLogEntry = Omit<AuditLog, "audit_id" | "created_at">;
 export async function createAuditLog(entry: AuditLogEntry) {
   const conn = await getConnection();
   try {
-    await conn.queryObject`
+    await conn.queryObject(
+      `
       INSERT INTO audit_logs (
         mou_id, user_id, action, entity_type, entity_id,
         old_values, new_values, ip_address, user_agent,
         payload_hash, previous_hash
       ) VALUES (
-        ${entry.mou_id}, ${entry.user_id}, ${entry.action}, ${entry.entity_type}, ${entry.entity_id},
-        ${entry.old_values}, ${entry.new_values}, ${entry.ip_address}, ${entry.user_agent},
-        ${entry.payload_hash || null}, ${entry.previous_hash || null}
+        $1, $2, $3, $4, $5,
+        $6, $7, $8, $9,
+        $10, $11
       )
-    `;
+      `,
+      [
+        entry.mou_id, entry.user_id, entry.action, entry.entity_type, entry.entity_id,
+        entry.old_values, entry.new_values, entry.ip_address, entry.user_agent,
+        entry.payload_hash || null, entry.previous_hash || null
+      ]
+    );
     return true;
   } finally {
     conn.release();
@@ -48,15 +55,18 @@ export async function createImmutableAuditHash(
 ) {
   const conn = await getConnection();
   try {
-    const previousResult = await conn.queryObject<{ payload_hash: string }>`
+    const previousResult = await conn.queryObject(
+      `
       SELECT payload_hash
       FROM audit_logs
-      WHERE mou_id = ${mouId} AND payload_hash IS NOT NULL
+      WHERE mou_id = $1 AND payload_hash IS NOT NULL
       ORDER BY created_at DESC
       LIMIT 1
-    `;
+      `,
+      [mouId]
+    );
 
-    const previousHash = previousResult.rows[0]?.payload_hash ?? null;
+    const previousHash = (previousResult.rows[0] as { payload_hash: string })?.payload_hash ?? null;
     const payloadString = JSON.stringify({
       mouId,
       entityId,
@@ -103,14 +113,17 @@ export async function getAuditTrailForRecord(
 ) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<AuditLog>`
+    const result = await conn.queryObject(
+      `
       SELECT *
       FROM audit_logs
-      WHERE mou_id = ${mouId}
-        OR (entity_type = ${entityType} AND entity_id = ${mouId})
+      WHERE mou_id = $1
+        OR (entity_type = $2 AND entity_id = $1)
       ORDER BY created_at DESC
-    `;
-    return result.rows;
+      `,
+      [mouId, entityType]
+    );
+    return result.rows as AuditLog[];
   } finally {
     conn.release();
   }

@@ -19,10 +19,11 @@ export type User = {
 export async function getUserByEmail(email: string): Promise<User | null> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<User>`
-      SELECT * FROM app_users WHERE email = $1
-    `;
-    return result.rows[0] || null;
+    const result = await conn.queryObject(
+      "SELECT * FROM app_users WHERE email = $1",
+      [email]
+    );
+    return (result.rows[0] as User) || null;
   } finally {
     conn.release();
   }
@@ -50,13 +51,16 @@ export async function getUserById(userId: string, tenantId?: string): Promise<Us
 export async function getAllUsers(tenantId: string): Promise<User[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<User>`
+    const result = await conn.queryObject(
+      `
       SELECT user_id, email, full_name, role, tenant_id, department_id, is_active, created_at, updated_at
       FROM app_users
-      WHERE is_active = true AND tenant_id = ${tenantId}
+      WHERE is_active = true AND tenant_id = $1
       ORDER BY full_name
-    `;
-    return result.rows;
+      `,
+      [tenantId]
+    );
+    return result.rows as User[];
   } finally {
     conn.release();
   }
@@ -67,13 +71,16 @@ export async function createUser(
 ): Promise<User> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<User>`
+    const result = await conn.queryObject(
+      `
       INSERT INTO app_users (
         email, full_name, password_hash, role, tenant_id, department_id, is_active
-      ) VALUES (${user.email}, ${user.full_name}, ${user.password_hash}, ${user.role}, ${user.tenant_id}, ${user.department_id}, ${user.is_active})
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
-    `;
-    return result.rows[0]!;
+      `,
+      [user.email, user.full_name, user.password_hash, user.role, user.tenant_id, user.department_id, user.is_active]
+    );
+    return result.rows[0] as User;
   } finally {
     conn.release();
   }
@@ -114,7 +121,8 @@ export async function updateUser(
       RETURNING *
     `;
 
-    // @ts-ignore: Mock DB\n    const result = await conn.queryObject<User>(sql, ...params);
+    // @ts-ignore: Mock DB
+    const result = await conn.queryObject<User>(sql, ...params);
     return result.rows[0]!;
   } finally {
     conn.release();
@@ -124,11 +132,14 @@ export async function updateUser(
 export async function updateLastLogin(userId: string): Promise<void> {
   const conn = await getConnection();
   try {
-    await conn.query`
+    await conn.queryObject(
+      `
       UPDATE app_users
       SET last_login = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
       WHERE user_id = $1
-    `;
+      `,
+      [userId]
+    );
   } finally {
     conn.release();
   }
@@ -137,11 +148,14 @@ export async function updateLastLogin(userId: string): Promise<void> {
 export async function deactivateUser(userId: string): Promise<void> {
   const conn = await getConnection();
   try {
-    await conn.query`
+    await conn.queryObject(
+      `
       UPDATE app_users
       SET is_active = false, updated_at = CURRENT_TIMESTAMP
       WHERE user_id = $1
-    `;
+      `,
+      [userId]
+    );
   } finally {
     conn.release();
   }

@@ -5,6 +5,7 @@
 import * as $_404 from "./routes/_404.tsx";
 import * as $_app from "./routes/_app.tsx";
 import * as $_middleware from "./routes/_middleware.ts";
+import * as $about from "./routes/about.tsx";
 import * as $analytics from "./routes/analytics.tsx";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
 import * as $api_auth_invite from "./routes/api/auth/invite.ts";
@@ -25,6 +26,7 @@ import * as $api_parties from "./routes/api/parties.ts";
 import * as $api_reports_generate from "./routes/api/reports/generate.ts";
 import * as $api_search_index from "./routes/api/search/index.ts";
 import * as $api_synthesis_index from "./routes/api/synthesis/index.ts";
+import * as $contact from "./routes/contact.tsx";
 import * as $dashboard from "./routes/dashboard.tsx";
 import * as $index from "./routes/index.tsx";
 import * as $login from "./routes/login.tsx";
@@ -41,6 +43,7 @@ import * as $search from "./routes/search.tsx";
 import * as $settings_billing from "./routes/settings/billing.tsx";
 import * as $settings_team from "./routes/settings/team.tsx";
 import * as $signup from "./routes/signup.tsx";
+import * as $solutions from "./routes/solutions.tsx";
 import * as $synthesis from "./routes/synthesis.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
@@ -63,6 +66,7 @@ const manifest = {
     "./routes/_404.tsx": $_404,
     "./routes/_app.tsx": $_app,
     "./routes/_middleware.ts": $_middleware,
+    "./routes/about.tsx": $about,
     "./routes/analytics.tsx": $analytics,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
     "./routes/api/auth/invite.ts": $api_auth_invite,
@@ -83,6 +87,7 @@ const manifest = {
     "./routes/api/reports/generate.ts": $api_reports_generate,
     "./routes/api/search/index.ts": $api_search_index,
     "./routes/api/synthesis/index.ts": $api_synthesis_index,
+    "./routes/contact.tsx": $contact,
     "./routes/dashboard.tsx": $dashboard,
     "./routes/index.tsx": $index,
     "./routes/login.tsx": $login,
@@ -99,6 +104,7 @@ const manifest = {
     "./routes/settings/billing.tsx": $settings_billing,
     "./routes/settings/team.tsx": $settings_team,
     "./routes/signup.tsx": $signup,
+    "./routes/solutions.tsx": $solutions,
     "./routes/synthesis.tsx": $synthesis,
   },
   islands: {

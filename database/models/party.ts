@@ -11,9 +11,11 @@ export type Party = {
 export async function getAllParties() {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<Party>`
+    const result = await conn.queryObject(
+      `
       SELECT * FROM parties ORDER BY name
-    `;
+    `
+    );
     return result.rows;
   } finally {
     conn.release();
@@ -23,9 +25,12 @@ export async function getAllParties() {
 export async function getPartyById(id: number) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<Party>`
-      SELECT * FROM parties WHERE party_id = ${id}
-    `;
+    const result = await conn.queryObject(
+      `
+      SELECT * FROM parties WHERE party_id = $1
+    `,
+      [id]
+    );
     return result.rows[0] || null;
   } finally {
     conn.release();
@@ -35,11 +40,14 @@ export async function getPartyById(id: number) {
 export async function createParty(party: Omit<Party, "party_id">) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<{ party_id: number }>`
+    const result = await conn.queryObject(
+      `
       INSERT INTO parties (name, address, type) 
-      VALUES (${party.name}, ${party.address}, ${party.type})
+      VALUES ($1, $2, $3)
       RETURNING party_id
-    `;
+    `,
+      [party.name, party.address, party.type]
+    );
     return result.rows[0].party_id;
   } finally {
     conn.release();

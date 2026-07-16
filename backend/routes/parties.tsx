@@ -56,11 +56,10 @@ export default function EntityDirectory(
             </span>
           </div>
           <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            Entity Directory
+            Your Partners
           </h1>
           <p class="text-slate-400 mt-2 text-lg">
-            {parties.length} registered legal entities in the collaboration
-            network.
+            {parties.length} organizations in your network.
           </p>
         </header>
 

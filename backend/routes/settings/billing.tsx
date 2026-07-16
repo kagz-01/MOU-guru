@@ -4,7 +4,7 @@ import DarajaBillingIsland from "../../islands/DarajaBillingIsland.tsx";
 import { queryObject } from "../../../database/connection.ts";
 
 interface BillingData {
-  user: unknown;
+  user: { name: string; role: string; tenant_id?: string } | undefined;
   tenantId: string;
   currentTier: string;
 }
@@ -12,7 +12,7 @@ interface BillingData {
 export const handler: Handlers<BillingData> = {
   async GET(_req, ctx) {
     // @ts-ignore: Deno fresh ctx state typing
-    const user = ctx.state.user as { id: string; role: string; tenant_id: string } | undefined;
+    const user = ctx.state.user as { id: string; name: string; role: string; tenant_id: string } | undefined;
 
     if (!user || !user.tenant_id) {
       // In dev mode with mock db or no auth, just fake it
@@ -50,21 +50,25 @@ export default function BillingPage({ data }: PageProps<BillingData>) {
 
   return (
     <AppLayout user={user} active="settings">
-      <div class="min-h-screen bg-[#0A0F1C] text-gray-200 p-4 md:p-8">
-        <header class="mb-8 border-b border-gray-800 pb-6">
-          <h1 class="text-3xl font-extrabold text-white tracking-tight mb-2">
-            Workspace Billing
+      <div class="space-y-12 pb-20">
+        <header class="animate-fade-in border-b-4 border-foreground pb-8">
+          <h1 class="text-6xl md:text-7xl font-serif font-black tracking-tighter uppercase leading-none">
+            Billing &<br />Plans.
           </h1>
-          <p class="text-gray-400">
-            Manage your subscription tier and upgrade your workspace capabilities.
+          <p class="text-xl md:text-2xl font-bold text-muted-foreground mt-6 uppercase tracking-widest max-w-2xl">
+            Upgrade your workspace capabilities.
           </p>
         </header>
 
-        <div class="max-w-4xl">
-          <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-6 backdrop-blur-md">
-            <h2 class="text-xl font-bold text-white mb-2">Current Subscription: <span class="text-cyan-400 uppercase">{currentTier}</span></h2>
-            <p class="text-slate-400">
-              {currentTier === "free" ? "You are on the free tier. Upgrade to unlock blockchain anchoring and unlimited MOUs." : "You have access to premium features."}
+        <div class="max-w-5xl animate-slide-up" style={{ animationDelay: "100ms" }}>
+          <div class="border-4 border-foreground bg-background p-8 md:p-12 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
+            <div class="inline-flex items-center gap-3 border-2 border-primary px-4 py-2 text-[10px] font-black uppercase tracking-[0.35em] text-primary mb-8">
+              <span class="h-2 w-2 rounded-full bg-primary" />
+              Active Subscription: {currentTier}
+            </div>
+            
+            <p class="text-lg font-bold uppercase tracking-widest text-muted-foreground mb-12">
+              {currentTier === "free" ? "You are on the free tier. Upgrade to unlock AI features and unlimited agreements." : "You have access to premium features."}
             </p>
             
             <DarajaBillingIsland currentTier={currentTier} tenantId={tenantId} />

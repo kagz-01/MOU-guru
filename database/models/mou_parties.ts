@@ -19,14 +19,17 @@ export type MOUPartyDetail = {
 export async function getPartiesByMOU(mouId: number) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<MOUPartyDetail>`
+    const result = await conn.queryObject(
+      `
       SELECT mp.mou_id, mp.party_id, mp.role, p.name, p.address, p.type 
       FROM mou_parties mp
       JOIN parties p ON mp.party_id = p.party_id
-      WHERE mp.mou_id = ${mouId}
+      WHERE mp.mou_id = $1
       ORDER BY p.name ASC
-    `;
-    return result.rows;
+      `,
+      [mouId]
+    );
+    return result.rows as MOUPartyDetail[];
   } finally {
     conn.release();
   }
@@ -39,8 +42,10 @@ export async function addPartyToMOU(
 ) {
   const conn = await getConnection();
   try {
-    await conn
-      .queryObject`INSERT INTO mou_parties (mou_id, party_id, role) VALUES (${mouId}, ${partyId}, ${role})`;
+    await conn.queryObject(
+      "INSERT INTO mou_parties (mou_id, party_id, role) VALUES ($1, $2, $3)",
+      [mouId, partyId, role]
+    );
     return true;
   } finally {
     conn.release();
@@ -50,8 +55,10 @@ export async function addPartyToMOU(
 export async function removePartyFromMOU(mouId: number, partyId: number) {
   const conn = await getConnection();
   try {
-    await conn
-      .queryObject`DELETE FROM mou_parties WHERE mou_id = ${mouId} AND party_id = ${partyId}`;
+    await conn.queryObject(
+      "DELETE FROM mou_parties WHERE mou_id = $1 AND party_id = $2",
+      [mouId, partyId]
+    );
     return true;
   } finally {
     conn.release();

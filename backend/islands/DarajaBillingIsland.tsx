@@ -36,56 +36,69 @@ export default function DarajaBillingIsland({ currentTier, tenantId }: { current
       <div class="grid md:grid-cols-2 gap-8">
         
         {/* Pro Tier */}
-        <div class={`p-6 rounded-2xl border ${selectedTier === 'pro' ? 'border-emerald-500 bg-emerald-900/20' : 'border-slate-700 bg-slate-800/50'} cursor-pointer transition-all`} onClick={() => setSelectedTier("pro")}>
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="text-xl font-bold text-white">Professional</h3>
-            {currentTier === 'pro' && <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs rounded-full">Current Plan</span>}
+        <div 
+          class={`p-8 border-4 transition-all cursor-pointer group ${selectedTier === 'pro' ? 'border-primary shadow-[8px_8px_0px_0px_currentColor] shadow-primary bg-primary/5' : 'border-border hover:border-foreground'}`} 
+          onClick={() => setSelectedTier("pro")}
+        >
+          <div class="flex justify-between items-start mb-6">
+            <h3 class="text-3xl font-serif font-black uppercase tracking-tighter">Professional</h3>
+            {currentTier === 'pro' && <span class="px-4 py-2 border-2 border-primary text-[10px] font-black uppercase tracking-widest text-primary">Current Plan</span>}
           </div>
-          <p class="text-3xl font-extrabold text-white mb-2">KES 4,999 <span class="text-sm font-normal text-slate-400">/mo</span></p>
-          <ul class="text-slate-300 text-sm space-y-2 mb-6">
-            <li>✓ Up to 50 Active MOUs</li>
-            <li>✓ Blockchain Anchorage</li>
-            <li>✓ Email & SMS Reminders</li>
+          <p class="text-4xl font-black mb-8">KES 4,999 <span class="text-base font-bold text-muted-foreground uppercase tracking-widest">/mo</span></p>
+          <ul class="text-sm font-bold uppercase tracking-widest space-y-4 mb-4">
+            <li class="flex items-center gap-3"><span class="text-primary">✓</span> Up to 50 Agreements</li>
+            <li class="flex items-center gap-3"><span class="text-primary">✓</span> AI Insights Engine</li>
+            <li class="flex items-center gap-3"><span class="text-primary">✓</span> Email & SMS Reminders</li>
           </ul>
         </div>
 
         {/* Enterprise Tier */}
-        <div class={`p-6 rounded-2xl border ${selectedTier === 'enterprise' ? 'border-cyan-500 bg-cyan-900/20' : 'border-slate-700 bg-slate-800/50'} cursor-pointer transition-all`} onClick={() => setSelectedTier("enterprise")}>
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="text-xl font-bold text-white">Enterprise</h3>
-            {currentTier === 'enterprise' && <span class="px-3 py-1 bg-cyan-500/20 text-cyan-400 text-xs rounded-full">Current Plan</span>}
+        <div 
+          class={`p-8 border-4 transition-all cursor-pointer group ${selectedTier === 'enterprise' ? 'border-foreground shadow-[8px_8px_0px_0px_currentColor] shadow-foreground bg-foreground text-background' : 'border-border hover:border-foreground'}`} 
+          onClick={() => setSelectedTier("enterprise")}
+        >
+          <div class="flex justify-between items-start mb-6">
+            <h3 class="text-3xl font-serif font-black uppercase tracking-tighter">Enterprise</h3>
+            {currentTier === 'enterprise' && <span class="px-4 py-2 border-2 border-background text-[10px] font-black uppercase tracking-widest text-background">Current Plan</span>}
           </div>
-          <p class="text-3xl font-extrabold text-white mb-2">KES 14,999 <span class="text-sm font-normal text-slate-400">/mo</span></p>
-          <ul class="text-slate-300 text-sm space-y-2 mb-6">
-            <li>✓ Unlimited MOUs</li>
-            <li>✓ Custom AI Models</li>
-            <li>✓ Dedicated Account Manager</li>
+          <p class="text-4xl font-black mb-8">KES 14,999 <span class="text-base font-bold opacity-70 uppercase tracking-widest">/mo</span></p>
+          <ul class="text-sm font-bold uppercase tracking-widest space-y-4 mb-4">
+            <li class="flex items-center gap-3"><span class={selectedTier === 'enterprise' ? 'text-primary' : 'text-foreground'}>✓</span> Unlimited Agreements</li>
+            <li class="flex items-center gap-3"><span class={selectedTier === 'enterprise' ? 'text-primary' : 'text-foreground'}>✓</span> Smart Semantic Search</li>
+            <li class="flex items-center gap-3"><span class={selectedTier === 'enterprise' ? 'text-primary' : 'text-foreground'}>✓</span> Priority Support</li>
           </ul>
         </div>
       </div>
 
       {currentTier !== selectedTier && (
-        <div class="mt-8 bg-slate-900/50 border border-slate-700 p-6 rounded-2xl backdrop-blur-sm">
-          <h4 class="text-lg font-bold text-white mb-4">Upgrade via M-Pesa</h4>
-          <form onSubmit={handleUpgrade} class="flex flex-col md:flex-row gap-4">
-            <input 
-              type="text" 
-              placeholder="Enter M-Pesa Number (e.g. 0712345678)" 
-              required
-              class="flex-1 bg-slate-800 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-emerald-500"
-              value={phone}
-              onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
-            />
-            <button 
-              type="submit" 
-              disabled={loading}
-              class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-8 rounded-lg transition-colors disabled:opacity-50"
-            >
-              {loading ? "Processing..." : `Pay KES ${selectedTier === 'pro' ? '4,999' : '14,999'}`}
-            </button>
+        <div class="mt-12 border-t-4 border-foreground pt-12">
+          <h4 class="text-2xl font-serif font-black uppercase tracking-tighter mb-8">Secure Upgrade via M-Pesa</h4>
+          <form onSubmit={handleUpgrade} class="flex flex-col md:flex-row gap-6">
+            <div class="flex-1 group space-y-2">
+              <label class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors">
+                M-Pesa Number
+              </label>
+              <input 
+                type="text" 
+                placeholder="e.g. 0712345678" 
+                required
+                class="block w-full px-4 py-4 bg-transparent border-4 border-border text-foreground font-bold focus:outline-none focus:border-primary focus:shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] focus:shadow-primary/20 transition-all duration-300"
+                value={phone}
+                onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
+              />
+            </div>
+            <div class="flex flex-col justify-end">
+              <button 
+                type="submit" 
+                disabled={loading}
+                class="bg-primary text-primary-foreground border-4 border-primary hover:bg-transparent hover:text-primary font-black uppercase tracking-widest px-12 py-4 transition-all duration-300 active:scale-95 shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? "Processing..." : `Pay KES ${selectedTier === 'pro' ? '4,999' : '14,999'}`}
+              </button>
+            </div>
           </form>
           {message && (
-            <div class={`mt-4 p-4 rounded-lg text-sm ${message.type === 'success' ? 'bg-emerald-900/30 text-emerald-400 border border-emerald-800' : 'bg-red-900/30 text-red-400 border border-red-800'}`}>
+            <div class={`mt-8 p-6 border-4 text-sm font-bold uppercase tracking-widest ${message.type === 'success' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500' : 'bg-red-500/10 text-red-600 border-red-500'}`}>
               {message.text}
             </div>
           )}

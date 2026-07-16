@@ -14,12 +14,15 @@ export type Milestone = {
 export async function getMilestonesByMOU(mouId: number) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<Milestone>`
+    const result = await conn.queryObject(
+      `
       SELECT * FROM milestones 
-      WHERE mou_id = ${mouId}
+      WHERE mou_id = $1
       ORDER BY due_date ASC
-    `;
-    return result.rows;
+      `,
+      [mouId]
+    );
+    return result.rows as Milestone[];
   } finally {
     conn.release();
   }
@@ -28,10 +31,11 @@ export async function getMilestonesByMOU(mouId: number) {
 export async function getMilestoneById(id: number) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<Milestone>`
-      SELECT * FROM milestones WHERE milestone_id = ${id}
-    `;
-    return result.rows[0] || null;
+    const result = await conn.queryObject(
+      "SELECT * FROM milestones WHERE milestone_id = $1",
+      [id]
+    );
+    return (result.rows[0] as Milestone) || null;
   } finally {
     conn.release();
   }
@@ -42,15 +46,18 @@ export async function createMilestone(
 ) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<{ milestone_id: number }>`
+    const result = await conn.queryObject(
+      `
       INSERT INTO milestones (
         mou_id, title, due_date, responsible_party_id, status, notes
       ) VALUES (
-        ${milestone.mou_id}, ${milestone.title}, ${milestone.due_date}, 
-        ${milestone.responsible_party_id}, ${milestone.status}, ${milestone.notes}
+        $1, $2, $3, 
+        $4, $5, $6
       ) RETURNING milestone_id
-    `;
-    return result.rows[0].milestone_id;
+      `,
+      [milestone.mou_id, milestone.title, milestone.due_date, milestone.responsible_party_id, milestone.status, milestone.notes]
+    );
+    return (result.rows[0] as { milestone_id: number }).milestone_id;
   } finally {
     conn.release();
   }
@@ -62,9 +69,10 @@ export async function updateMilestoneStatus(
 ) {
   const conn = await getConnection();
   try {
-    await conn.queryObject`
-      UPDATE milestones SET status = ${status} WHERE milestone_id = ${id}
-    `;
+    await conn.queryObject(
+      "UPDATE milestones SET status = $1 WHERE milestone_id = $2",
+      [status, id]
+    );
     return true;
   } finally {
     conn.release();
@@ -74,7 +82,7 @@ export async function updateMilestoneStatus(
 export async function deleteMilestone(id: number) {
   const conn = await getConnection();
   try {
-    await conn.queryObject`DELETE FROM milestones WHERE milestone_id = ${id}`;
+    await conn.queryObject("DELETE FROM milestones WHERE milestone_id = $1", [id]);
     return true;
   } finally {
     conn.release();

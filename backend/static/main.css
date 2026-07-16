@@ -6,34 +6,34 @@
 @import url("https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;700&display=swap");
 
 @layer base {
-  /* 1. The Executive (Default) - Navy/Bronze */
+  /* 1. The Airisa Green (Default) - Deep Emerald/Mint */
   :root, [data-theme="executive"] {
-    --background: 210 40% 98%; /* Slate-50 */
-    --foreground: 222 47% 11%;
-    --primary: 224 64% 33%; /* Navy */
-    --primary-foreground: 210 40% 98%;
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 224 64% 33%;
-    --accent: 26 91% 37%; /* Bronze */
-    --accent-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --muted: 214 32% 91%;
-    --muted-foreground: 215 16% 47%;
-    --radius: 0px; /* Brutalist sharp */
+    --background: 160 20% 98%; /* Soft mint white */
+    --foreground: 164 50% 12%; /* Very dark green/black */
+    --primary: 162 70% 30%; /* Deep Emerald Green */
+    --primary-foreground: 160 20% 98%;
+    --secondary: 160 15% 92%;
+    --secondary-foreground: 162 70% 30%;
+    --accent: 150 60% 45%; /* Vibrant Leaf Green */
+    --accent-foreground: 160 20% 98%;
+    --border: 160 15% 90%;
+    --muted: 160 15% 92%;
+    --muted-foreground: 164 20% 40%;
+    --radius: 1.5rem; /* Smooth pill-like edges */
   }
 
   .dark, [data-theme="executive"].dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-    --primary: 210 40% 98%; 
-    --primary-foreground: 224 64% 33%;
-    --secondary: 215 28% 17%; 
-    --secondary-foreground: 210 40% 98%;
-    --accent: 26 91% 37%;
-    --accent-foreground: 210 40% 98%;
-    --border: 215 28% 17%;
-    --muted: 215 28% 17%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --background: 164 45% 6%; /* Deep dark emerald */
+    --foreground: 160 20% 95%; /* Soft mint */
+    --primary: 150 60% 45%; /* Vibrant Leaf Green */
+    --primary-foreground: 164 45% 6%;
+    --secondary: 164 40% 12%;
+    --secondary-foreground: 160 20% 95%;
+    --accent: 162 70% 40%; /* Deep Emerald Green */
+    --accent-foreground: 160 20% 95%;
+    --border: 164 35% 15%;
+    --muted: 164 40% 12%;
+    --muted-foreground: 160 15% 65%;
   }
 
   /* 2. The Terminal (Tech/Web3) - Obsidian/Acid Green */
@@ -129,32 +129,25 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center px-6 py-3 font-bold uppercase
-      tracking-wider transition-all duration-200 cursor-pointer;
-    @apply bg-primary text-primary-foreground border-2 border-primary
-      hover:bg-transparent hover:text-primary active:translate-y-[2px];
+    @apply inline-flex items-center justify-center px-8 py-3.5 font-bold uppercase
+      tracking-widest transition-all duration-300 cursor-pointer shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 active:translate-y-[1px] active:shadow-md;
     border-radius: var(--radius);
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center px-6 py-3 font-bold uppercase
-      tracking-wider transition-all duration-200 cursor-pointer;
-    @apply bg-transparent text-primary border-2 border-primary hover:bg-primary
-      hover:text-primary-foreground active:translate-y-[2px];
+    @apply inline-flex items-center justify-center px-8 py-3.5 font-bold uppercase
+      tracking-widest transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg hover:shadow-primary/10;
+    @apply bg-transparent text-primary border-2 border-primary hover:bg-primary/5 active:translate-y-[1px] active:shadow-sm;
     border-radius: var(--radius);
   }
 
-  /* Purging glass-card in favor of brutalist solid blocks */
+  /* Fluid glass cards */
   .glass-card {
-    @apply bg-background border border-border
-      shadow-[4px_4px_0px_0px_rgba(255,255,255,0.1)] transition-transform
-      duration-200;
+    @apply bg-background/60 backdrop-blur-xl border border-white/10 dark:border-white/5
+      shadow-2xl shadow-black/5 dark:shadow-emerald-900/10 transition-all
+      duration-500 hover:shadow-emerald-900/20 hover:-translate-y-1;
     border-radius: var(--radius);
-  }
-
-  .glass-card:hover {
-    @apply shadow-[6px_6px_0px_0px_rgba(255,255,255,0.15)] -translate-y-1
-      -translate-x-1;
   }
 
   .status-badge {
@@ -183,4 +176,15 @@
 
 body {
   @apply bg-background text-foreground antialiased font-sans;
+}
+
+@keyframes slideRight {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes slideUp {
+  0%, 100% { transform: translateY(16px); opacity: 0.5; }
+  50% { transform: translateY(0); opacity: 1; }
 }

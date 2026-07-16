@@ -53,14 +53,14 @@ export default function ThemeToggle() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        class="flex items-center gap-2 p-2 px-3 border-2 border-border hover:bg-secondary hover:text-foreground transition-colors font-bold uppercase tracking-wider text-[10px]"
+        class="flex items-center gap-2 px-4 py-2 border border-border/50 rounded-full hover:bg-primary/10 hover:border-primary/30 transition-colors font-bold uppercase tracking-wider text-[10px]"
       >
-        <div class="w-2 h-2 bg-primary rounded-full" />
+        <div class="w-2 h-2 bg-primary rounded-full animate-pulse" />
         {THEMES.find(t => t.id === activeTheme)?.name.split(' ')[1]}
       </button>
 
       {isOpen && (
-        <div class="absolute right-0 top-full mt-2 w-56 bg-background border-4 border-foreground shadow-[8px_8px_0px_0px_currentColor] z-50 animate-fade-in p-2">
+        <div class="absolute right-0 top-full mt-2 w-56 glass-card z-50 animate-fade-in p-3 rounded-2xl">
           
           <div class="px-2 py-2 mb-2 border-b-2 border-border flex justify-between items-center">
             <span class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Mode</span>
@@ -80,10 +80,10 @@ export default function ThemeToggle() {
                 type="button"
                 key={t.id}
                 onClick={() => selectTheme(t.id)}
-                class={`text-left px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                class={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
                   activeTheme === t.id 
-                    ? "bg-foreground text-background" 
-                    : "hover:bg-muted text-foreground"
+                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" 
+                    : "hover:bg-primary/5 text-foreground hover:text-primary"
                 }`}
               >
                 {t.name}

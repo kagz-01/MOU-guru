@@ -22,26 +22,11 @@ export default function AppLayout(
   { children, user, active = "dashboard" }: AppLayoutProps,
 ) {
   const navItems = [
+    { label: "Home", href: "/dashboard", id: "dashboard", icon: <IconDashboard class="w-6 h-6" /> },
+    { label: "Agreements", href: "/mou", id: "mous", icon: <IconDocument class="w-6 h-6" /> },
+    { label: "Partners", href: "/parties", id: "parties", icon: <IconHandshake class="w-6 h-6" /> },
     {
-      label: "Command Center",
-      href: "/dashboard",
-      id: "dashboard",
-      icon: <IconDashboard class="w-6 h-6" />,
-    },
-    {
-      label: "Active Protocols",
-      href: "/mou",
-      id: "mous",
-      icon: <IconDocument class="w-6 h-6" />,
-    },
-    {
-      label: "Entity Directory",
-      href: "/parties",
-      id: "parties",
-      icon: <IconHandshake class="w-6 h-6" />,
-    },
-    {
-      label: "Analytics Hub",
+      label: "Analytics",
       href: "/analytics",
       id: "analytics",
       icon: (
@@ -51,13 +36,13 @@ export default function AppLayout(
       ),
     },
     {
-      label: "AI Synthesis",
+      label: "AI Insights",
       href: "/synthesis",
       id: "synthesis",
       icon: <IconTarget class="w-6 h-6" />,
     },
     {
-      label: "Semantic Search",
+      label: "Smart Search",
       href: "/search",
       id: "search",
       icon: (
@@ -70,7 +55,7 @@ export default function AppLayout(
 
   if (user?.role === "admin" || user?.role === "superadmin") {
     navItems.push({
-      label: "System Access",
+      label: "Manage Users",
       href: "/admin/users",
       id: "users",
       icon: <IconUsers class="w-6 h-6" />,
@@ -89,17 +74,17 @@ export default function AppLayout(
 
   return (
     <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground bg-secondary/10 font-sans">
-      {/* Minimal Top Bar for App */}
-      <header class="flex justify-between items-center px-6 py-3 bg-background border-b-2 border-border sticky top-0 z-50 shadow-sm">
+      {/* Smooth Glass Top Bar for App */}
+      <header class="flex justify-between items-center px-8 py-4 bg-background/80 backdrop-blur-md border-b border-border/50 sticky top-0 z-50 shadow-sm">
         <div class="flex items-center gap-4">
           <a
             href="/dashboard"
-            class="w-10 h-10 bg-background flex items-center justify-center border-2 border-primary hover:border-foreground transition-colors overflow-hidden"
+            class="w-10 h-10 bg-primary/10 flex items-center justify-center rounded-xl border border-primary/20 hover:border-primary/50 transition-colors overflow-hidden"
           >
-            <img src="/logo.png" alt="MOU-Guru" class="w-full h-full object-cover" />
+            <img src="/logo.png" alt="MOU-Guru" class="w-full h-full object-cover p-1" />
           </a>
-          <span class="text-xs font-black uppercase tracking-widest text-muted-foreground border-l-2 border-border pl-4 hidden md:block">
-            Secure Node Array
+          <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground border-l border-border/50 pl-4 hidden md:block">
+            MOU-Guru
           </span>
         </div>
 
@@ -110,42 +95,42 @@ export default function AppLayout(
               [ {user?.role} ]
             </span>
           </div>
-          <div class="h-8 w-[2px] bg-border mx-2" />
+          <div class="h-6 w-px bg-border mx-2" />
           <NotificationBell />
-          <div class="h-8 w-[2px] bg-border mx-2" />
+          <div class="h-6 w-px bg-border mx-2" />
           <ThemeToggle />
-          <div class="h-8 w-[2px] bg-border mx-2" />
+          <div class="h-6 w-px bg-border mx-2" />
           <a
             href="/logout"
-            class="text-xs border-2 border-border px-4 py-2 font-bold uppercase tracking-wider text-muted-foreground hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors"
+            class="text-xs border border-border px-4 py-2 rounded-full font-bold uppercase tracking-wider text-muted-foreground hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors"
           >
-            Disconnect
+            Sign Out
           </a>
         </div>
       </header>
 
       <div class="flex flex-1 overflow-hidden">
-        {/* Typographically Dense Sidebar */}
-        <nav class="w-[280px] bg-background border-r-2 border-border py-8 px-6 hidden md:block overflow-y-auto">
-          <h2 class="text-[10px] font-black font-mono uppercase tracking-widest text-muted-foreground mb-6 opacity-60">
-            // Core Navigation
+        {/* Smooth Navigation Sidebar */}
+        <nav class="w-[280px] bg-background/50 backdrop-blur-sm border-r border-border/50 py-8 px-6 hidden md:block overflow-y-auto">
+          <h2 class="text-[10px] font-bold font-sans uppercase tracking-[0.2em] text-muted-foreground mb-6 opacity-60 px-4">
+            Navigation
           </h2>
-          <ul class="space-y-4">
+          <ul class="space-y-2">
             {navItems.map((item) => (
               <li key={item.id}>
                 <a
                   href={item.href}
-                  class={`flex items-center gap-4 px-4 py-4 border-2 transition-all duration-300 cursor-pointer group ${
+                  class={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300 cursor-pointer group ${
                     active === item.id
-                      ? "bg-foreground text-background border-foreground shadow-[4px_4px_0px_0px_currentColor] translate-y-[-2px] translate-x-[-2px]"
-                      : "bg-transparent text-muted-foreground border-transparent hover:border-border hover:text-foreground"
+                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                      : "bg-transparent text-muted-foreground hover:bg-primary/5 hover:text-foreground"
                   }`}
                 >
                   <span
-                    class={`opacity-70 ${
+                    class={`opacity-90 ${
                       active === item.id
-                        ? "text-background"
-                        : "group-hover:text-foreground"
+                        ? "text-primary-foreground"
+                        : "group-hover:text-primary"
                     }`}
                   >
                     {item.icon}

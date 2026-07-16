@@ -121,10 +121,10 @@ export default function AnalyticsHub(
             </span>
           </div>
           <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            Analytics Hub
+            Analytics
           </h1>
           <p class="text-slate-400 mt-2 text-lg">
-            Real-time visibility into the entire MOU network.
+            See what's happening across all your agreements.
           </p>
         </header>
 

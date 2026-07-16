@@ -49,44 +49,59 @@ export default function Login({ data }: PageProps<LoginData>) {
         <div class="absolute top-8 left-8 right-8 flex justify-between items-center border-b-4 border-foreground pb-4">
           <a
             href="/"
-            class="text-2xl font-serif font-black tracking-tighter hover:text-primary transition-colors"
+            class="flex items-center gap-3 hover:opacity-80 transition-opacity"
           >
-            M//G
+            <img
+              src="/logo.png"
+              alt="MOU-Guru"
+              class="h-10 w-10 object-contain"
+            />
+            <span class="text-lg font-serif font-black tracking-tighter">
+              MOU Guru
+            </span>
           </a>
-          <a
-            href="/signup"
-            class="text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors"
-          >
-            Create Account →
-          </a>
+          <div class="flex items-center gap-4">
+            <a
+              href="/"
+              class="text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors"
+            >
+              Exit
+            </a>
+            <a
+              href="/signup"
+              class="text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors"
+            >
+              Create Account →
+            </a>
+          </div>
         </div>
 
         <div class="w-full max-w-xl mx-auto mt-16">
           <div class="border-4 border-foreground bg-background/95 backdrop-blur p-8 md:p-10 shadow-[10px_10px_0px_0px_rgba(15,23,42,0.12)]">
             <div class="inline-flex items-center gap-3 border-2 border-primary px-4 py-2 text-[10px] font-black uppercase tracking-[0.35em] text-primary">
               <span class="h-2 w-2 rounded-full bg-primary" />
-              Secure Command Access
+              Welcome Back
             </div>
 
             <div class="mt-8 space-y-8">
               <div>
                 <h1 class="text-5xl md:text-6xl font-serif font-black tracking-tighter uppercase leading-none">
-                  Command<br />Authentication
+                  Sign In
                 </h1>
                 <p class="mt-6 text-xl font-bold text-muted-foreground uppercase tracking-widest">
-                  Access the Protocol Registry.
+                  Access your organization's agreements.
                 </p>
               </div>
 
               {error && (
                 <div class="bg-red-500/10 border-4 border-red-500 text-red-500 px-6 py-4 font-bold uppercase tracking-widest text-sm">
-                  [SYSTEM ERROR] {error}
+                  ⚠️ {error}
                 </div>
               )}
 
               <div class="rounded-[1.5rem] border-2 border-border bg-foreground/5 p-4 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-                Your session unlocks AI review, signatory workflows, and live
-                operational controls.
+                Sign in to manage agreements, track obligations, and collaborate
+                with your team.
               </div>
 
               <form method="POST" class="space-y-8">
@@ -95,7 +110,7 @@ export default function Login({ data }: PageProps<LoginData>) {
                     for="email"
                     class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors"
                   >
-                    Operator Email
+                    Email Address
                   </label>
                   <input
                     type="email"
@@ -112,7 +127,7 @@ export default function Login({ data }: PageProps<LoginData>) {
                     for="password"
                     class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors"
                   >
-                    Access Cipher
+                    Password
                   </label>
                   <input
                     type="password"
@@ -128,19 +143,12 @@ export default function Login({ data }: PageProps<LoginData>) {
                   type="submit"
                   class="w-full bg-foreground text-background border-4 border-foreground hover:bg-transparent hover:text-foreground font-black uppercase tracking-widest text-xl px-8 py-6 transition-all duration-300 active:scale-95 shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] shadow-foreground/20"
                 >
-                  Initialize Session
+                  Sign In
                 </button>
               </form>
             </div>
           </div>
         </div>
-      </div>
-
-      <div class="hidden lg:flex w-32 bg-primary border-l-8 border-foreground items-center justify-center relative overflow-hidden">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-background/20 to-transparent opacity-50" />
-        <span class="text-primary-foreground font-serif font-black text-8xl tracking-tighter rotate-90 whitespace-nowrap opacity-20 pointer-events-none">
-          MOU GURU
-        </span>
       </div>
     </div>
   );

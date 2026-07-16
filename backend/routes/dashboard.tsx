@@ -53,55 +53,39 @@ export const handler: Handlers<DashboardData> = {
 export default function Dashboard({ data, state }: PageProps<DashboardData>) {
   const { stats, notifications, drafts } = data;
 
-  // @ts-ignore
+  // @ts-ignore: Deno Fresh ctx.state typing doesn't expose custom state fields
   const user = state.user as { name: string; role: string } | undefined;
 
   return (
     <AppLayout user={user} active="dashboard">
-      <div class="min-h-screen bg-[#0A0F1C] text-gray-200 p-4 md:p-8">
+      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
         {/* ── Header ── */}
-        <header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-gray-800 pb-8">
+        <header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border/50 pb-8">
           <div>
-            <h1 class="text-4xl font-extrabold text-white tracking-tight mb-2">
-              Operations Center
+            <h1 class="text-4xl font-serif font-bold text-foreground tracking-wide mb-2">
+              My Dashboard
             </h1>
-            <p class="text-gray-400 text-lg">
+            <p class="text-muted-foreground text-lg font-bold">
               Welcome back,{" "}
-              <span class="text-cyan-400">{user?.name}</span>. Here is your
-              autonomous briefing.
+              <span class="text-primary">{user?.name}</span>. Here's your
+              latest summary.
             </p>
           </div>
-          <div class="flex items-center gap-3 bg-slate-800/50 p-2 pl-4 rounded-full border border-slate-700/50 backdrop-blur-sm">
+          <div class="flex items-center gap-3 bg-primary/10 p-2 pl-4 rounded-full border border-primary/20 backdrop-blur-sm shadow-inner shadow-primary/5">
             <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse">
             </div>
             <span class="text-sm font-medium text-emerald-400 pr-3 tracking-wide uppercase">
-              Engine Online
+              System Active
             </span>
           </div>
         </header>
 
         {/* ── High-Level Stats ── */}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-          <StatCard
-            title="Active MOUs"
-            value={stats?.active_mous || 0}
-            color="text-emerald-400"
-          />
-          <StatCard
-            title="Expiring Soon (30d)"
-            value={stats?.expiring_soon || 0}
-            color="text-amber-400"
-          />
-          <StatCard
-            title="Draft MOUs"
-            value={stats?.draft_mous || 0}
-            color="text-cyan-400"
-          />
-          <StatCard
-            title="Total Network"
-            value={stats?.total_mous || 0}
-            color="text-white"
-          />
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+          <StatCard title="Active Agreements" value={stats?.active_mous || 0} color="text-primary" />
+          <StatCard title="Expiring Soon" value={stats?.expiring_soon || 0} color="text-accent" />
+          <StatCard title="Drafts" value={stats?.draft_mous || 0} color="text-emerald-400" />
+          <StatCard title="Total Agreements" value={stats?.total_mous || 0} color="text-foreground" />
         </div>
 
         {/* ── Interactive Command Center Island ── */}
@@ -115,11 +99,11 @@ function StatCard(
   { title, value, color }: { title: string; value: number; color: string },
 ) {
   return (
-    <div class="p-6 rounded-2xl bg-slate-900/40 border border-slate-800 backdrop-blur-md">
-      <h3 class="text-slate-400 text-sm font-medium tracking-wide uppercase mb-2">
+    <div class="glass-card p-6">
+      <h3 class="text-muted-foreground text-xs font-bold tracking-widest uppercase mb-3">
         {title}
       </h3>
-      <div class={`text-4xl font-bold ${color}`}>{value}</div>
+      <div class={`text-5xl font-serif font-black ${color}`}>{value}</div>
     </div>
   );
 }

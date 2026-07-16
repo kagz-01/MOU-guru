@@ -17,16 +17,14 @@ export default function SynthesisWarRoom({ state }: PageProps) {
               <div class="flex items-center gap-3 mb-2">
                 <div class="w-2 h-2 rounded-full bg-violet-400 animate-ping"></div>
                 <span class="text-xs font-bold uppercase tracking-widest text-violet-400">
-                  Deep Intelligence Mode
+                  AI Insights Mode
                 </span>
               </div>
               <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-                Network Synthesis
+                AI Insights
               </h1>
               <p class="text-slate-400 mt-2 text-lg max-w-2xl">
-                Cross-protocol AI analysis of your entire MOU network. The
-                engine synthesises themes, legal exposures, and strategic
-                recommendations in real-time.
+                Upload any agreement and our AI will extract key themes, obligations, and risks — explained in plain language.
               </p>
             </div>
 

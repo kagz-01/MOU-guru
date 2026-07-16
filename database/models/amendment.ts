@@ -13,9 +13,10 @@ export type Amendment = {
 export async function getAmendmentsByMOU(mouId: number) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<
-      Amendment
-    >`SELECT * FROM amendments WHERE mou_id = ${mouId} ORDER BY amendment_no`;
+    const result = await conn.queryObject(
+      `SELECT * FROM amendments WHERE mou_id = $1 ORDER BY amendment_no`,
+      [mouId]
+    );
     return result.rows;
   } finally {
     conn.release();
@@ -25,9 +26,10 @@ export async function getAmendmentsByMOU(mouId: number) {
 export async function createAmendment(a: Omit<Amendment, "amendment_id">) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject<
-      { amendment_id: number }
-    >`INSERT INTO amendments (mou_id, amendment_no, description, effective_date, file_url) VALUES (${a.mou_id}, ${a.amendment_no}, ${a.description}, ${a.effective_date}, ${a.file_url}) RETURNING amendment_id`;
+    const result = await conn.queryObject(
+      `INSERT INTO amendments (mou_id, amendment_no, description, effective_date, file_url) VALUES ($1, $2, $3, $4, $5) RETURNING amendment_id`,
+      [a.mou_id, a.amendment_no, a.description, a.effective_date, a.file_url]
+    );
     return result.rows[0].amendment_id;
   } finally {
     conn.release();

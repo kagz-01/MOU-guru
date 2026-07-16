@@ -9,16 +9,16 @@ type PublicLayoutProps = {
 function BrandMark() {
   return (
     <a
-      href="/"
-      class="flex items-center gap-4 shrink-0 hover:opacity-80 transition-opacity"
+      href="/dashboard"
+      class="flex flex-col items-center justify-center shrink-0 hover:scale-105 transition-transform group"
     >
       <img
         src="/logo.png"
         alt="MOU-Guru"
-        class="h-12 w-12 object-contain"
+        class="h-16 w-16 object-contain rounded-xl shadow-lg shadow-emerald-900/10 mb-1"
       />
-      <span class="text-2xl font-serif tracking-tighter font-extrabold text-foreground sm:text-3xl">
-        MOU Guru
+      <span class="text-[8px] font-bold uppercase tracking-widest text-primary group-hover:text-foreground transition-colors">
+        Protocol. Precision. Partnership.
       </span>
     </a>
   );
@@ -26,48 +26,45 @@ function BrandMark() {
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
   return (
-    <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-[radial-gradient(circle_at_top_left,_rgba(15,23,42,0.04),_transparent_40%)]">
-      {/* Brutalist Marketing Header */}
-      <div class="sticky top-0 z-50 border-b-4 border-foreground bg-background shadow-[0_8px_0_0_rgba(15,23,42,0.08)]">
-        <header class="flex items-center justify-between px-8 py-6 md:px-12">
+    <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-background">
+      {/* Smooth Glass Marketing Header */}
+      <div class="sticky top-0 z-50 bg-background/70 backdrop-blur-xl border-b border-white/10 dark:border-white/5 shadow-sm">
+        <header class="flex items-center justify-between px-8 py-5 md:px-12 max-w-7xl mx-auto">
           <BrandMark />
 
-          <div class="hidden md:flex items-center gap-8">
+          <div class="hidden md:flex items-center gap-12">
             <a
-              href="#platform"
+              href="/"
               class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
             >
               Platform
             </a>
             <a
-              href="#solutions"
+              href="/solutions"
               class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
             >
               Solutions
             </a>
             <a
-              href="#about"
+              href="/about"
               class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
             >
-              About Us
+              About
             </a>
             <a
-              href="#contact"
+              href="/contact"
               class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
             >
               Contact
             </a>
-            <div class="h-6 w-1 bg-border mx-2"></div>
+            <div class="h-6 w-px bg-border mx-2"></div>
+            <ThemeToggle />
             <a
               href="/login"
-              class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors cursor-pointer"
+              class="ml-2 btn-outline rounded-full px-6 py-2.5 text-xs"
             >
               Portal Login
             </a>
-            <div class="flex items-center gap-4">
-              <ThemeToggle />
-              <a href="/mou/init" class="btn">Initialize Flow</a>
-            </div>
           </div>
         </header>
       </div>
@@ -76,67 +73,59 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
         {children}
       </main>
 
-      {/* Massive Brutalist Footer */}
-      <footer class="bg-foreground text-background py-20 px-8 md:px-12 border-t-8 border-primary">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16">
-          <div class="space-y-6">
-            <div class="flex items-center gap-6 mb-8">
+      {/* Intentional Footer */}
+      <footer class="bg-foreground text-background py-12 px-8 md:px-12 border-t-8 border-primary">
+        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 mb-6">
               <img
                 src="/logo.png"
                 alt="MOU-Guru"
-                class="h-16 w-16 object-contain"
+                class="h-10 w-10 object-contain rounded-lg"
               />
-              <span class="text-5xl font-serif tracking-tighter font-extrabold">
-                MOU Guru
-              </span>
+              <div class="flex flex-col">
+                <span class="text-lg font-serif tracking-tighter font-extrabold leading-none">
+                  MOU Guru
+                </span>
+                <span class="text-[9px] font-bold uppercase tracking-widest text-primary">
+                  Protocol. Precision. Partnership.
+                </span>
+              </div>
             </div>
-            <h3 class="text-3xl md:text-5xl font-serif font-black uppercase tracking-tighter text-primary">
-              Strategic Agreements.<br />
-              <span class="text-background">Zero Ambiguity.</span>
-            </h3>
-            <p class="text-sm font-bold uppercase tracking-widest opacity-70 max-w-sm mt-8">
-              The deterministic protocol standard for multi-party execution.
+            <p class="text-xs font-bold uppercase tracking-widest opacity-60 max-w-sm">
+              Engineered for Trust. Powered by Autonomy.
             </p>
           </div>
 
-          <div class="grid grid-cols-2 gap-8 md:justify-end text-sm font-bold uppercase tracking-widest opacity-80">
-            <div class="space-y-6 flex flex-col">
-              <p class="opacity-50 mb-4 border-b-2 border-background/20 pb-2 inline-block">
-                Infrastructure
-              </p>
-              <a href="#" class="hover:text-primary transition-colors">
-                Signatory Platform
-              </a>
-              <a href="#" class="hover:text-primary transition-colors">
-                Cryptographic Audit
-              </a>
-              <a href="#" class="hover:text-primary transition-colors">
-                Directory API
-              </a>
+          <div class="grid grid-cols-3 gap-8 md:justify-end text-xs font-bold uppercase tracking-widest opacity-80">
+            <div class="space-y-3 flex flex-col">
+              <p class="opacity-50 mb-2 pb-1 border-b border-background/20 inline-block text-[10px] tracking-widest">Navigate</p>
+              <a href="/" class="hover:text-primary transition-colors">Platform</a>
+              <a href="/solutions" class="hover:text-primary transition-colors">Solutions</a>
+              <a href="/about" class="hover:text-primary transition-colors">About</a>
+              <a href="/contact" class="hover:text-primary transition-colors">Contact</a>
             </div>
-            <div class="space-y-6 flex flex-col">
-              <p class="opacity-50 mb-4 border-b-2 border-background/20 pb-2 inline-block">
-                Legal Hub
-              </p>
-              <a href="#" class="hover:text-primary transition-colors">
-                Terms of Protocol
-              </a>
-              <a href="#" class="hover:text-primary transition-colors">
-                Privacy Standard
-              </a>
-              <a href="#" class="hover:text-primary transition-colors">
-                Compliance Matrix
-              </a>
+            <div class="space-y-3 flex flex-col">
+              <p class="opacity-50 mb-2 pb-1 border-b border-background/20 inline-block text-[10px] tracking-widest">Platform</p>
+              <a href="#" class="hover:text-primary transition-colors">E-Signatures</a>
+              <a href="#" class="hover:text-primary transition-colors">Audit Trail</a>
+              <a href="#" class="hover:text-primary transition-colors">AI Insights</a>
+            </div>
+            <div class="space-y-3 flex flex-col">
+              <p class="opacity-50 mb-2 pb-1 border-b border-background/20 inline-block text-[10px] tracking-widest">Legal</p>
+              <a href="#" class="hover:text-primary transition-colors">Terms</a>
+              <a href="#" class="hover:text-primary transition-colors">Privacy</a>
+              <a href="#" class="hover:text-primary transition-colors">Compliance</a>
             </div>
           </div>
         </div>
 
-        <div class="max-w-7xl mx-auto mt-20 pt-8 border-t-2 border-background/20 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p class="text-xs font-black uppercase tracking-widest opacity-50">
-            &copy; {new Date().getFullYear()} Protocol Development LLC
+        <div class="w-full mt-12 pt-6 border-t border-background/20 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p class="text-[10px] font-bold uppercase tracking-widest opacity-40">
+            &copy; {new Date().getFullYear()} MOU-Guru Ltd. All rights reserved.
           </p>
-          <p class="text-xs font-black uppercase tracking-widest opacity-50">
-            Global Hub // NYC
+          <p class="text-[10px] font-bold uppercase tracking-widest opacity-40">
+            Nairobi, Kenya — Protocol. Precision. Partnership.
           </p>
         </div>
       </footer>

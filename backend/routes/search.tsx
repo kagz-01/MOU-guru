@@ -13,7 +13,7 @@ export default function SearchPage({ state }: PageProps) {
         <header class="animate-fade-in border-b-4 border-foreground pb-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div>
             <h1 class="text-6xl md:text-8xl font-serif font-black tracking-tighter uppercase leading-none">
-              Semantic<br />Search.
+              Smart<br />Search.
             </h1>
             <p class="text-xl md:text-2xl font-bold text-muted-foreground mt-6 uppercase tracking-widest max-w-2xl">
               Ask in plain language. Find in seconds.
