@@ -55,6 +55,7 @@ import * as $MouComments from "./islands/MouComments.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
+import * as $PillarsSection from "./islands/PillarsSection.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
 import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
 import * as $ScrollReveal from "./islands/ScrollReveal.tsx";
@@ -121,6 +122,7 @@ const manifest = {
     "./islands/MouWizard.tsx": $MouWizard,
     "./islands/NotificationBell.tsx": $NotificationBell,
     "./islands/PartyManager.tsx": $PartyManager,
+    "./islands/PillarsSection.tsx": $PillarsSection,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,
     "./islands/PuterAIDemo.tsx": $PuterAIDemo,
     "./islands/ScrollReveal.tsx": $ScrollReveal,

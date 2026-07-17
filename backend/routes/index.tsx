@@ -1,7 +1,8 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
-import { IconDocument, IconHandshake, IconTarget } from "../components/Icons.tsx";
+import { IconTarget } from "../components/Icons.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
+import PillarsSection from "../islands/PillarsSection.tsx";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -83,107 +84,10 @@ export default function Home(_props: PageProps) {
             </ScrollReveal>
           </section>
 
-          {/* 2. Zigzag Feature Flow */}
-          <section class="space-y-32 pt-16">
-            
-            {/* Feature 1: Protocol (Image Left, Text Right) */}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <ScrollReveal animation="slide-right" class="relative h-[400px] w-full order-2 lg:order-1">
-                <div class="absolute inset-0 bg-primary/5 rounded-[2rem] transform -rotate-3" />
-                <div class="absolute inset-0 glass-card rounded-[2rem] p-8 flex flex-col justify-center items-center shadow-xl">
-                  <div class="w-full space-y-6">
-                    <div class="flex items-center gap-4 p-4 border border-border/50 rounded-xl bg-background/50">
-                      <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                        <IconDocument class="w-5 h-5 text-primary" />
-                      </div>
-                      <div class="flex-1 space-y-2">
-                        <div class="h-2 w-full bg-muted rounded-full" />
-                        <div class="h-2 w-2/3 bg-muted rounded-full" />
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-4 p-4 border border-primary/30 rounded-xl bg-primary/5 transform translate-x-4 shadow-[0_0_15px_var(--primary)]">
-                      <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">AI</div>
-                      <div class="flex-1 space-y-2">
-                        <div class="h-2 w-3/4 bg-primary/50 rounded-full" />
-                        <div class="h-2 w-1/2 bg-primary/30 rounded-full" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </ScrollReveal>
-              <ScrollReveal animation="slide-left" class="space-y-6 order-1 lg:order-2">
-                <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-6">
-                  <span class="text-xl font-black text-primary">01</span>
-                </div>
-                <h3 class="text-4xl md:text-5xl font-serif font-black tracking-tight text-foreground">
-                  The Autonomous<br/>Transformation
-                </h3>
-                <p class="text-lg font-bold text-muted-foreground leading-relaxed">
-                  We don’t store documents; we activate them. MOU-Guru transforms static legal PDFs into living, breathing protocols. Our proprietary AI engine continuously monitors deadlines, dependencies, and deliverables without human intervention.
-                </p>
-              </ScrollReveal>
-            </div>
-
-            {/* Feature 2: Precision (Text Left, Image Right) */}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <ScrollReveal animation="slide-right" class="space-y-6">
-                <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mb-6">
-                  <span class="text-xl font-black text-accent">02</span>
-                </div>
-                <h3 class="text-4xl md:text-5xl font-serif font-black tracking-tight text-foreground">
-                  Cryptographic<br/>Accountability
-                </h3>
-                <p class="text-lg font-bold text-muted-foreground leading-relaxed">
-                  Ambiguity is the enemy of enterprise partnerships. Every extracted obligation is immutably anchored to the blockchain, providing a mathematically undeniable trail of who promised what, and when it is due. Flawless execution, zero disputes.
-                </p>
-              </ScrollReveal>
-              <ScrollReveal animation="slide-left" class="relative h-[400px] w-full">
-                <div class="absolute inset-0 bg-accent/5 rounded-[2rem] transform rotate-3" />
-                <div class="absolute inset-0 glass-card rounded-[2rem] p-8 flex flex-col justify-center items-center shadow-xl border-accent/20">
-                  <div class="w-48 h-48 relative">
-                    <svg class="w-full h-full animate-[spin_10s_linear_infinite]" viewBox="0 0 100 100">
-                      <polygon points="50,5 90,25 90,75 50,95 10,75 10,25" fill="none" stroke="currentColor" stroke-width="2" class="text-accent/30" />
-                      <polygon points="50,15 80,30 80,70 50,85 20,70 20,30" fill="none" stroke="currentColor" stroke-width="2" class="text-accent/60" />
-                      <circle cx="50" cy="50" r="15" fill="currentColor" class="text-accent shadow-[0_0_20px_var(--accent)]" />
-                    </svg>
-                  </div>
-                </div>
-              </ScrollReveal>
-            </div>
-
-            {/* Feature 3: Partnership (Image Left, Text Right) */}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <ScrollReveal animation="slide-right" class="relative h-[400px] w-full order-2 lg:order-1">
-                <div class="absolute inset-0 bg-emerald-500/5 rounded-[2rem] transform -rotate-3" />
-                <div class="absolute inset-0 glass-card rounded-[2rem] p-8 flex flex-col justify-center items-center shadow-xl border-emerald-500/20">
-                  <div class="w-full h-full relative flex items-center justify-center">
-                    <div class="absolute inset-0 flex items-center justify-center gap-12">
-                      <div class="w-24 h-24 rounded-full border-2 border-emerald-500/40 border-dashed animate-[spin_8s_linear_infinite]" />
-                      <div class="w-24 h-24 rounded-full border-2 border-primary/40 border-dashed animate-[spin_8s_linear_infinite_reverse]" />
-                    </div>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                      <div class="h-2 w-32 bg-gradient-to-r from-emerald-500/50 to-primary/50 blur-sm" />
-                    </div>
-                    <div class="z-10 bg-background/80 backdrop-blur-md px-6 py-3 rounded-full border border-white/10 font-bold tracking-widest uppercase text-xs shadow-2xl">
-                      <span class="text-emerald-500">Trust</span> <span class="text-muted-foreground mx-2">Established</span>
-                    </div>
-                  </div>
-                </div>
-              </ScrollReveal>
-              <ScrollReveal animation="slide-left" class="space-y-6 order-1 lg:order-2">
-                <div class="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6">
-                  <span class="text-xl font-black text-emerald-500">03</span>
-                </div>
-                <h3 class="text-4xl md:text-5xl font-serif font-black tracking-tight text-foreground">
-                  The Ultimate<br/>Trust Layer
-                </h3>
-                <p class="text-lg font-bold text-muted-foreground leading-relaxed">
-                  Whether you are a government entity managing cross-border mandates or a B2B enterprise securing your supply chain, MOU-Guru serves as your ultimate trust layer. We ensure that institutional promises are not just made, but met.
-                </p>
-              </ScrollReveal>
-            </div>
-
-          </section>
+          {/* 2. Compact Pillars Section */}
+          <ScrollReveal animation="slide-up" class="w-full flex justify-center">
+            <PillarsSection />
+          </ScrollReveal>
 
           {/* Cross-page connector */}
           <section class="pt-16">
