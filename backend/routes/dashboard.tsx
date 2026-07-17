@@ -2,6 +2,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../components/AppLayout.tsx";
 import MouTableIsland from "../islands/MouTableIsland.tsx";
+import ReportGeneratorIsland from "../islands/ReportGeneratorIsland.tsx";
 import {
   DashboardStats,
   DisputeSimulation,
@@ -338,6 +339,10 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   ))}
               </div>
             </div>
+          </section>
+
+          <section>
+            <ReportGeneratorIsland />
           </section>
 
           <section>

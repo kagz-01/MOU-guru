@@ -32,6 +32,9 @@ technologies** and **Generative AI**.
   verification without exposing PII.
 - **Autonomous Notification Engine:** Cron-driven scheduler that dispatches
   reminders via Email (Resend), SMS (Africa's Talking), and In-App alerts.
+- **Runtime Experience Orchestration:** AI-generated MOU experience profiles are
+  now persisted in the database and published live via SSE so the dashboard
+  reflects runtime state rather than a one-time snapshot.
 
 ## 🛠 Tech Stack
 

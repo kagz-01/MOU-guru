@@ -19,6 +19,8 @@ import * as $api_engine_action from "./routes/api/engine/action.ts";
 import * as $api_health from "./routes/api/health.ts";
 import * as $api_legal_search from "./routes/api/legal/search.ts";
 import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
+import * as $api_mou_id_experience from "./routes/api/mou/[id]/experience.ts";
+import * as $api_mou_id_experience_sse from "./routes/api/mou/[id]/experience_sse.ts";
 import * as $api_mou_id_finalize from "./routes/api/mou/[id]/finalize.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
 import * as $api_mou_id_verify_chain from "./routes/api/mou/[id]/verify-chain.ts";
@@ -45,6 +47,8 @@ import * as $mou_index from "./routes/mou/index.tsx";
 import * as $mou_init from "./routes/mou/init.tsx";
 import * as $mou_new from "./routes/mou/new.tsx";
 import * as $parties from "./routes/parties.tsx";
+import * as $reports from "./routes/reports.tsx";
+import * as $reports_tenantId_filename_ from "./routes/reports/[tenantId]/[filename].ts";
 import * as $search from "./routes/search.tsx";
 import * as $settings_billing from "./routes/settings/billing.tsx";
 import * as $settings_organization from "./routes/settings/organization.tsx";
@@ -57,6 +61,7 @@ import * as $Accordion from "./islands/Accordion.tsx";
 import * as $AuthLottie from "./islands/AuthLottie.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
+import * as $ExperienceRefreshIsland from "./islands/ExperienceRefreshIsland.tsx";
 import * as $InviteForm from "./islands/InviteForm.tsx";
 import * as $MOUExecution from "./islands/MOUExecution.tsx";
 import * as $MouComments from "./islands/MouComments.tsx";
@@ -67,6 +72,7 @@ import * as $PartnerCredibility from "./islands/PartnerCredibility.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
 import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
+import * as $ReportGeneratorIsland from "./islands/ReportGeneratorIsland.tsx";
 import * as $ScrollReveal from "./islands/ScrollReveal.tsx";
 import * as $SemanticSearch from "./islands/SemanticSearch.tsx";
 import * as $SolutionsCarousel from "./islands/SolutionsCarousel.tsx";
@@ -94,6 +100,8 @@ const manifest = {
     "./routes/api/health.ts": $api_health,
     "./routes/api/legal/search.ts": $api_legal_search,
     "./routes/api/mou/[id]/comments.ts": $api_mou_id_comments,
+    "./routes/api/mou/[id]/experience.ts": $api_mou_id_experience,
+    "./routes/api/mou/[id]/experience_sse.ts": $api_mou_id_experience_sse,
     "./routes/api/mou/[id]/finalize.ts": $api_mou_id_finalize,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,
     "./routes/api/mou/[id]/verify-chain.ts": $api_mou_id_verify_chain,
@@ -120,6 +128,8 @@ const manifest = {
     "./routes/mou/init.tsx": $mou_init,
     "./routes/mou/new.tsx": $mou_new,
     "./routes/parties.tsx": $parties,
+    "./routes/reports.tsx": $reports,
+    "./routes/reports/[tenantId]/[filename].ts": $reports_tenantId_filename_,
     "./routes/search.tsx": $search,
     "./routes/settings/billing.tsx": $settings_billing,
     "./routes/settings/organization.tsx": $settings_organization,
@@ -134,6 +144,7 @@ const manifest = {
     "./islands/AuthLottie.tsx": $AuthLottie,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
+    "./islands/ExperienceRefreshIsland.tsx": $ExperienceRefreshIsland,
     "./islands/InviteForm.tsx": $InviteForm,
     "./islands/MOUExecution.tsx": $MOUExecution,
     "./islands/MouComments.tsx": $MouComments,
@@ -144,6 +155,7 @@ const manifest = {
     "./islands/PartyManager.tsx": $PartyManager,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,
     "./islands/PuterAIDemo.tsx": $PuterAIDemo,
+    "./islands/ReportGeneratorIsland.tsx": $ReportGeneratorIsland,
     "./islands/ScrollReveal.tsx": $ScrollReveal,
     "./islands/SemanticSearch.tsx": $SemanticSearch,
     "./islands/SolutionsCarousel.tsx": $SolutionsCarousel,

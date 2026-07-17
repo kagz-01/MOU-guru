@@ -124,6 +124,12 @@ export default function AppLayout(
       id: "partner_settings",
       icon: <IconHandshake class="w-6 h-6" />,
     });
+    navItems.push({
+      label: "Reports",
+      href: "/reports",
+      id: "reports",
+      icon: <IconDocument class="w-6 h-6" />,
+    });
   }
 
   const palette = experience
@@ -131,7 +137,6 @@ export default function AppLayout(
     : getExperienceTheme("neutral");
   const headerMessage = experience?.message ?? "Steady workflow, no urgent action required.";
   const headerFocus = experience?.workflowFocus ?? "Maintain protocol coverage and stay aligned with existing obligations.";
-
   const pageStyle = {
     background: palette.background,
     color: palette.text,
@@ -153,7 +158,7 @@ export default function AppLayout(
         style={{ background: "var(--surface)" }}
       >
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div class="flex items-center gap-4">
+          <div>
             <a
               href="/"
               class="w-10 h-10 bg-primary/10 flex items-center justify-center rounded-xl border border-primary/20 hover:border-primary/50 transition-colors overflow-hidden"

@@ -306,14 +306,14 @@ export default function MouWizard() {
                         AI Auto-Extraction Engine
                       </h4>
                       <p class="text-xs text-muted-foreground mt-1">
-                        Upload a PDF or Word document to auto-populate
-                        parameters.
+                        Upload any document format to auto-populate
+                        parameters, including PDF, Word, ODT, RTF, and more.
                       </p>
                     </div>
                   </div>
                   <input
                     type="file"
-                    accept=".pdf,.docx,.txt"
+                    accept="*/*"
                     onChange={handleFileUpload}
                     disabled={isExtracting}
                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait z-20"

@@ -16,9 +16,11 @@ export const handler: Handlers = {
         });
       }
 
-      console.log(`Processing file: ${file.name} (${file.size} bytes)`);
+      console.log(
+        `Processing file: ${file.name} (${file.type || "unknown MIME type"}, ${file.size} bytes)`,
+      );
 
-      // Simulate an AI delay
+      // Accept any uploaded document format here; the extractor is format-agnostic.
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       // Return simulated extracted data

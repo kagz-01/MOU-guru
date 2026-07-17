@@ -112,3 +112,11 @@ export function requirePermission(
 
   return null;
 }
+
+export function validatePath(name: string): boolean {
+  return /^[a-zA-Z0-9-_]+\.[a-zA-Z0-9]+$/.test(name);
+}
+
+export function validateTenantId(id: string): boolean {
+  return /^[a-zA-Z0-9_-]+$/.test(id);
+}
