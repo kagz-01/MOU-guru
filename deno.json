@@ -9,7 +9,8 @@
     "start": "deno run -A --env --watch=backend/static/,backend/routes/,backend/islands/,backend/components/ dev.ts",
     "build": "deno task css && deno run -A dev.ts build",
     "preview": "deno run -A main.ts",
-    "update": "deno run -A -r https://fresh.deno.dev/update ."
+    "update": "deno run -A -r https://fresh.deno.dev/update .",
+    "db:setup": "deno run -A --env scripts/setup_dev_db.ts"
   },
   "lint": {
     "rules": {

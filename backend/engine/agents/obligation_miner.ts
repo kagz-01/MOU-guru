@@ -7,6 +7,9 @@ import {
 } from "../../../database/models/obligation.ts";
 import { getSystemUserForTenant } from "../../../database/models/user.ts";
 import { getLegalContextForJurisdiction } from "../tools/legal_context.ts";
+import { createLogger } from "../../../utils/logger.ts";
+
+const log = createLogger("ObligationMiner");
 
 type ExtractedObligation = {
   title: string;
@@ -19,20 +22,18 @@ export class ObligationMinerAgent implements Agent {
   name = "ObligationMiner";
 
   async execute(): Promise<void> {
-    console.log(
-      `🤖 [${this.name}] Scanning for MOUs lacking obligation tracking...`,
-    );
+    log.info("Scanning for MOUs lacking obligation tracking...");
 
     const mous = await getMOUsWithNoObligations();
     if (mous.length === 0) {
-      console.log(`🤖 [${this.name}] All active MOUs are properly tracked.`);
+      log.info("All active MOUs are properly tracked.");
       return;
     }
 
-    console.log(`🤖 [${this.name}] Found ${mous.length} MOUs to process.`);
+    log.info(`Found ${mous.length} MOUs to process.`);
 
     for (const mou of mous) {
-      console.log(`🤖 [${this.name}] Mining obligations for MOU: ${mou.title}`);
+      log.info(`Mining obligations for MOU: ${mou.title}`);
 
       const legalContext = await getLegalContextForJurisdiction(
         mou.governing_law,
@@ -84,10 +85,7 @@ Return ONLY a valid JSON array of obligations. For each one, reference the appli
           fallback,
         );
       } catch (e) {
-        console.error(
-          `🤖 [${this.name}] Failed to mine obligations for MOU ${mou.mou_id}:`,
-          e,
-        );
+        log.error(`Failed to mine obligations for MOU ${mou.mou_id}:`, e);
         extracted = fallback;
       }
 
@@ -119,8 +117,8 @@ Return ONLY a valid JSON array of obligations. For each one, reference the appli
 
       await createObligationsBatch(obligationsToInsert);
 
-      console.log(
-        `🤖 [${this.name}] Successfully mined and inserted ${obligationsToInsert.length} obligations for MOU ${mou.mou_id}.`,
+      log.info(
+        `Mined and inserted ${obligationsToInsert.length} obligations for MOU ${mou.mou_id}.`,
       );
     }
   }

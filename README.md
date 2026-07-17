@@ -62,12 +62,21 @@ technologies** and **Generative AI**.
    - `MOU_REGISTRY_ADDRESS` (Deployed Polygon contract)
    - `DATABASE_URL` (CockroachDB connection string)
 
-2. **Run the Application:**
+2. **Initialize the Database:**
    ```bash
-   deno task start
+   deno task db:setup
    ```
 
-3. **Deploy Smart Contract (Optional):**
+3. **Run the Application:**
+   ```bash
+   # Run without agents (safe for UI dev)
+   ENABLE_CRON=false deno task start
+
+   # Run with agents enabled
+   ENABLE_CRON=true deno task start
+   ```
+
+4. **Deploy Smart Contract (Optional):**
    ```bash
    npx hardhat run contracts/deploy.ts --network amoy
    ```

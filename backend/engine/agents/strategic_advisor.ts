@@ -7,6 +7,9 @@ import {
 import { askGeminiJSON } from "../llm.ts";
 import { getSystemUserForTenant } from "../../../database/models/user.ts";
 import { getLegalContextForJurisdiction } from "../tools/legal_context.ts";
+import { createLogger } from "../../../utils/logger.ts";
+
+const log = createLogger("StrategicAdvisor");
 
 type StrategicBrief = {
   briefing_title: string;
@@ -20,7 +23,7 @@ export class StrategicAdvisorAgent implements Agent {
   name = "StrategicAdvisor";
 
   async execute(): Promise<void> {
-    console.log(`🤖 [${this.name}] Compiling portfolio intelligence briefs...`);
+    log.info("Compiling portfolio intelligence briefs...");
 
     const tenants = await getTenants();
     if (tenants.length === 0) {
@@ -28,9 +31,7 @@ export class StrategicAdvisorAgent implements Agent {
     }
 
     for (const tenant of tenants) {
-      console.log(
-        `🤖 [${this.name}] Analyzing portfolio for tenant: ${tenant.name}`,
-      );
+      log.info(`Analyzing portfolio for tenant: ${tenant.name}`);
 
       console.log(
         `🤖 [${this.name}] Tenant id raw value:`,
@@ -84,8 +85,8 @@ Provide your brief in the following JSON format, citing any applicable laws in y
       try {
         brief = await askGeminiJSON<StrategicBrief>(prompt, fallback);
       } catch (e) {
-        console.error(
-          `🤖 [${this.name}] Failed to generate brief for tenant ${tenant.tenant_id}:`,
+        log.error(
+          `Failed to generate brief for tenant ${tenant.tenant_id}:`,
           e,
         );
         brief = fallback;
@@ -111,9 +112,7 @@ ${brief.strategic_recommendations.map((r) => "- " + r).join("\n")}
           notificationBody,
           brief.portfolio_health_score < 60 ? "warning" : "info",
         );
-        console.log(
-          `🤖 [${this.name}] Dispatched intelligence brief to Admin of ${tenant.name}`,
-        );
+        log.info(`Dispatched intelligence brief to Admin of ${tenant.name}`);
       }
     }
   }

@@ -9,6 +9,9 @@ import { askGeminiJSON } from "../llm.ts";
 import { queryObject } from "../../../database/connection.ts";
 import { Agent } from "./base.ts";
 import { getLegalContextForJurisdiction } from "../tools/legal_context.ts";
+import { createLogger } from "../../../utils/logger.ts";
+
+const log = createLogger("Drafter");
 
 const SYSTEM_USER_ID = "00000000-0000-0000-0000-000000000000"; // Represents the Autonomous Engine
 
@@ -27,17 +30,16 @@ export class DrafterAgent implements Agent {
   name = "Drafter";
 
   async execute(): Promise<void> {
-    console.log(`🤖 [${this.name}] Starting scan for expiring MOUs...`);
+    log.info("Starting scan for expiring MOUs...");
 
-    // Look for MOUs expiring in the next 30 days
     const expiringMous = await getExpiringMOUs(30);
     if (expiringMous.length === 0) {
-      console.log("🤖 [Drafter] No expiring MOUs found.");
+      log.info("No expiring MOUs found.");
       return;
     }
 
-    console.log(
-      `🤖 [Drafter] Found ${expiringMous.length} expiring MOUs. Drafting renewals...`,
+    log.info(
+      `Found ${expiringMous.length} expiring MOUs. Drafting renewals...`,
     );
 
     for (const mou of expiringMous) {
@@ -48,9 +50,7 @@ export class DrafterAgent implements Agent {
       );
 
       if (existingDraft.length > 0) {
-        console.log(
-          `🤖 [Drafter] Renewal already drafted for MOU ${mou.mou_id}, skipping.`,
-        );
+        log.info(`Renewal already drafted for MOU ${mou.mou_id}, skipping.`);
         continue;
       }
 
@@ -120,7 +120,7 @@ Provide the draft using this JSON structure:
         result.changes_json,
       );
 
-      console.log(`🤖 [Drafter] Drafted renewal for MOU ${mou.mou_id}`);
+      log.info(`Drafted renewal for MOU ${mou.mou_id}`);
 
       // Find the admins/editors of this tenant to notify them
       const editors = await queryObject<{ user_id: string }>(

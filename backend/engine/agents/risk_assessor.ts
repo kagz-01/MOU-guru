@@ -7,10 +7,11 @@ import {
 } from "../tools/db_tools.ts";
 import { askGeminiJSON } from "../llm.ts";
 import { queryObject } from "../../../database/connection.ts";
-
 import { Agent } from "./base.ts";
-
 import { getLegalContextForJurisdiction } from "../tools/legal_context.ts";
+import { createLogger } from "../../../utils/logger.ts";
+
+const log = createLogger("RiskAssessor");
 
 const SYSTEM_USER_ID = "00000000-0000-0000-0000-000000000000"; // Represents the Autonomous Engine
 
@@ -28,17 +29,15 @@ export class RiskAssessorAgent implements Agent {
   name = "RiskAssessor";
 
   async execute(): Promise<void> {
-    console.log(`🤖 [${this.name}] Starting scan for missed obligations...`);
+    log.info("Starting scan for missed obligations...");
 
     const missedObligations = await getMissedObligations();
     if (missedObligations.length === 0) {
-      console.log(`🤖 [${this.name}] No unsimulated missed obligations found.`);
+      log.info("No unsimulated missed obligations found.");
       return;
     }
 
-    console.log(
-      `🤖 [${this.name}] Found ${missedObligations.length} obligations to simulate.`,
-    );
+    log.info(`Found ${missedObligations.length} obligations to simulate.`);
 
     for (const obs of missedObligations) {
       const legalContext = await getLegalContextForJurisdiction(
@@ -97,9 +96,7 @@ Provide a risk assessment using this JSON structure:
         result.estimated_impact_financial,
       );
 
-      console.log(
-        `🤖 [RiskAssessor] Logged simulation for Obligation ${obs.obligation_id}`,
-      );
+      log.info(`Logged simulation for Obligation ${obs.obligation_id}`);
 
       // Find the admins of this tenant to notify them
       const admins = await queryObject<{ user_id: string }>(
