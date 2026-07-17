@@ -1,4 +1,3 @@
-// islands/MouWizard.tsx
 import { useState } from "preact/hooks";
 
 type FormData = {
@@ -135,7 +134,6 @@ export default function MouWizard() {
           ? `${prev[field]}\n\n${suggestions[field]}`
           : suggestions[field],
       }));
-      // Remove this suggestion from UI list
       setSuggestions((prev) => {
         const next = { ...prev };
         delete next[field];
@@ -166,8 +164,6 @@ export default function MouWizard() {
       }
 
       const result = await response.json();
-
-      // Auto-populate the form
       setData((prev) => ({
         ...prev,
         title: result.title || prev.title,
@@ -182,7 +178,6 @@ export default function MouWizard() {
       );
     } finally {
       setIsExtracting(false);
-      // Reset input
       target.value = "";
     }
   };
@@ -211,49 +206,73 @@ export default function MouWizard() {
       const result = await response.json();
       globalThis.location.href = `/mou/${result.mou_id}`;
     } catch (err) {
-      const errMessage = err instanceof Error
-        ? err.message
-        : "Failed to create protocol";
-      setError(errMessage);
+      setError(
+        err instanceof Error ? err.message : "Failed to create protocol",
+      );
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start relative z-10 text-foreground">
       {/* Wizard Form Container (2/3 width on desktop) */}
-      <div class="lg:col-span-2 border-4 border-foreground bg-background overflow-hidden animate-slide-up shadow-[12px_12px_0px_0px_currentColor]">
+      <div class="lg:col-span-2 glass-card rounded-[2rem] border border-border/40 overflow-hidden flex flex-col shadow-2xl transition-all">
         {/* Progress Header */}
-        <div class="bg-foreground text-background px-8 md:px-12 py-8 border-b-4 border-foreground flex flex-col sm:flex-row sm:justify-between sm:items-end relative">
+        <div class="bg-black/20 px-8 py-8 border-b border-border/40 relative">
           <div
-            class="absolute bottom-0 left-0 h-2 bg-primary transition-all duration-500"
+            class="absolute bottom-0 left-0 h-1 bg-primary transition-all duration-500 rounded-r-full"
             style={{ width: `${(step / totalSteps) * 100}%` }}
           >
           </div>
-          <div>
-            <h2 class="text-4xl font-black font-serif uppercase tracking-tighter mb-2">
-              Establish Protocol
-            </h2>
-            <p class="text-xs font-bold uppercase tracking-widest opacity-70">
-              Phase {step} // {totalSteps}: {step === 1
-                ? "Base Parameters"
-                : step === 2
-                ? "Legal Boundaries"
-                : "Termination Rules"}
-            </p>
-          </div>
-          <div class="hidden sm:flex gap-4 font-mono font-black text-2xl mt-4 sm:mt-0 opacity-50">
-            [{step}/{totalSteps}]
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
+            <div>
+              <h2 class="text-3xl font-black font-serif tracking-tight mb-1 text-foreground">
+                Initialize Protocol
+              </h2>
+              <p class="text-xs font-bold uppercase tracking-widest text-primary">
+                Phase {step} // {totalSteps}: {step === 1
+                  ? "Base Parameters"
+                  : step === 2
+                  ? "Legal Boundaries"
+                  : "Lifecycle Directives"}
+              </p>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-sm text-muted-foreground/70">
+              <span
+                class={`w-2 h-2 rounded-full ${
+                  step >= 1
+                    ? "bg-primary shadow-[0_0_8px_var(--primary)]"
+                    : "bg-white/10"
+                }`}
+              >
+              </span>
+              <span
+                class={`w-2 h-2 rounded-full ${
+                  step >= 2
+                    ? "bg-primary shadow-[0_0_8px_var(--primary)]"
+                    : "bg-white/10"
+                }`}
+              >
+              </span>
+              <span
+                class={`w-2 h-2 rounded-full ${
+                  step >= 3
+                    ? "bg-primary shadow-[0_0_8px_var(--primary)]"
+                    : "bg-white/10"
+                }`}
+              >
+              </span>
+            </div>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} class="p-8 md:p-12">
+        <form onSubmit={handleSubmit} class="p-8">
           {error && (
-            <div class="mb-8 p-6 bg-red-950/20 text-red-500 border-2 border-red-500 flex items-start gap-4 animate-fade-in shadow-[4px_4px_0px_0px_currentColor]">
-              <span class="font-bold text-lg">!</span>
-              <p class="text-xs font-bold uppercase tracking-widest pt-0.5">
-                {error}
-              </p>
+            <div class="mb-8 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-start gap-4 animate-fade-in shadow-lg shadow-rose-500/5">
+              <div class="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 font-bold shrink-0">
+                !
+              </div>
+              <p class="text-sm font-medium text-rose-400 pt-1">{error}</p>
             </div>
           )}
 
@@ -263,18 +282,32 @@ export default function MouWizard() {
             {step === 1 && (
               <div class="space-y-8 animate-fade-in">
                 {/* AI Document Upload */}
-                <div class="p-6 border-2 border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 transition-colors relative group">
-                  <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-primary text-primary-foreground flex items-center justify-center font-bold text-xl">
-                      ⚡
+                <div class="relative overflow-hidden rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors p-6 group cursor-pointer">
+                  <div class="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                  </div>
+                  <div class="flex items-center gap-5 relative z-10">
+                    <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shadow-inner shadow-primary/20">
+                      <svg
+                        class="w-6 h-6 text-primary"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        />
+                      </svg>
                     </div>
                     <div>
-                      <h4 class="font-bold uppercase tracking-widest text-sm">
-                        AI Auto-Extract
+                      <h4 class="font-bold text-foreground">
+                        AI Auto-Extraction Engine
                       </h4>
                       <p class="text-xs text-muted-foreground mt-1">
-                        Upload a drafted MOU PDF or Word document to
-                        auto-populate fields below.
+                        Upload a PDF or Word document to auto-populate
+                        parameters.
                       </p>
                     </div>
                   </div>
@@ -283,19 +316,30 @@ export default function MouWizard() {
                     accept=".pdf,.docx,.txt"
                     onChange={handleFileUpload}
                     disabled={isExtracting}
-                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait z-20"
                   />
                   {isExtracting && (
-                    <div class="absolute inset-0 bg-background/80 flex items-center justify-center font-bold uppercase tracking-widest text-primary animate-pulse">
-                      Analyzing Document...
+                    <div class="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-30">
+                      <div class="flex items-center gap-3 text-primary font-bold uppercase tracking-widest text-xs">
+                        <svg
+                          class="w-4 h-4 animate-spin"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                        </svg>
+                        Parsing Obligations...
+                      </div>
                     </div>
                   )}
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div class="space-y-3">
-                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                      Protocol Reference [REF-NO] *
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div class="space-y-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      Protocol Reference *
                     </label>
                     <input
                       type="text"
@@ -303,11 +347,11 @@ export default function MouWizard() {
                       value={data.reference_no}
                       onChange={handleChange}
                       placeholder="e.g. MOU-2026-001"
-                      class="w-full px-6 py-4 bg-transparent border-2 border-border focus:border-foreground focus:outline-none transition-colors font-mono text-lg"
+                      class="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm"
                     />
                   </div>
-                  <div class="space-y-3">
-                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  <div class="space-y-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                       Strategic Designation *
                     </label>
                     <input
@@ -316,14 +360,14 @@ export default function MouWizard() {
                       value={data.title}
                       onChange={handleChange}
                       placeholder="Partnership with..."
-                      class="w-full px-6 py-4 bg-transparent border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif text-xl"
+                      class="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-serif text-base"
                     />
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div class="space-y-3">
-                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div class="space-y-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                       Initiation Vector *
                     </label>
                     <input
@@ -331,11 +375,11 @@ export default function MouWizard() {
                       name="start_date"
                       value={data.start_date}
                       onChange={handleChange}
-                      class="w-full px-6 py-4 bg-transparent border-2 border-border focus:border-foreground focus:outline-none transition-colors font-mono text-lg"
+                      class="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm [color-scheme:dark]"
                     />
                   </div>
-                  <div class="space-y-3">
-                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  <div class="space-y-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                       Termination Vector *
                     </label>
                     <input
@@ -343,7 +387,7 @@ export default function MouWizard() {
                       name="end_date"
                       value={data.end_date}
                       onChange={handleChange}
-                      class="w-full px-6 py-4 bg-transparent border-2 border-border focus:border-foreground focus:outline-none transition-colors font-mono text-lg"
+                      class="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm [color-scheme:dark]"
                     />
                   </div>
                 </div>
@@ -353,23 +397,23 @@ export default function MouWizard() {
             {/* Step 2: Legal Terms */}
             {step === 2 && (
               <div class="space-y-8 animate-fade-in">
-                <div class="space-y-3">
-                  <div class="flex justify-between items-center">
-                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center mb-1">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                       Strategic Overview & Intent
                     </label>
                     <button
                       type="button"
                       onClick={() => handleBindingToggle("description")}
-                      class={`text-[10px] font-bold px-3 py-1 border transition-colors ${
+                      class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                         data.binding_metadata.description
-                          ? "bg-rose-600 text-white border-rose-600"
-                          : "border-border text-muted-foreground hover:border-foreground"
+                          ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                          : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
                       }`}
                     >
                       {data.binding_metadata.description
-                        ? "🔒 BINDING"
-                        : "📄 NON-BINDING"}
+                        ? "🔒 IMMUTABLE (BINDING)"
+                        : "📄 ADVISORY (NON-BINDING)"}
                     </button>
                   </div>
                   <textarea
@@ -377,29 +421,29 @@ export default function MouWizard() {
                     value={data.description}
                     onChange={handleChange}
                     rows={5}
-                    placeholder="Explicitly define the scope..."
-                    class={`w-full px-6 py-4 bg-transparent border-2 focus:outline-none transition-colors font-serif text-lg resize-none ${
+                    placeholder="Explicitly define the scope of the partnership..."
+                    class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base resize-none ${
                       data.binding_metadata.description
-                        ? "border-rose-500 focus:border-rose-600"
-                        : "border-border focus:border-foreground"
+                        ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                        : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                     }`}
                   >
                   </textarea>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div class="space-y-3">
-                    <div class="flex justify-between items-center">
-                      <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div class="space-y-2">
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                         Governing Law
                       </label>
                       <button
                         type="button"
                         onClick={() => handleBindingToggle("governing_law")}
-                        class={`text-[10px] font-bold px-3 py-1 border transition-colors ${
+                        class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                           data.binding_metadata.governing_law
-                            ? "bg-rose-600 text-white border-rose-600"
-                            : "border-border text-muted-foreground hover:border-foreground"
+                            ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                            : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
                         }`}
                       >
                         {data.binding_metadata.governing_law
@@ -412,32 +456,28 @@ export default function MouWizard() {
                       name="governing_law"
                       value={data.governing_law}
                       onChange={handleChange}
-                      placeholder="e.g. State of California"
-                      class={`w-full px-6 py-4 bg-transparent border-2 focus:outline-none transition-colors font-serif text-lg ${
+                      placeholder="e.g. State of Delaware"
+                      class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
                         data.binding_metadata.governing_law
-                          ? "border-rose-500 focus:border-rose-600"
-                          : "border-border focus:border-foreground"
+                          ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                          : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                       }`}
                     />
                   </div>
 
-                  <div class="flex items-end pb-2">
-                    <div class="relative flex items-center p-4 border-2 border-border bg-transparent w-full hover:border-foreground cursor-pointer transition-colors group">
+                  <div class="flex items-end pb-1">
+                    <label class="relative flex items-center p-4 border border-white/10 bg-black/20 rounded-xl w-full hover:border-primary/30 cursor-pointer transition-all group">
                       <input
                         type="checkbox"
-                        id="confidentiality"
                         name="confidentiality"
                         checked={data.confidentiality}
                         onChange={handleChange}
-                        class="w-6 h-6 outline-none bg-transparent border-2 border-foreground accent-primary cursor-pointer"
+                        class="w-5 h-5 rounded border-white/20 bg-black/40 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
                       />
-                      <label
-                        htmlFor="confidentiality"
-                        class="ml-4 block text-xs font-black uppercase tracking-widest flex-1 cursor-pointer group-hover:text-primary transition-colors"
-                      >
-                        Enforce Strict Confidentiality (Binding)
-                      </label>
-                    </div>
+                      <span class="ml-3 block text-[10px] font-bold uppercase tracking-widest flex-1 cursor-pointer group-hover:text-primary transition-colors">
+                        Enforce Strict Confidentiality
+                      </span>
+                    </label>
                   </div>
                 </div>
               </div>
@@ -446,18 +486,18 @@ export default function MouWizard() {
             {/* Step 3: Lifecycle Rules */}
             {step === 3 && (
               <div class="space-y-8 animate-fade-in">
-                <div class="space-y-3">
-                  <div class="flex justify-between items-center">
-                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center mb-1">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                       IP Directives
                     </label>
                     <button
                       type="button"
                       onClick={() => handleBindingToggle("ip_terms")}
-                      class={`text-[10px] font-bold px-3 py-1 border transition-colors ${
+                      class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                         data.binding_metadata.ip_terms
-                          ? "bg-rose-600 text-white border-rose-600"
-                          : "border-border text-muted-foreground hover:border-foreground"
+                          ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                          : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
                       }`}
                     >
                       {data.binding_metadata.ip_terms
@@ -470,28 +510,29 @@ export default function MouWizard() {
                     value={data.ip_terms}
                     onChange={handleChange}
                     rows={4}
-                    class={`w-full px-6 py-4 bg-transparent border-2 focus:outline-none transition-colors font-serif text-lg resize-none ${
+                    placeholder="Specify ownership of co-developed IP..."
+                    class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base resize-none ${
                       data.binding_metadata.ip_terms
-                        ? "border-rose-500 focus:border-rose-600"
-                        : "border-border focus:border-foreground"
+                        ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                        : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                     }`}
                   >
                   </textarea>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div class="space-y-3">
-                    <div class="flex justify-between items-center">
-                      <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div class="space-y-2">
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                         Renewal Matrix
                       </label>
                       <button
                         type="button"
                         onClick={() => handleBindingToggle("renewal_terms")}
-                        class={`text-[10px] font-bold px-3 py-1 border transition-colors ${
+                        class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                           data.binding_metadata.renewal_terms
-                            ? "bg-rose-600 text-white border-rose-600"
-                            : "border-border text-muted-foreground hover:border-foreground"
+                            ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                            : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
                         }`}
                       >
                         {data.binding_metadata.renewal_terms
@@ -505,27 +546,27 @@ export default function MouWizard() {
                       value={data.renewal_terms}
                       onChange={handleChange}
                       placeholder="e.g. Annual Auto-Renewal"
-                      class={`w-full px-6 py-4 bg-transparent border-2 focus:outline-none transition-colors font-serif text-lg ${
+                      class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
                         data.binding_metadata.renewal_terms
-                          ? "border-rose-500 focus:border-rose-600"
-                          : "border-border focus:border-foreground"
+                          ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                          : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                       }`}
                     />
                   </div>
 
-                  <div class="space-y-3">
-                    <div class="flex justify-between items-center">
-                      <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  <div class="space-y-2">
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                         Termination Clause
                       </label>
                       <button
                         type="button"
                         onClick={() =>
                           handleBindingToggle("termination_clause")}
-                        class={`text-[10px] font-bold px-3 py-1 border transition-colors ${
+                        class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                           data.binding_metadata.termination_clause
-                            ? "bg-rose-600 text-white border-rose-600"
-                            : "border-border text-muted-foreground hover:border-foreground"
+                            ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                            : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
                         }`}
                       >
                         {data.binding_metadata.termination_clause
@@ -539,10 +580,10 @@ export default function MouWizard() {
                       value={data.termination_clause}
                       onChange={handleChange}
                       placeholder="e.g. 30 Days Zero-Fault"
-                      class={`w-full px-6 py-4 bg-transparent border-2 focus:outline-none transition-colors font-serif text-lg ${
+                      class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
                         data.binding_metadata.termination_clause
-                          ? "border-rose-500 focus:border-rose-600"
-                          : "border-border focus:border-foreground"
+                          ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                          : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                       }`}
                     />
                   </div>
@@ -552,12 +593,12 @@ export default function MouWizard() {
           </div>
 
           {/* Navigation Controls */}
-          <div class="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center mt-12 pt-8 border-t-4 border-foreground gap-4">
+          <div class="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center mt-10 pt-6 border-t border-border/40 gap-4">
             <button
               type="button"
               onClick={prevStep}
               disabled={step === 1 || isSubmitting}
-              class={`btn-outline ${
+              class={`text-sm font-bold text-muted-foreground hover:text-foreground px-6 py-2.5 rounded-full transition-colors ${
                 step === 1 ? "opacity-0 pointer-events-none" : ""
               }`}
             >
@@ -569,7 +610,7 @@ export default function MouWizard() {
                 <button
                   type="button"
                   onClick={nextStep}
-                  class="btn"
+                  class="bg-white/10 hover:bg-white/20 text-foreground font-bold py-2.5 px-8 rounded-full transition-colors"
                 >
                   Proceed Phase {step + 1} →
                 </button>
@@ -578,9 +619,26 @@ export default function MouWizard() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  class="btn bg-foreground text-background border-foreground hover:bg-transparent hover:text-foreground shadow-[8px_8px_0px_0px_currentColor] active:translate-y-[4px] active:translate-x-[4px] active:shadow-none"
+                  class="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2.5 px-8 rounded-full transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20 disabled:opacity-50"
                 >
-                  {isSubmitting ? "Executing..." : "Compile & Execute Protocol"}
+                  {isSubmitting
+                    ? (
+                      <>
+                        <svg
+                          class="w-4 h-4 animate-spin"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                        </svg>
+                        Executing...
+                      </>
+                    )
+                    : (
+                      "Compile & Anchor Protocol"
+                    )}
                 </button>
               )}
           </div>
@@ -588,102 +646,148 @@ export default function MouWizard() {
       </div>
 
       {/* AI Playbook Audit Sidebar (1/3 width on desktop) */}
-      <div class="lg:col-span-1 border-4 border-foreground bg-background p-6 shadow-[12px_12px_0px_0px_currentColor] space-y-6">
-        <div class="border-b-2 border-foreground pb-4">
-          <h3 class="text-xl font-black font-serif uppercase tracking-tight flex items-center gap-2">
-            <span>🤖 AI Playbook Audit</span>
+      <div class="lg:col-span-1 glass-card rounded-[2rem] border border-border/40 p-6 shadow-2xl space-y-6">
+        <div class="border-b border-border/40 pb-4">
+          <h3 class="text-xl font-black font-serif tracking-tight flex items-center gap-2 text-foreground">
+            <svg
+              class="w-5 h-5 text-accent"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+              />
+            </svg>
+            Playbook Audit
           </h3>
           <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-1">
-            Pre-Signature Intelligence
+            Pre-Signature Engine
           </p>
         </div>
 
         {riskScore === null
           ? (
-            <div class="p-6 border-2 border-dashed border-border text-center space-y-4">
+            <div class="p-6 border border-dashed border-white/10 rounded-xl bg-black/20 text-center space-y-4">
               <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                MOU Draft Not Audited
+                Protocol Not Audited
               </p>
               <button
                 type="button"
                 onClick={handleAiAudit}
                 disabled={isAnalyzing}
-                class="btn-outline w-full py-3 text-xs"
+                class="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-foreground font-bold py-2.5 px-4 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isAnalyzing
-                  ? "Analyzing Clauses..."
-                  : "Verify Playbook Compliance"}
+                  ? (
+                    <>
+                      <svg
+                        class="w-3 h-3 animate-spin text-accent"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                      </svg>
+                      Analyzing Syntax...
+                    </>
+                  )
+                  : (
+                    "Verify Compliance"
+                  )}
               </button>
             </div>
           )
           : (
-            <div class="space-y-6">
+            <div class="space-y-6 animate-fade-in">
               {/* Risk Gauge */}
-              <div class="p-6 border-2 border-foreground bg-foreground text-background">
-                <div class="flex justify-between items-center mb-2">
-                  <span class="text-xs font-bold uppercase tracking-widest opacity-80">
-                    Risk Level
-                  </span>
-                  <span
-                    class={`text-xs font-black uppercase px-2 py-0.5 ${
-                      riskScore > 60
-                        ? "bg-rose-500 text-white"
-                        : riskScore > 30
-                        ? "bg-yellow-500 text-black"
-                        : "bg-emerald-500 text-white"
-                    }`}
-                  >
-                    {riskScore > 60
-                      ? "CRITICAL"
+              <div class="p-5 border border-white/10 bg-black/20 rounded-xl relative overflow-hidden">
+                <div
+                  class={`absolute inset-0 opacity-10 ${
+                    riskScore > 60
+                      ? "bg-rose-500"
                       : riskScore > 30
-                      ? "WARNING"
-                      : "SAFE"}
-                  </span>
+                      ? "bg-amber-500"
+                      : "bg-emerald-500"
+                  }`}
+                >
                 </div>
-                <div class="text-6xl font-sans font-black tracking-tighter">
-                  {riskScore}%
+                <div class="relative z-10">
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                      Risk Level
+                    </span>
+                    <span
+                      class={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                        riskScore > 60
+                          ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                          : riskScore > 30
+                          ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                          : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                      }`}
+                    >
+                      {riskScore > 60
+                        ? "CRITICAL"
+                        : riskScore > 30
+                        ? "WARNING"
+                        : "SAFE"}
+                    </span>
+                  </div>
+                  <div class="text-5xl font-serif font-black text-foreground tracking-tighter">
+                    {riskScore}%
+                  </div>
                 </div>
               </div>
 
               {/* Flagged Risks */}
               <div class="space-y-4">
-                <h4 class="text-xs font-black uppercase tracking-widest border-b border-border pb-1">
-                  Flagged Exceptions ({flaggedRisks.length})
+                <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">
+                  Flagged Deviations ({flaggedRisks.length})
                 </h4>
                 {flaggedRisks.length === 0
                   ? (
-                    <p class="text-xs text-muted-foreground italic">
-                      Zero playbook deviations detected.
+                    <p class="text-xs text-muted-foreground italic bg-black/20 p-4 rounded-xl border border-white/5">
+                      Zero playbook deviations detected. The protocol is
+                      compliant.
                     </p>
                   )
                   : (
-                    <div class="space-y-4 max-h-[250px] overflow-y-auto pr-2">
+                    <div class="space-y-3 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar">
                       {flaggedRisks.map((risk, idx) => (
                         <div
                           key={idx}
-                          class="p-4 border-2 border-border space-y-2"
+                          class="p-4 bg-black/40 border border-white/5 rounded-xl space-y-2"
                         >
-                          <div class="flex justify-between items-center">
+                          <div class="flex justify-between items-center mb-1">
                             <span class="text-[10px] font-mono font-bold uppercase text-primary">
                               {risk.field}
                             </span>
                             <span
-                              class={`text-[9px] font-bold px-1.5 py-0.5 border ${
+                              class={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${
                                 risk.severity === "HIGH"
-                                  ? "border-rose-500 text-rose-500"
-                                  : "border-yellow-500 text-yellow-500"
+                                  ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                                  : "bg-amber-500/10 text-amber-400 border-amber-500/30"
                               }`}
                             >
                               {risk.severity}
                             </span>
                           </div>
-                          <p class="text-xs font-medium leading-relaxed">
+                          <p class="text-xs font-medium text-foreground leading-relaxed">
                             {risk.message}
                           </p>
                           {risk.option && (
-                            <p class="text-[10px] text-muted-foreground leading-normal bg-secondary/10 p-2 border border-border">
-                              <strong>FIX:</strong> {risk.option}
-                            </p>
+                            <div class="mt-2 p-2 bg-primary/10 border border-primary/20 rounded-md">
+                              <p class="text-[10px] text-primary leading-normal font-medium">
+                                <span class="font-bold uppercase tracking-wider">
+                                  Fix:
+                                </span>{" "}
+                                {risk.option}
+                              </p>
+                            </div>
                           )}
                         </div>
                       ))}
@@ -693,25 +797,25 @@ export default function MouWizard() {
 
               {/* Smart Suggestions */}
               {Object.keys(suggestions).length > 0 && (
-                <div class="space-y-4 border-t border-border pt-4">
-                  <h4 class="text-xs font-black uppercase tracking-widest">
+                <div class="space-y-4 border-t border-border/40 pt-4">
+                  <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                     Quick Remedies
                   </h4>
                   <div class="space-y-3">
                     {Object.entries(suggestions).map(([field, text]) => (
                       <div
                         key={field}
-                        class="p-4 bg-secondary/10 border border-border space-y-2"
+                        class="p-4 bg-black/40 border border-white/5 rounded-xl space-y-3"
                       >
                         <div class="flex justify-between items-center">
                           <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                            {field} suggestion
+                            {field}
                           </span>
                           <button
                             type="button"
                             onClick={() =>
                               applySuggestion(field as keyof FormData)}
-                            class="text-[9px] font-black uppercase tracking-wider text-primary border border-primary px-2 py-0.5 hover:bg-primary hover:text-white transition-colors"
+                            class="text-[9px] font-black uppercase tracking-wider text-primary bg-primary/10 hover:bg-primary hover:text-primary-foreground border border-primary/20 px-2.5 py-1 rounded transition-colors"
                           >
                             Inject Clause
                           </button>
@@ -729,7 +833,7 @@ export default function MouWizard() {
                 type="button"
                 onClick={handleAiAudit}
                 disabled={isAnalyzing}
-                class="btn-outline w-full py-4 text-xs"
+                class="w-full bg-transparent hover:bg-white/5 border border-white/10 text-muted-foreground hover:text-foreground font-bold py-3 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isAnalyzing ? "Re-Evaluating..." : "Refresh Audit Metrics"}
               </button>

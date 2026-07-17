@@ -72,9 +72,9 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 System Active
               </span>
             </div>
-            {/* New MOU Button placeholder for Phase 2 */}
-            <button
-              type="button"
+            {/* New MOU Button for Phase 2 */}
+            <a
+              href="/mou/new"
               class="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2.5 px-6 rounded-full transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
             >
               <svg
@@ -91,7 +91,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 />
               </svg>
               Initialize Protocol
-            </button>
+            </a>
           </div>
         </header>
 
