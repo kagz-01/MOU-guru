@@ -11,7 +11,7 @@ export const handler: Handlers = {
   async GET(_, ctx) {
     const { id } = ctx.params;
     try {
-      const parties = await getPartiesByMOU(Number(id));
+      const parties = await getPartiesByMOU(id);
       return new Response(JSON.stringify(parties), { status: 200 });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);

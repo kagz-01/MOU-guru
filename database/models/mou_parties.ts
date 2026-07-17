@@ -16,7 +16,7 @@ export type MOUPartyDetail = {
   type: string | null;
 };
 
-export async function getPartiesByMOU(mouId: number) {
+export async function getPartiesByMOU(mouId: string | number) {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(

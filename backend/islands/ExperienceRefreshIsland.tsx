@@ -43,21 +43,41 @@ export default function ExperienceRefreshIsland(props: {
   useEffect(() => {
     applyPalette(experience.palette as Record<string, string>);
     syncLayoutExperience(experience);
-  }, []);
+  }, [experience]);
+
+  useEffect(() => {
+    const source = new EventSource(`/api/mou/${props.mouId}/experience_sse`);
+
+    source.addEventListener("experience:update", (event: MessageEvent) => {
+      try {
+        const updated = JSON.parse(event.data) as ExperienceProfile;
+        setExperience(updated);
+        props.onRefresh?.(updated);
+      } catch {
+        // Ignore malformed SSE payloads.
+      }
+    });
+
+    source.onerror = () => {
+      source.close();
+    };
+
+    return () => {
+      source.close();
+    };
+  }, [props.mouId]);
 
   const refreshExperience = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/mou/${props.mouId}/experience`);
+      const res = await fetch(`/api/mou/${props.mouId}/experience?force=true`);
       if (!res.ok) {
         const errorData = await res.json();
         throw new Error(errorData?.error || "Failed to refresh experience profile");
       }
       const updated = await res.json() as ExperienceProfile;
       setExperience(updated);
-      applyPalette(updated.palette as Record<string, string>);
-      syncLayoutExperience(updated);
       props.onRefresh?.(updated);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

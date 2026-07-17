@@ -416,6 +416,14 @@ CREATE TABLE IF NOT EXISTS notifications (
   INDEX idx_notifications_user_unread (user_id, is_read, created_at DESC)
 );
 
+-- Persisted AI experience state for MOUs
+CREATE TABLE IF NOT EXISTS experience_states (
+  mou_id UUID PRIMARY KEY REFERENCES mous(mou_id) ON DELETE CASCADE,
+  profile_json JSONB NOT NULL,
+  last_updated TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  INDEX idx_experience_states_mou_id (mou_id)
+);
+
 -- ============================================================================
 -- MULTI-TENANT VIEWS (migration 005)
 -- ============================================================================

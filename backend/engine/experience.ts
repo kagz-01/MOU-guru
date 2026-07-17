@@ -1,8 +1,14 @@
 import { askGeminiJSON } from "./llm.ts";
-import { MOU } from "../../database/models/mou.ts";
-import { Obligation } from "../../database/models/obligation.ts";
-import { MOUPartyDetail } from "../../database/models/mou_parties.ts";
+import { getMOUById, MOU } from "../../database/models/mou.ts";
+import { getObligationsByMOU, Obligation } from "../../database/models/obligation.ts";
+import { getPartiesByMOU, MOUPartyDetail } from "../../database/models/mou_parties.ts";
+import { queryObject } from "../../database/connection.ts";
 import { DisputeSimulation } from "../../database/models/engine_views.ts";
+import {
+  saveExperienceState,
+  getAllPersistedExperienceStates,
+} from "../../database/models/experience.ts";
+import { publishExperienceUpdate } from "./experience_events.ts";
 
 export type ExperiencePalette = {
   primary: string;
@@ -226,7 +232,7 @@ export async function generateExperienceProfile(
     DEFAULT_EXPERIENCE_PROFILE,
   );
 
-  return {
+  const merged: ExperienceProfile = {
     ...DEFAULT_EXPERIENCE_PROFILE,
     ...profile,
     palette: profile.palette ?? getPaletteForTheme(profile.theme ?? DEFAULT_EXPERIENCE_PROFILE.theme),
@@ -238,4 +244,44 @@ export async function generateExperienceProfile(
       ...profile.signalFlags,
     },
   };
+
+  // Persist the generated experience profile for runtime recovery and cross-component sync.
+  if (context.mou?.mou_id) {
+    await saveExperienceState(context.mou.mou_id, merged as unknown as Record<string, unknown>);
+    publishExperienceUpdate(context.mou.mou_id, merged);
+  }
+
+  return merged;
+}
+
+export async function refreshExperienceForMOU(
+  mouId: string,
+  currentUserRole?: string,
+): Promise<ExperienceProfile> {
+  const mou = await getMOUById(mouId);
+  if (!mou) {
+    throw new Error(`MOU ${mouId} not found`);
+  }
+  const obligations = await getObligationsByMOU(mouId);
+  const parties = await getPartiesByMOU(mouId);
+  const simulations = await queryObject<DisputeSimulation>(
+    `SELECT * FROM dispute_simulations WHERE mou_id = $1 ORDER BY created_at DESC`,
+    [mouId],
+  );
+
+  return await generateExperienceProfile({
+    mou,
+    obligations,
+    parties,
+    simulations,
+    currentUserRole,
+    recentActivity: [],
+  });
+}
+
+export async function publishPersistedExperienceStates(): Promise<void> {
+  const states = await getAllPersistedExperienceStates();
+  for (const state of states) {
+    publishExperienceUpdate(state.mou_id, state.profile_json);
+  }
 }
