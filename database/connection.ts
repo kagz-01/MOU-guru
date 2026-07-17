@@ -54,8 +54,12 @@ export const getConnection = async () => {
   return await getPool().connect();
 };
 
+const DEBUG_DB = Deno.env.get("DEBUG_DB") === "true";
+
 /**
- * Execute a query and return results as objects
+ * Execute a query and return results as objects.
+ * Uses the { args } wrapper to prevent the Postgres driver from misinterpreting
+ * plain integer params as non-UUID types.
  */
 export async function queryObject<T>(
   sql: string,
@@ -63,8 +67,12 @@ export async function queryObject<T>(
 ): Promise<T[]> {
   const conn = await getConnection();
   try {
+    if (DEBUG_DB) {
+      console.debug("[DB] SQL:", sql.trim().replace(/\s+/g, " "));
+      console.debug("[DB] Params:", JSON.stringify(params));
+    }
     // @ts-ignore: Mock connection typing causes TS2347
-    const result = await conn.queryObject<T>(sql, ...(params || []));
+    const result = await conn.queryObject<T>({ text: sql, args: params || [] });
     return result.rows || [];
   } finally {
     conn.release();
@@ -81,7 +89,7 @@ export async function queryArray(
   const conn = await getConnection();
   try {
     // @ts-ignore: Mock connection typing causes TS2347
-    const result = await conn.queryArray(sql, ...(params || []));
+    const result = await conn.queryArray(sql, params || []);
     return result.rows || [];
   } finally {
     conn.release();
@@ -97,7 +105,11 @@ export async function execute(
 ): Promise<number> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(sql, ...(params || []));
+    if (DEBUG_DB) {
+      console.debug("[DB] Execute SQL:", sql.trim().replace(/\s+/g, " "));
+      console.debug("[DB] Params:", JSON.stringify(params));
+    }
+    const result = await conn.queryObject({ text: sql, args: params || [] });
     return result.rowCount || 0;
   } finally {
     conn.release();

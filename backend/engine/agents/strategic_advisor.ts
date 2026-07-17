@@ -32,6 +32,12 @@ export class StrategicAdvisorAgent implements Agent {
         `🤖 [${this.name}] Analyzing portfolio for tenant: ${tenant.name}`,
       );
 
+      console.log(
+        `🤖 [${this.name}] Tenant id raw value:`,
+        tenant.tenant_id,
+        "type:",
+        typeof tenant.tenant_id,
+      );
       const summary = await getTenantPortfolioSummary(tenant.tenant_id);
 
       if (summary.total_mous === 0) {
