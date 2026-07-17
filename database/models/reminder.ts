@@ -7,7 +7,7 @@ export type Reminder = {
   obligation_id: string; // UUID
   mou_id: string; // UUID
   recipient_contact_id: string; // UUID
-  reminder_type: "email" | "slack" | "sms" | "in_app";
+  reminder_type: "email" | "slack" | "sms" | "in_app" | "google_calendar";
   scheduled_for: Date;
   sent_at?: Date;
   read_at?: Date;

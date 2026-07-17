@@ -123,3 +123,27 @@ export async function markNotificationRead(
     [notificationId, userId],
   );
 }
+
+export async function clearNotifications(userId: string): Promise<void> {
+  await execute(
+    `UPDATE notifications SET is_read = true WHERE user_id = $1`,
+    [userId],
+  );
+}
+
+export async function deleteNotification(
+  notificationId: string,
+  userId: string,
+): Promise<void> {
+  await execute(
+    `DELETE FROM notifications WHERE notification_id = $1 AND user_id = $2`,
+    [notificationId, userId],
+  );
+}
+
+export async function deleteAllNotifications(userId: string): Promise<void> {
+  await execute(
+    `DELETE FROM notifications WHERE user_id = $1`,
+    [userId],
+  );
+}

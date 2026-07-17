@@ -44,6 +44,7 @@ autonomous operatives:
 backend/engine/
 ├── orchestrator.ts             # The central heartbeat (Cron)
 ├── llm.ts                      # Deterministic LLM communication (Gemini 1.5 Pro)
+├── experience.ts              # Runtime experience profile generator
 ├── agents/                     # Specialized autonomous operatives
 │   ├── base.ts                 # Base Agent Interface
 │   ├── drafter.ts              # Contract Drafter
@@ -53,6 +54,35 @@ backend/engine/
 └── tools/                  
     └── db_tools.ts             # Safe, constrained database access
 ```
+
+### 2.1. Runtime Experience Orchestration
+
+The AI engine is not just a data processor — it is also the runtime experience
+orchestrator for MOU-Guru. The new experience layer creates a live session-level
+profile for each MOU, user context, and workflow state.
+
+The experience profile includes:
+
+- `mood`: calm, urgent, confident, advisory, alert
+- `palette`: primary, accent, background, surface, text, muted, border
+- `tone`: operational, collaborative, risk-aware
+- `workflowFocus`: the current action priority and suggested next step
+- `message`: short banner copy for the page header
+- `nextSteps`: concise operational guidance
+- `workflowTiles`: adaptive workflow cards with title, subtitle, urgency,
+  target, and action label
+- `signalFlags`: overdue, expiring, finalized, blocked
+
+This profile is generated on demand from the page handler, using a context
+bundle that includes the MOU state, obligations, party coverage, risk
+simulations, and the current user role.
+
+It is then injected into layout and page rendering so the UI can:
+
+- set CSS theme variables dynamically
+- update header tone and card accent colors
+- personalize workflow action language
+- promote the most critical path through adaptive tile content
 
 ---
 

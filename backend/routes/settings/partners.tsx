@@ -1,6 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
-import { requirePermission } from "../../../utils/guards.ts";
 import { getPartiesByTenant } from "../../../database/models/party.ts";
 import { verifyJWT } from "../../../utils/auth.ts";
 
@@ -14,6 +13,10 @@ type PartyRow = {
 
 interface PartnersData {
   parties: PartyRow[];
+  total: number;
+  organizations: number;
+  individuals: number;
+  contactCoverage: number;
 }
 
 export const handler: Handlers<PartnersData> = {
@@ -30,69 +33,133 @@ export const handler: Handlers<PartnersData> = {
     } | null;
     if (!user?.tenant_id) return new Response("Unauthorized", { status: 401 });
 
-    const parties = await getPartiesByTenant(user.tenant_id);
-    return ctx.render({ parties });
+    const parties = await getPartiesByTenant(user.tenant_id) as PartyRow[];
+    const organizations =
+      parties.filter((party: PartyRow) => party.party_type === "organization")
+        .length;
+    const individuals =
+      parties.filter((party: PartyRow) => party.party_type === "individual")
+        .length;
+    const contactCoverage =
+      parties.filter((party: PartyRow) => party.email || party.address).length;
+
+    return ctx.render({
+      parties,
+      total: parties.length,
+      organizations,
+      individuals,
+      contactCoverage,
+    });
   },
 };
 
 export default function PartnerSettings(
   { data, state }: PageProps<PartnersData>,
 ) {
-  const { parties } = data;
+  const { total, organizations, individuals, contactCoverage } = data;
   const user = (state as { user?: { name: string; role: string } }).user;
 
   return (
     <AppLayout active="partner_settings" user={user}>
-      <div class="p-8 max-w-6xl mx-auto space-y-10 animate-fade-in">
-        <header class="space-y-3">
+      <div class="min-h-screen p-8 max-w-6xl mx-auto space-y-10 animate-fade-in">
+        <header class="space-y-4">
           <p class="text-sm uppercase tracking-[0.32em] text-primary font-semibold">
-            Partner network
+            Partner Operations
           </p>
-          <h1 class="text-4xl font-serif font-black tracking-tight">
-            Partner Settings
-          </h1>
-          <p class="text-muted-foreground max-w-2xl">
-            Manage partner entities for your tenant and review credibility readiness.
-          </p>
+          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div>
+              <h1 class="text-4xl font-serif font-black tracking-tight">
+                Partner Settings
+              </h1>
+              <p class="text-muted-foreground max-w-2xl mt-3">
+                Configure partner intake and review workflows. This space is for
+                administrative control, while the partner directory is where you
+                inspect entity risk and assignment.
+              </p>
+            </div>
+            <a
+              href="/parties"
+              class="rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-primary-foreground shadow-lg shadow-primary/10 transition hover:bg-primary/90"
+            >
+              Open partner directory
+            </a>
+          </div>
         </header>
 
-        <div class="grid grid-cols-1 gap-6">
-          {parties.map((party) => (
-            <div class="rounded-3xl border border-border bg-background/70 p-6 shadow-sm" key={party.party_id}>
-              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                <div>
-                  <h2 class="text-2xl font-semibold">{party.name}</h2>
-                  <p class="text-sm text-muted-foreground mt-1">{party.party_type || "External Entity"}</p>
-                </div>
-                <div class="text-right">
-                  <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground">Address</p>
-                  <p class="text-sm mt-1">{party.address || "Not available"}</p>
-                </div>
-              </div>
+        <div class="grid gap-6 md:grid-cols-3">
+          <SummaryCard label="Total partners" value={total} />
+          <SummaryCard label="Organizations" value={organizations} />
+          <SummaryCard label="Individuals" value={individuals} />
+        </div>
 
-              <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div class="rounded-2xl bg-white p-4 border border-border">
-                  <p class="text-sm uppercase tracking-[0.24em] text-muted-foreground">Email</p>
-                  <p class="mt-2 text-sm">{party.email || "No email"}</p>
-                </div>
-                <div class="rounded-2xl bg-white p-4 border border-border">
-                  <p class="text-sm uppercase tracking-[0.24em] text-muted-foreground">Partner ID</p>
-                  <p class="mt-2 text-sm font-mono break-all">{party.party_id}</p>
-                </div>
-                <div class="rounded-2xl bg-white p-4 border border-border">
-                  <p class="text-sm uppercase tracking-[0.24em] text-muted-foreground">Action</p>
-                  <a
-                    href={`/parties`}
-                    class="inline-flex mt-2 items-center gap-2 rounded-full bg-primary/10 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/20"
-                  >
-                    View partner directory
-                  </a>
-                </div>
-              </div>
+        <div class="rounded-[2rem] border border-border/40 bg-white/5 p-8 shadow-sm">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
+                Partner data health
+              </p>
+              <h2 class="text-2xl font-semibold text-foreground mt-2">
+                Contact coverage
+              </h2>
             </div>
-          ))}
+            <div class="text-right">
+              <p class="text-3xl font-serif font-black text-primary">
+                {contactCoverage}
+              </p>
+              <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground">
+                Partners with contact data
+              </p>
+            </div>
+          </div>
+          <p class="text-sm text-muted-foreground leading-relaxed">
+            When partner records include email or address data, it becomes
+            easier to verify identity, trigger credibility checks, and keep
+            stakeholders informed.
+          </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2">
+          <ActionPanel
+            title="Configure partner approval"
+            description="Set the criteria that determine when a partner can be added to a protocol."
+          />
+          <ActionPanel
+            title="Enable credibility checks"
+            description="Review which partner signals should drive AI alerts and verification workflows."
+          />
         </div>
       </div>
     </AppLayout>
+  );
+}
+
+function SummaryCard({
+  label,
+  value,
+}: {
+  label: string;
+  value: number;
+}) {
+  return (
+    <div class="rounded-[2rem] border border-border/40 bg-background/90 p-6 shadow-sm hover:border-primary/40 transition">
+      <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
+        {label}
+      </p>
+      <p class="text-4xl font-serif font-black text-foreground">{value}</p>
+    </div>
+  );
+}
+
+function ActionPanel(
+  { title, description }: { title: string; description: string },
+) {
+  return (
+    <div class="rounded-[2rem] border border-border/40 bg-white/5 p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/40">
+      <p class="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-4">
+        Settings
+      </p>
+      <h3 class="text-xl font-semibold text-foreground mb-3">{title}</h3>
+      <p class="text-sm text-muted-foreground leading-relaxed">{description}</p>
+    </div>
   );
 }

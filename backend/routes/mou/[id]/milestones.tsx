@@ -75,6 +75,7 @@ export const handler: Handlers<PageData | null> = {
 };
 
 import AppLayout from "../../../components/AppLayout.tsx";
+import MouPageTabs from "../../../components/MouPageTabs.tsx";
 
 export default function MOUMilestones({ data, state }: PageProps<PageData>) {
   const { mou, milestones, parties } = data;
@@ -99,15 +100,36 @@ export default function MOUMilestones({ data, state }: PageProps<PageData>) {
     >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
         <div class="max-w-6xl mx-auto space-y-12">
-          <header class="mb-12 border-b border-border/50 pb-8">
-            <div class="mb-4">
+          <div class="mb-6">
+            <div class="mb-4 flex items-center gap-3">
               <a
-                href={`/mou/${mou.mou_id}`}
-                class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
+                href="/dashboard"
+                class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
               >
-                ← Back to Protocol {mou.reference_no}
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                  />
+                </svg>
+                Protocol Directory
               </a>
+              <span class="text-muted-foreground/50">/</span>
+              <span class="text-xs font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+                {mou.reference_no}
+              </span>
             </div>
+            <MouPageTabs mouId={`${mou.mou_id}`} active="Milestones" />
+          </div>
+
+          <header class="mb-12 border-b border-border/50 pb-8">
             <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-wide">
               Protocol Milestones
             </h1>

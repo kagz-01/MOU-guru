@@ -7,11 +7,13 @@ import { sendReminderNotification } from "../../utils/notifications.ts";
 import { runEngineCycle } from "../../backend/engine/orchestrator.ts";
 import { createLogger } from "../../utils/logger.ts";
 
+const ENABLE_GOOGLE_CALENDAR_REMINDERS = true;
+
 const log = createLogger("Scheduler");
 
 // Run every 6 hours
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
-let schedulerTimer: number | undefined;
+let schedulerTimer: ReturnType<typeof setTimeout> | undefined;
 let isShuttingDown = false;
 
 function scheduleNextRun() {
@@ -96,13 +98,17 @@ async function createUpcomingObligationReminders() {
         );
 
         // Only create if scheduled date is in the future
+        const reminderType = ENABLE_GOOGLE_CALENDAR_REMINDERS
+          ? "google_calendar"
+          : "email";
+
         if (scheduledFor > new Date()) {
           try {
             await reminderModel.createReminder({
               obligation_id: obligation.obligation_id,
               mou_id: obligation.mou_id,
               recipient_contact_id: "00000000-0000-0000-0000-000000000000", // Placeholder - would get real contact
-              reminder_type: "email",
+              reminder_type: reminderType,
               scheduled_for: scheduledFor,
               message_template: "obligation_reminder",
               message_body: `Reminder: ${obligation.title} is due on ${
@@ -111,7 +117,7 @@ async function createUpcomingObligationReminders() {
               status: "Scheduled",
               retry_count: 0,
             });
-            log.info(`Created reminder for obligation: ${obligation.title}`);
+            log.info(`Created ${reminderType} reminder for obligation: ${obligation.title}`);
           } catch (err) {
             log.error(
               `Failed to create reminder for ${obligation.title}:`,

@@ -8,6 +8,8 @@ import {
   IconTarget,
   IconUsers,
 } from "./Icons.tsx";
+import { ExperienceProfile } from "../engine/experience.ts";
+import { getExperienceTheme } from "./experienceTheme.ts";
 
 type AppLayoutProps = {
   children: ComponentChildren;
@@ -16,10 +18,11 @@ type AppLayoutProps = {
     role: string;
   };
   active?: string;
+  experience?: ExperienceProfile;
 };
 
 export default function AppLayout(
-  { children, user, active = "dashboard" }: AppLayoutProps,
+  { children, user, active = "dashboard", experience }: AppLayoutProps,
 ) {
   const navItems = [
     {
@@ -123,9 +126,32 @@ export default function AppLayout(
     });
   }
 
+  const palette = experience
+    ? experience.palette
+    : getExperienceTheme("neutral");
+  const headerMessage = experience?.message ?? "Steady workflow, no urgent action required.";
+  const headerFocus = experience?.workflowFocus ?? "Maintain protocol coverage and stay aligned with existing obligations.";
+
+  const pageStyle = {
+    background: palette.background,
+    color: palette.text,
+    ["--accent" as any]: palette.accent,
+    ["--surface" as any]: palette.surface,
+    ["--text-muted" as any]: palette.muted,
+    ["--card-border" as any]: palette.border,
+    ["--primary" as any]: palette.primary,
+    ["--background" as any]: palette.background,
+  } as any;
+
   return (
-    <div class="min-h-screen bg-background text-foreground">
-      <header class="border-b border-border/50 py-6 px-6 md:px-10">
+    <div
+      class="min-h-screen text-foreground transition-colors duration-300 motion-safe:transition"
+      style={pageStyle}
+    >
+      <header
+        class="border-b border-border/50 py-6 px-6 md:px-10"
+        style={{ background: "var(--surface)" }}
+      >
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div class="flex items-center gap-4">
             <a
@@ -163,6 +189,33 @@ export default function AppLayout(
             </a>
           </div>
         </div>
+
+        {experience && (
+          <div class="mt-6 rounded-[1.75rem] border p-6 shadow-[0_20px_60px_-35px_rgba(15,23,42,0.85)]"
+            style={{ borderColor: "var(--accent)", background: "rgba(255,255,255,0.05)" }}>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)] mb-2">
+                  Experience directive
+                </p>
+                <h2 id="experience-banner-title" class="text-xl font-bold text-foreground mb-2">
+                  {experience.mood === "urgent" || experience.tone === "risk-aware"
+                    ? "Action signal"
+                    : "Operational outlook"}
+                </h2>
+                <p id="experience-banner-message" class="text-sm text-[var(--text-muted)] max-w-3xl">
+                  {headerMessage}
+                </p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)] mb-2">
+                  Workflow focus
+                </p>
+                <p id="experience-banner-focus" class="font-semibold text-foreground">{headerFocus}</p>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       <div class="flex flex-1 overflow-hidden">

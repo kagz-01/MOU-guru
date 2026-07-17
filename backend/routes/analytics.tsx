@@ -191,45 +191,52 @@ export default function AnalyticsHub(
       active="analytics"
     >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
-        {/* ── Header ── */}
-        <header class="mb-12 border-b border-border/50 pb-8">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
-            <span class="text-xs font-bold uppercase tracking-widest text-primary">
-              Live Intelligence
-            </span>
+        <header class="mb-12 space-y-8">
+          <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-border/50 pb-8">
+            <div>
+              <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
+                Protocol Intelligence
+              </p>
+              <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
+                Agreement Health & Trends
+              </h1>
+              <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
+                Real-time analytics on your portfolio: status breakdown,
+                obligation completion, risk distribution, and party activity
+                across all active protocols.
+              </p>
+            </div>
+            <a
+              href="/dashboard"
+              class="rounded-full bg-background border border-border/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-foreground shadow-sm transition hover:border-primary/50"
+            >
+              Back to dashboard
+            </a>
           </div>
-          <h1 class="text-4xl md:text-5xl font-serif font-bold text-foreground tracking-wide">
-            Analytics
-          </h1>
-          <p class="text-muted-foreground mt-2 text-lg font-bold">
-            Protocol intelligence across all your agreements.
-          </p>
-        </header>
 
-        {/* ── KPI Strip ── */}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
-          <KpiCard
-            label="Total MOUs"
-            value={totalMOUs}
-            color="text-foreground"
-          />
-          <KpiCard
-            label="Total Obligations"
-            value={totalObligations}
-            color="text-primary"
-          />
-          <KpiCard
-            label="Completion Rate"
-            value={`${completionRate}%`}
-            color={completionRate >= 70 ? "text-primary" : "text-amber-400"}
-          />
-          <KpiCard
-            label="Risk Simulations"
-            value={riskBreakdown.reduce((a, r) => a + r.count, 0)}
-            color="text-rose-400"
-          />
-        </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <KpiCard
+              label="Total MOUs"
+              value={totalMOUs}
+              color="text-foreground"
+            />
+            <KpiCard
+              label="Total Obligations"
+              value={totalObligations}
+              color="text-primary"
+            />
+            <KpiCard
+              label="Completion Rate"
+              value={`${completionRate}%`}
+              color={completionRate >= 70 ? "text-primary" : "text-amber-400"}
+            />
+            <KpiCard
+              label="Risk Simulations"
+              value={riskBreakdown.reduce((a, r) => a + r.count, 0)}
+              color="text-rose-400"
+            />
+          </div>
+        </header>
 
         {/* ── Row 1: Status Bars + Obligation Bars ── */}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">

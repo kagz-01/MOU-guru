@@ -28,46 +28,77 @@ export const handler: Handlers<AgreementsData> = {
   },
 };
 
-export default function AgreementsPage({ data, state }: PageProps<AgreementsData>) {
+export default function AgreementsPage(
+  { data, state }: PageProps<AgreementsData>,
+) {
   const { mous } = data;
   // @ts-ignore: Deno Fresh ctx.state typing does not expose custom fields
   const user = state.user as { name: string; role: string } | undefined;
 
+  const activeCount = mous.filter((m) => m.status === "Active").length;
+  const totalCount = mous.length;
+  const draftCount = mous.filter((m) => m.status === "Draft").length;
+
   return (
     <AppLayout user={user} active="mous">
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
-        <header class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border/50 pb-8">
-          <div>
-            <h1 class="text-4xl font-serif font-bold text-foreground tracking-wide mb-2">
-              Agreements
-            </h1>
-            <p class="text-muted-foreground text-lg font-bold">
-              Review, search, and manage all institutional agreements in one place.
-            </p>
-          </div>
-          <a
-            href="/mou/new"
-            class="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2.5 px-6 rounded-full transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
-          >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+        <header class="mb-12 space-y-8">
+          <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-border/50 pb-8">
+            <div>
+              <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
+                Protocol Ledger
+              </p>
+              <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
+                All Agreements
+              </h1>
+              <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
+                Complete registry of institutional protocols. Filter by status,
+                search by title or reference, and drill into individual
+                agreement details.
+              </p>
+            </div>
+            <a
+              href="/mou/new"
+              class="rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-primary-foreground shadow-lg shadow-primary/10 transition hover:bg-primary/90"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-            New Agreement
-          </a>
+              Create agreement
+            </a>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-3">
+            <SummaryCard
+              label="Total agreements"
+              value={totalCount}
+              color="text-foreground"
+            />
+            <SummaryCard
+              label="Active protocols"
+              value={activeCount}
+              color="text-primary"
+            />
+            <SummaryCard
+              label="In draft"
+              value={draftCount}
+              color="text-amber-400"
+            />
+          </div>
         </header>
 
         <MouTableIsland mous={mous} />
       </div>
     </AppLayout>
+  );
+}
+
+function SummaryCard(
+  { label, value, color }: { label: string; value: number; color: string },
+) {
+  return (
+    <div class="rounded-[2rem] border border-border/40 bg-background/90 p-6 shadow-sm transition hover:border-primary/40">
+      <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
+        {label}
+      </p>
+      <p class={`text-4xl font-serif font-black ${color}`}>{value}</p>
+    </div>
   );
 }

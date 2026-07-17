@@ -71,6 +71,10 @@ export default function EntityDirectory(
   { data, state }: PageProps<{ parties: PartyWithStats[] }>,
 ) {
   const { parties } = data;
+  const totalPartners = parties.length;
+  const activePartners =
+    parties.filter((party) => party.active_count > 0).length;
+  const topPartner = parties[0];
 
   return (
     <AppLayout
@@ -78,23 +82,39 @@ export default function EntityDirectory(
       active="parties"
     >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
-        {/* Header */}
         <header class="mb-12 border-b border-border/50 pb-8">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
-            <span class="text-xs font-bold uppercase tracking-widest text-primary">
-              Network Map
-            </span>
+          <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-2 h-2 rounded-full bg-primary animate-pulse">
+                </div>
+                <span class="text-xs font-bold uppercase tracking-widest text-primary">
+                  Network Map
+                </span>
+              </div>
+              <h1 class="text-4xl md:text-5xl font-serif font-bold text-foreground tracking-wide">
+                Partner Directory
+              </h1>
+              <p class="text-muted-foreground mt-2 text-lg leading-relaxed">
+                A live view of partner relationships, active agreement coverage,
+                and credibility signals across your tenant.
+              </p>
+            </div>
+            <div class="space-y-3 text-right">
+              <p class="text-sm uppercase tracking-[0.35em] text-muted-foreground">
+                Operational dispatch
+              </p>
+              <a
+                href="/settings/partners"
+                class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-primary-foreground shadow-lg shadow-primary/10 transition hover:bg-primary/90"
+              >
+                Manage partner settings
+              </a>
+            </div>
           </div>
-          <h1 class="text-4xl md:text-5xl font-serif font-bold text-foreground tracking-wide">
-            Your Partners
-          </h1>
-          <p class="text-muted-foreground mt-2 text-lg font-bold">
-            {parties.length} organizations in your network.
-          </p>
         </header>
 
-        {parties.length === 0
+        {totalPartners === 0
           ? (
             <div class="glass-card p-16 text-center">
               <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
@@ -113,83 +133,127 @@ export default function EntityDirectory(
                 </svg>
               </div>
               <p class="text-muted-foreground font-bold">
-                No entities found. Add parties via the agreement creation
-                wizard.
+                No partner entities are registered yet. Start by creating an
+                agreement to onboard a new partner.
               </p>
               <a
                 href="/mou/new"
-                class="btn rounded-full px-8 py-3 mt-6 inline-block text-sm"
+                class="inline-flex rounded-full bg-primary px-8 py-3 mt-6 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
               >
-                Create Agreement
+                Create first agreement
               </a>
             </div>
           )
           : (
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {parties.map((party) => {
-                const trustScore = party.mou_count === 0
-                  ? 0
-                  : Math.round((party.active_count / party.mou_count) * 100);
-                const trustColor = trustScore >= 70
-                  ? "text-primary"
-                  : trustScore >= 40
-                  ? "text-amber-400"
-                  : "text-rose-400";
+            <div class="grid gap-6">
+              <div class="grid gap-4 md:grid-cols-3 mb-6">
+                <SummaryCard
+                  label="Total partners"
+                  value={totalPartners}
+                />
+                <SummaryCard
+                  label="Active partner coverage"
+                  value={activePartners}
+                />
+                <SummaryCard
+                  label="Top relationship"
+                  value={topPartner ? topPartner.name : "—"}
+                  isText
+                />
+              </div>
 
-                return (
-                  <div
-                    key={party.party_id}
-                    class="glass-card p-6 hover:-translate-y-1 transition-transform duration-300"
-                  >
-                    <div class="flex items-start justify-between mb-4">
-                      <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                        {party.type || "External Entity"}
-                      </span>
-                      <div class="text-right">
-                        <div
-                          class={`text-2xl font-serif font-black ${trustColor}`}
-                        >
-                          {trustScore}%
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {parties.map((party) => {
+                  const trustScore = party.mou_count === 0
+                    ? 0
+                    : Math.round((party.active_count / party.mou_count) * 100);
+                  const trustColor = trustScore >= 70
+                    ? "text-primary"
+                    : trustScore >= 40
+                    ? "text-amber-400"
+                    : "text-rose-400";
+
+                  return (
+                    <div
+                      key={party.party_id}
+                      class="glass-card p-6 hover:-translate-y-1 transition-transform duration-300"
+                    >
+                      <div class="flex items-center justify-between gap-4 mb-5">
+                        <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                          {party.type || "External Entity"}
+                        </span>
+                        <div class="text-right">
+                          <div
+                            class={`text-2xl font-serif font-black ${trustColor}`}
+                          >
+                            {trustScore}%
+                          </div>
+                          <div class="text-[9px] uppercase tracking-widest text-muted-foreground">
+                            Active rate
+                          </div>
                         </div>
-                        <div class="text-[9px] uppercase tracking-widest text-muted-foreground">
-                          Active Rate
+                      </div>
+
+                      <h3 class="text-xl font-serif font-bold text-foreground mb-1 leading-tight">
+                        {party.name}
+                      </h3>
+                      <p class="text-sm text-muted-foreground mb-5 truncate">
+                        {party.email || party.address ||
+                          "No contact details registered."}
+                      </p>
+
+                      <div class="grid gap-3 sm:grid-cols-2 pt-4 border-t border-border/30">
+                        <div>
+                          <p class="text-3xl font-serif font-black text-foreground">
+                            {party.mou_count}
+                          </p>
+                          <p class="text-[10px] uppercase tracking-widest text-muted-foreground">
+                            Total MOUs
+                          </p>
                         </div>
+                        <div>
+                          <p class="text-3xl font-serif font-black text-primary">
+                            {party.active_count}
+                          </p>
+                          <p class="text-[10px] uppercase tracking-widest text-muted-foreground">
+                            Active now
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="mt-6">
+                        <PartnerCredibility partyId={Number(party.party_id)} />
                       </div>
                     </div>
-
-                    <h3 class="text-xl font-serif font-bold text-foreground mb-1 leading-tight">
-                      {party.name}
-                    </h3>
-                    <p class="text-sm text-muted-foreground mb-5 truncate">
-                      {party.email || party.address ||
-                        "No contact details registered."}
-                    </p>
-
-                    <div class="pt-4 border-t border-border/30 grid grid-cols-2 gap-4">
-                      <div>
-                        <div class="text-2xl font-serif font-black text-foreground">
-                          {party.mou_count}
-                        </div>
-                        <div class="text-[10px] uppercase tracking-widest text-muted-foreground">
-                          Total MOUs
-                        </div>
-                      </div>
-                      <div>
-                        <div class="text-2xl font-serif font-black text-primary">
-                          {party.active_count}
-                        </div>
-                        <div class="text-[10px] uppercase tracking-widest text-muted-foreground">
-                          Active Now
-                        </div>
-                      </div>
-                    </div>
-                    <PartnerCredibility partyId={Number(party.party_id)} />
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           )}
       </div>
     </AppLayout>
+  );
+}
+
+function SummaryCard(
+  { label, value, isText }: {
+    label: string;
+    value: number | string;
+    isText?: boolean;
+  },
+) {
+  return (
+    <div class="rounded-[2rem] border border-border/40 bg-background/90 p-6 shadow-sm transition hover:border-primary/40">
+      <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
+        {label}
+      </p>
+      <p
+        class={`text-4xl font-serif font-black ${
+          isText ? "text-foreground" : "text-primary"
+        }`}
+      >
+        {value}
+      </p>
+    </div>
   );
 }

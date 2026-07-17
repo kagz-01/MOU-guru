@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 
 type Notification = {
   notification_id: string;
@@ -10,6 +10,10 @@ type Notification = {
   is_read: boolean;
   created_at: string;
 };
+
+const filterTypes = ["all", "unread", "critical", "warning", "info", "success"] as const;
+
+type FilterType = (typeof filterTypes)[number];
 
 const typeStyles: Record<string, { dot: string; badge: string }> = {
   critical: {
@@ -39,14 +43,28 @@ export default function NotificationBell() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState<FilterType>("all");
+  const [countsByType, setCountsByType] = useState<Record<string, number>>({});
+
+  const activeType = filter === "all" || filter === "unread" ? undefined : filter;
+  const showUnreadOnly = filter === "unread";
+
+  const queryString = useMemo(() => {
+    const params = new URLSearchParams();
+    if (showUnreadOnly) params.set("unread", "true");
+    if (activeType) params.set("type", activeType);
+    params.set("limit", "50");
+    return `/api/notifications?${params.toString()}`;
+  }, [showUnreadOnly, activeType]);
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch("/api/notifications");
+      const res = await fetch(queryString);
       if (!res.ok) return;
       const data = await res.json();
       setNotifications(data.notifications ?? []);
       setUnread(data.unread_count ?? 0);
+      setCountsByType(data.counts_by_type ?? {});
     } catch {
       // Silently fail — bell is a non-critical UI element
     }
@@ -57,29 +75,99 @@ export default function NotificationBell() {
     // Poll every 90 seconds
     const interval = setInterval(fetchNotifications, 90000);
     return () => clearInterval(interval);
-  }, []);
+  }, [queryString]);
 
   const markAllRead = async () => {
     setLoading(true);
     try {
-      await fetch("/api/notifications", { method: "PATCH" });
-      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "mark_all_read" }),
+      });
+      if (showUnreadOnly) {
+        setNotifications([]);
+      } else {
+        setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      }
       setUnread(0);
     } finally {
       setLoading(false);
     }
   };
 
+  const clearAll = async () => {
+    setLoading(true);
+    try {
+      await fetch("/api/notifications", { method: "DELETE" });
+      setNotifications([]);
+      setUnread(0);
+      setCountsByType({});
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteOneNotification = async (
+    id: string,
+    notificationType?: string,
+    wasUnread?: boolean,
+  ) => {
+    setLoading(true);
+    try {
+      await fetch(`/api/notifications?notification_id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      setNotifications((prev) => prev.filter((n) => n.notification_id !== id));
+      if (wasUnread) {
+        setUnread((prev) => Math.max(0, prev - 1));
+      }
+      if (notificationType) {
+        setCountsByType((prev) => ({
+          ...prev,
+          [notificationType]: Math.max(0, (prev[notificationType] ?? 1) - 1),
+        }));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const markOneRead = async (id: string) => {
-    await fetch("/api/notifications", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ notification_id: id }),
+    setLoading(true);
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notification_id: id }),
+      });
+      setNotifications((prev) =>
+        prev
+          .map((n) => n.notification_id === id ? { ...n, is_read: true } : n)
+          .filter((n) => !(showUnreadOnly && n.notification_id === id))
+      );
+      setUnread((prev) => Math.max(0, prev - 1));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderBody = (body: string) => {
+    const parts = body.split(/(https?:\/\/[^\s]+)/g);
+    return parts.map((part, index) => {
+      if (/^https?:\/\//.test(part)) {
+        return (
+          <a            key={index}            href={part}
+            target="_blank"
+            rel="noreferrer noopener"
+            class="text-primary underline"
+          >
+            {part}
+          </a>
+        );
+      }
+      return <span key={index}>{part}</span>;
     });
-    setNotifications((prev) =>
-      prev.map((n) => n.notification_id === id ? { ...n, is_read: true } : n)
-    );
-    setUnread((prev) => Math.max(0, prev - 1));
   };
 
   return (
@@ -116,25 +204,62 @@ export default function NotificationBell() {
       {open && (
         <div class="absolute right-0 top-12 w-[380px] bg-background border-4 border-foreground shadow-[8px_8px_0px_0px_currentColor] z-[100] animate-fade-in">
           {/* Header */}
-          <div class="flex justify-between items-center px-5 py-4 border-b-2 border-border">
-            <h3 class="font-black uppercase tracking-widest text-sm">
-              Alerts
-              {unread > 0 && (
-                <span class="ml-2 text-[10px] px-2 py-0.5 bg-rose-500 text-white font-black rounded-none">
-                  {unread} NEW
-                </span>
-              )}
-            </h3>
-            {unread > 0 && (
-              <button
-                type="button"
-                onClick={markAllRead}
-                disabled={loading}
-                class="text-[10px] font-black uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Mark all read
-              </button>
-            )}
+          <div class="flex flex-col gap-3 px-5 py-4 border-b-2 border-border">
+            <div class="flex items-center justify-between gap-4">
+              <h3 class="font-black uppercase tracking-widest text-sm">
+                Alerts
+                {unread > 0 && (
+                  <span class="ml-2 text-[10px] px-2 py-0.5 bg-rose-500 text-white font-black rounded-none">
+                    {unread} NEW
+                  </span>
+                )}
+              </h3>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={markAllRead}
+                  disabled={loading}
+                  class="text-[10px] font-black uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Mark all read
+                </button>
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  disabled={loading}
+                  class="text-[10px] font-black uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Clear all
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              {filterTypes.map((typeOption) => {
+                const label = typeOption === "all"
+                  ? "All"
+                  : typeOption === "unread"
+                  ? "Unread"
+                  : typeOption.charAt(0).toUpperCase() + typeOption.slice(1);
+                const count = typeOption === "unread"
+                  ? unread
+                  : countsByType[typeOption] ?? 0;
+                return (
+                  <button
+                    type="button"
+                    key={typeOption}
+                    onClick={() => setFilter(typeOption)}
+                    class={`text-[10px] uppercase tracking-wider px-3 py-1 rounded-full border transition-colors ${
+                      filter === typeOption
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background text-muted-foreground border-border/50 hover:bg-white/5"
+                    }`}
+                  >
+                    {label} {count > 0 ? `(${count})` : ""}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Notification list */}
@@ -180,12 +305,29 @@ export default function NotificationBell() {
                           >
                             {n.title}
                           </p>
-                          <span class="text-[9px] text-muted-foreground shrink-0 font-mono">
-                            {timeAgo(n.created_at)}
-                          </span>
+                          <div class="flex items-center gap-2">
+                            <span class="text-[9px] text-muted-foreground shrink-0 font-mono">
+                              {timeAgo(n.created_at)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteOneNotification(
+                                  n.notification_id,
+                                  n.type,
+                                  !n.is_read,
+                                );
+                              }}
+                              class="text-[9px] font-black uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                              aria-label={`Delete notification ${n.title}`}
+                            >
+                              ×
+                            </button>
+                          </div>
                         </div>
-                        <p class="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                          {n.body}
+                        <p class="text-xs text-muted-foreground leading-relaxed space-y-1">
+                          {renderBody(n.body)}
                         </p>
                         {n.entity_id && (
                           <a

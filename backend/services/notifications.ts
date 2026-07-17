@@ -2,6 +2,9 @@
 // Unified notification dispatcher — Email (Resend), SMS (Africa's Talking), In-App (CockroachDB)
 
 import { execute } from "../../database/connection.ts";
+import type { Obligation } from "../../database/models/obligation.ts";
+import type { MOU } from "../../database/models/mou.ts";
+import type { Reminder } from "../../database/models/reminder.ts";
 import { createLogger } from "../../utils/logger.ts";
 import { withRetry } from "../../utils/circuit_breaker.ts";
 
@@ -222,7 +225,6 @@ function buildEmailBody(payload: NotificationPayload): string {
 </head>
 <body style="margin:0;padding:0;background:#f8fafc;font-family:Georgia,serif;">
   <div style="max-width:600px;margin:40px auto;background:#ffffff;border-top:6px solid ${urgencyColor};">
-    
     <div style="padding:32px 40px;border-bottom:1px solid #e2e8f0;">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
         <span style="font-family:monospace;font-size:12px;font-weight:900;letter-spacing:0.2em;color:${urgencyColor};text-transform:uppercase;">
@@ -236,29 +238,22 @@ function buildEmailBody(payload: NotificationPayload): string {
         ${payload.title}
       </h1>
     </div>
-
     <div style="padding:32px 40px;">
       <p style="font-size:16px;color:#334155;line-height:1.7;margin:0 0 24px;">
         ${payload.body}
       </p>
-      ${
-    payload.entityId
-      ? `
+      ${payload.entityId ? `
       <a href="https://mou-guru.co.ke/mou/${payload.entityId}"
          style="display:inline-block;background:${urgencyColor};color:#ffffff;font-family:Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;padding:14px 28px;">
         View Agreement →
-      </a>`
-      : ""
-  }
+      </a>` : ""}
     </div>
-
     <div style="padding:20px 40px;background:#f8fafc;border-top:1px solid #e2e8f0;">
       <p style="font-size:11px;color:#94a3b8;margin:0;font-family:Arial,sans-serif;">
         MOU-Guru Autonomous Notification System · Kenya CLM Platform<br>
         This is an automated alert. Do not reply to this email.
       </p>
     </div>
-
   </div>
 </body>
 </html>`;

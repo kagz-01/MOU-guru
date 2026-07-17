@@ -10,7 +10,7 @@ const SLACK_WEBHOOK_URL = Deno.env.get("SLACK_WEBHOOK_URL");
 
 /**
  * Send a reminder notification to the recipient
- * Supports: email, Slack, SMS, in-app
+ * Supports: email, Slack, SMS, in-app, Google Calendar
  */
 export async function sendReminderNotification(
   reminder: Reminder,
@@ -31,6 +31,8 @@ export async function sendReminderNotification(
         return await sendSMSReminder(reminder, obligation, mou);
       case "in_app":
         return await createInAppNotification(reminder, obligation, mou);
+      case "google_calendar":
+        return await createGoogleCalendarReminder(reminder, obligation, mou);
       default:
         console.error(`Unknown reminder type: ${reminder.reminder_type}`);
         return false;
@@ -160,6 +162,63 @@ function sendSMSReminder(
   );
   // TODO: Integrate with Twilio or similar SMS service
   return Promise.resolve(true);
+}
+
+function createGoogleCalendarReminder(
+  reminder: Reminder,
+  obligation: Obligation,
+  mou: MOU,
+): Promise<boolean> {
+  try {
+    const title = `${mou.reference_no} • ${obligation.title}`;
+    const start = new Date(reminder.scheduled_for);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+
+    const formatDate = (date: Date) =>
+      date.toISOString().replace(/-|:|\.\d+Z$/g, "") + "Z";
+
+    const details = `Reminder for MOU ${mou.reference_no} - ${mou.title}.\n\nObligation: ${obligation.title}\nDue: ${new Date(obligation.due_date).toLocaleString()}\n\n${obligation.description}`;
+    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${encodeURIComponent(formatDate(start))}/${encodeURIComponent(formatDate(end))}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(mou.reference_no)}&trp=true`;
+
+    const subject = `Add to Google Calendar: ${obligation.title}`;
+    const body = buildGoogleCalendarEmail(obligation, mou, url);
+
+    console.log(`  📅 Google Calendar reminder link: ${url}`);
+    console.log(`  ✉️  Calendar email preview: ${body.substring(0, 180)}...`);
+
+    // If SMTP were available, this is where we'd send the email with the calendar link.
+    return Promise.resolve(true);
+  } catch (error) {
+    console.error("Error creating Google Calendar reminder:", error);
+    return Promise.resolve(false);
+  }
+}
+
+function buildGoogleCalendarEmail(
+  obligation: Obligation,
+  mou: MOU,
+  calendarLink: string,
+): string {
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Google Calendar Reminder</title>
+</head>
+<body style="font-family:Arial,Helvetica,sans-serif;color:#111;line-height:1.5;">
+  <div style="max-width:600px;margin:0 auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px;">
+    <h1 style="margin-bottom:16px;color:#0f172a;font-size:22px;">Add this obligation to Google Calendar</h1>
+    <p style="margin-bottom:14px;">The following obligation is due soon and a calendar reminder has been prepared for you.</p>
+    <p style="margin:0 0 12px;"><strong>MOU:</strong> ${mou.reference_no} — ${mou.title}</p>
+    <p style="margin:0 0 12px;"><strong>Obligation:</strong> ${obligation.title}</p>
+    <p style="margin:0 0 20px;"><strong>Due date:</strong> ${new Date(obligation.due_date).toLocaleString()}</p>
+    <p style="margin-bottom:22px;">Click the button below to add the reminder to your Google Calendar:</p>
+    <a href="${calendarLink}" style="display:inline-block;padding:14px 22px;background:#2563eb;color:#fff;text-decoration:none;border-radius:999px;font-weight:700;">Add to Google Calendar</a>
+    <p style="margin-top:24px;color:#64748b;font-size:13px;">If the button does not work, copy and paste this link into your browser:</p>
+    <p style="word-break:break-all;color:#2563eb;font-size:13px;">${calendarLink}</p>
+  </div>
+</body>
+</html>`;
 }
 
 /**

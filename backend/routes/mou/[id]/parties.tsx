@@ -2,6 +2,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { getMOUById, MOU } from "../../../../database/models/mou.ts";
 import AppLayout from "../../../components/AppLayout.tsx";
+import MouPageTabs from "../../../components/MouPageTabs.tsx";
 import PartyManager from "../../../islands/PartyManager.tsx";
 
 export const handler: Handlers<MOU | null> = {
@@ -22,14 +23,33 @@ export default function MOUPartiesView({ data, state }: PageProps<MOU>) {
       active="mous"
     >
       <div class="max-w-4xl mx-auto py-8">
-        {/* Navigation & Actions Header */}
-        <div class="mb-8">
-          <a
-            href={`/mou/${data.mou_id}`}
-            class="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 w-fit bg-secondary py-2 px-4 rounded-full"
-          >
-            <span>←</span> Back to Hub Center
-          </a>
+        <div class="mb-6">
+          <div class="mb-4 flex items-center gap-3">
+            <a
+              href="/dashboard"
+              class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                />
+              </svg>
+              Protocol Directory
+            </a>
+            <span class="text-muted-foreground/50">/</span>
+            <span class="text-xs font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+              {data.reference_no}
+            </span>
+          </div>
+          <MouPageTabs mouId={`${data.mou_id}`} active="Parties" />
         </div>
 
         <div class="mb-10 animate-slide-up">
