@@ -2,17 +2,18 @@
 // CockroachDB Connection Layer (PostgreSQL-compatible)
 import { Pool } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 
-const MOCK_DB = Deno.env.get("MOCK_DB") === "true" || (!Deno.env.get("DATABASE_URL") && !Deno.env.get("DB_HOST"));
+const MOCK_DB = Deno.env.get("MOCK_DB") === "true" ||
+  (!Deno.env.get("DATABASE_URL") && !Deno.env.get("DB_HOST"));
 let connectionPool: Pool | null = null;
 
 const getPool = () => {
   if (!connectionPool) {
     const POOL_CONNECTIONS = 20;
-    
+
     // CockroachDB connection configuration
     // Supports both direct connection and connection string
     const dbConnectionString = Deno.env.get("DATABASE_URL");
-    
+
     if (dbConnectionString) {
       // Parse connection string format
       connectionPool = new Pool(dbConnectionString, POOL_CONNECTIONS);

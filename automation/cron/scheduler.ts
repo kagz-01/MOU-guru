@@ -10,7 +10,10 @@ import { runEngineCycle } from "../../backend/engine/orchestrator.ts";
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 async function runCronTasks() {
-  console.log("\n🕐 Starting automated cron tasks at:", new Date().toISOString());
+  console.log(
+    "\n🕐 Starting automated cron tasks at:",
+    new Date().toISOString(),
+  );
 
   try {
     // Task 1: Create reminders for upcoming obligations
@@ -52,7 +55,9 @@ async function runCronTasks() {
 async function createUpcomingObligationReminders() {
   try {
     const upcomingDays = 14;
-    const obligations = await obligationModel.getUpcomingObligations(upcomingDays);
+    const obligations = await obligationModel.getUpcomingObligations(
+      upcomingDays,
+    );
     console.log(`  Found ${obligations.length} upcoming obligations`);
 
     for (const obligation of obligations) {
@@ -83,11 +88,15 @@ async function createUpcomingObligationReminders() {
               reminder_type: "email",
               scheduled_for: scheduledFor,
               message_template: "obligation_reminder",
-              message_body: `Reminder: ${obligation.title} is due on ${new Date(obligation.due_date).toLocaleDateString()}`,
+              message_body: `Reminder: ${obligation.title} is due on ${
+                new Date(obligation.due_date).toLocaleDateString()
+              }`,
               status: "Scheduled",
               retry_count: 0,
             });
-            console.log(`  ✓ Created reminder for obligation: ${obligation.title}`);
+            console.log(
+              `  ✓ Created reminder for obligation: ${obligation.title}`,
+            );
           } catch (err) {
             console.error(
               `  ✗ Failed to create reminder for ${obligation.title}:`,
@@ -118,7 +127,9 @@ async function sendScheduledReminders() {
         const mou = await mouModel.getMOUById(reminder.mou_id);
 
         if (!obligation || !mou) {
-          console.log(`  ⚠️  Missing obligation or MOU for reminder ${reminder.reminder_id}`);
+          console.log(
+            `  ⚠️  Missing obligation or MOU for reminder ${reminder.reminder_id}`,
+          );
           continue;
         }
 

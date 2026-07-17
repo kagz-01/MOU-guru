@@ -20,7 +20,7 @@ interface UserState {
 export const handler: Handlers<TeamData> = {
   async GET(_req, ctx) {
     const userState = (ctx.state as unknown as UserState).user;
-    
+
     // Only admins can access team settings
     const forbidden = requirePermission(userState, "users:invite");
     if (forbidden) return forbidden;
@@ -33,14 +33,14 @@ export const handler: Handlers<TeamData> = {
         WHERE tenant_id = ${userState.tenant_id}
         ORDER BY created_at DESC
       `;
-      
-      const tenantResult = await conn.queryObject<{name: string}>`
+
+      const tenantResult = await conn.queryObject<{ name: string }>`
         SELECT name FROM tenants WHERE tenant_id = ${userState.tenant_id}
       `;
 
-      return ctx.render({ 
+      return ctx.render({
         users: usersResult.rows,
-        tenantName: tenantResult.rows[0]?.name || "Organization"
+        tenantName: tenantResult.rows[0]?.name || "Organization",
       });
     } finally {
       conn.release();
@@ -56,8 +56,12 @@ export default function TeamSettings(props: PageProps<TeamData>) {
     <AppLayout active="team" user={user}>
       <div class="p-8 max-w-6xl mx-auto space-y-12 animate-fade-in">
         <header>
-          <h1 class="text-4xl font-serif font-black uppercase tracking-tighter">Team & Access</h1>
-          <p class="text-muted-foreground font-mono mt-2">Manage personnel for {tenantName}</p>
+          <h1 class="text-4xl font-serif font-black uppercase tracking-tighter">
+            Team & Access
+          </h1>
+          <p class="text-muted-foreground font-mono mt-2">
+            Manage personnel for {tenantName}
+          </p>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -67,7 +71,7 @@ export default function TeamSettings(props: PageProps<TeamData>) {
               Active Personnel
             </h2>
             <div class="space-y-4">
-              {users.map(u => (
+              {users.map((u) => (
                 <div class="p-4 border border-border bg-black/20 flex items-center justify-between">
                   <div>
                     <h3 class="font-bold">{u.full_name}</h3>
@@ -86,7 +90,9 @@ export default function TeamSettings(props: PageProps<TeamData>) {
           {/* Invite Form */}
           <div>
             <div class="border border-border p-6 sticky top-8 bg-background/50 backdrop-blur-sm">
-              <h2 class="text-xl font-bold uppercase tracking-widest mb-6">Provision Access</h2>
+              <h2 class="text-xl font-bold uppercase tracking-widest mb-6">
+                Provision Access
+              </h2>
               <InviteForm />
             </div>
           </div>

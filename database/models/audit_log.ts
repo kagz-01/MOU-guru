@@ -35,10 +35,18 @@ export async function createAuditLog(entry: AuditLogEntry) {
       )
       `,
       [
-        entry.mou_id, entry.user_id, entry.action, entry.entity_type, entry.entity_id,
-        entry.old_values, entry.new_values, entry.ip_address, entry.user_agent,
-        entry.payload_hash || null, entry.previous_hash || null
-      ]
+        entry.mou_id,
+        entry.user_id,
+        entry.action,
+        entry.entity_type,
+        entry.entity_id,
+        entry.old_values,
+        entry.new_values,
+        entry.ip_address,
+        entry.user_agent,
+        entry.payload_hash || null,
+        entry.previous_hash || null,
+      ],
     );
     return true;
   } finally {
@@ -63,10 +71,12 @@ export async function createImmutableAuditHash(
       ORDER BY created_at DESC
       LIMIT 1
       `,
-      [mouId]
+      [mouId],
     );
 
-    const previousHash = (previousResult.rows[0] as { payload_hash: string })?.payload_hash ?? null;
+    const previousHash =
+      (previousResult.rows[0] as { payload_hash: string })?.payload_hash ??
+        null;
     const payloadString = JSON.stringify({
       mouId,
       entityId,
@@ -121,7 +131,7 @@ export async function getAuditTrailForRecord(
         OR (entity_type = $2 AND entity_id = $1)
       ORDER BY created_at DESC
       `,
-      [mouId, entityType]
+      [mouId, entityType],
     );
     return result.rows as AuditLog[];
   } finally {

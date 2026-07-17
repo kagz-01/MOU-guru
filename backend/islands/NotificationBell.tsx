@@ -12,10 +12,16 @@ type Notification = {
 };
 
 const typeStyles: Record<string, { dot: string; badge: string }> = {
-  critical: { dot: "bg-rose-500 animate-ping", badge: "border-rose-500 text-rose-400" },
-  warning:  { dot: "bg-amber-500",             badge: "border-amber-500 text-amber-400" },
-  success:  { dot: "bg-emerald-500",            badge: "border-emerald-500 text-emerald-400" },
-  info:     { dot: "bg-primary",               badge: "border-primary text-primary" },
+  critical: {
+    dot: "bg-rose-500 animate-ping",
+    badge: "border-rose-500 text-rose-400",
+  },
+  warning: { dot: "bg-amber-500", badge: "border-amber-500 text-amber-400" },
+  success: {
+    dot: "bg-emerald-500",
+    badge: "border-emerald-500 text-emerald-400",
+  },
+  info: { dot: "bg-primary", badge: "border-primary text-primary" },
 };
 
 function timeAgo(iso: string): string {
@@ -86,9 +92,18 @@ export default function NotificationBell() {
         class="relative w-9 h-9 flex items-center justify-center border-2 border-border hover:border-primary transition-colors"
         aria-label="Notifications"
       >
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+          />
         </svg>
         {unread > 0 && (
           <span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center border-2 border-background">
@@ -124,51 +139,68 @@ export default function NotificationBell() {
 
           {/* Notification list */}
           <div class="max-h-[400px] overflow-y-auto divide-y divide-border">
-            {notifications.length === 0 ? (
-              <div class="py-12 text-center">
-                <p class="text-sm font-serif text-muted-foreground">All clear. No alerts.</p>
-              </div>
-            ) : (
-              notifications.map((n) => {
-                const styles = typeStyles[n.type] ?? typeStyles.info;
-                return (
-                  <div
-                    key={n.notification_id}
-                    class={`px-5 py-4 flex gap-3 hover:bg-muted/30 transition-colors cursor-default ${!n.is_read ? "bg-primary/5" : ""}`}
-                    onClick={() => !n.is_read && markOneRead(n.notification_id)}
-                  >
-                    {/* Status dot */}
-                    <div class="mt-1.5 shrink-0">
-                      <div class={`w-2 h-2 rounded-full ${!n.is_read ? styles.dot : "bg-muted-foreground/30"}`} />
-                    </div>
-
-                    {/* Content */}
-                    <div class="flex-1 min-w-0">
-                      <div class="flex justify-between items-start gap-2 mb-0.5">
-                        <p class={`text-xs font-black uppercase tracking-wider ${!n.is_read ? "text-foreground" : "text-muted-foreground"}`}>
-                          {n.title}
-                        </p>
-                        <span class="text-[9px] text-muted-foreground shrink-0 font-mono">
-                          {timeAgo(n.created_at)}
-                        </span>
+            {notifications.length === 0
+              ? (
+                <div class="py-12 text-center">
+                  <p class="text-sm font-serif text-muted-foreground">
+                    All clear. No alerts.
+                  </p>
+                </div>
+              )
+              : (
+                notifications.map((n) => {
+                  const styles = typeStyles[n.type] ?? typeStyles.info;
+                  return (
+                    <div
+                      key={n.notification_id}
+                      class={`px-5 py-4 flex gap-3 hover:bg-muted/30 transition-colors cursor-default ${
+                        !n.is_read ? "bg-primary/5" : ""
+                      }`}
+                      onClick={() =>
+                        !n.is_read && markOneRead(n.notification_id)}
+                    >
+                      {/* Status dot */}
+                      <div class="mt-1.5 shrink-0">
+                        <div
+                          class={`w-2 h-2 rounded-full ${
+                            !n.is_read ? styles.dot : "bg-muted-foreground/30"
+                          }`}
+                        />
                       </div>
-                      <p class="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                        {n.body}
-                      </p>
-                      {n.entity_id && (
-                        <a
-                          href={`/mou/${n.entity_id}`}
-                          class="text-[9px] font-black uppercase tracking-wider text-primary hover:underline mt-1 block"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          View Agreement →
-                        </a>
-                      )}
+
+                      {/* Content */}
+                      <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-start gap-2 mb-0.5">
+                          <p
+                            class={`text-xs font-black uppercase tracking-wider ${
+                              !n.is_read
+                                ? "text-foreground"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {n.title}
+                          </p>
+                          <span class="text-[9px] text-muted-foreground shrink-0 font-mono">
+                            {timeAgo(n.created_at)}
+                          </span>
+                        </div>
+                        <p class="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                          {n.body}
+                        </p>
+                        {n.entity_id && (
+                          <a
+                            href={`/mou/${n.entity_id}`}
+                            class="text-[9px] font-black uppercase tracking-wider text-primary hover:underline mt-1 block"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            View Agreement →
+                          </a>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })
-            )}
+                  );
+                })
+              )}
           </div>
 
           {/* Footer */}

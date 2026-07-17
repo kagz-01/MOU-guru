@@ -52,6 +52,7 @@ import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
 import * as $InviteForm from "./islands/InviteForm.tsx";
 import * as $MOUExecution from "./islands/MOUExecution.tsx";
 import * as $MouComments from "./islands/MouComments.tsx";
+import * as $MouTableIsland from "./islands/MouTableIsland.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
@@ -119,6 +120,7 @@ const manifest = {
     "./islands/InviteForm.tsx": $InviteForm,
     "./islands/MOUExecution.tsx": $MOUExecution,
     "./islands/MouComments.tsx": $MouComments,
+    "./islands/MouTableIsland.tsx": $MouTableIsland,
     "./islands/MouWizard.tsx": $MouWizard,
     "./islands/NotificationBell.tsx": $NotificationBell,
     "./islands/PartyManager.tsx": $PartyManager,

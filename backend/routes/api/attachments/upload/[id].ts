@@ -85,4 +85,3 @@ export const handler: Handlers<unknown, UserState> = {
     }
   },
 };
-

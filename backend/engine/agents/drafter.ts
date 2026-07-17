@@ -1,6 +1,10 @@
 // backend/engine/agents/drafter.ts
 
-import { getExpiringMOUs, saveDraftAmendment, createNotification } from "../tools/db_tools.ts";
+import {
+  createNotification,
+  getExpiringMOUs,
+  saveDraftAmendment,
+} from "../tools/db_tools.ts";
 import { askGeminiJSON } from "../llm.ts";
 import { queryObject } from "../../../database/connection.ts";
 
@@ -19,7 +23,7 @@ type DraftResult = {
 
 export async function runDrafter() {
   console.log("🤖 [Drafter] Starting scan for expiring MOUs...");
-  
+
   // Look for MOUs expiring in the next 30 days
   const expiringMous = await getExpiringMOUs(30);
   if (expiringMous.length === 0) {
@@ -27,17 +31,21 @@ export async function runDrafter() {
     return;
   }
 
-  console.log(`🤖 [Drafter] Found ${expiringMous.length} expiring MOUs. Drafting renewals...`);
+  console.log(
+    `🤖 [Drafter] Found ${expiringMous.length} expiring MOUs. Drafting renewals...`,
+  );
 
   for (const mou of expiringMous) {
     // Check if we already drafted a renewal for this MOU recently to avoid spam
-    const existingDraft = await queryObject<{amendment_id: string}>(
+    const existingDraft = await queryObject<{ amendment_id: string }>(
       `SELECT amendment_id FROM amendments WHERE mou_id = $1 AND status = 'Proposed'`,
-      [mou.mou_id]
+      [mou.mou_id],
     );
 
     if (existingDraft.length > 0) {
-      console.log(`🤖 [Drafter] Renewal already drafted for MOU ${mou.mou_id}, skipping.`);
+      console.log(
+        `🤖 [Drafter] Renewal already drafted for MOU ${mou.mou_id}, skipping.`,
+      );
       continue;
     }
 
@@ -75,17 +83,17 @@ Provide the draft using this JSON structure:
         extension_years: 1,
         proposed_end_date: currentEnd.toISOString().split("T")[0],
         clauses_modified: ["Duration"],
-        justification: "System generated fallback draft."
-      }
+        justification: "System generated fallback draft.",
+      },
     };
 
     const result = await askGeminiJSON<DraftResult>(prompt, fallback);
 
     // Save the draft as amendment_no = 1 (or query max + 1, but keeping it simple for now)
     // To be safe, let's get the max amendment_no for this MOU
-    const maxQuery = await queryObject<{max: number}>(
+    const maxQuery = await queryObject<{ max: number }>(
       `SELECT COALESCE(MAX(amendment_no), 0) as max FROM amendments WHERE mou_id = $1`,
-      [mou.mou_id]
+      [mou.mou_id],
     );
     const nextAmendmentNo = (maxQuery[0]?.max || 0) + 1;
 
@@ -95,15 +103,15 @@ Provide the draft using this JSON structure:
       result.amendment_title,
       result.amendment_description,
       SYSTEM_USER_ID,
-      result.changes_json
+      result.changes_json,
     );
 
     console.log(`🤖 [Drafter] Drafted renewal for MOU ${mou.mou_id}`);
 
     // Find the admins/editors of this tenant to notify them
-    const editors = await queryObject<{user_id: string}>(
+    const editors = await queryObject<{ user_id: string }>(
       `SELECT user_id FROM app_users WHERE tenant_id = $1 AND role IN ('admin', 'editor', 'superadmin')`,
-      [mou.tenant_id]
+      [mou.tenant_id],
     );
 
     for (const editor of editors) {
@@ -113,7 +121,7 @@ Provide the draft using this JSON structure:
         `MOU "${mou.title}" expires soon. The AI Drafter has prepared a renewal addendum for your review.`,
         "info",
         "mou",
-        mou.mou_id
+        mou.mou_id,
       );
     }
   }

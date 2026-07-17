@@ -449,7 +449,8 @@ video {
         Like Muse's deepest night. Max contrast.
      ───────────────────────────────────────────── */
 
-:root, [data-theme="dark"] {
+:root,
+  [data-theme="dark"] {
   --background: 0 0% 3%;
   /* #080808 — near-OLED black */
   --foreground: 0 0% 96%;
@@ -970,6 +971,10 @@ video {
 
 .left-1\/2 {
   left: 50%;
+}
+
+.left-3 {
+  left: 0.75rem;
 }
 
 .left-4 {
@@ -2318,6 +2323,10 @@ video {
   border-color: hsl(var(--border));
 }
 
+.divide-border\/20 > :not([hidden]) ~ :not([hidden]) {
+  border-color: hsl(var(--border) / 0.2);
+}
+
 .self-auto {
   align-self: auto;
 }
@@ -2328,6 +2337,10 @@ video {
 
 .overflow-hidden {
   overflow: hidden;
+}
+
+.overflow-x-auto {
+  overflow-x: auto;
 }
 
 .overflow-y-auto {
@@ -3572,6 +3585,10 @@ video {
   padding-bottom: 2rem;
 }
 
+.pl-10 {
+  padding-left: 2.5rem;
+}
+
 .pl-12 {
   padding-left: 3rem;
 }
@@ -3594,6 +3611,10 @@ video {
 
 .pr-3 {
   padding-right: 0.75rem;
+}
+
+.pr-4 {
+  padding-right: 1rem;
 }
 
 .pt-0 {
@@ -3911,6 +3932,10 @@ video {
 .text-emerald-500 {
   --tw-text-opacity: 1;
   color: rgb(16 185 129 / var(--tw-text-opacity));
+}
+
+.text-emerald-500\/70 {
+  color: rgb(16 185 129 / 0.7);
 }
 
 .text-emerald-600 {
@@ -4530,7 +4555,8 @@ body {
 }
 
 @keyframes slideUp {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(16px);
     opacity: 0.5;
   }
@@ -4542,19 +4568,19 @@ body {
 }
 
 @keyframes scanLine {
-  0%   {
+  0% {
     transform: scaleX(0);
     transform-origin: left;
     opacity: 0;
   }
 
-  30%  {
+  30% {
     transform: scaleX(1);
     transform-origin: left;
     opacity: 1;
   }
 
-  70%  {
+  70% {
     transform: scaleX(1);
     transform-origin: right;
     opacity: 1;
@@ -4573,7 +4599,7 @@ body {
     transform: scale(0.95);
   }
 
-  to   {
+  to {
     opacity: 1;
     transform: scale(1);
   }
@@ -4752,6 +4778,10 @@ body {
   border-color: rgb(244 63 94 / var(--tw-border-opacity));
 }
 
+.hover\:border-transparent:hover {
+  border-color: transparent;
+}
+
 .hover\:bg-border\/30:hover {
   background-color: hsl(var(--border) / 0.3);
 }
@@ -4802,6 +4832,10 @@ body {
   background-color: transparent;
 }
 
+.hover\:bg-white\/5:hover {
+  background-color: rgb(255 255 255 / 0.05);
+}
+
 .hover\:text-background:hover {
   color: hsl(var(--background));
 }
@@ -4812,6 +4846,10 @@ body {
 
 .hover\:text-primary:hover {
   color: hsl(var(--primary));
+}
+
+.hover\:text-primary-foreground:hover {
+  color: hsl(var(--primary-foreground));
 }
 
 .hover\:text-primary\/80:hover {
@@ -4867,9 +4905,17 @@ body {
   border-color: hsl(var(--primary));
 }
 
+.focus\:border-primary\/50:focus {
+  border-color: hsl(var(--primary) / 0.5);
+}
+
 .focus\:border-rose-600:focus {
   --tw-border-opacity: 1;
   border-color: rgb(225 29 72 / var(--tw-border-opacity));
+}
+
+.focus\:opacity-100:focus {
+  opacity: 1;
 }
 
 .focus\:shadow-\[8px_8px_0px_0px_var\(--tw-shadow-color\)\]:focus {
@@ -5003,6 +5049,10 @@ body {
     display: flex;
   }
 
+  .sm\:table-cell {
+    display: table-cell;
+  }
+
   .sm\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5058,12 +5108,20 @@ body {
     display: flex;
   }
 
+  .md\:table-cell {
+    display: table-cell;
+  }
+
   .md\:h-\[500px\] {
     height: 500px;
   }
 
   .md\:w-40 {
     width: 10rem;
+  }
+
+  .md\:w-72 {
+    width: 18rem;
   }
 
   .md\:w-\[calc\(50\%-2\.5rem\)\] {

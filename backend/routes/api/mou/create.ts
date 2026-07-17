@@ -1,6 +1,6 @@
 // routes/api/mou/create.ts
 // Phase 3: MOU Creation with Automatic Obligation Extraction
-import { type Handlers, type HandlerContext } from "$fresh/server.ts";
+import { type HandlerContext, type Handlers } from "$fresh/server.ts";
 import { createMOU } from "../../../../database/models/mou.ts";
 import { createAuditLog } from "../../../../database/models/audit_log.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
@@ -135,4 +135,3 @@ export const handler: Handlers = {
     }
   },
 };
-

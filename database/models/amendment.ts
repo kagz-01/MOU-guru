@@ -15,7 +15,7 @@ export async function getAmendmentsByMOU(mouId: number) {
   try {
     const result = await conn.queryObject(
       `SELECT * FROM amendments WHERE mou_id = $1 ORDER BY amendment_no`,
-      [mouId]
+      [mouId],
     );
     return result.rows;
   } finally {
@@ -28,7 +28,7 @@ export async function createAmendment(a: Omit<Amendment, "amendment_id">) {
   try {
     const result = await conn.queryObject(
       `INSERT INTO amendments (mou_id, amendment_no, description, effective_date, file_url) VALUES ($1, $2, $3, $4, $5) RETURNING amendment_id`,
-      [a.mou_id, a.amendment_no, a.description, a.effective_date, a.file_url]
+      [a.mou_id, a.amendment_no, a.description, a.effective_date, a.file_url],
     );
     return result.rows[0].amendment_id;
   } finally {

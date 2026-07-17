@@ -27,7 +27,7 @@ export async function getPartiesByMOU(mouId: number) {
       WHERE mp.mou_id = $1
       ORDER BY p.name ASC
       `,
-      [mouId]
+      [mouId],
     );
     return result.rows as MOUPartyDetail[];
   } finally {
@@ -44,7 +44,7 @@ export async function addPartyToMOU(
   try {
     await conn.queryObject(
       "INSERT INTO mou_parties (mou_id, party_id, role) VALUES ($1, $2, $3)",
-      [mouId, partyId, role]
+      [mouId, partyId, role],
     );
     return true;
   } finally {
@@ -57,7 +57,7 @@ export async function removePartyFromMOU(mouId: number, partyId: number) {
   try {
     await conn.queryObject(
       "DELETE FROM mou_parties WHERE mou_id = $1 AND party_id = $2",
-      [mouId, partyId]
+      [mouId, partyId],
     );
     return true;
   } finally {

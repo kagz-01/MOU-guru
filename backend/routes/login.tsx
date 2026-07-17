@@ -156,15 +156,28 @@ export default function Login({ data }: PageProps<LoginData>) {
         {/* Right Decorative Area */}
         <div class="hidden lg:flex flex-1 items-center justify-center p-12 relative border-l border-white/5 bg-gradient-to-br from-primary/5 to-transparent">
           <div class="absolute inset-0 bg-[url('/noise.png')] opacity-20 mix-blend-overlay pointer-events-none" />
-          
-          <ScrollReveal animation="scale-up" class="w-full max-w-lg aspect-square relative flex items-center justify-center">
+
+          <ScrollReveal
+            animation="scale-up"
+            class="w-full max-w-lg aspect-square relative flex items-center justify-center"
+          >
             <div class="absolute inset-0 border border-primary/20 rounded-full animate-[spin_30s_linear_infinite]" />
             <div class="absolute inset-8 border border-accent/20 rounded-full animate-[spin_20s_linear_infinite_reverse]" />
             <div class="absolute inset-16 bg-primary/5 backdrop-blur-3xl rounded-full border border-primary/30 shadow-[0_0_80px_var(--primary)] animate-pulse flex items-center justify-center">
               <div class="text-center space-y-4">
                 <div class="w-16 h-16 mx-auto rounded-2xl bg-primary/20 flex items-center justify-center">
-                  <svg class="w-8 h-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  <svg
+                    class="w-8 h-8 text-primary"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                    />
                   </svg>
                 </div>
                 <div class="text-xs font-bold uppercase tracking-[0.25em] text-primary">

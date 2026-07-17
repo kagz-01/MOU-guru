@@ -29,8 +29,8 @@ Imagine three completely different organizations all using MOU-Guru:
 - **Kenya Revenue Authority** — managing 50 inter-agency MOUs
 - **TechCorp Kenya Ltd** — managing 30 B2B vendor MOUs
 
-Each of these organizations has sensitive legal data. A junior staff member
-at TechCorp should **never, under any circumstances**, be able to see the
+Each of these organizations has sensitive legal data. A junior staff member at
+TechCorp should **never, under any circumstances**, be able to see the
 University's MOU content — even though they share the same database server.
 
 This is the fundamental problem that **Multi-Tenancy** solves.
@@ -39,9 +39,9 @@ This is the fundamental problem that **Multi-Tenancy** solves.
 
 ## 2. What is Multi-Tenancy?
 
-Multi-tenancy is a software architecture where a **single deployed instance**
-of an application serves **multiple independent organizations**, keeping their
-data completely isolated from each other.
+Multi-tenancy is a software architecture where a **single deployed instance** of
+an application serves **multiple independent organizations**, keeping their data
+completely isolated from each other.
 
 Think of it like an apartment building:
 
@@ -61,8 +61,8 @@ Think of it like an apartment building:
 └──────────────┴───────────────┴───────────────┘
 ```
 
-Each "apartment" is completely isolated. Tenants share the infrastructure
-costs but **own their data exclusively**.
+Each "apartment" is completely isolated. Tenants share the infrastructure costs
+but **own their data exclusively**.
 
 ---
 
@@ -94,7 +94,7 @@ Tenant (Organization)
 **Every single entity in the system has a `tenant_id`.** This means:
 
 - A user in Law Faculty cannot view Engineering's MOUs
-- An Admin can see all MOUs *within their own organization*
+- An Admin can see all MOUs _within their own organization_
 - A SuperAdmin (the SaaS operator) can see across all organizations
 
 ---
@@ -105,20 +105,21 @@ Roles are hierarchical. Each role inherits the permissions of the one below it.
 
 ### Role Definitions
 
-| Role | Scope | Capabilities |
-|------|-------|-------------|
-| `superadmin` | All Tenants | Platform management, billing, emergency access, suspend accounts |
-| `admin` | Own Tenant | Invite users, manage departments, see all MOUs in their org |
-| `editor` | Own Tenant | Create/edit MOUs, trigger AI Synthesis, manage obligations |
-| `signatory` | Assigned MOUs | Digitally sign specific MOUs they are assigned to |
-| `viewer` | Own Tenant | Read-only access to MOUs within their tenant |
-| `guest_collaborator`* | Single MOU | Access only to the shared MOU portal (external parties) |
+| Role                  | Scope         | Capabilities                                                     |
+| --------------------- | ------------- | ---------------------------------------------------------------- |
+| `superadmin`          | All Tenants   | Platform management, billing, emergency access, suspend accounts |
+| `admin`               | Own Tenant    | Invite users, manage departments, see all MOUs in their org      |
+| `editor`              | Own Tenant    | Create/edit MOUs, trigger AI Synthesis, manage obligations       |
+| `signatory`           | Assigned MOUs | Digitally sign specific MOUs they are assigned to                |
+| `viewer`              | Own Tenant    | Read-only access to MOUs within their tenant                     |
+| `guest_collaborator`* | Single MOU    | Access only to the shared MOU portal (external parties)          |
 
 > *`guest_collaborator` is the future external party role — see Section 7.
 
 ### Granular Permission Scopes
 
-Instead of simple role checks, we enforce security via action-based permissions (RBAC Scopes):
+Instead of simple role checks, we enforce security via action-based permissions
+(RBAC Scopes):
 
 ```typescript
 export type PermissionScope =
@@ -131,34 +132,42 @@ export type PermissionScope =
   | "synthesis:run";
 ```
 
-| Action                  | superadmin | admin | editor | signatory | viewer |
-|-------------------------|-----------|-------|--------|-----------|-------|
-| View all tenant MOUs    |    ✅     |  ✅   |   ✅   |    ❌     |   ✅   |
-| Create MOU              |    ✅     |  ✅   |   ✅   |    ❌     |   ❌   |
-| Edit MOU core terms     |    ✅     |  ✅   |   ✅   |    ❌     |   ❌   |
-| Run AI Synthesis        |    ✅     |  ✅   |   ✅   |    ❌     |   ❌   |
-| Invite Users            |    ✅     |  ✅   |   ❌   |    ❌     |   ❌   |
-| Delete MOU              |    ✅     |  ✅   |   ❌   |    ❌     |   ❌   |
+| Action               | superadmin | admin | editor | signatory | viewer |
+| -------------------- | ---------- | ----- | ------ | --------- | ------ |
+| View all tenant MOUs | ✅         | ✅    | ✅     | ❌        | ✅     |
+| Create MOU           | ✅         | ✅    | ✅     | ❌        | ❌     |
+| Edit MOU core terms  | ✅         | ✅    | ✅     | ❌        | ❌     |
+| Run AI Synthesis     | ✅         | ✅    | ✅     | ❌        | ❌     |
+| Invite Users         | ✅         | ✅    | ❌     | ❌        | ❌     |
+| Delete MOU           | ✅         | ✅    | ❌     | ❌        | ❌     |
 
-The `requirePermission(user, 'users:invite')` guard verifies these specific scopes on every protected API route.
+The `requirePermission(user, 'users:invite')` guard verifies these specific
+scopes on every protected API route.
 
 ---
 
 ## 4.5 Tenant Onboarding & Invitations
 
-A key differentiator between a standard app and a true Multi-Tenant SaaS is how organizations and users are onboarded:
+A key differentiator between a standard app and a true Multi-Tenant SaaS is how
+organizations and users are onboarded:
 
 ### 1. Self-Service Tenant Creation
-When a new organization signs up (`/signup`), they provide their **Organization Name**. The API:
+
+When a new organization signs up (`/signup`), they provide their **Organization
+Name**. The API:
+
 1. Generates a new isolated `Tenant` record.
 2. Creates the `User` record linked to this `tenant_id`.
 3. Assigns the `admin` role to the creator.
 
 ### 2. User Invitation Flow
+
 Organization admins do not ask their staff to sign up independently. Instead:
+
 1. Admin visits **Team Settings** (`/settings/team`).
 2. Submits the email and role of the new staff member.
-3. The API (`/api/auth/invite`) generates a temporary password and creates the user linked directly to the admin's `tenant_id`.
+3. The API (`/api/auth/invite`) generates a temporary password and creates the
+   user linked directly to the admin's `tenant_id`.
 4. This ensures that users always land in the correct isolated workspace.
 
 ---
@@ -167,18 +176,19 @@ Organization admins do not ask their staff to sign up independently. Instead:
 
 ### Layer 1: Application Layer (TypeScript Models)
 
-Every database query function now **requires** a `tenant_id` parameter.
-It is structurally impossible to call `getAllMOUs()` without passing a tenant:
+Every database query function now **requires** a `tenant_id` parameter. It is
+structurally impossible to call `getAllMOUs()` without passing a tenant:
 
 ```typescript
 // ❌ OLD (dangerous): could return any MOU from any org
-async function getAllMOUs(): Promise<MOU[]>
+async function getAllMOUs(): Promise<MOU[]>;
 
 // ✅ NEW (safe): physically scoped to one tenant
-async function getAllMOUs(tenantId: string): Promise<MOU[]>
+async function getAllMOUs(tenantId: string): Promise<MOU[]>;
 ```
 
 The SQL query generated becomes:
+
 ```sql
 SELECT * FROM mous WHERE tenant_id = $1 ORDER BY created_at DESC
 ```
@@ -200,8 +210,9 @@ When a user logs in, their `tenant_id` is baked into the JWT token:
 }
 ```
 
-The Deno Fresh `_middleware.ts` intercepts **every single request** before
-it reaches a route. It:
+The Deno Fresh `_middleware.ts` intercepts **every single request** before it
+reaches a route. It:
+
 1. Extracts the JWT from the cookie
 2. Verifies the signature (HS512)
 3. Injects `ctx.state.user.tenant_id` into the request context
@@ -209,8 +220,8 @@ it reaches a route. It:
 
 ### Layer 3: Database Layer (Row-Level Security)
 
-The `005_multitenant.sql` migration enables CockroachDB's
-**Row-Level Security (RLS)** on the core tables:
+The `005_multitenant.sql` migration enables CockroachDB's **Row-Level Security
+(RLS)** on the core tables:
 
 ```sql
 ALTER TABLE mous ENABLE ROW LEVEL SECURITY;
@@ -219,8 +230,8 @@ ALTER TABLE departments ENABLE ROW LEVEL SECURITY;
 ```
 
 This is the **database-level safety net**. Even if a bug bypassed the
-application and middleware layers, CockroachDB itself would refuse to
-serve rows belonging to a different tenant. This is defence-in-depth.
+application and middleware layers, CockroachDB itself would refuse to serve rows
+belonging to a different tenant. This is defence-in-depth.
 
 ---
 
@@ -261,9 +272,9 @@ _middleware.ts intercepts the request
      Returns ONLY this user's organization's data
 ```
 
-The `tenant_id` never comes from the URL or the request body.
-It **always** comes from the server-signed JWT. This means a user cannot
-forge a different `tenant_id` by manipulating the request.
+The `tenant_id` never comes from the URL or the request body. It **always**
+comes from the server-signed JWT. This means a user cannot forge a different
+`tenant_id` by manipulating the request.
 
 ---
 
@@ -273,18 +284,18 @@ This is the most innovative design decision in the platform.
 
 ### The Privacy vs. Transparency Problem
 
-When the University of Nairobi signs an MOU with Microsoft, both parties
-need visibility into shared commitments. However:
+When the University of Nairobi signs an MOU with Microsoft, both parties need
+visibility into shared commitments. However:
 
-- **University** must keep its internal risk scores, AI Synthesis notes,
-  and compliance flags **private** from Microsoft.
-- **Microsoft** must be able to see milestones, upload deliverables, and
-  mark obligations as complete.
+- **University** must keep its internal risk scores, AI Synthesis notes, and
+  compliance flags **private** from Microsoft.
+- **Microsoft** must be able to see milestones, upload deliverables, and mark
+  obligations as complete.
 
 ### The Solution: The Shared MOU Portal
 
-External parties will get a `guest_collaborator` role that is scoped to
-a **single MOU ID**, not an entire tenant:
+External parties will get a `guest_collaborator` role that is scoped to a
+**single MOU ID**, not an entire tenant:
 
 ```
 Regular User JWT:
@@ -318,9 +329,9 @@ CREATE TABLE tenants (
 );
 ```
 
-The `domain` field enables future **auto-tenant-detection**: when a user
-signs up with `@university.ac.ke`, the system can automatically invite
-them into the University's workspace.
+The `domain` field enables future **auto-tenant-detection**: when a user signs
+up with `@university.ac.ke`, the system can automatically invite them into the
+University's workspace.
 
 ### The Cascade Delete Chain
 
@@ -342,8 +353,8 @@ No orphaned data. No GDPR violations. Clean, compliant deletion.
 
 ### The Tenant Stats View
 
-A special `tenant_mou_stats` view aggregates data per tenant for the
-dashboard without leaking cross-tenant information:
+A special `tenant_mou_stats` view aggregates data per tenant for the dashboard
+without leaking cross-tenant information:
 
 ```sql
 CREATE VIEW tenant_mou_stats AS
@@ -356,8 +367,8 @@ FROM mous
 GROUP BY tenant_id;
 ```
 
-Each organization only ever calls this with their own `tenant_id`, so
-they only ever see their own aggregated statistics.
+Each organization only ever calls this with their own `tenant_id`, so they only
+ever see their own aggregated statistics.
 
 ---
 
@@ -396,20 +407,20 @@ Incoming Request
 
 ## 10. Commercial Subscription Tiers
 
-The `subscription_tier` field on the Tenant model enables feature-gating
-for the commercial SaaS model:
+The `subscription_tier` field on the Tenant model enables feature-gating for the
+commercial SaaS model:
 
-| Feature | `free` | `pro` | `enterprise` |
-|---------|--------|-------|-------------|
-| Max MOUs | 5 | 50 | Unlimited |
-| AI Synthesis calls/month | 10 | 200 | Unlimited |
-| Users per org | 3 | 25 | Unlimited |
-| Custom domain mapping | ❌ | ❌ | ✅ |
-| Row-Level Security | ✅ | ✅ | ✅ |
-| Audit Log retention | 30 days | 1 year | 7 years |
-| Dedicated SLA | ❌ | ❌ | ✅ |
-| White-label branding | ❌ | ❌ | ✅ |
-| External guest portal | ❌ | ✅ | ✅ |
+| Feature                  | `free`  | `pro`  | `enterprise` |
+| ------------------------ | ------- | ------ | ------------ |
+| Max MOUs                 | 5       | 50     | Unlimited    |
+| AI Synthesis calls/month | 10      | 200    | Unlimited    |
+| Users per org            | 3       | 25     | Unlimited    |
+| Custom domain mapping    | ❌      | ❌     | ✅           |
+| Row-Level Security       | ✅      | ✅     | ✅           |
+| Audit Log retention      | 30 days | 1 year | 7 years      |
+| Dedicated SLA            | ❌      | ❌     | ✅           |
+| White-label branding     | ❌      | ❌     | ✅           |
+| External guest portal    | ❌      | ✅     | ✅           |
 
 This creates a natural upsell funnel: organizations start for free, hit the
 limits, and upgrade to unlock the advanced features they now depend on.
@@ -426,21 +437,22 @@ The multi-tenant architecture provides these specific, verifiable guarantees:
 2. **Runtime Isolation:** The JWT middleware injects `tenant_id` from a
    server-signed token. Users cannot spoof or modify it.
 
-3. **Database-Level Isolation:** CockroachDB Row-Level Security provides a
-   final firewall even against application-layer bugs or SQL injection.
+3. **Database-Level Isolation:** CockroachDB Row-Level Security provides a final
+   firewall even against application-layer bugs or SQL injection.
 
-4. **Cryptographic Integrity:** JWTs are signed with `HS512`. Any tampering
-   with the token payload invalidates the signature, causing immediate
-   rejection at the middleware layer.
+4. **Cryptographic Integrity:** JWTs are signed with `HS512`. Any tampering with
+   the token payload invalidates the signature, causing immediate rejection at
+   the middleware layer.
 
 5. **Auditability:** Every user action is recorded in the `audit_logs` table
    with `user_id`, `tenant_id`, `ip_address`, and a structured `diff` of
    changes. Full forensic trail for compliance (GDPR, Data Protection Act).
 
-6. **Zero Cross-Tenant Data Leakage:** Even in the event of a logic bug,
-   the database-level Row-Level Security policy acts as an ultimate backstop.
+6. **Zero Cross-Tenant Data Leakage:** Even in the event of a logic bug, the
+   database-level Row-Level Security policy acts as an ultimate backstop.
 
 ---
 
-*This document was written as part of the MOU-Guru Final Year Project.*
-*Architecture designed for a production B2B SaaS deployment on CockroachDB + Deno Fresh.*
+_This document was written as part of the MOU-Guru Final Year Project._
+_Architecture designed for a production B2B SaaS deployment on CockroachDB +
+Deno Fresh._

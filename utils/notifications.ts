@@ -58,7 +58,9 @@ function sendEmailReminder(
   }
 
   try {
-    const subject = `Reminder: ${obligation.title} - Due ${new Date(obligation.due_date).toLocaleDateString()}`;
+    const subject = `Reminder: ${obligation.title} - Due ${
+      new Date(obligation.due_date).toLocaleDateString()
+    }`;
     const body = buildEmailTemplate(obligation, mou, reminder);
 
     // In production, use a real SMTP library or email service (SendGrid, Mailgun, etc.)
@@ -110,7 +112,9 @@ async function sendSlackReminder(
             },
             {
               type: "mrkdwn",
-              text: `*Due Date:*\n${new Date(obligation.due_date).toLocaleDateString()}`,
+              text: `*Due Date:*\n${
+                new Date(obligation.due_date).toLocaleDateString()
+              }`,
             },
           ],
         },
@@ -182,7 +186,8 @@ function buildEmailTemplate(
   _reminder: Reminder,
 ): string {
   const daysUntilDue = Math.ceil(
-    (new Date(obligation.due_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+    (new Date(obligation.due_date).getTime() - Date.now()) /
+      (1000 * 60 * 60 * 24),
   );
 
   return `
@@ -206,7 +211,11 @@ function buildEmailTemplate(
     </div>
     <div class="content">
       <div class="alert">
-        <strong>${daysUntilDue <= 0 ? "OVERDUE" : `Due in ${daysUntilDue} day${daysUntilDue !== 1 ? "s" : ""}`}</strong>
+        <strong>${
+    daysUntilDue <= 0
+      ? "OVERDUE"
+      : `Due in ${daysUntilDue} day${daysUntilDue !== 1 ? "s" : ""}`
+  }</strong>
       </div>
       
       <h3>${obligation.title}</h3>
@@ -215,7 +224,14 @@ function buildEmailTemplate(
         <p><strong>MOU:</strong> ${mou.reference_no} - ${mou.title}</p>
         <p><strong>Description:</strong> ${obligation.description}</p>
         <p><strong>Type:</strong> ${obligation.obligation_type || "General"}</p>
-        <p><strong>Due Date:</strong> ${new Date(obligation.due_date).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</p>
+        <p><strong>Due Date:</strong> ${
+    new Date(obligation.due_date).toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+  }</p>
         <p><strong>Status:</strong> ${obligation.status}</p>
       </div>
       
@@ -231,5 +247,3 @@ function buildEmailTemplate(
 </html>
   `;
 }
-
-

@@ -5,13 +5,17 @@ const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 /**
  * Generic function to call Gemini with a highly-structured prompt and enforce JSON return.
  */
-export async function askGeminiJSON<T>(prompt: string, fallbackResponse: T): Promise<T> {
+export async function askGeminiJSON<T>(
+  prompt: string,
+  fallbackResponse: T,
+): Promise<T> {
   if (!GEMINI_API_KEY) {
     console.warn("[Engine LLM] No GEMINI_API_KEY found, returning fallback.");
     return fallbackResponse;
   }
 
-  const enhancedPrompt = `${prompt}\n\nRETURN ONLY VALID JSON. Do not wrap in markdown fences (\`\`\`json). Just return the raw JSON object.`;
+  const enhancedPrompt =
+    `${prompt}\n\nRETURN ONLY VALID JSON. Do not wrap in markdown fences (\`\`\`json). Just return the raw JSON object.`;
 
   try {
     const response = await fetch(
@@ -35,12 +39,13 @@ export async function askGeminiJSON<T>(prompt: string, fallbackResponse: T): Pro
 
     const data = await response.json();
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    
+
     if (!rawText) return fallbackResponse;
 
     // Clean up potential markdown if the model ignored instructions
-    const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
-    
+    const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "")
+      .trim();
+
     return JSON.parse(cleanText) as T;
   } catch (error) {
     console.error("[Engine LLM] Failed to parse or fetch:", error);

@@ -12,15 +12,24 @@ interface BillingData {
 export const handler: Handlers<BillingData> = {
   async GET(_req, ctx) {
     // @ts-ignore: Deno fresh ctx state typing
-    const user = ctx.state.user as { id: string; name: string; role: string; tenant_id: string } | undefined;
+    const user = ctx.state.user as {
+      id: string;
+      name: string;
+      role: string;
+      tenant_id: string;
+    } | undefined;
 
     if (!user || !user.tenant_id) {
       // In dev mode with mock db or no auth, just fake it
       if (Deno.env.get("MOCK_DB") === "true" || !user) {
         return ctx.render({
-          user: { name: "Test Admin", role: "admin", tenant_id: "00000000-0000-0000-0000-000000000000" },
+          user: {
+            name: "Test Admin",
+            role: "admin",
+            tenant_id: "00000000-0000-0000-0000-000000000000",
+          },
           tenantId: "00000000-0000-0000-0000-000000000000",
-          currentTier: "free"
+          currentTier: "free",
         });
       }
       return new Response("", { status: 303, headers: { Location: "/login" } });
@@ -28,21 +37,25 @@ export const handler: Handlers<BillingData> = {
 
     try {
       const res = await queryObject<{ subscription_tier: string }>(
-        "SELECT subscription_tier FROM tenants WHERE tenant_id = $1", 
-        [user.tenant_id]
+        "SELECT subscription_tier FROM tenants WHERE tenant_id = $1",
+        [user.tenant_id],
       );
       const tier = res[0]?.subscription_tier || "free";
 
       return ctx.render({
         user,
         tenantId: user.tenant_id,
-        currentTier: tier
+        currentTier: tier,
       });
     } catch (e) {
       console.error(e);
-      return ctx.render({ user, tenantId: user.tenant_id, currentTier: "free" });
+      return ctx.render({
+        user,
+        tenantId: user.tenant_id,
+        currentTier: "free",
+      });
     }
-  }
+  },
 };
 
 export default function BillingPage({ data }: PageProps<BillingData>) {
@@ -60,18 +73,26 @@ export default function BillingPage({ data }: PageProps<BillingData>) {
           </p>
         </header>
 
-        <div class="max-w-5xl animate-slide-up" style={{ animationDelay: "100ms" }}>
+        <div
+          class="max-w-5xl animate-slide-up"
+          style={{ animationDelay: "100ms" }}
+        >
           <div class="border-4 border-foreground bg-background p-8 md:p-12 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
             <div class="inline-flex items-center gap-3 border-2 border-primary px-4 py-2 text-[10px] font-black uppercase tracking-[0.35em] text-primary mb-8">
               <span class="h-2 w-2 rounded-full bg-primary" />
               Active Subscription: {currentTier}
             </div>
-            
+
             <p class="text-lg font-bold uppercase tracking-widest text-muted-foreground mb-12">
-              {currentTier === "free" ? "You are on the free tier. Upgrade to unlock AI features and unlimited agreements." : "You have access to premium features."}
+              {currentTier === "free"
+                ? "You are on the free tier. Upgrade to unlock AI features and unlimited agreements."
+                : "You have access to premium features."}
             </p>
-            
-            <DarajaBillingIsland currentTier={currentTier} tenantId={tenantId} />
+
+            <DarajaBillingIsland
+              currentTier={currentTier}
+              tenantId={tenantId}
+            />
           </div>
         </div>
       </div>

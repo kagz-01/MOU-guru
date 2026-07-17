@@ -13,7 +13,9 @@ import { ethers } from "npm:ethers@6.11.1";
 
 // Load the compiled contract ABI from the build artifact
 const _artifact = JSON.parse(
-  await Deno.readTextFile(new URL("../../contracts/MouRegistry.json", import.meta.url))
+  await Deno.readTextFile(
+    new URL("../../contracts/MouRegistry.json", import.meta.url),
+  ),
 );
 const CONTRACT_ABI = _artifact.abi;
 
@@ -29,7 +31,8 @@ export async function submitMouHashToBlockchain(
   mouId: string,
   sha256Hash: string,
 ): Promise<string> {
-  const rpcUrl = Deno.env.get("POLYGON_RPC_URL") || "https://rpc-amoy.polygon.technology";
+  const rpcUrl = Deno.env.get("POLYGON_RPC_URL") ||
+    "https://rpc-amoy.polygon.technology";
   const privateKey = Deno.env.get("RELAYER_PRIVATE_KEY");
   const contractAddress = Deno.env.get("MOU_REGISTRY_ADDRESS");
 
@@ -37,7 +40,8 @@ export async function submitMouHashToBlockchain(
   // Activates when no real wallet/contract is configured.
   // The system continues to work fully in development.
   const isPlaceholderKey = !privateKey ||
-    privateKey === "0x0000000000000000000000000000000000000000000000000000000000000001";
+    privateKey ===
+      "0x0000000000000000000000000000000000000000000000000000000000000001";
   const isPlaceholderAddr = !contractAddress ||
     contractAddress === "0x0000000000000000000000000000000000000000";
 
@@ -45,12 +49,19 @@ export async function submitMouHashToBlockchain(
     console.log(`\n[Blockchain] ⚡ SIMULATION MODE`);
     console.log(`[Blockchain]   MOU ID  : ${mouId}`);
     console.log(`[Blockchain]   Hash    : ${sha256Hash.slice(0, 16)}...`);
-    console.log(`[Blockchain]   Reason  : RELAYER_PRIVATE_KEY or MOU_REGISTRY_ADDRESS not set`);
-    console.log(`[Blockchain]   Action  : Run 'deno run -A contracts/deploy.ts' to activate.\n`);
+    console.log(
+      `[Blockchain]   Reason  : RELAYER_PRIVATE_KEY or MOU_REGISTRY_ADDRESS not set`,
+    );
+    console.log(
+      `[Blockchain]   Action  : Run 'deno run -A contracts/deploy.ts' to activate.\n`,
+    );
 
     await new Promise((r) => setTimeout(r, 1500));
     const mockTx = "0x" +
-      Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+      Array.from(
+        { length: 64 },
+        () => Math.floor(Math.random() * 16).toString(16),
+      ).join("");
     console.log(`[Blockchain] ✅ Simulated TX: ${mockTx}`);
     return mockTx;
   }
@@ -73,7 +84,9 @@ export async function submitMouHashToBlockchain(
     await tx.wait(1); // Wait for 1 block confirmation
 
     console.log(`[Blockchain] ✅ Confirmed on-chain: ${tx.hash}`);
-    console.log(`[Blockchain]   View: https://amoy.polygonscan.com/tx/${tx.hash}\n`);
+    console.log(
+      `[Blockchain]   View: https://amoy.polygonscan.com/tx/${tx.hash}\n`,
+    );
 
     return tx.hash;
   } catch (error) {
@@ -81,7 +94,9 @@ export async function submitMouHashToBlockchain(
 
     // Graceful degrade — if the MOU was already anchored, return the revert message as info
     if (msg.includes("MOU already anchored")) {
-      console.warn(`[Blockchain] ⚠️  MOU ${mouId} already anchored on-chain. Returning existing hash.`);
+      console.warn(
+        `[Blockchain] ⚠️  MOU ${mouId} already anchored on-chain. Returning existing hash.`,
+      );
       return `ALREADY_ANCHORED:${mouId}`;
     }
 
@@ -98,17 +113,25 @@ export async function submitMouHashToBlockchain(
  * @returns The stored sha256 hash, or empty string if not anchored
  */
 export async function verifyMouOnChain(mouId: string): Promise<string> {
-  const rpcUrl = Deno.env.get("POLYGON_RPC_URL") || "https://rpc-amoy.polygon.technology";
+  const rpcUrl = Deno.env.get("POLYGON_RPC_URL") ||
+    "https://rpc-amoy.polygon.technology";
   const contractAddress = Deno.env.get("MOU_REGISTRY_ADDRESS");
 
-  if (!contractAddress || contractAddress === "0x0000000000000000000000000000000000000000") {
+  if (
+    !contractAddress ||
+    contractAddress === "0x0000000000000000000000000000000000000000"
+  ) {
     return "";
   }
 
   try {
     // Read-only provider — no wallet needed for view functions
     const provider = new ethers.JsonRpcProvider(rpcUrl);
-    const contract = new ethers.Contract(contractAddress, CONTRACT_ABI, provider);
+    const contract = new ethers.Contract(
+      contractAddress,
+      CONTRACT_ABI,
+      provider,
+    );
     const hash = await contract.mouHashes(mouId);
     return hash as string;
   } catch {

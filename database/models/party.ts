@@ -14,7 +14,7 @@ export async function getAllParties() {
     const result = await conn.queryObject(
       `
       SELECT * FROM parties ORDER BY name
-    `
+    `,
     );
     return result.rows;
   } finally {
@@ -29,7 +29,7 @@ export async function getPartyById(id: number) {
       `
       SELECT * FROM parties WHERE party_id = $1
     `,
-      [id]
+      [id],
     );
     return result.rows[0] || null;
   } finally {
@@ -46,7 +46,7 @@ export async function createParty(party: Omit<Party, "party_id">) {
       VALUES ($1, $2, $3)
       RETURNING party_id
     `,
-      [party.name, party.address, party.type]
+      [party.name, party.address, party.type],
     );
     return result.rows[0].party_id;
   } finally {

@@ -3,10 +3,10 @@
 import { getConnection } from "../connection.ts";
 
 export type Reminder = {
-  reminder_id: string;  // UUID
-  obligation_id: string;  // UUID
-  mou_id: string;  // UUID
-  recipient_contact_id: string;  // UUID
+  reminder_id: string; // UUID
+  obligation_id: string; // UUID
+  mou_id: string; // UUID
+  recipient_contact_id: string; // UUID
   reminder_type: "email" | "slack" | "sms" | "in_app";
   scheduled_for: Date;
   sent_at?: Date;
@@ -41,8 +41,8 @@ export async function createReminder(
         reminder.message_template,
         reminder.message_body,
         reminder.status,
-        reminder.retry_count
-      ]
+        reminder.retry_count,
+      ],
     );
     return result.rows[0] as Reminder;
   } finally {
@@ -59,7 +59,7 @@ export async function getScheduledReminders(): Promise<Reminder[]> {
       WHERE status = 'Scheduled'
       AND scheduled_for <= CURRENT_TIMESTAMP
       ORDER BY scheduled_for ASC
-      `
+      `,
     );
     return result.rows as Reminder[];
   } finally {
@@ -76,7 +76,7 @@ export async function getFailedReminders(): Promise<Reminder[]> {
       WHERE status = 'Failed'
       AND retry_count < 3
       ORDER BY created_at ASC
-      `
+      `,
     );
     return result.rows as Reminder[];
   } finally {
@@ -95,7 +95,7 @@ export async function getRemindersByObligation(
       WHERE obligation_id = $1
       ORDER BY created_at DESC
       `,
-      [obligationId]
+      [obligationId],
     );
     return result.rows as Reminder[];
   } finally {
@@ -119,7 +119,7 @@ export async function updateReminderStatus(
       WHERE reminder_id = $1
       RETURNING *
       `,
-      [reminderId, status, errorMessage]
+      [reminderId, status, errorMessage],
     );
     return result.rows[0] as Reminder;
   } finally {
@@ -127,7 +127,9 @@ export async function updateReminderStatus(
   }
 }
 
-export async function retryFailedReminder(reminderId: string): Promise<Reminder> {
+export async function retryFailedReminder(
+  reminderId: string,
+): Promise<Reminder> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
@@ -140,7 +142,7 @@ export async function retryFailedReminder(reminderId: string): Promise<Reminder>
       WHERE reminder_id = $1
       RETURNING *
       `,
-      [reminderId]
+      [reminderId],
     );
     return result.rows[0] as Reminder;
   } finally {
@@ -148,7 +150,9 @@ export async function retryFailedReminder(reminderId: string): Promise<Reminder>
   }
 }
 
-export async function markReminderAsRead(reminderId: string): Promise<Reminder> {
+export async function markReminderAsRead(
+  reminderId: string,
+): Promise<Reminder> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
@@ -158,7 +162,7 @@ export async function markReminderAsRead(reminderId: string): Promise<Reminder> 
       WHERE reminder_id = $1
       RETURNING *
       `,
-      [reminderId]
+      [reminderId],
     );
     return result.rows[0] as Reminder;
   } finally {
@@ -175,7 +179,7 @@ export async function deleteOldReminders(daysOld: number): Promise<number> {
       WHERE status IN ('Sent', 'Failed', 'Cancelled')
       AND created_at < CURRENT_TIMESTAMP - (INTERVAL '1 day' * $1::integer)
       `,
-      [daysOld]
+      [daysOld],
     );
     return result.rowCount || 0;
   } finally {

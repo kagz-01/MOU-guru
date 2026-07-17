@@ -363,4 +363,3 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
     </AppLayout>
   );
 }
-

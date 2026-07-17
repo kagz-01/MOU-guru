@@ -4,9 +4,19 @@ const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const EMBEDDING_MODEL = "text-embedding-004";
 
 export type SearchResult = {
-  mou: Pick<MOU, "mou_id" | "title" | "reference_no" | "description" | "status" | "start_date" | "end_date" | "governing_law">;
+  mou: Pick<
+    MOU,
+    | "mou_id"
+    | "title"
+    | "reference_no"
+    | "description"
+    | "status"
+    | "start_date"
+    | "end_date"
+    | "governing_law"
+  >;
   relevance_score: number; // 0.0 - 1.0
-  matched_reason: string;  // Human-readable explanation
+  matched_reason: string; // Human-readable explanation
 };
 
 /**
@@ -130,7 +140,10 @@ export async function semanticSearch(
         : "Low relevance — marginal keyword or context match",
     }));
   } catch (err) {
-    console.error("[Semantic Search] Embedding failed, falling back to keyword search:", err);
+    console.error(
+      "[Semantic Search] Embedding failed, falling back to keyword search:",
+      err,
+    );
     return keywordFallback(query, mous, topK);
   }
 }
@@ -139,7 +152,11 @@ export async function semanticSearch(
  * Simple keyword fallback when the Gemini API is unavailable.
  * Scores MOUs by how many query tokens appear in their text corpus.
  */
-function keywordFallback(query: string, mous: MOU[], topK: number): SearchResult[] {
+function keywordFallback(
+  query: string,
+  mous: MOU[],
+  topK: number,
+): SearchResult[] {
   const tokens = query.toLowerCase().split(/\s+/).filter((t) => t.length > 2);
 
   const scored = mous.map((mou) => {

@@ -3,7 +3,12 @@ import { ComponentChildren } from "preact";
 
 interface ScrollRevealProps {
   children: ComponentChildren;
-  animation?: "fade-in" | "slide-up" | "slide-left" | "slide-right" | "scale-up";
+  animation?:
+    | "fade-in"
+    | "slide-up"
+    | "slide-left"
+    | "slide-right"
+    | "scale-up";
   delay?: number;
   duration?: number;
   class?: string;
@@ -31,7 +36,7 @@ export default function ScrollReveal({
       },
       {
         threshold,
-      }
+      },
     );
 
     if (ref.current) {
@@ -64,7 +69,9 @@ export default function ScrollReveal({
   }
 
   // Active styles when visible
-  const activeStyle = isVisible ? "opacity-100 translate-y-0 translate-x-0 scale-100" : "";
+  const activeStyle = isVisible
+    ? "opacity-100 translate-y-0 translate-x-0 scale-100"
+    : "";
 
   return (
     <div

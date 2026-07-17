@@ -12,7 +12,9 @@ if (enableCron) {
   console.log("🚀 Enabling autonomous scheduler...");
   await import("./automation/cron/scheduler.ts");
 } else {
-  console.log("⚠️ Cron scheduler disabled. Set ENABLE_CRON=true to enable background reminder processing.");
+  console.log(
+    "⚠️ Cron scheduler disabled. Set ENABLE_CRON=true to enable background reminder processing.",
+  );
 }
 
 import { start } from "$fresh/server.ts";
@@ -20,4 +22,3 @@ import manifest from "./backend/fresh.gen.ts";
 import config from "./backend/fresh.config.ts";
 
 await start(manifest, config);
-

@@ -3,12 +3,12 @@
 import { getConnection } from "../connection.ts";
 
 export type DisputeSimulation = {
-  simulation_id: string;  // UUID
-  mou_id: string;  // UUID
-  created_by: string;  // UUID
+  simulation_id: string; // UUID
+  mou_id: string; // UUID
+  created_by: string; // UUID
   scenario_title: string;
   scenario_description: string;
-  breach_party_id?: string;  // UUID
+  breach_party_id?: string; // UUID
   breach_scenario?: string;
   ai_analysis?: string;
   legal_risk_level?: "low" | "medium" | "high" | "critical";
@@ -35,7 +35,7 @@ export async function createDisputeSimulation(
         recommended_remedies, estimated_impact_text, estimated_impact_financial
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
       RETURNING *
-    `
+    `,
     );
     return result.rows[0]!;
   } finally {
@@ -53,7 +53,7 @@ export async function getDisputeSimulationsByMOU(
       SELECT * FROM dispute_simulations
       WHERE mou_id = $1
       ORDER BY created_at DESC
-    `
+    `,
     );
     return result.rows;
   } finally {
@@ -70,7 +70,7 @@ export async function getDisputeSimulationById(
       `
       SELECT * FROM dispute_simulations
       WHERE simulation_id = $1
-    `
+    `,
     );
     return result.rows[0] || null;
   } finally {
@@ -80,7 +80,12 @@ export async function getDisputeSimulationById(
 
 export async function updateDisputeSimulation(
   simulationId: string,
-  updates: Partial<Omit<DisputeSimulation, "simulation_id" | "created_at" | "mou_id" | "created_by">>,
+  updates: Partial<
+    Omit<
+      DisputeSimulation,
+      "simulation_id" | "created_at" | "mou_id" | "created_by"
+    >
+  >,
 ): Promise<DisputeSimulation> {
   const conn = await getConnection();
   try {
@@ -130,7 +135,7 @@ export async function getHighRiskSimulations(): Promise<DisputeSimulation[]> {
       SELECT * FROM dispute_simulations
       WHERE legal_risk_level IN ('high', 'critical')
       ORDER BY created_at DESC
-    `
+    `,
     );
     return result.rows;
   } finally {
@@ -138,14 +143,16 @@ export async function getHighRiskSimulations(): Promise<DisputeSimulation[]> {
   }
 }
 
-export async function deleteDisputeSimulation(simulationId: string): Promise<void> {
+export async function deleteDisputeSimulation(
+  simulationId: string,
+): Promise<void> {
   const conn = await getConnection();
   try {
     await conn.query(
       `
       DELETE FROM dispute_simulations
       WHERE simulation_id = $1
-    `
+    `,
     );
   } finally {
     conn.release();

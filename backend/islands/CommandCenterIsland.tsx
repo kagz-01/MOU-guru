@@ -17,7 +17,10 @@ interface Draft {
   created_at: string;
 }
 
-const typeStyles: Record<string, { card: string; title: string; badge: string }> = {
+const typeStyles: Record<
+  string,
+  { card: string; title: string; badge: string }
+> = {
   critical: {
     card: "border-rose-500/30 bg-rose-500/5",
     title: "text-rose-400",
@@ -88,11 +91,23 @@ export default function CommandCenterIsland(props: {
           ? (
             <div class="glass-card p-8 text-center">
               <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg
+                  class="w-6 h-6 text-primary"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
               </div>
-              <p class="text-muted-foreground font-bold text-sm">All clear. No new intelligence signals.</p>
+              <p class="text-muted-foreground font-bold text-sm">
+                All clear. No new intelligence signals.
+              </p>
             </div>
           )
           : (
@@ -107,15 +122,21 @@ export default function CommandCenterIsland(props: {
                     <div class="flex justify-between items-start gap-4">
                       <div class="flex-1">
                         <div class="flex items-center gap-2 mb-2">
-                          <span class={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${style.badge}`}>
+                          <span
+                            class={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${style.badge}`}
+                          >
                             {notif.type}
                           </span>
                           <span class="text-[10px] text-muted-foreground font-mono">
                             {new Date(notif.created_at).toLocaleDateString()}
                           </span>
                         </div>
-                        <h3 class={`font-bold text-sm mb-1 ${style.title}`}>{notif.title}</h3>
-                        <p class="text-muted-foreground text-sm leading-relaxed">{notif.body}</p>
+                        <h3 class={`font-bold text-sm mb-1 ${style.title}`}>
+                          {notif.title}
+                        </h3>
+                        <p class="text-muted-foreground text-sm leading-relaxed">
+                          {notif.body}
+                        </p>
                       </div>
                       <button
                         type="button"
@@ -150,11 +171,23 @@ export default function CommandCenterIsland(props: {
           ? (
             <div class="glass-card p-8 text-center">
               <div class="w-12 h-12 rounded-full bg-amber-400/10 flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                <svg
+                  class="w-6 h-6 text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                  />
                 </svg>
               </div>
-              <p class="text-muted-foreground font-bold text-sm">No amendments awaiting approval.</p>
+              <p class="text-muted-foreground font-bold text-sm">
+                No amendments awaiting approval.
+              </p>
             </div>
           )
           : (
@@ -169,7 +202,9 @@ export default function CommandCenterIsland(props: {
                       Agreement: {draft.mou_title}
                     </div>
                     <h3 class="font-bold text-foreground">{draft.title}</h3>
-                    <p class="text-sm text-muted-foreground mt-1 leading-relaxed">{draft.description}</p>
+                    <p class="text-sm text-muted-foreground mt-1 leading-relaxed">
+                      {draft.description}
+                    </p>
                   </div>
                   <div class="flex gap-3 pt-3 border-t border-border/30">
                     <button
@@ -178,7 +213,9 @@ export default function CommandCenterIsland(props: {
                       disabled={approving === draft.amendment_id}
                       class="text-xs px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold transition-colors disabled:opacity-50"
                     >
-                      {approving === draft.amendment_id ? "Approving..." : "Approve"}
+                      {approving === draft.amendment_id
+                        ? "Approving..."
+                        : "Approve"}
                     </button>
                     <a
                       href={`/mou/${draft.mou_id}`}

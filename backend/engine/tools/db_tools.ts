@@ -84,7 +84,7 @@ export async function saveDraftAmendment(
   title: string,
   description: string,
   proposed_by: string, // System/Agent ID
-  changes_json: any
+  changes_json: any,
 ): Promise<void> {
   const sql = `
     INSERT INTO amendments (
@@ -99,7 +99,7 @@ export async function saveDraftAmendment(
     title,
     description,
     proposed_by,
-    JSON.stringify(changes_json)
+    JSON.stringify(changes_json),
   ]);
 }
 
@@ -112,11 +112,18 @@ export async function createNotification(
   body: string,
   type: "info" | "warning" | "critical" | "success" = "info",
   entity_type?: string,
-  entity_id?: string
+  entity_id?: string,
 ): Promise<void> {
   const sql = `
     INSERT INTO notifications (user_id, title, body, type, entity_type, entity_id)
     VALUES ($1, $2, $3, $4, $5, $6)
   `;
-  await execute(sql, [user_id, title, body, type, entity_type || null, entity_id || null]);
+  await execute(sql, [
+    user_id,
+    title,
+    body,
+    type,
+    entity_type || null,
+    entity_id || null,
+  ]);
 }

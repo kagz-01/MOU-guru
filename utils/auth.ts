@@ -86,4 +86,3 @@ export async function authenticateUser(
 
   return user;
 }
-

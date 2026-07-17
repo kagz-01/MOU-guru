@@ -38,7 +38,10 @@ export const handler: Handlers = {
           obligations = extractObligationsLocally(data);
         }
       } catch (extractError) {
-        console.error("Obligation extraction failed, using fallback:", extractError);
+        console.error(
+          "Obligation extraction failed, using fallback:",
+          extractError,
+        );
         obligations = extractObligationsLocally(data);
       }
 
@@ -63,7 +66,9 @@ export const handler: Handlers = {
       }
 
       // 3. Store obligations in database
-      console.log(`💾 Storing ${obligations.length} obligations in database...`);
+      console.log(
+        `💾 Storing ${obligations.length} obligations in database...`,
+      );
       const storedObligations = [];
       for (const obligation of obligations) {
         try {
@@ -75,7 +80,11 @@ export const handler: Handlers = {
             obligation_type: obligation.type,
             due_date: new Date(obligation.due_date),
             due_date_type: obligation.due_date_type || "fixed",
-            recurring_pattern: obligation.recurring_pattern as "monthly" | "quarterly" | "annually" | undefined,
+            recurring_pattern: obligation.recurring_pattern as
+              | "monthly"
+              | "quarterly"
+              | "annually"
+              | undefined,
             status: "Pending",
             extracted_by_ai: true,
             ai_confidence_score: obligation.confidence_score,
@@ -113,7 +122,6 @@ export const handler: Handlers = {
   },
 };
 
-
 interface MouAnalysisInput {
   title?: string;
   description?: string;
@@ -129,14 +137,14 @@ interface MouAnalysisInput {
 interface ExtractedObligation {
   title: string;
   description: string;
-  type: string;  // "payment", "delivery", "reporting", "compliance", etc.
+  type: string; // "payment", "delivery", "reporting", "compliance", etc.
   responsible_party_id?: string;
-  due_date: string;  // ISO 8601 date
+  due_date: string; // ISO 8601 date
   due_date_type?: "fixed" | "relative" | "recurring";
   recurring_pattern?: string;
-  confidence_score: number;  // 0.00 - 1.00
+  confidence_score: number; // 0.00 - 1.00
   reminder_days_before?: number;
-  source_field?: string;  // Which section this came from
+  source_field?: string; // Which section this came from
 }
 
 interface FlaggedRisk {
@@ -278,12 +286,33 @@ function extractObligationsLocally(
 
   // Pattern: Look for obligation keywords
   const obligationKeywords = {
-    payment: ["pay", "payment", "invoice", "fee", "amount", "cost", "charge", "bill"],
+    payment: [
+      "pay",
+      "payment",
+      "invoice",
+      "fee",
+      "amount",
+      "cost",
+      "charge",
+      "bill",
+    ],
     delivery: ["deliver", "delivery", "ship", "provide", "furnish", "supply"],
     reporting: ["report", "reporting", "submit", "provide", "notify", "notice"],
-    compliance: ["comply", "compliance", "adhere", "follow", "maintain", "ensure"],
+    compliance: [
+      "comply",
+      "compliance",
+      "adhere",
+      "follow",
+      "maintain",
+      "ensure",
+    ],
     performance: ["perform", "performance", "execute", "accomplish", "deliver"],
-    confidentiality: ["confidential", "confidentiality", "secret", "proprietary"],
+    confidentiality: [
+      "confidential",
+      "confidentiality",
+      "secret",
+      "proprietary",
+    ],
     insurance: ["insurance", "insure", "coverage", "policy"],
     training: ["train", "training", "educate", "instruction"],
     audit: ["audit", "audit", "review", "inspect", "examination"],
@@ -300,7 +329,9 @@ function extractObligationsLocally(
       const matches = text.match(regex);
       if (matches && matches.length > 0) {
         obligations.push({
-          title: `${type.charAt(0).toUpperCase() + type.slice(1)} Obligation (from ${fieldName})`,
+          title: `${
+            type.charAt(0).toUpperCase() + type.slice(1)
+          } Obligation (from ${fieldName})`,
           description: text.substring(0, 200),
           type: type,
           due_date: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
@@ -326,7 +357,8 @@ function extractObligationsLocally(
   if (data.title) {
     obligations.push({
       title: "Review and Execute MOU",
-      description: `Both parties agree to review and execute the ${data.title} Memorandum of Understanding.`,
+      description:
+        `Both parties agree to review and execute the ${data.title} Memorandum of Understanding.`,
       type: "performance",
       due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
         .toISOString()
@@ -614,4 +646,3 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
   rawText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
   return JSON.parse(rawText);
 }
-

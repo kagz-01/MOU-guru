@@ -54,7 +54,12 @@ export default function SemanticSearch() {
       const data: SearchResponse = await res.json();
       setResponse(data);
     } catch {
-      setResponse({ query: q, results: [], total: 0, error: "Search failed. Check your connection." });
+      setResponse({
+        query: q,
+        results: [],
+        total: 0,
+        error: "Search failed. Check your connection.",
+      });
     } finally {
       setIsSearching(false);
     }
@@ -71,13 +76,22 @@ export default function SemanticSearch() {
 
   const scoreBar = (score: number) => {
     const pct = Math.round(score * 100);
-    const color = pct >= 75 ? "bg-emerald-500" : pct >= 55 ? "bg-amber-500" : "bg-muted-foreground";
+    const color = pct >= 75
+      ? "bg-emerald-500"
+      : pct >= 55
+      ? "bg-amber-500"
+      : "bg-muted-foreground";
     return (
       <div class="flex items-center gap-3">
         <div class="flex-1 h-1.5 bg-border rounded-full overflow-hidden">
-          <div class={`h-full ${color} transition-all duration-700`} style={{ width: `${pct}%` }} />
+          <div
+            class={`h-full ${color} transition-all duration-700`}
+            style={{ width: `${pct}%` }}
+          />
         </div>
-        <span class="text-[10px] font-black font-mono w-8 text-right">{pct}%</span>
+        <span class="text-[10px] font-black font-mono w-8 text-right">
+          {pct}%
+        </span>
       </div>
     );
   };
@@ -88,8 +102,18 @@ export default function SemanticSearch() {
       <div class="relative group">
         <div class="flex border-4 border-foreground bg-background shadow-[6px_6px_0px_0px_currentColor] focus-within:shadow-[8px_8px_0px_0px_currentColor] transition-all duration-200">
           <div class="flex items-center pl-5 text-muted-foreground shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2.5}>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width={2.5}
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
+              />
             </svg>
           </div>
           <input
@@ -154,7 +178,9 @@ export default function SemanticSearch() {
               <p class="text-xs font-black uppercase tracking-widest text-muted-foreground">
                 Results for
               </p>
-              <p class="font-serif text-lg font-bold mt-0.5">"{response.query}"</p>
+              <p class="font-serif text-lg font-bold mt-0.5">
+                "{response.query}"
+              </p>
             </div>
             <div class="text-right">
               <p class="text-2xl font-black">{response.results.length}</p>
@@ -164,74 +190,83 @@ export default function SemanticSearch() {
             </div>
           </div>
 
-          {response.results.length === 0 ? (
-            <div class="py-16 text-center">
-              <p class="font-serif text-xl text-muted-foreground">
-                No matching agreements found.
-              </p>
-              <p class="text-xs text-muted-foreground mt-2 uppercase tracking-wider">
-                Try rephrasing your query.
-              </p>
-            </div>
-          ) : (
-            <div class="space-y-4">
-              {response.results.map((result, i) => {
-                const statusStyle = statusColors[result.mou.status] ?? "text-muted-foreground border-border";
-                return (
-                  <a
-                    key={result.mou.mou_id}
-                    href={`/mou/${result.mou.mou_id}`}
-                    class="block p-6 border-2 border-border hover:border-primary bg-background hover:shadow-[4px_4px_0px_0px] hover:shadow-primary transition-all duration-200 group"
-                  >
-                    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                      {/* Left: MOU info */}
-                      <div class="flex-1 space-y-2">
-                        <div class="flex items-center gap-3 flex-wrap">
-                          <span class="text-[10px] font-black font-mono text-muted-foreground">
-                            #{i + 1}
-                          </span>
-                          <span class={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border ${statusStyle}`}>
-                            {result.mou.status}
-                          </span>
-                          <span class="text-[9px] font-mono text-muted-foreground">
-                            REF: {result.mou.reference_no}
-                          </span>
-                        </div>
-                        <h3 class="text-xl font-serif font-bold group-hover:text-primary transition-colors">
-                          {result.mou.title}
-                        </h3>
-                        {result.mou.description && (
-                          <p class="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
-                            {result.mou.description}
+          {response.results.length === 0
+            ? (
+              <div class="py-16 text-center">
+                <p class="font-serif text-xl text-muted-foreground">
+                  No matching agreements found.
+                </p>
+                <p class="text-xs text-muted-foreground mt-2 uppercase tracking-wider">
+                  Try rephrasing your query.
+                </p>
+              </div>
+            )
+            : (
+              <div class="space-y-4">
+                {response.results.map((result, i) => {
+                  const statusStyle = statusColors[result.mou.status] ??
+                    "text-muted-foreground border-border";
+                  return (
+                    <a
+                      key={result.mou.mou_id}
+                      href={`/mou/${result.mou.mou_id}`}
+                      class="block p-6 border-2 border-border hover:border-primary bg-background hover:shadow-[4px_4px_0px_0px] hover:shadow-primary transition-all duration-200 group"
+                    >
+                      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        {/* Left: MOU info */}
+                        <div class="flex-1 space-y-2">
+                          <div class="flex items-center gap-3 flex-wrap">
+                            <span class="text-[10px] font-black font-mono text-muted-foreground">
+                              #{i + 1}
+                            </span>
+                            <span
+                              class={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border ${statusStyle}`}
+                            >
+                              {result.mou.status}
+                            </span>
+                            <span class="text-[9px] font-mono text-muted-foreground">
+                              REF: {result.mou.reference_no}
+                            </span>
+                          </div>
+                          <h3 class="text-xl font-serif font-bold group-hover:text-primary transition-colors">
+                            {result.mou.title}
+                          </h3>
+                          {result.mou.description && (
+                            <p class="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                              {result.mou.description}
+                            </p>
+                          )}
+                          <p class="text-[10px] text-muted-foreground uppercase tracking-wider">
+                            {result.matched_reason}
                           </p>
-                        )}
-                        <p class="text-[10px] text-muted-foreground uppercase tracking-wider">
-                          {result.matched_reason}
-                        </p>
-                      </div>
+                        </div>
 
-                      {/* Right: Relevance score */}
-                      <div class="md:w-40 shrink-0 space-y-2">
-                        <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                          Relevance
-                        </p>
-                        {scoreBar(result.relevance_score)}
-                        <p class="text-[10px] text-right font-mono text-muted-foreground">
-                          {result.mou.governing_law || "Law N/A"}
-                        </p>
+                        {/* Right: Relevance score */}
+                        <div class="md:w-40 shrink-0 space-y-2">
+                          <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                            Relevance
+                          </p>
+                          {scoreBar(result.relevance_score)}
+                          <p class="text-[10px] text-right font-mono text-muted-foreground">
+                            {result.mou.governing_law || "Law N/A"}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
-          )}
+                    </a>
+                  );
+                })}
+              </div>
+            )}
 
           {/* Search again */}
           <div class="pt-4 text-right">
             <button
               type="button"
-              onClick={() => { setResponse(null); setQuery(""); inputRef.current?.focus(); }}
+              onClick={() => {
+                setResponse(null);
+                setQuery("");
+                inputRef.current?.focus();
+              }}
               class="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
             >
               ← Clear & Search Again

@@ -24,7 +24,8 @@ export default function SynthesisWarRoom({ state }: PageProps) {
                 AI Insights
               </h1>
               <p class="text-muted-foreground mt-2 text-lg max-w-2xl font-bold">
-                Upload any agreement and our AI will extract key themes, obligations, and risks — explained in plain language.
+                Upload any agreement and our AI will extract key themes,
+                obligations, and risks — explained in plain language.
               </p>
             </div>
 
@@ -79,8 +80,12 @@ export default function SynthesisWarRoom({ state }: PageProps) {
               >
                 <span class="text-2xl">{item.icon}</span>
                 <div>
-                  <h3 class="text-sm font-bold text-foreground">{item.label}</h3>
-                  <p class="text-xs text-muted-foreground font-bold mt-1">{item.desc}</p>
+                  <h3 class="text-sm font-bold text-foreground">
+                    {item.label}
+                  </h3>
+                  <p class="text-xs text-muted-foreground font-bold mt-1">
+                    {item.desc}
+                  </p>
                 </div>
               </div>
             ))}

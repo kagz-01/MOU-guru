@@ -25,12 +25,18 @@ export async function seedDatabase() {
     `);
 
     // ── Step 3: Fetch Department IDs ──────────────────────────────────────
-    const depts = await queryObject<{ department_id: string; tenant_id: string }>(
-      `SELECT department_id, tenant_id FROM departments ORDER BY name`
+    const depts = await queryObject<
+      { department_id: string; tenant_id: string }
+    >(
+      `SELECT department_id, tenant_id FROM departments ORDER BY name`,
     );
 
-    const moeDept = depts.find((d) => d.tenant_id === "11111111-1111-1111-1111-111111111111");
-    const techDept = depts.find((d) => d.tenant_id === "22222222-2222-2222-2222-222222222222");
+    const moeDept = depts.find((d) =>
+      d.tenant_id === "11111111-1111-1111-1111-111111111111"
+    );
+    const techDept = depts.find((d) =>
+      d.tenant_id === "22222222-2222-2222-2222-222222222222"
+    );
 
     // ── Step 4: Seed Users ────────────────────────────────────────────────
     if (moeDept && techDept) {

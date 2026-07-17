@@ -60,7 +60,8 @@ export default function Signup(_props: PageProps) {
                     Create Your<br />Account
                   </h1>
                   <p class="text-sm font-bold text-muted-foreground uppercase tracking-widest leading-relaxed">
-                    Set up your organization's secure workspace for managing agreements and tracking obligations.
+                    Set up your organization's secure workspace for managing
+                    agreements and tracking obligations.
                   </p>
                 </div>
 
@@ -152,15 +153,28 @@ export default function Signup(_props: PageProps) {
         {/* Right Decorative Area */}
         <div class="hidden lg:flex flex-1 items-center justify-center p-12 relative border-l border-white/5 bg-gradient-to-bl from-primary/5 to-transparent">
           <div class="absolute inset-0 bg-[url('/noise.png')] opacity-20 mix-blend-overlay pointer-events-none" />
-          
-          <ScrollReveal animation="scale-up" class="w-full max-w-lg aspect-square relative flex items-center justify-center">
+
+          <ScrollReveal
+            animation="scale-up"
+            class="w-full max-w-lg aspect-square relative flex items-center justify-center"
+          >
             <div class="absolute inset-0 border border-emerald-500/20 rounded-full animate-[spin_40s_linear_infinite]" />
             <div class="absolute inset-8 border border-primary/20 rounded-full animate-[spin_25s_linear_infinite_reverse]" />
             <div class="absolute inset-16 bg-emerald-500/5 backdrop-blur-3xl rounded-full border border-emerald-500/30 shadow-[0_0_80px_rgba(16,185,129,0.2)] animate-pulse flex items-center justify-center">
               <div class="text-center space-y-4">
                 <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 flex items-center justify-center">
-                  <svg class="w-8 h-8 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  <svg
+                    class="w-8 h-8 text-emerald-500"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                    />
                   </svg>
                 </div>
                 <div class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-500">

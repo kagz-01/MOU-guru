@@ -34,4 +34,3 @@ export default function InitMOU(_props: PageProps) {
     </PublicLayout>
   );
 }
-

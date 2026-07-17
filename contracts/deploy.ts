@@ -1,6 +1,6 @@
 /**
  * MouRegistry Deployment Script
- * 
+ *
  * Run with:
  *   deno run -A contracts/deploy.ts
  *
@@ -19,18 +19,25 @@ import "jsr:@std/dotenv/load";
 
 // Load the compiled contract artifact
 const artifact = JSON.parse(
-  await Deno.readTextFile(new URL("./MouRegistry.json", import.meta.url))
+  await Deno.readTextFile(new URL("./MouRegistry.json", import.meta.url)),
 );
 
 const { abi: ABI, bytecode: BYTECODE } = artifact;
 
 async function main() {
   const privateKey = Deno.env.get("RELAYER_PRIVATE_KEY");
-  const rpcUrl = Deno.env.get("POLYGON_RPC_URL") || "https://rpc-amoy.polygon.technology";
+  const rpcUrl = Deno.env.get("POLYGON_RPC_URL") ||
+    "https://rpc-amoy.polygon.technology";
 
-  if (!privateKey || privateKey === "0x0000000000000000000000000000000000000000000000000000000000000001") {
+  if (
+    !privateKey ||
+    privateKey ===
+      "0x0000000000000000000000000000000000000000000000000000000000000001"
+  ) {
     console.error("❌ Missing or placeholder RELAYER_PRIVATE_KEY in .env");
-    console.error("   Set it to your Metamask wallet private key (testnet only).");
+    console.error(
+      "   Set it to your Metamask wallet private key (testnet only).",
+    );
     Deno.exit(1);
   }
 
@@ -63,7 +70,7 @@ async function main() {
     console.log("   ⏳ Waiting for block confirmation...");
 
     await contract.waitForDeployment();
-    
+
     const contractAddress = await contract.getAddress();
 
     console.log("\n✅ CONTRACT DEPLOYED SUCCESSFULLY!");
@@ -75,7 +82,6 @@ async function main() {
     console.log(`   RELAYER_PRIVATE_KEY=${privateKey}`);
     console.log("\n🔍 Verify on Polygonscan:");
     console.log(`   https://amoy.polygonscan.com/address/${contractAddress}`);
-
   } catch (error) {
     console.error("\n❌ Deployment failed:", error);
     Deno.exit(1);

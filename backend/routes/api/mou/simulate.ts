@@ -153,9 +153,7 @@ export const handler: Handlers = {
       return new Response(
         JSON.stringify({
           error: true,
-          message: error instanceof Error
-            ? error.message
-            : "Simulation failed",
+          message: error instanceof Error ? error.message : "Simulation failed",
         }),
         { status: 500, headers: { "Content-Type": "application/json" } },
       );
@@ -185,7 +183,9 @@ async function simulateDisputeWithGemini(
   const obligationsSummary = obligations
     .map(
       (o) =>
-        `- ${o.title} (Due: ${new Date(o.due_date).toLocaleDateString()}, Type: ${o.obligation_type || "general"})`,
+        `- ${o.title} (Due: ${
+          new Date(o.due_date).toLocaleDateString()
+        }, Type: ${o.obligation_type || "general"})`,
     )
     .join("\n");
 
@@ -258,7 +258,9 @@ async function simulateDisputeWithOllama(
   const obligationsSummary = obligations
     .map(
       (o) =>
-        `- ${o.title} (Due: ${new Date(o.due_date).toLocaleDateString()}, Type: ${o.obligation_type || "general"})`,
+        `- ${o.title} (Due: ${
+          new Date(o.due_date).toLocaleDateString()
+        }, Type: ${o.obligation_type || "general"})`,
     )
     .join("\n");
 
@@ -398,12 +400,12 @@ This constitutes a ${riskLevel}-level risk breach that could result in:
     ai_analysis: analysis,
     legal_risk_level: riskLevel,
     recommended_remedies: remedies.join("\n"),
-    estimated_impact_text: `Potential impact depends on remedy pursued and settlement negotiation outcomes. Recommend legal review.`,
+    estimated_impact_text:
+      `Potential impact depends on remedy pursued and settlement negotiation outcomes. Recommend legal review.`,
     estimated_impact_financial: riskLevel === "critical"
       ? 50000
       : riskLevel === "high"
-        ? 25000
-        : 10000,
+      ? 25000
+      : 10000,
   };
 }
-

@@ -76,12 +76,15 @@ export const handler: Handlers = {
       );
 
       // Phase 7: Blockchain Proof of Existence
-      const blockchainTxHash = await submitMouHashToBlockchain(mou.mou_id, payloadHash);
+      const blockchainTxHash = await submitMouHashToBlockchain(
+        mou.mou_id,
+        payloadHash,
+      );
 
       // 5. Update MOU status to Active and save blockchain TX hash
-      await updateMOU(mouId, { 
+      await updateMOU(mouId, {
         status: "Active",
-        blockchain_tx_hash: blockchainTxHash
+        blockchain_tx_hash: blockchainTxHash,
       });
 
       // 6. Fetch the newly created audit log entry
@@ -111,4 +114,3 @@ export const handler: Handlers = {
     }
   },
 };
-

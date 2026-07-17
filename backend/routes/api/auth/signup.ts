@@ -1,7 +1,11 @@
 // routes/api/auth/signup.ts
 import { Handlers } from "$fresh/server.ts";
 import { createJWT, hashPassword } from "../../../../utils/auth.ts";
-import { createUser, getUserByEmail, User } from "../../../../database/models/user.ts";
+import {
+  createUser,
+  getUserByEmail,
+  User,
+} from "../../../../database/models/user.ts";
 import { createTenant } from "../../../../database/models/tenant.ts";
 
 export const handler: Handlers = {
@@ -68,4 +72,3 @@ export const handler: Handlers = {
     }
   },
 };
-

@@ -10,16 +10,17 @@
      1. DARK — Pure OLED Black  (#080808)
         Like Muse's deepest night. Max contrast.
      ───────────────────────────────────────────── */
-  :root, [data-theme="dark"] {
-    --background: 0 0% 3%;          /* #080808 — near-OLED black */
-    --foreground: 0 0% 96%;         /* #f5f5f5 — crisp off-white */
-    --primary: 158 64% 42%;         /* #25a06a — MOU emerald */
+  :root,
+  [data-theme="dark"] {
+    --background: 0 0% 3%; /* #080808 — near-OLED black */
+    --foreground: 0 0% 96%; /* #f5f5f5 — crisp off-white */
+    --primary: 158 64% 42%; /* #25a06a — MOU emerald */
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 8%;           /* #141414 — subtle card lift */
+    --secondary: 0 0% 8%; /* #141414 — subtle card lift */
     --secondary-foreground: 0 0% 96%;
-    --accent: 162 54% 60%;          /* lighter emerald tint */
+    --accent: 162 54% 60%; /* lighter emerald tint */
     --accent-foreground: 0 0% 3%;
-    --border: 0 0% 12%;             /* #1e1e1e */
+    --border: 0 0% 12%; /* #1e1e1e */
     --muted: 0 0% 7%;
     --muted-foreground: 0 0% 45%;
     --radius: 1rem;
@@ -30,15 +31,15 @@
         Warm carbon. The "working mode".
      ───────────────────────────────────────────── */
   [data-theme="semi-dark"] {
-    --background: 0 0% 11%;         /* #1c1c1c — charcoal */
-    --foreground: 0 0% 94%;         /* #f0f0f0 */
-    --primary: 158 64% 42%;         /* MOU emerald */
+    --background: 0 0% 11%; /* #1c1c1c — charcoal */
+    --foreground: 0 0% 94%; /* #f0f0f0 */
+    --primary: 158 64% 42%; /* MOU emerald */
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 15%;          /* #262626 */
+    --secondary: 0 0% 15%; /* #262626 */
     --secondary-foreground: 0 0% 94%;
     --accent: 162 54% 55%;
     --accent-foreground: 0 0% 11%;
-    --border: 0 0% 20%;             /* #333 */
+    --border: 0 0% 20%; /* #333 */
     --muted: 0 0% 14%;
     --muted-foreground: 0 0% 50%;
     --radius: 1rem;
@@ -49,15 +50,15 @@
         Parchment-like. Easy on the eyes.
      ───────────────────────────────────────────── */
   [data-theme="semi-light"] {
-    --background: 40 18% 95%;       /* #f2f0eb — warm stone */
-    --foreground: 0 0% 10%;         /* #1a1a1a */
-    --primary: 158 54% 32%;         /* deeper emerald for contrast */
+    --background: 40 18% 95%; /* #f2f0eb — warm stone */
+    --foreground: 0 0% 10%; /* #1a1a1a */
+    --primary: 158 54% 32%; /* deeper emerald for contrast */
     --primary-foreground: 0 0% 100%;
-    --secondary: 40 12% 90%;        /* #e8e5df */
+    --secondary: 40 12% 90%; /* #e8e5df */
     --secondary-foreground: 0 0% 10%;
     --accent: 158 44% 42%;
     --accent-foreground: 0 0% 100%;
-    --border: 40 10% 82%;           /* #d4d0c8 */
+    --border: 40 10% 82%; /* #d4d0c8 */
     --muted: 40 12% 92%;
     --muted-foreground: 0 0% 42%;
     --radius: 1rem;
@@ -68,15 +69,15 @@
         Stark. Clinical. Maximum clarity.
      ───────────────────────────────────────────── */
   [data-theme="light"] {
-    --background: 0 0% 100%;        /* #ffffff — pure white */
-    --foreground: 0 0% 8%;          /* #141414 — near-black */
-    --primary: 158 54% 30%;         /* richest emerald for light bg */
+    --background: 0 0% 100%; /* #ffffff — pure white */
+    --foreground: 0 0% 8%; /* #141414 — near-black */
+    --primary: 158 54% 30%; /* richest emerald for light bg */
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96%;          /* #f5f5f5 */
+    --secondary: 0 0% 96%; /* #f5f5f5 */
     --secondary-foreground: 0 0% 8%;
     --accent: 158 44% 40%;
     --accent-foreground: 0 0% 100%;
-    --border: 0 0% 88%;             /* #e0e0e0 */
+    --border: 0 0% 88%; /* #e0e0e0 */
     --muted: 0 0% 97%;
     --muted-foreground: 0 0% 40%;
     --radius: 1rem;
@@ -85,22 +86,29 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center px-8 py-3.5 font-bold uppercase
-      tracking-widest transition-all duration-300 cursor-pointer shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30;
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 active:translate-y-[1px] active:shadow-md;
+    @apply inline-flex items-center justify-center px-8 py-3.5 font-bold
+      uppercase
+      tracking-widest transition-all duration-300 cursor-pointer shadow-lg
+      shadow-primary/20 hover:shadow-xl hover:shadow-primary/30;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90
+      hover:-translate-y-0.5 active:translate-y-[1px] active:shadow-md;
     border-radius: var(--radius);
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center px-8 py-3.5 font-bold uppercase
-      tracking-widest transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg hover:shadow-primary/10;
-    @apply bg-transparent text-primary border-2 border-primary hover:bg-primary/5 active:translate-y-[1px] active:shadow-sm;
+    @apply inline-flex items-center justify-center px-8 py-3.5 font-bold
+      uppercase
+      tracking-widest transition-all duration-300 cursor-pointer shadow-sm
+      hover:shadow-lg hover:shadow-primary/10;
+    @apply bg-transparent text-primary border-2 border-primary
+      hover:bg-primary/5 active:translate-y-[1px] active:shadow-sm;
     border-radius: var(--radius);
   }
 
   /* Fluid glass cards */
   .glass-card {
-    @apply bg-background/60 backdrop-blur-xl border border-white/10 dark:border-white/5
+    @apply bg-background/60 backdrop-blur-xl border border-white/10
+      dark:border-white/5
       shadow-2xl shadow-black/5 dark:shadow-emerald-900/10 transition-all
       duration-500 hover:shadow-emerald-900/20 hover:-translate-y-1;
     border-radius: var(--radius);
@@ -135,24 +143,59 @@ body {
 }
 
 @keyframes slideRight {
-  0% { transform: translateX(-100%); }
-  50% { transform: translateX(0); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 @keyframes slideUp {
-  0%, 100% { transform: translateY(16px); opacity: 0.5; }
-  50% { transform: translateY(0); opacity: 1; }
+  0%,
+  100% {
+    transform: translateY(16px);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 @keyframes scanLine {
-  0%   { transform: scaleX(0); transform-origin: left; opacity: 0; }
-  30%  { transform: scaleX(1); transform-origin: left; opacity: 1; }
-  70%  { transform: scaleX(1); transform-origin: right; opacity: 1; }
-  100% { transform: scaleX(0); transform-origin: right; opacity: 0; }
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+  }
+  30% {
+    transform: scaleX(1);
+    transform-origin: left;
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    transform-origin: right;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+    opacity: 0;
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

@@ -8,7 +8,13 @@ export type MOU = {
   description: string;
   start_date: Date;
   end_date: Date;
-  status: "Draft" | "Pending Approval" | "Active" | "Expired" | "Terminated" | "Renewed";
+  status:
+    | "Draft"
+    | "Pending Approval"
+    | "Active"
+    | "Expired"
+    | "Terminated"
+    | "Renewed";
   governing_law: string;
   confidentiality_level: "public" | "internal" | "confidential" | "secret";
   ip_terms: string;
@@ -33,7 +39,10 @@ export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
   );
 }
 
-export async function getMOUById(id: string, tenantId?: string): Promise<MOU | null> {
+export async function getMOUById(
+  id: string,
+  tenantId?: string,
+): Promise<MOU | null> {
   let sql = `SELECT * FROM mous WHERE mou_id = $1`;
   const params: unknown[] = [id];
 
@@ -54,14 +63,19 @@ export async function getMOUByReferenceNo(refNo: string): Promise<MOU | null> {
   return rows[0] ?? null;
 }
 
-export async function getMOUsByDepartment(departmentId: string): Promise<MOU[]> {
+export async function getMOUsByDepartment(
+  departmentId: string,
+): Promise<MOU[]> {
   return await queryObject<MOU>(
     `SELECT * FROM mous WHERE owning_department_id = $1 ORDER BY created_at DESC`,
     [departmentId],
   );
 }
 
-export async function getMOUsByStatus(status: MOU["status"], tenantId?: string): Promise<MOU[]> {
+export async function getMOUsByStatus(
+  status: MOU["status"],
+  tenantId?: string,
+): Promise<MOU[]> {
   let sql = `SELECT * FROM mous WHERE status = $1`;
   const params: unknown[] = [status];
   if (tenantId) {
@@ -73,7 +87,10 @@ export async function getMOUsByStatus(status: MOU["status"], tenantId?: string):
 }
 
 export async function createMOU(
-  mou: Omit<MOU, "mou_id" | "created_at" | "updated_at" | "is_finalized" | "binding_metadata">,
+  mou: Omit<
+    MOU,
+    "mou_id" | "created_at" | "updated_at" | "is_finalized" | "binding_metadata"
+  >,
 ): Promise<MOU> {
   const rows = await queryObject<MOU>(
     `INSERT INTO mous (
@@ -83,11 +100,20 @@ export async function createMOU(
     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
     RETURNING *`,
     [
-      mou.reference_no, mou.title, mou.description,
-      mou.start_date, mou.end_date, mou.status,
-      mou.governing_law, mou.confidentiality_level,
-      mou.ip_terms, mou.renewal_terms, mou.termination_clause,
-      mou.tenant_id, mou.owning_department_id, mou.created_by,
+      mou.reference_no,
+      mou.title,
+      mou.description,
+      mou.start_date,
+      mou.end_date,
+      mou.status,
+      mou.governing_law,
+      mou.confidentiality_level,
+      mou.ip_terms,
+      mou.renewal_terms,
+      mou.termination_clause,
+      mou.tenant_id,
+      mou.owning_department_id,
+      mou.created_by,
     ],
   );
   return rows[0]!;
@@ -101,12 +127,22 @@ export async function updateMOU(
   const params: unknown[] = [];
   let paramIndex = 1;
 
-  const updateableFields: (keyof Omit<MOU, "mou_id" | "created_at" | "created_by">)[] = [
-    "title", "description", "status", "governing_law",
-    "confidentiality_level", "ip_terms", "renewal_terms",
-    "termination_clause", "binding_metadata", "pqc_hash",
-    "blockchain_tx_hash", "is_finalized", "finalized_at",
-  ];
+  const updateableFields:
+    (keyof Omit<MOU, "mou_id" | "created_at" | "created_by">)[] = [
+      "title",
+      "description",
+      "status",
+      "governing_law",
+      "confidentiality_level",
+      "ip_terms",
+      "renewal_terms",
+      "termination_clause",
+      "binding_metadata",
+      "pqc_hash",
+      "blockchain_tx_hash",
+      "is_finalized",
+      "finalized_at",
+    ];
 
   for (const field of updateableFields) {
     if (field in updates) {
@@ -127,7 +163,10 @@ export async function updateMOU(
   return rows[0]!;
 }
 
-export async function finalizeMOU(mouId: string, pqcHash: string): Promise<MOU> {
+export async function finalizeMOU(
+  mouId: string,
+  pqcHash: string,
+): Promise<MOU> {
   const rows = await queryObject<MOU>(
     `UPDATE mous
      SET is_finalized = true, finalized_at = CURRENT_TIMESTAMP,
@@ -153,7 +192,10 @@ export async function getActiveMOUs(tenantId?: string): Promise<MOU[]> {
   return await queryObject<MOU>(sql, params);
 }
 
-export async function getMOUsExpiringIn(days: number, tenantId?: string): Promise<MOU[]> {
+export async function getMOUsExpiringIn(
+  days: number,
+  tenantId?: string,
+): Promise<MOU[]> {
   let sql = `SELECT * FROM mous
              WHERE status = 'Active'
              AND end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + ($1 || ' days')::interval`;

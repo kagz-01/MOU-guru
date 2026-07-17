@@ -56,4 +56,3 @@ export default function MOUPartiesView({ data, state }: PageProps<MOU>) {
     </AppLayout>
   );
 }
-

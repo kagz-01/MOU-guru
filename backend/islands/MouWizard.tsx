@@ -161,10 +161,12 @@ export default function MouWizard() {
         body: formData,
       });
 
-      if (!response.ok) throw new Error("Failed to extract data from document.");
+      if (!response.ok) {
+        throw new Error("Failed to extract data from document.");
+      }
 
       const result = await response.json();
-      
+
       // Auto-populate the form
       setData((prev) => ({
         ...prev,
@@ -175,7 +177,9 @@ export default function MouWizard() {
         governing_law: result.governing_law || prev.governing_law,
       }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to extract document");
+      setError(
+        err instanceof Error ? err.message : "Failed to extract document",
+      );
     } finally {
       setIsExtracting(false);
       // Reset input
@@ -265,12 +269,17 @@ export default function MouWizard() {
                       ⚡
                     </div>
                     <div>
-                      <h4 class="font-bold uppercase tracking-widest text-sm">AI Auto-Extract</h4>
-                      <p class="text-xs text-muted-foreground mt-1">Upload a drafted MOU PDF or Word document to auto-populate fields below.</p>
+                      <h4 class="font-bold uppercase tracking-widest text-sm">
+                        AI Auto-Extract
+                      </h4>
+                      <p class="text-xs text-muted-foreground mt-1">
+                        Upload a drafted MOU PDF or Word document to
+                        auto-populate fields below.
+                      </p>
                     </div>
                   </div>
-                  <input 
-                    type="file" 
+                  <input
+                    type="file"
                     accept=".pdf,.docx,.txt"
                     onChange={handleFileUpload}
                     disabled={isExtracting}

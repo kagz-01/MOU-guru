@@ -7,7 +7,11 @@ type AnalyticsData = {
   mouByMonth: { month: string; count: number }[];
   topParties: { name: string; mou_count: number }[];
   obligationsByStatus: { status: string; count: number }[];
-  riskBreakdown: { legal_risk_level: string; count: number; total_impact: number }[];
+  riskBreakdown: {
+    legal_risk_level: string;
+    count: number;
+    total_impact: number;
+  }[];
   totalMOUs: number;
   totalObligations: number;
   completionRate: number;
@@ -20,91 +24,112 @@ export const handler: Handlers<AnalyticsData> = {
     const tenantId = user?.tenant_id ?? null;
 
     // Use parameterized queries throughout — no string interpolation
-    const [mouByStatus, mouByMonth, topParties, obligationsByStatus, riskBreakdown] =
-      await Promise.all([
-        tenantId
-          ? queryObject<{ status: string; count: number }>(
-              `SELECT status, COUNT(*)::int as count FROM mous WHERE tenant_id = $1 GROUP BY status ORDER BY count DESC`,
-              [tenantId],
-            )
-          : queryObject<{ status: string; count: number }>(
-              `SELECT status, COUNT(*)::int as count FROM mous GROUP BY status ORDER BY count DESC`,
-            ),
-        tenantId
-          ? queryObject<{ month: string; count: number }>(
-              `SELECT TO_CHAR(created_at, 'Mon YYYY') as month, COUNT(*)::int as count
+    const [
+      mouByStatus,
+      mouByMonth,
+      topParties,
+      obligationsByStatus,
+      riskBreakdown,
+    ] = await Promise.all([
+      tenantId
+        ? queryObject<{ status: string; count: number }>(
+          `SELECT status, COUNT(*)::int as count FROM mous WHERE tenant_id = $1 GROUP BY status ORDER BY count DESC`,
+          [tenantId],
+        )
+        : queryObject<{ status: string; count: number }>(
+          `SELECT status, COUNT(*)::int as count FROM mous GROUP BY status ORDER BY count DESC`,
+        ),
+      tenantId
+        ? queryObject<{ month: string; count: number }>(
+          `SELECT TO_CHAR(created_at, 'Mon YYYY') as month, COUNT(*)::int as count
                FROM mous WHERE tenant_id = $1
                GROUP BY month, DATE_TRUNC('month', created_at)
                ORDER BY DATE_TRUNC('month', created_at) ASC LIMIT 12`,
-              [tenantId],
-            )
-          : queryObject<{ month: string; count: number }>(
-              `SELECT TO_CHAR(created_at, 'Mon YYYY') as month, COUNT(*)::int as count
+          [tenantId],
+        )
+        : queryObject<{ month: string; count: number }>(
+          `SELECT TO_CHAR(created_at, 'Mon YYYY') as month, COUNT(*)::int as count
                FROM mous GROUP BY month, DATE_TRUNC('month', created_at)
                ORDER BY DATE_TRUNC('month', created_at) ASC LIMIT 12`,
-            ),
-        tenantId
-          ? queryObject<{ name: string; mou_count: number }>(
-              `SELECT p.name, COUNT(mp.mou_id)::int as mou_count
+        ),
+      tenantId
+        ? queryObject<{ name: string; mou_count: number }>(
+          `SELECT p.name, COUNT(mp.mou_id)::int as mou_count
                FROM parties p
                JOIN mou_parties mp ON p.party_id = mp.party_id
                JOIN mous m ON mp.mou_id = m.mou_id
                WHERE m.tenant_id = $1
                GROUP BY p.party_id, p.name ORDER BY mou_count DESC LIMIT 8`,
-              [tenantId],
-            )
-          : queryObject<{ name: string; mou_count: number }>(
-              `SELECT p.name, COUNT(mp.mou_id)::int as mou_count
+          [tenantId],
+        )
+        : queryObject<{ name: string; mou_count: number }>(
+          `SELECT p.name, COUNT(mp.mou_id)::int as mou_count
                FROM parties p
                JOIN mou_parties mp ON p.party_id = mp.party_id
                GROUP BY p.party_id, p.name ORDER BY mou_count DESC LIMIT 8`,
-            ),
-        tenantId
-          ? queryObject<{ status: string; count: number }>(
-              `SELECT o.status, COUNT(*)::int as count FROM obligations o
+        ),
+      tenantId
+        ? queryObject<{ status: string; count: number }>(
+          `SELECT o.status, COUNT(*)::int as count FROM obligations o
                JOIN mous m ON o.mou_id = m.mou_id
                WHERE m.tenant_id = $1
                GROUP BY o.status ORDER BY count DESC`,
-              [tenantId],
-            )
-          : queryObject<{ status: string; count: number }>(
-              `SELECT o.status, COUNT(*)::int as count FROM obligations o
+          [tenantId],
+        )
+        : queryObject<{ status: string; count: number }>(
+          `SELECT o.status, COUNT(*)::int as count FROM obligations o
                GROUP BY o.status ORDER BY count DESC`,
-            ),
-        tenantId
-          ? queryObject<{ legal_risk_level: string; count: number; total_impact: number }>(
-              `SELECT legal_risk_level, COUNT(*)::int as count,
+        ),
+      tenantId
+        ? queryObject<
+          { legal_risk_level: string; count: number; total_impact: number }
+        >(
+          `SELECT legal_risk_level, COUNT(*)::int as count,
                COALESCE(SUM(estimated_impact_financial), 0)::numeric as total_impact
                FROM dispute_simulations s
                JOIN mous m ON s.mou_id = m.mou_id
                WHERE m.tenant_id = $1
                GROUP BY legal_risk_level`,
-              [tenantId],
-            )
-          : queryObject<{ legal_risk_level: string; count: number; total_impact: number }>(
-              `SELECT legal_risk_level, COUNT(*)::int as count,
+          [tenantId],
+        )
+        : queryObject<
+          { legal_risk_level: string; count: number; total_impact: number }
+        >(
+          `SELECT legal_risk_level, COUNT(*)::int as count,
                COALESCE(SUM(estimated_impact_financial), 0)::numeric as total_impact
                FROM dispute_simulations
                GROUP BY legal_risk_level`,
-            ),
-      ]);
+        ),
+    ]);
 
     const totalsRows = tenantId
-      ? await queryObject<{ total_mous: number; total_obligations: number; completion_rate: number }>(
-          `SELECT
+      ? await queryObject<
+        {
+          total_mous: number;
+          total_obligations: number;
+          completion_rate: number;
+        }
+      >(
+        `SELECT
             (SELECT COUNT(*)::int FROM mous WHERE tenant_id = $1) as total_mous,
             (SELECT COUNT(*)::int FROM obligations o JOIN mous m ON o.mou_id = m.mou_id WHERE m.tenant_id = $1) as total_obligations,
             COALESCE(ROUND(100.0 * COUNT(CASE WHEN o.status = 'Completed' THEN 1 END) / NULLIF(COUNT(*), 0), 1), 0)::numeric as completion_rate
            FROM obligations o JOIN mous m ON o.mou_id = m.mou_id WHERE m.tenant_id = $1`,
-          [tenantId],
-        )
-      : await queryObject<{ total_mous: number; total_obligations: number; completion_rate: number }>(
-          `SELECT
+        [tenantId],
+      )
+      : await queryObject<
+        {
+          total_mous: number;
+          total_obligations: number;
+          completion_rate: number;
+        }
+      >(
+        `SELECT
             (SELECT COUNT(*)::int FROM mous) as total_mous,
             (SELECT COUNT(*)::int FROM obligations) as total_obligations,
             COALESCE(ROUND(100.0 * COUNT(CASE WHEN status = 'Completed' THEN 1 END) / NULLIF(COUNT(*), 0), 1), 0)::numeric as completion_rate
            FROM obligations`,
-        );
+      );
 
     return ctx.render({
       mouByStatus,
@@ -143,16 +168,29 @@ const obligationColors: Record<string, string> = {
   Pending: "bg-muted-foreground/40",
 };
 
-export default function AnalyticsHub({ data, state }: PageProps<AnalyticsData>) {
-  const { mouByStatus, mouByMonth, topParties, obligationsByStatus, riskBreakdown, totalMOUs, totalObligations, completionRate } = data;
+export default function AnalyticsHub(
+  { data, state }: PageProps<AnalyticsData>,
+) {
+  const {
+    mouByStatus,
+    mouByMonth,
+    topParties,
+    obligationsByStatus,
+    riskBreakdown,
+    totalMOUs,
+    totalObligations,
+    completionRate,
+  } = data;
 
   const maxMonthCount = Math.max(...mouByMonth.map((m) => m.count), 1);
   const maxPartyCount = Math.max(...topParties.map((p) => p.mou_count), 1);
 
   return (
-    <AppLayout user={state.user as { name: string; role: string } | undefined} active="analytics">
+    <AppLayout
+      user={state.user as { name: string; role: string } | undefined}
+      active="analytics"
+    >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
-
         {/* ── Header ── */}
         <header class="mb-12 border-b border-border/50 pb-8">
           <div class="flex items-center gap-3 mb-3">
@@ -171,8 +209,16 @@ export default function AnalyticsHub({ data, state }: PageProps<AnalyticsData>) 
 
         {/* ── KPI Strip ── */}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
-          <KpiCard label="Total MOUs" value={totalMOUs} color="text-foreground" />
-          <KpiCard label="Total Obligations" value={totalObligations} color="text-primary" />
+          <KpiCard
+            label="Total MOUs"
+            value={totalMOUs}
+            color="text-foreground"
+          />
+          <KpiCard
+            label="Total Obligations"
+            value={totalObligations}
+            color="text-primary"
+          />
           <KpiCard
             label="Completion Rate"
             value={`${completionRate}%`}
@@ -190,16 +236,24 @@ export default function AnalyticsHub({ data, state }: PageProps<AnalyticsData>) 
           <ChartCard title="Agreement Status Breakdown">
             <div class="space-y-4">
               {mouByStatus.map((item) => {
-                const pct = totalMOUs > 0 ? Math.round((item.count / totalMOUs) * 100) : 0;
+                const pct = totalMOUs > 0
+                  ? Math.round((item.count / totalMOUs) * 100)
+                  : 0;
                 return (
                   <div key={item.status}>
                     <div class="flex justify-between items-center mb-2">
-                      <span class="text-sm font-bold text-foreground">{item.status}</span>
-                      <span class="text-xs font-mono text-muted-foreground">{item.count} ({pct}%)</span>
+                      <span class="text-sm font-bold text-foreground">
+                        {item.status}
+                      </span>
+                      <span class="text-xs font-mono text-muted-foreground">
+                        {item.count} ({pct}%)
+                      </span>
                     </div>
                     <div class="h-2 bg-border/30 rounded-full overflow-hidden">
                       <div
-                        class={`h-full rounded-full transition-all duration-700 ${statusColors[item.status] || "bg-muted-foreground/40"}`}
+                        class={`h-full rounded-full transition-all duration-700 ${
+                          statusColors[item.status] || "bg-muted-foreground/40"
+                        }`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -212,17 +266,29 @@ export default function AnalyticsHub({ data, state }: PageProps<AnalyticsData>) 
           <ChartCard title="Obligation Health">
             <div class="space-y-4">
               {obligationsByStatus.map((item) => {
-                const total = obligationsByStatus.reduce((a, o) => a + o.count, 0);
-                const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
+                const total = obligationsByStatus.reduce(
+                  (a, o) => a + o.count,
+                  0,
+                );
+                const pct = total > 0
+                  ? Math.round((item.count / total) * 100)
+                  : 0;
                 return (
                   <div key={item.status}>
                     <div class="flex justify-between items-center mb-2">
-                      <span class="text-sm font-bold text-foreground">{item.status}</span>
-                      <span class="text-xs font-mono text-muted-foreground">{item.count}</span>
+                      <span class="text-sm font-bold text-foreground">
+                        {item.status}
+                      </span>
+                      <span class="text-xs font-mono text-muted-foreground">
+                        {item.count}
+                      </span>
                     </div>
                     <div class="h-2 bg-border/30 rounded-full overflow-hidden">
                       <div
-                        class={`h-full rounded-full transition-all duration-700 ${obligationColors[item.status] || "bg-muted-foreground/40"}`}
+                        class={`h-full rounded-full transition-all duration-700 ${
+                          obligationColors[item.status] ||
+                          "bg-muted-foreground/40"
+                        }`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -236,13 +302,22 @@ export default function AnalyticsHub({ data, state }: PageProps<AnalyticsData>) 
         {/* ── Row 2: Growth Timeline ── */}
         <ChartCard title="Agreement Growth Over Time" class="mb-6">
           {mouByMonth.length === 0
-            ? <p class="text-muted-foreground italic text-center py-8">Not enough data yet.</p>
+            ? (
+              <p class="text-muted-foreground italic text-center py-8">
+                Not enough data yet.
+              </p>
+            )
             : (
               <div class="flex items-end gap-2 h-40 pt-4">
                 {mouByMonth.map((item) => {
-                  const heightPct = Math.round((item.count / maxMonthCount) * 100);
+                  const heightPct = Math.round(
+                    (item.count / maxMonthCount) * 100,
+                  );
                   return (
-                    <div key={item.month} class="flex-1 flex flex-col items-center gap-2 group">
+                    <div
+                      key={item.month}
+                      class="flex-1 flex flex-col items-center gap-2 group"
+                    >
                       <div class="relative flex-1 w-full flex flex-col justify-end">
                         <span class="text-[10px] text-muted-foreground font-mono text-center opacity-0 group-hover:opacity-100 transition-opacity mb-1">
                           {item.count}
@@ -267,29 +342,39 @@ export default function AnalyticsHub({ data, state }: PageProps<AnalyticsData>) 
           <ChartCard title="Top Partner Entities">
             <div class="space-y-4">
               {topParties.length === 0
-                ? <p class="text-muted-foreground italic">No partner data yet.</p>
+                ? (
+                  <p class="text-muted-foreground italic">
+                    No partner data yet.
+                  </p>
+                )
                 : topParties.map((party, idx) => {
-                    const pct = Math.round((party.mou_count / maxPartyCount) * 100);
-                    return (
-                      <div key={party.name}>
-                        <div class="flex justify-between items-center mb-2">
-                          <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-bold text-muted-foreground/50">
-                              {String(idx + 1).padStart(2, "0")}
-                            </span>
-                            <span class="text-sm font-bold text-foreground truncate max-w-[180px]">{party.name}</span>
-                          </div>
-                          <span class="text-xs font-mono text-muted-foreground">{party.mou_count} MOUs</span>
+                  const pct = Math.round(
+                    (party.mou_count / maxPartyCount) * 100,
+                  );
+                  return (
+                    <div key={party.name}>
+                      <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center gap-2">
+                          <span class="text-[10px] font-bold text-muted-foreground/50">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <span class="text-sm font-bold text-foreground truncate max-w-[180px]">
+                            {party.name}
+                          </span>
                         </div>
-                        <div class="h-2 bg-border/30 rounded-full overflow-hidden">
-                          <div
-                            class="h-full bg-primary/60 hover:bg-primary rounded-full transition-colors"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
+                        <span class="text-xs font-mono text-muted-foreground">
+                          {party.mou_count} MOUs
+                        </span>
                       </div>
-                    );
-                  })}
+                      <div class="h-2 bg-border/30 rounded-full overflow-hidden">
+                        <div
+                          class="h-full bg-primary/60 hover:bg-primary rounded-full transition-colors"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
             </div>
           </ChartCard>
 
@@ -297,22 +382,35 @@ export default function AnalyticsHub({ data, state }: PageProps<AnalyticsData>) 
             {riskBreakdown.length === 0
               ? (
                 <div class="text-center py-8">
-                  <p class="text-muted-foreground italic">No simulations run yet. The engine monitors your agreements 24/7.</p>
+                  <p class="text-muted-foreground italic">
+                    No simulations run yet. The engine monitors your agreements
+                    24/7.
+                  </p>
                 </div>
               )
               : (
                 <div class="space-y-5">
                   {["critical", "high", "medium", "low"].map((level) => {
-                    const found = riskBreakdown.find((r) => r.legal_risk_level === level);
+                    const found = riskBreakdown.find((r) =>
+                      r.legal_risk_level === level
+                    );
                     if (!found) return null;
                     return (
                       <div key={level} class="flex items-center gap-4">
-                        <div class={`w-3 h-3 rounded-full shrink-0 ${riskColors[level]}`} />
+                        <div
+                          class={`w-3 h-3 rounded-full shrink-0 ${
+                            riskColors[level]
+                          }`}
+                        />
                         <div class="flex-1">
                           <div class="flex justify-between items-center">
-                            <span class="text-sm font-bold capitalize text-foreground">{level} Risk</span>
+                            <span class="text-sm font-bold capitalize text-foreground">
+                              {level} Risk
+                            </span>
                             <span class="text-xs font-mono text-muted-foreground">
-                              {found.count} sims · Ksh {Number(found.total_impact).toLocaleString()} exposure
+                              {found.count} sims · Ksh{" "}
+                              {Number(found.total_impact).toLocaleString()}{" "}
+                              exposure
                             </span>
                           </div>
                         </div>
@@ -329,16 +427,30 @@ export default function AnalyticsHub({ data, state }: PageProps<AnalyticsData>) 
 }
 
 // ── Sub-components ──────────────────────────────────────────
-function KpiCard({ label, value, color }: { label: string; value: string | number; color: string }) {
+function KpiCard(
+  { label, value, color }: {
+    label: string;
+    value: string | number;
+    color: string;
+  },
+) {
   return (
     <div class="glass-card p-6">
-      <p class="text-muted-foreground text-xs font-bold uppercase tracking-widest mb-3">{label}</p>
+      <p class="text-muted-foreground text-xs font-bold uppercase tracking-widest mb-3">
+        {label}
+      </p>
       <div class={`text-4xl font-serif font-black ${color}`}>{value}</div>
     </div>
   );
 }
 
-function ChartCard({ title, children, class: cls = "" }: { title: string; children: preact.ComponentChildren; class?: string }) {
+function ChartCard(
+  { title, children, class: cls = "" }: {
+    title: string;
+    children: preact.ComponentChildren;
+    class?: string;
+  },
+) {
   return (
     <div class={`glass-card p-8 ${cls}`}>
       <h3 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-6 pb-4 border-b border-border/50">

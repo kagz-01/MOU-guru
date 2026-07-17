@@ -20,7 +20,7 @@ export async function getMilestonesByMOU(mouId: number) {
       WHERE mou_id = $1
       ORDER BY due_date ASC
       `,
-      [mouId]
+      [mouId],
     );
     return result.rows as Milestone[];
   } finally {
@@ -33,7 +33,7 @@ export async function getMilestoneById(id: number) {
   try {
     const result = await conn.queryObject(
       "SELECT * FROM milestones WHERE milestone_id = $1",
-      [id]
+      [id],
     );
     return (result.rows[0] as Milestone) || null;
   } finally {
@@ -55,7 +55,14 @@ export async function createMilestone(
         $4, $5, $6
       ) RETURNING milestone_id
       `,
-      [milestone.mou_id, milestone.title, milestone.due_date, milestone.responsible_party_id, milestone.status, milestone.notes]
+      [
+        milestone.mou_id,
+        milestone.title,
+        milestone.due_date,
+        milestone.responsible_party_id,
+        milestone.status,
+        milestone.notes,
+      ],
     );
     return (result.rows[0] as { milestone_id: number }).milestone_id;
   } finally {
@@ -71,7 +78,7 @@ export async function updateMilestoneStatus(
   try {
     await conn.queryObject(
       "UPDATE milestones SET status = $1 WHERE milestone_id = $2",
-      [status, id]
+      [status, id],
     );
     return true;
   } finally {
@@ -82,7 +89,9 @@ export async function updateMilestoneStatus(
 export async function deleteMilestone(id: number) {
   const conn = await getConnection();
   try {
-    await conn.queryObject("DELETE FROM milestones WHERE milestone_id = $1", [id]);
+    await conn.queryObject("DELETE FROM milestones WHERE milestone_id = $1", [
+      id,
+    ]);
     return true;
   } finally {
     conn.release();

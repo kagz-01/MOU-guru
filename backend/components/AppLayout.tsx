@@ -22,16 +22,41 @@ export default function AppLayout(
   { children, user, active = "dashboard" }: AppLayoutProps,
 ) {
   const navItems = [
-    { label: "Home", href: "/dashboard", id: "dashboard", icon: <IconDashboard class="w-6 h-6" /> },
-    { label: "Agreements", href: "/mou", id: "mous", icon: <IconDocument class="w-6 h-6" /> },
-    { label: "Partners", href: "/parties", id: "parties", icon: <IconHandshake class="w-6 h-6" /> },
+    {
+      label: "Home",
+      href: "/dashboard",
+      id: "dashboard",
+      icon: <IconDashboard class="w-6 h-6" />,
+    },
+    {
+      label: "Agreements",
+      href: "/mou",
+      id: "mous",
+      icon: <IconDocument class="w-6 h-6" />,
+    },
+    {
+      label: "Partners",
+      href: "/parties",
+      id: "parties",
+      icon: <IconHandshake class="w-6 h-6" />,
+    },
     {
       label: "Analytics",
       href: "/analytics",
       id: "analytics",
       icon: (
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        <svg
+          class="w-6 h-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+          />
         </svg>
       ),
     },
@@ -46,8 +71,18 @@ export default function AppLayout(
       href: "/search",
       id: "search",
       icon: (
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+        <svg
+          class="w-6 h-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
+          />
         </svg>
       ),
     },
@@ -65,8 +100,18 @@ export default function AppLayout(
       href: "/settings/team",
       id: "team",
       icon: (
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        <svg
+          class="w-6 h-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+          />
         </svg>
       ),
     });
@@ -81,7 +126,11 @@ export default function AppLayout(
             href="/dashboard"
             class="w-10 h-10 bg-primary/10 flex items-center justify-center rounded-xl border border-primary/20 hover:border-primary/50 transition-colors overflow-hidden"
           >
-            <img src="/logo.png" alt="MOU-Guru" class="w-full h-full object-cover p-1" />
+            <img
+              src="/logo.png"
+              alt="MOU-Guru"
+              class="w-full h-full object-cover p-1"
+            />
           </a>
           <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground border-l border-border/50 pl-4 hidden md:block">
             MOU-Guru

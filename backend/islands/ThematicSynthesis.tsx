@@ -102,7 +102,9 @@ export default function ThematicSynthesis() {
       {/* Error State */}
       {error && !isLoading && (
         <div class="glass-card p-8 border-rose-500 text-rose-400 animate-fade-in">
-          <p class="font-bold uppercase tracking-widest text-sm mb-2">Synthesis Failed</p>
+          <p class="font-bold uppercase tracking-widest text-sm mb-2">
+            Synthesis Failed
+          </p>
           <p class="font-serif">{error}</p>
           <button type="button" onClick={runSynthesis} class="btn mt-4 text-xs">
             Retry
@@ -117,8 +119,10 @@ export default function ThematicSynthesis() {
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-2 border-border pb-6">
             <div>
               <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">
-                {report.provider === "gemini" ? "🤖 Gemini 1.5 Flash Analysis" : "⚙️ Local Rule Engine"} ·{" "}
-                {report.mous_analysed} MOU(s) Analysed ·{" "}
+                {report.provider === "gemini"
+                  ? "🤖 Gemini 1.5 Flash Analysis"
+                  : "⚙️ Local Rule Engine"} · {report.mous_analysed}{" "}
+                MOU(s) Analysed ·{" "}
                 {new Date(report.generated_at).toLocaleString()}
               </p>
               <p class="font-serif text-lg leading-relaxed max-w-3xl text-foreground">
@@ -160,67 +164,80 @@ export default function ThematicSynthesis() {
                 Legal Exposures ({report.legal_exposures.length})
               </h3>
               <div class="space-y-4">
-                {report.legal_exposures.length === 0 ? (
-                  <p class="text-sm italic text-muted-foreground">
-                    No exposures detected. Network is clean.
-                  </p>
-                ) : (
-                  report.legal_exposures.map((exposure, i) => (
-                    <div
-                      key={i}
-                      class={`p-5 border-l-4 border-2 space-y-2 ${severityStyles[exposure.severity]}`}
-                    >
-                      <div class="flex justify-between items-start">
-                        <h4 class="font-bold uppercase tracking-wider text-sm">
-                          {exposure.title}
-                        </h4>
-                        {exposure.affected_count !== undefined && (
-                          <span class="text-2xl font-black font-sans">
-                            {exposure.affected_count}
-                          </span>
-                        )}
+                {report.legal_exposures.length === 0
+                  ? (
+                    <p class="text-sm italic text-muted-foreground">
+                      No exposures detected. Network is clean.
+                    </p>
+                  )
+                  : (
+                    report.legal_exposures.map((exposure, i) => (
+                      <div
+                        key={i}
+                        class={`p-5 border-l-4 border-2 space-y-2 ${
+                          severityStyles[exposure.severity]
+                        }`}
+                      >
+                        <div class="flex justify-between items-start">
+                          <h4 class="font-bold uppercase tracking-wider text-sm">
+                            {exposure.title}
+                          </h4>
+                          {exposure.affected_count !== undefined && (
+                            <span class="text-2xl font-black font-sans">
+                              {exposure.affected_count}
+                            </span>
+                          )}
+                        </div>
+                        <p class="text-xs leading-relaxed opacity-80">
+                          {exposure.description}
+                        </p>
                       </div>
-                      <p class="text-xs leading-relaxed opacity-80">
-                        {exposure.description}
-                      </p>
-                    </div>
-                  ))
-                )}
+                    ))
+                  )}
               </div>
             </section>
 
             {/* Strategic Recommendations */}
             <section class="space-y-4">
               <h3 class="text-xs font-black uppercase tracking-widest text-muted-foreground border-b border-border pb-2">
-                Strategic Recommendations ({report.strategic_recommendations.length})
+                Strategic Recommendations ({report.strategic_recommendations
+                  .length})
               </h3>
               <div class="space-y-4">
-                {report.strategic_recommendations.length === 0 ? (
-                  <p class="text-sm italic text-muted-foreground">
-                    No recommendations at this time.
-                  </p>
-                ) : (
-                  report.strategic_recommendations.map((rec, i) => (
-                    <div
-                      key={i}
-                      class={`p-5 border-l-4 border-2 space-y-2 ${severityStyles[rec.severity]}`}
-                    >
-                      <h4 class="font-bold uppercase tracking-wider text-sm">
-                        {rec.title}
-                      </h4>
-                      <p class="text-xs leading-relaxed opacity-80">
-                        {rec.description}
-                      </p>
-                    </div>
-                  ))
-                )}
+                {report.strategic_recommendations.length === 0
+                  ? (
+                    <p class="text-sm italic text-muted-foreground">
+                      No recommendations at this time.
+                    </p>
+                  )
+                  : (
+                    report.strategic_recommendations.map((rec, i) => (
+                      <div
+                        key={i}
+                        class={`p-5 border-l-4 border-2 space-y-2 ${
+                          severityStyles[rec.severity]
+                        }`}
+                      >
+                        <h4 class="font-bold uppercase tracking-wider text-sm">
+                          {rec.title}
+                        </h4>
+                        <p class="text-xs leading-relaxed opacity-80">
+                          {rec.description}
+                        </p>
+                      </div>
+                    ))
+                  )}
               </div>
             </section>
           </div>
 
           {/* Refresh button */}
           <div class="pt-4 border-t border-border text-right">
-            <button type="button" onClick={runSynthesis} class="btn-outline text-xs py-3 px-6">
+            <button
+              type="button"
+              onClick={runSynthesis}
+              class="btn-outline text-xs py-3 px-6"
+            >
               ↻ Regenerate Synthesis
             </button>
           </div>

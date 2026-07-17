@@ -15,7 +15,7 @@ export async function getContactsByParty(partyId: number) {
   try {
     const result = await conn.queryObject(
       `SELECT * FROM contacts WHERE party_id = $1 ORDER BY fullname`,
-      [partyId]
+      [partyId],
     );
     return result.rows;
   } finally {
@@ -28,7 +28,13 @@ export async function createContact(contact: Omit<Contact, "contact_id">) {
   try {
     const result = await conn.queryObject(
       `INSERT INTO contacts (party_id, fullname, position, email, phone) VALUES ($1, $2, $3, $4, $5) RETURNING contact_id`,
-      [contact.party_id, contact.fullname, contact.position, contact.email, contact.phone]
+      [
+        contact.party_id,
+        contact.fullname,
+        contact.position,
+        contact.email,
+        contact.phone,
+      ],
     );
     return result.rows[0].contact_id;
   } finally {

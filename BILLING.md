@@ -1,7 +1,10 @@
 # MOU-Guru: Daraja M-Pesa Subscription Billing
 
 ## Overview
-MOU-Guru uses the **Safaricom Daraja API** to process subscription upgrades via M-Pesa. This allows B2B clients in Kenya to upgrade their workspaces from "Free" to "Pro" or "Enterprise" seamlessly using an STK Push (Lipa na M-Pesa Online).
+
+MOU-Guru uses the **Safaricom Daraja API** to process subscription upgrades via
+M-Pesa. This allows B2B clients in Kenya to upgrade their workspaces from "Free"
+to "Pro" or "Enterprise" seamlessly using an STK Push (Lipa na M-Pesa Online).
 
 ## Architecture & Data Flow
 
@@ -39,15 +42,20 @@ sequenceDiagram
    - Saves a `Pending` transaction to `billing_transactions` in the database.
 
 3. **`backend/routes/api/billing/mpesa-callback.ts`**
-   - The public-facing Webhook that Safaricom hits once the user inputs their PIN.
+   - The public-facing Webhook that Safaricom hits once the user inputs their
+     PIN.
    - Validates the `ResultCode`.
-   - If successful, retrieves the `MpesaReceiptNumber` and upgrades the tenant's `subscription_tier`.
+   - If successful, retrieves the `MpesaReceiptNumber` and upgrades the tenant's
+     `subscription_tier`.
 
 4. **Database Migration (`008_billing.sql`)**
-   - Adds the `billing_transactions` table to track every attempt, failure, and receipt.
+   - Adds the `billing_transactions` table to track every attempt, failure, and
+     receipt.
 
 ## Going Live
+
 To transition from the Sandbox to Production:
+
 1. Register a live Paybill/Till number with Safaricom.
 2. Create a "Production" app on the Daraja portal.
 3. Replace `DARAJA_CONSUMER_KEY` and `DARAJA_CONSUMER_SECRET` in `.env`.

@@ -3,12 +3,12 @@
 import { getConnection } from "../connection.ts";
 
 export type Obligation = {
-  obligation_id: string;  // UUID
-  mou_id: string;  // UUID
-  responsible_party_id: string;  // UUID
+  obligation_id: string; // UUID
+  mou_id: string; // UUID
+  responsible_party_id: string; // UUID
   title: string;
   description: string;
-  obligation_type?: string;  // "payment", "delivery", "reporting", "compliance", etc.
+  obligation_type?: string; // "payment", "delivery", "reporting", "compliance", etc.
   due_date: Date;
   due_date_type?: "fixed" | "relative" | "recurring";
   recurring_pattern?: "monthly" | "quarterly" | "annually";
@@ -16,13 +16,15 @@ export type Obligation = {
   completion_date?: Date;
   completion_notes?: string;
   extracted_by_ai: boolean;
-  ai_confidence_score?: number;  // 0.00 - 1.00
+  ai_confidence_score?: number; // 0.00 - 1.00
   reminder_days_before: number;
   created_at: Date;
   updated_at: Date;
 };
 
-export async function getObligationsByMOU(mouId: string): Promise<Obligation[]> {
+export async function getObligationsByMOU(
+  mouId: string,
+): Promise<Obligation[]> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
@@ -30,7 +32,7 @@ export async function getObligationsByMOU(mouId: string): Promise<Obligation[]> 
       SELECT * FROM obligations
       WHERE mou_id = $1
       ORDER BY due_date ASC
-    `
+    `,
     );
     return result.rows;
   } finally {
@@ -38,14 +40,16 @@ export async function getObligationsByMOU(mouId: string): Promise<Obligation[]> 
   }
 }
 
-export async function getObligationById(id: string): Promise<Obligation | null> {
+export async function getObligationById(
+  id: string,
+): Promise<Obligation | null> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
       `
       SELECT * FROM obligations
       WHERE obligation_id = $1
-    `
+    `,
     );
     return result.rows[0] || null;
   } finally {
@@ -63,7 +67,7 @@ export async function getObligationsByParty(
       SELECT * FROM obligations
       WHERE responsible_party_id = $1
       ORDER BY due_date ASC
-    `
+    `,
     );
     return result.rows;
   } finally {
@@ -80,7 +84,7 @@ export async function getOverdueObligations(): Promise<Obligation[]> {
       WHERE status IN ('Pending', 'In Progress')
       AND due_date < CURRENT_DATE
       ORDER BY due_date ASC
-    `
+    `,
     );
     return result.rows;
   } finally {
@@ -88,7 +92,9 @@ export async function getOverdueObligations(): Promise<Obligation[]> {
   }
 }
 
-export async function getUpcomingObligations(daysAhead: number): Promise<Obligation[]> {
+export async function getUpcomingObligations(
+  daysAhead: number,
+): Promise<Obligation[]> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
@@ -98,7 +104,7 @@ export async function getUpcomingObligations(daysAhead: number): Promise<Obligat
       AND due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + (INTERVAL '1 day' * $1::integer)
       ORDER BY due_date ASC
     `,
-      [daysAhead]
+      [daysAhead],
     );
     return result.rows;
   } finally {
@@ -122,7 +128,7 @@ export async function createObligation(
         ai_confidence_score, reminder_days_before
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       RETURNING *
-    `
+    `,
     );
     return result.rows[0]!;
   } finally {
@@ -131,22 +137,25 @@ export async function createObligation(
 }
 
 export async function createObligationsBatch(
-  obligations: Omit<Obligation, "obligation_id" | "created_at" | "updated_at">[],
+  obligations: Omit<
+    Obligation,
+    "obligation_id" | "created_at" | "updated_at"
+  >[],
 ): Promise<Obligation[]> {
   const conn = await getConnection();
   try {
     const results: Obligation[] = [];
     for (const obligation of obligations) {
       const result = await conn.queryObject(
-      `
+        `
         INSERT INTO obligations (
           mou_id, responsible_party_id, title, description, obligation_type,
           due_date, due_date_type, recurring_pattern, status, extracted_by_ai,
           ai_confidence_score, reminder_days_before
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         RETURNING *
-      `
-    );
+      `,
+      );
       results.push(result.rows[0]!);
     }
     return results;
@@ -171,7 +180,7 @@ export async function updateObligationStatus(
           updated_at = CURRENT_TIMESTAMP
       WHERE obligation_id = $1
       RETURNING *
-    `
+    `,
     );
     return result.rows[0]!;
   } finally {
@@ -198,7 +207,7 @@ export async function getCompletionStats(mouId: string): Promise<{
         ROUND(100.0 * COUNT(CASE WHEN status = 'Completed' THEN 1 END) / COUNT(*), 2) as completion_percentage
       FROM obligations
       WHERE mou_id = $1
-    `
+    `,
     );
     return result.rows[0]!;
   } finally {

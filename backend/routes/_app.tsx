@@ -8,11 +8,20 @@ export default function App({ Component }: PageProps) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>MOU-Guru | Strategic Protocol Intelligence</title>
-        <meta name="description" content="AI-driven MOU lifecycle management, semantic search, and blockchain anchoring for institutions." />
-        
+        <meta
+          name="description"
+          content="AI-driven MOU lifecycle management, semantic search, and blockchain anchoring for institutions."
+        />
+
         {/* Open Graph Tags */}
-        <meta property="og:title" content="MOU-Guru | Strategic Protocol Intelligence" />
-        <meta property="og:description" content="AI-driven MOU lifecycle management, semantic search, and blockchain anchoring for institutions." />
+        <meta
+          property="og:title"
+          content="MOU-Guru | Strategic Protocol Intelligence"
+        />
+        <meta
+          property="og:description"
+          content="AI-driven MOU lifecycle management, semantic search, and blockchain anchoring for institutions."
+        />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mou-guru.co.ke" />
         <link rel="stylesheet" href="/styles.css" />

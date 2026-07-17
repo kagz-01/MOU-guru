@@ -5,8 +5,10 @@ import { execute } from "../../database/connection.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const AFRICAS_TALKING_API_KEY = Deno.env.get("AFRICAS_TALKING_API_KEY");
-const AFRICAS_TALKING_USERNAME = Deno.env.get("AFRICAS_TALKING_USERNAME") || "sandbox";
-const FROM_EMAIL = Deno.env.get("FROM_EMAIL") || "MOU-Guru <noreply@mou-guru.co.ke>";
+const AFRICAS_TALKING_USERNAME = Deno.env.get("AFRICAS_TALKING_USERNAME") ||
+  "sandbox";
+const FROM_EMAIL = Deno.env.get("FROM_EMAIL") ||
+  "MOU-Guru <noreply@mou-guru.co.ke>";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -41,20 +43,26 @@ export async function dispatchNotification(
   await Promise.allSettled([
     channels.includes("email") && extras.email
       ? sendEmail(extras.email, payload.title, buildEmailBody(payload)).then(
-          (ok) => { result.email = ok; },
-        )
+        (ok) => {
+          result.email = ok;
+        },
+      )
       : Promise.resolve(),
 
     channels.includes("sms") && extras.phone
       ? sendSMS(extras.phone, buildSMSMessage(payload)).then(
-          (ok) => { result.sms = ok; },
-        )
+        (ok) => {
+          result.sms = ok;
+        },
+      )
       : Promise.resolve(),
 
     channels.includes("in_app")
       ? createInAppNotification(payload).then(
-          (ok) => { result.inApp = ok; },
-        )
+        (ok) => {
+          result.inApp = ok;
+        },
+      )
       : Promise.resolve(),
   ]);
 
@@ -69,7 +77,9 @@ export async function sendEmail(
   html: string,
 ): Promise<boolean> {
   if (!RESEND_API_KEY) {
-    console.warn("[Email] RESEND_API_KEY not set — skipping. Set it in .env to enable email.");
+    console.warn(
+      "[Email] RESEND_API_KEY not set — skipping. Set it in .env to enable email.",
+    );
     return false;
   }
 
@@ -109,7 +119,9 @@ export async function sendSMS(
   message: string,
 ): Promise<boolean> {
   if (!AFRICAS_TALKING_API_KEY) {
-    console.warn("[SMS] AFRICAS_TALKING_API_KEY not set — skipping. Set it in .env to enable SMS.");
+    console.warn(
+      "[SMS] AFRICAS_TALKING_API_KEY not set — skipping. Set it in .env to enable SMS.",
+    );
     return false;
   }
 
@@ -138,7 +150,9 @@ export async function sendSMS(
 
     const json = await response.json();
 
-    if (response.ok && json.SMSMessageData?.Recipients?.[0]?.status === "Success") {
+    if (
+      response.ok && json.SMSMessageData?.Recipients?.[0]?.status === "Success"
+    ) {
       console.log(`[SMS] ✅ Sent to ${normalised}`);
       return true;
     }
@@ -218,11 +232,15 @@ function buildEmailBody(payload: NotificationPayload): string {
       <p style="font-size:16px;color:#334155;line-height:1.7;margin:0 0 24px;">
         ${payload.body}
       </p>
-      ${payload.entityId ? `
+      ${
+    payload.entityId
+      ? `
       <a href="https://mou-guru.co.ke/mou/${payload.entityId}"
          style="display:inline-block;background:${urgencyColor};color:#ffffff;font-family:Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;padding:14px 28px;">
         View Agreement →
-      </a>` : ""}
+      </a>`
+      : ""
+  }
     </div>
 
     <div style="padding:20px 40px;background:#f8fafc;border-top:1px solid #e2e8f0;">

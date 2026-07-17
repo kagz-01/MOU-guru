@@ -14,7 +14,7 @@ export async function getAllDepartments(tenantId: string) {
       `
       SELECT * FROM departments WHERE tenant_id = $1 ORDER BY name
     `,
-      [tenantId]
+      [tenantId],
     );
     // @ts-ignore: mock
     return result.rows || [];
@@ -30,7 +30,7 @@ export async function getDepartmentById(id: string, tenantId: string) {
       `
       SELECT * FROM departments WHERE department_id = $1 AND tenant_id = $2
     `,
-      [id, tenantId]
+      [id, tenantId],
     );
     // @ts-ignore: mock
     return result.rows[0] || null;
@@ -46,7 +46,7 @@ export async function createDepartment(name: string, tenantId: string) {
       `
       INSERT INTO departments (name, tenant_id) VALUES ($1, $2) RETURNING department_id
     `,
-      [name, tenantId]
+      [name, tenantId],
     );
     // @ts-ignore: mock
     return result.rows[0]?.department_id;

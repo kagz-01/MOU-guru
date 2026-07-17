@@ -3,7 +3,7 @@
 import { getConnection } from "../connection.ts";
 
 export type Tenant = {
-  tenant_id: string;  // UUID
+  tenant_id: string; // UUID
   name: string;
   domain?: string;
   subscription_tier: "free" | "pro" | "enterprise";
@@ -19,7 +19,7 @@ export async function getTenantById(tenantId: string): Promise<Tenant | null> {
       `
       SELECT * FROM tenants WHERE tenant_id = $1
     `,
-      [tenantId]
+      [tenantId],
     );
     return result.rows[0] || null;
   } finally {
@@ -27,7 +27,10 @@ export async function getTenantById(tenantId: string): Promise<Tenant | null> {
   }
 }
 
-export async function createTenant(name: string, domain?: string): Promise<Tenant> {
+export async function createTenant(
+  name: string,
+  domain?: string,
+): Promise<Tenant> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
@@ -36,7 +39,7 @@ export async function createTenant(name: string, domain?: string): Promise<Tenan
       VALUES ($1, $2, 'free', true)
       RETURNING *
     `,
-      [name, domain]
+      [name, domain],
     );
     return result.rows[0]!;
   } finally {
@@ -44,14 +47,17 @@ export async function createTenant(name: string, domain?: string): Promise<Tenan
   }
 }
 
-export async function updateTenantSubscription(tenantId: string, tier: Tenant["subscription_tier"]): Promise<void> {
+export async function updateTenantSubscription(
+  tenantId: string,
+  tier: Tenant["subscription_tier"],
+): Promise<void> {
   const conn = await getConnection();
   try {
     await conn.query(
       `
       UPDATE tenants SET subscription_tier = $1, updated_at = CURRENT_TIMESTAMP WHERE tenant_id = $2
     `,
-      [tier, tenantId]
+      [tier, tenantId],
     );
   } finally {
     conn.release();

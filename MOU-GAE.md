@@ -1,11 +1,12 @@
 # MOU-Guru Autonomous Engine (MOU-GAE)
 
-> The intelligence layer that transitions MOU-Guru from a passive data repository
-> into a proactive, autonomous legal operative team.
+> The intelligence layer that transitions MOU-Guru from a passive data
+> repository into a proactive, autonomous legal operative team.
 
 ---
 
 ## Table of Contents
+
 1. [The Post-SaaS Paradigm](#1-the-post-saas-paradigm)
 2. [Engine Architecture](#2-engine-architecture)
 3. [The Orchestrator](#3-the-orchestrator)
@@ -18,16 +19,18 @@
 
 ## 1. The Post-SaaS Paradigm
 
-Traditional B2B SaaS applications (2010–2024) function essentially as "data tables."
-Humans input data, humans read dashboards, and humans take action.
+Traditional B2B SaaS applications (2010–2024) function essentially as "data
+tables." Humans input data, humans read dashboards, and humans take action.
 
 The **MOU-GAE** represents the 2025+ "Post-SaaS" era. Instead of waiting for a
 human to log in and notice an expiring contract, the Engine autonomously:
+
 - **Understands Context:** Reads the terms of expiring MOUs.
-- **Predicts Outcomes:** Simulates the financial and legal fallout of missed deadlines.
+- **Predicts Outcomes:** Simulates the financial and legal fallout of missed
+  deadlines.
 - **Takes Action:** Drafts renewal addendums and issues formal notices.
 
-The platform shifts from being a *tool you use* to a *team member you manage*.
+The platform shifts from being a _tool you use_ to a _team member you manage_.
 
 ---
 
@@ -56,8 +59,11 @@ a scheduled cron cycle (e.g., daily at midnight) and dispatches the specialized
 agents to perform their duties.
 
 It ensures that:
-1. Operations run silently in the background without blocking the main UI thread.
-2. Agents execute in a specific priority order (e.g., assess risks before drafting renewals).
+
+1. Operations run silently in the background without blocking the main UI
+   thread.
+2. Agents execute in a specific priority order (e.g., assess risks before
+   drafting renewals).
 
 ---
 
@@ -67,6 +73,7 @@ It ensures that:
 not yet been simulated.
 
 **Operation:**
+
 1. Extracts the obligation details and the parent MOU context.
 2. Runs a **Dispute Simulation** against the LLM, grounded in East African
    commercial law.
@@ -82,12 +89,13 @@ not yet been simulated.
 **Trigger:** Discovers any active MOU expiring in less than 30 days.
 
 **Operation:**
+
 1. Checks if a renewal has already been drafted. If not, it proceeds.
 2. Extracts the title, reference number, current end date, and renewal clauses.
 3. Autonomously drafts a **1-Year Renewal Addendum** using the LLM.
 4. Formats the changes into a structured JSON payload (`changes_json`).
 5. Saves the draft into the `amendments` table with a status of `Proposed`.
-6. Sends an in-app notification to the Legal Editors: *"Auto-Draft Ready."*
+6. Sends an in-app notification to the Legal Editors: _"Auto-Draft Ready."_
 
 ---
 
@@ -99,6 +107,7 @@ agents are **sandboxed**.
 
 They do not have raw database access. Instead, they must interact through
 `tools/db_tools.ts`. This file exposes strict, strongly-typed functions:
+
 - `getExpiringMOUs(days)`
 - `logDisputeSimulation(...)`
 - `saveDraftAmendment(...)`
@@ -109,17 +118,20 @@ This guarantees structural integrity across the multi-tenant architecture.
 
 ## 7. The "Human-in-the-Loop" Ethos
 
-**Ethical Design Principle:** *The AI prepares the work; the human makes the decision.*
+**Ethical Design Principle:** _The AI prepares the work; the human makes the
+decision._
 
 The MOU-GAE will never unilaterally send a binding legal document to an external
 party, nor will it unilaterally terminate a contract.
 
-Its purpose is to remove the cognitive load of tracking and drafting. By the time
-an Organization Admin logs in, the risk has been calculated and the response has
-been drafted. The human simply reviews the context and clicks **"Approve"**.
+Its purpose is to remove the cognitive load of tracking and drafting. By the
+time an Organization Admin logs in, the risk has been calculated and the
+response has been drafted. The human simply reviews the context and clicks
+**"Approve"**.
 
-This ensures that legal professionals retain strategic control and domain expertise
-while operating at 10x efficiency.
+This ensures that legal professionals retain strategic control and domain
+expertise while operating at 10x efficiency.
 
 ---
-*MOU-Guru Engineering Documentation | 2026*
+
+_MOU-Guru Engineering Documentation | 2026_

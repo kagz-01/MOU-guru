@@ -1,5 +1,8 @@
 import { Handlers } from "$fresh/server.ts";
-import { createUser, getUserByEmail } from "../../../../database/models/user.ts";
+import {
+  createUser,
+  getUserByEmail,
+} from "../../../../database/models/user.ts";
 import { hashPassword } from "../../../../utils/auth.ts";
 import { requirePermission } from "../../../../utils/guards.ts";
 
@@ -7,7 +10,8 @@ export const handler: Handlers = {
   async POST(req, ctx) {
     try {
       // Must be an admin/superadmin with users:invite permission
-      const userState = (ctx.state as { user: { role: string; tenant_id: string } }).user;
+      const userState =
+        (ctx.state as { user: { role: string; tenant_id: string } }).user;
       const forbidden = requirePermission(userState, "users:invite");
       if (forbidden) return forbidden;
 
@@ -48,20 +52,21 @@ export const handler: Handlers = {
       // In a real app, send an email here.
       // For this demo, we'll return the temp password to display to the admin.
       return new Response(
-        JSON.stringify({ 
-          success: true, 
-          message: `User invited successfully. Temporary password: ${tempPassword}`
+        JSON.stringify({
+          success: true,
+          message:
+            `User invited successfully. Temporary password: ${tempPassword}`,
         }),
-        { 
+        {
           status: 200,
-          headers: { "Content-Type": "application/json" }
+          headers: { "Content-Type": "application/json" },
         },
       );
     } catch (e) {
       console.error("Invite error", e);
       return new Response(JSON.stringify({ error: String(e) }), {
         status: 500,
-        headers: { "Content-Type": "application/json" }
+        headers: { "Content-Type": "application/json" },
       });
     }
   },

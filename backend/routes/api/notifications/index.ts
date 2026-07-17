@@ -20,7 +20,9 @@ export const handler: Handlers = {
     const token = cookies?.match(/auth_token=([^;]+)/)?.[1];
     if (!token) return new Response("Unauthorized", { status: 401 });
 
-    const user = await verifyJWT(token) as unknown as { user_id: string } | null;
+    const user = await verifyJWT(token) as unknown as
+      | { user_id: string }
+      | null;
     if (!user) return new Response("Unauthorized", { status: 401 });
 
     try {
@@ -40,9 +42,12 @@ export const handler: Handlers = {
       );
     } catch (err) {
       console.error("[Notifications API] GET failed:", err);
-      return new Response(JSON.stringify({ notifications: [], unread_count: 0 }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ notifications: [], unread_count: 0 }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
   },
 
@@ -52,7 +57,9 @@ export const handler: Handlers = {
     const token = cookies?.match(/auth_token=([^;]+)/)?.[1];
     if (!token) return new Response("Unauthorized", { status: 401 });
 
-    const user = await verifyJWT(token) as unknown as { user_id: string } | null;
+    const user = await verifyJWT(token) as unknown as
+      | { user_id: string }
+      | null;
     if (!user) return new Response("Unauthorized", { status: 401 });
 
     try {

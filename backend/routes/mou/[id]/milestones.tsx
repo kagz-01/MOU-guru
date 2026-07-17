@@ -93,13 +93,18 @@ export default function MOUMilestones({ data, state }: PageProps<PageData>) {
   };
 
   return (
-    <AppLayout user={state.user as { name: string; role: string } | undefined} active="mous">
+    <AppLayout
+      user={state.user as { name: string; role: string } | undefined}
+      active="mous"
+    >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
         <div class="max-w-6xl mx-auto space-y-12">
-          
           <header class="mb-12 border-b border-border/50 pb-8">
             <div class="mb-4">
-              <a href={`/mou/${mou.mou_id}`} class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
+              <a
+                href={`/mou/${mou.mou_id}`}
+                class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
+              >
                 ← Back to Protocol {mou.reference_no}
               </a>
             </div>
@@ -115,92 +120,190 @@ export default function MOUMilestones({ data, state }: PageProps<PageData>) {
             {/* Timeline Column */}
             <div class="lg:col-span-2 space-y-8">
               <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-bold text-foreground">Current Milestones</h2>
+                <h2 class="text-xl font-bold text-foreground">
+                  Current Milestones
+                </h2>
                 <div class="px-3 py-1 bg-background/50 border border-border/50 rounded-full text-xs font-mono text-muted-foreground font-bold">
                   {milestones.length} TRACKED
                 </div>
               </div>
-              
-              {milestones.length === 0 ? (
-                <div class="glass-card p-12 text-center text-muted-foreground font-bold">
-                  No milestones have been tracked for this protocol yet.
-                </div>
-              ) : (
-                <div class="space-y-4">
-                  {milestones.map((milestone) => {
-                    const responsibleParty = parties.find((p) => p.party_id === milestone.responsible_party_id);
-                    return (
-                      <div key={milestone.milestone_id} class="glass-card p-6 flex flex-col md:flex-row md:items-center gap-6">
-                        <div class="flex-1 space-y-3">
-                          <div class="flex flex-wrap items-center gap-3">
-                            <span class={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full ${getStatusClass(milestone.status)}`}>
-                              {milestone.status}
-                            </span>
-                            <span class="text-xs font-mono text-muted-foreground font-bold">
-                              DUE: {new Date(milestone.due_date).toLocaleDateString()}
-                            </span>
+
+              {milestones.length === 0
+                ? (
+                  <div class="glass-card p-12 text-center text-muted-foreground font-bold">
+                    No milestones have been tracked for this protocol yet.
+                  </div>
+                )
+                : (
+                  <div class="space-y-4">
+                    {milestones.map((milestone) => {
+                      const responsibleParty = parties.find((p) =>
+                        p.party_id === milestone.responsible_party_id
+                      );
+                      return (
+                        <div
+                          key={milestone.milestone_id}
+                          class="glass-card p-6 flex flex-col md:flex-row md:items-center gap-6"
+                        >
+                          <div class="flex-1 space-y-3">
+                            <div class="flex flex-wrap items-center gap-3">
+                              <span
+                                class={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
+                                  getStatusClass(milestone.status)
+                                }`}
+                              >
+                                {milestone.status}
+                              </span>
+                              <span class="text-xs font-mono text-muted-foreground font-bold">
+                                DUE: {new Date(milestone.due_date)
+                                  .toLocaleDateString()}
+                              </span>
+                            </div>
+                            <h3 class="text-lg font-bold text-foreground">
+                              {milestone.title}
+                            </h3>
+                            {milestone.notes && (
+                              <p class="text-sm text-muted-foreground leading-relaxed font-bold">
+                                {milestone.notes}
+                              </p>
+                            )}
+                            <div class="flex items-center gap-2 pt-2">
+                              <span class="w-6 h-6 rounded-full bg-border flex items-center justify-center text-[10px] text-muted-foreground">
+                                {responsibleParty?.name.charAt(0) || "?"}
+                              </span>
+                              <span class="text-xs font-bold text-muted-foreground">
+                                {responsibleParty?.name || "Unassigned"}
+                              </span>
+                            </div>
                           </div>
-                          <h3 class="text-lg font-bold text-foreground">{milestone.title}</h3>
-                          {milestone.notes && <p class="text-sm text-muted-foreground leading-relaxed font-bold">{milestone.notes}</p>}
-                          <div class="flex items-center gap-2 pt-2">
-                            <span class="w-6 h-6 rounded-full bg-border flex items-center justify-center text-[10px] text-muted-foreground">
-                              {responsibleParty?.name.charAt(0) || "?"}
-                            </span>
-                            <span class="text-xs font-bold text-muted-foreground">
-                              {responsibleParty?.name || "Unassigned"}
-                            </span>
+
+                          <div class="flex flex-row md:flex-col gap-2 shrink-0 border-t md:border-t-0 md:border-l border-border/50 pt-4 md:pt-0 md:pl-4">
+                            <form method="POST" class="w-full flex gap-2">
+                              <input
+                                type="hidden"
+                                name="action"
+                                value="update_status"
+                              />
+                              <input
+                                type="hidden"
+                                name="milestone_id"
+                                value={milestone.milestone_id}
+                              />
+                              <select
+                                name="status"
+                                class="w-full px-3 py-2 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-lg text-xs font-bold uppercase tracking-widest outline-none"
+                              >
+                                <option
+                                  value="Pending"
+                                  selected={milestone.status === "Pending"}
+                                >
+                                  Pending
+                                </option>
+                                <option
+                                  value="In Progress"
+                                  selected={milestone.status === "In Progress"}
+                                >
+                                  In Progress
+                                </option>
+                                <option
+                                  value="Done"
+                                  selected={milestone.status === "Done"}
+                                >
+                                  Done
+                                </option>
+                                <option
+                                  value="Missed"
+                                  selected={milestone.status === "Missed"}
+                                >
+                                  Missed
+                                </option>
+                              </select>
+                              <button
+                                type="submit"
+                                class="px-3 py-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-lg text-xs font-bold uppercase tracking-widest transition-colors"
+                              >
+                                Update
+                              </button>
+                            </form>
+                            <form method="POST" class="w-full">
+                              <input
+                                type="hidden"
+                                name="action"
+                                value="delete"
+                              />
+                              <input
+                                type="hidden"
+                                name="milestone_id"
+                                value={milestone.milestone_id}
+                              />
+                              <button
+                                type="submit"
+                                class="w-full px-3 py-2 border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 rounded-lg text-xs font-bold uppercase tracking-widest transition-colors"
+                              >
+                                Remove
+                              </button>
+                            </form>
                           </div>
                         </div>
-                        
-                        <div class="flex flex-row md:flex-col gap-2 shrink-0 border-t md:border-t-0 md:border-l border-border/50 pt-4 md:pt-0 md:pl-4">
-                          <form method="POST" class="w-full flex gap-2">
-                            <input type="hidden" name="action" value="update_status" />
-                            <input type="hidden" name="milestone_id" value={milestone.milestone_id} />
-                            <select name="status" class="w-full px-3 py-2 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-lg text-xs font-bold uppercase tracking-widest outline-none">
-                              <option value="Pending" selected={milestone.status === "Pending"}>Pending</option>
-                              <option value="In Progress" selected={milestone.status === "In Progress"}>In Progress</option>
-                              <option value="Done" selected={milestone.status === "Done"}>Done</option>
-                              <option value="Missed" selected={milestone.status === "Missed"}>Missed</option>
-                            </select>
-                            <button type="submit" class="px-3 py-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-lg text-xs font-bold uppercase tracking-widest transition-colors">
-                              Update
-                            </button>
-                          </form>
-                          <form method="POST" class="w-full">
-                            <input type="hidden" name="action" value="delete" />
-                            <input type="hidden" name="milestone_id" value={milestone.milestone_id} />
-                            <button type="submit" class="w-full px-3 py-2 border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 rounded-lg text-xs font-bold uppercase tracking-widest transition-colors">
-                              Remove
-                            </button>
-                          </form>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                      );
+                    })}
+                  </div>
+                )}
             </div>
 
             {/* Create Column */}
             <div class="lg:col-span-1">
               <div class="sticky top-8">
-                <h2 class="text-xl font-bold text-foreground mb-4">Log Deliverable</h2>
+                <h2 class="text-xl font-bold text-foreground mb-4">
+                  Log Deliverable
+                </h2>
                 <form method="POST" class="glass-card p-6 space-y-5">
                   <input type="hidden" name="action" value="create" />
 
                   <div class="space-y-1">
-                    <label for="title" class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Deliverable Title *</label>
-                    <input type="text" id="title" name="title" required class="w-full px-4 py-3 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl font-bold text-sm outline-none" />
+                    <label
+                      for="title"
+                      class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
+                    >
+                      Deliverable Title *
+                    </label>
+                    <input
+                      type="text"
+                      id="title"
+                      name="title"
+                      required
+                      class="w-full px-4 py-3 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl font-bold text-sm outline-none"
+                    />
                   </div>
 
                   <div class="space-y-1">
-                    <label for="due_date" class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Due Date *</label>
-                    <input type="date" id="due_date" name="due_date" required class="w-full px-4 py-3 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl font-mono text-sm outline-none" />
+                    <label
+                      for="due_date"
+                      class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
+                    >
+                      Due Date *
+                    </label>
+                    <input
+                      type="date"
+                      id="due_date"
+                      name="due_date"
+                      required
+                      class="w-full px-4 py-3 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl font-mono text-sm outline-none"
+                    />
                   </div>
 
                   <div class="space-y-1">
-                    <label for="responsible_party_id" class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Responsible Entity</label>
-                    <select id="responsible_party_id" name="responsible_party_id" class="w-full px-4 py-3 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl font-bold text-sm outline-none">
+                    <label
+                      for="responsible_party_id"
+                      class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
+                    >
+                      Responsible Entity
+                    </label>
+                    <select
+                      id="responsible_party_id"
+                      name="responsible_party_id"
+                      class="w-full px-4 py-3 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl font-bold text-sm outline-none"
+                    >
                       <option value="">-- Internal / Undesignated --</option>
                       {parties.map((party) => (
                         <option key={party.party_id} value={party.party_id}>
@@ -211,8 +314,19 @@ export default function MOUMilestones({ data, state }: PageProps<PageData>) {
                   </div>
 
                   <div class="space-y-1">
-                    <label for="notes" class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Context / Notes</label>
-                    <textarea id="notes" name="notes" rows={3} class="w-full px-4 py-3 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl font-bold text-sm resize-none outline-none"></textarea>
+                    <label
+                      for="notes"
+                      class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
+                    >
+                      Context / Notes
+                    </label>
+                    <textarea
+                      id="notes"
+                      name="notes"
+                      rows={3}
+                      class="w-full px-4 py-3 bg-background/50 border border-border/50 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl font-bold text-sm resize-none outline-none"
+                    >
+                    </textarea>
                   </div>
 
                   <button type="submit" class="w-full btn rounded-xl py-3 mt-4">
@@ -227,4 +341,3 @@ export default function MOUMilestones({ data, state }: PageProps<PageData>) {
     </AppLayout>
   );
 }
-

@@ -20,7 +20,15 @@ export async function handler(
   const url = new URL(req.url);
 
   // Skip auth for public routes and static assets
-  const publicPaths = new Set(["/", "/login", "/signup", "/explore", "/solutions", "/about", "/contact"]);
+  const publicPaths = new Set([
+    "/",
+    "/login",
+    "/signup",
+    "/explore",
+    "/solutions",
+    "/about",
+    "/contact",
+  ]);
   const isStaticAsset = /\.(css|js|png|jpg|jpeg|svg|gif|ico|woff2?|ttf)$/.test(
     url.pathname,
   );
@@ -111,4 +119,3 @@ export async function handler(
 
   return await ctx.next();
 }
-
