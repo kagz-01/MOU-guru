@@ -444,88 +444,104 @@ video {
   display: none;
 }
 
-/* 1. Dark Mode - Pure OLED / Deep Carbon */
+/* ─────────────────────────────────────────────
+     1. DARK — Pure OLED Black  (#080808)
+        Like Muse's deepest night. Max contrast.
+     ───────────────────────────────────────────── */
 
 :root, [data-theme="dark"] {
-  --background: 220 50% 2%;
-  /* Pure pitch carbon */
-  --foreground: 210 20% 98%;
-  /* Crisp white */
-  --primary: 190 90% 50%;
-  /* Electric Cyan */
-  --primary-foreground: 220 50% 2%;
-  --secondary: 220 30% 10%;
-  /* Subtle elevation */
-  --secondary-foreground: 210 20% 98%;
-  --accent: 250 80% 60%;
-  /* Neon Purple/Violet */
-  --accent-foreground: 220 50% 2%;
-  --border: 220 30% 15%;
-  --muted: 220 30% 8%;
-  --muted-foreground: 210 20% 50%;
+  --background: 0 0% 3%;
+  /* #080808 — near-OLED black */
+  --foreground: 0 0% 96%;
+  /* #f5f5f5 — crisp off-white */
+  --primary: 158 64% 42%;
+  /* #25a06a — MOU emerald */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 8%;
+  /* #141414 — subtle card lift */
+  --secondary-foreground: 0 0% 96%;
+  --accent: 162 54% 60%;
+  /* lighter emerald tint */
+  --accent-foreground: 0 0% 3%;
+  --border: 0 0% 12%;
+  /* #1e1e1e */
+  --muted: 0 0% 7%;
+  --muted-foreground: 0 0% 45%;
   --radius: 1rem;
 }
 
-/* 2. Semi-Dark Mode - Deep Indigo / Slate (MOU-Guru Legacy) */
+/* ─────────────────────────────────────────────
+     2. SEMI-DARK — Charcoal  (#1c1c1c)
+        Warm carbon. The "working mode".
+     ───────────────────────────────────────────── */
 
 [data-theme="semi-dark"] {
-  --background: 224 45% 8%;
-  /* Deep Indigo */
-  --foreground: 210 20% 98%;
-  /* Soft white */
-  --primary: 162 70% 40%;
-  /* Deep Emerald (Heritage) */
-  --primary-foreground: 224 45% 8%;
-  --secondary: 224 40% 14%;
-  --secondary-foreground: 210 20% 98%;
-  --accent: 190 90% 50%;
-  /* Electric Cyan */
-  --accent-foreground: 224 45% 8%;
-  --border: 224 35% 20%;
-  --muted: 224 40% 12%;
-  --muted-foreground: 210 15% 65%;
+  --background: 0 0% 11%;
+  /* #1c1c1c — charcoal */
+  --foreground: 0 0% 94%;
+  /* #f0f0f0 */
+  --primary: 158 64% 42%;
+  /* MOU emerald */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 15%;
+  /* #262626 */
+  --secondary-foreground: 0 0% 94%;
+  --accent: 162 54% 55%;
+  --accent-foreground: 0 0% 11%;
+  --border: 0 0% 20%;
+  /* #333 */
+  --muted: 0 0% 14%;
+  --muted-foreground: 0 0% 50%;
   --radius: 1rem;
 }
 
-/* 3. Semi-Light Mode - Soft Parchment / Minimalist */
+/* ─────────────────────────────────────────────
+     3. SEMI-LIGHT — Warm Stone  (#f2f0eb)
+        Parchment-like. Easy on the eyes.
+     ───────────────────────────────────────────── */
 
 [data-theme="semi-light"] {
-  --background: 40 20% 97%;
-  /* Warm off-white */
-  --foreground: 224 45% 15%;
-  /* Deep slate text */
-  --primary: 162 70% 30%;
-  /* Deep Emerald */
-  --primary-foreground: 40 20% 97%;
-  --secondary: 40 15% 92%;
-  --secondary-foreground: 224 45% 15%;
-  --accent: 30 100% 50%;
-  /* Vibrant Orange */
-  --accent-foreground: 40 20% 97%;
-  --border: 40 15% 85%;
-  --muted: 40 15% 94%;
-  --muted-foreground: 224 20% 45%;
+  --background: 40 18% 95%;
+  /* #f2f0eb — warm stone */
+  --foreground: 0 0% 10%;
+  /* #1a1a1a */
+  --primary: 158 54% 32%;
+  /* deeper emerald for contrast */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 12% 90%;
+  /* #e8e5df */
+  --secondary-foreground: 0 0% 10%;
+  --accent: 158 44% 42%;
+  --accent-foreground: 0 0% 100%;
+  --border: 40 10% 82%;
+  /* #d4d0c8 */
+  --muted: 40 12% 92%;
+  --muted-foreground: 0 0% 42%;
   --radius: 1rem;
 }
 
-/* 4. Light Mode - Stark / High Contrast */
+/* ─────────────────────────────────────────────
+     4. LIGHT — Pure White  (#ffffff)
+        Stark. Clinical. Maximum clarity.
+     ───────────────────────────────────────────── */
 
 [data-theme="light"] {
   --background: 0 0% 100%;
-  /* Pure White */
-  --foreground: 0 0% 10%;
-  /* Almost Black */
-  --primary: 250 80% 50%;
-  /* Deep Violet */
+  /* #ffffff — pure white */
+  --foreground: 0 0% 8%;
+  /* #141414 — near-black */
+  --primary: 158 54% 30%;
+  /* richest emerald for light bg */
   --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 95%;
-  --secondary-foreground: 0 0% 10%;
-  --accent: 190 90% 45%;
-  /* Deep Cyan */
+  --secondary: 0 0% 96%;
+  /* #f5f5f5 */
+  --secondary-foreground: 0 0% 8%;
+  --accent: 158 44% 40%;
   --accent-foreground: 0 0% 100%;
-  --border: 0 0% 90%;
+  --border: 0 0% 88%;
+  /* #e0e0e0 */
   --muted: 0 0% 97%;
-  --muted-foreground: 0 0% 45%;
+  --muted-foreground: 0 0% 40%;
   --radius: 1rem;
 }
 
