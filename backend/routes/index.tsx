@@ -151,6 +151,38 @@ export default function Home(_props: PageProps) {
               </ScrollReveal>
             </div>
 
+            {/* Feature 3: Partnership (Image Left, Text Right) */}
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              <ScrollReveal animation="slide-right" class="relative h-[400px] w-full order-2 lg:order-1">
+                <div class="absolute inset-0 bg-emerald-500/5 rounded-[2rem] transform -rotate-3" />
+                <div class="absolute inset-0 glass-card rounded-[2rem] p-8 flex flex-col justify-center items-center shadow-xl border-emerald-500/20">
+                  <div class="w-full h-full relative flex items-center justify-center">
+                    <div class="absolute inset-0 flex items-center justify-center gap-12">
+                      <div class="w-24 h-24 rounded-full border-2 border-emerald-500/40 border-dashed animate-[spin_8s_linear_infinite]" />
+                      <div class="w-24 h-24 rounded-full border-2 border-primary/40 border-dashed animate-[spin_8s_linear_infinite_reverse]" />
+                    </div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="h-2 w-32 bg-gradient-to-r from-emerald-500/50 to-primary/50 blur-sm" />
+                    </div>
+                    <div class="z-10 bg-background/80 backdrop-blur-md px-6 py-3 rounded-full border border-white/10 font-bold tracking-widest uppercase text-xs shadow-2xl">
+                      <span class="text-emerald-500">Trust</span> <span class="text-muted-foreground mx-2">Established</span>
+                    </div>
+                  </div>
+                </div>
+              </ScrollReveal>
+              <ScrollReveal animation="slide-left" class="space-y-6 order-1 lg:order-2">
+                <div class="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6">
+                  <span class="text-xl font-black text-emerald-500">03</span>
+                </div>
+                <h3 class="text-4xl md:text-5xl font-serif font-black tracking-tight text-foreground">
+                  The Ultimate<br/>Trust Layer
+                </h3>
+                <p class="text-lg font-bold text-muted-foreground leading-relaxed">
+                  Whether you are a government entity managing cross-border mandates or a B2B enterprise securing your supply chain, MOU-Guru serves as your ultimate trust layer. We ensure that institutional promises are not just made, but met.
+                </p>
+              </ScrollReveal>
+            </div>
+
           </section>
 
           {/* Cross-page connector */}

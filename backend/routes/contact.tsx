@@ -1,5 +1,6 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
+import ScrollReveal from "../islands/ScrollReveal.tsx";
 
 type ContactData = {
   success?: boolean;
@@ -40,24 +41,27 @@ Message: ${message}
 export default function Contact({ data }: PageProps<ContactData>) {
   return (
     <PublicLayout>
-      <div class="relative min-h-screen bg-background pb-20">
+      <div class="relative min-h-screen bg-background pb-20 overflow-hidden">
         {/* Background glow */}
         <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -translate-x-1/2 translate-y-1/2" />
 
-        <div class="relative z-10 max-w-6xl mx-auto px-8 pt-32">
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-32">
           {/* Header */}
-          <div class="text-center space-y-6 mb-20">
-            <h1 class="text-5xl md:text-7xl font-serif font-black text-foreground tracking-tighter">
-              Contact Us
+          <ScrollReveal animation="slide-up" class="text-center space-y-8 mb-24 max-w-4xl mx-auto">
+            <div class="inline-flex items-center gap-3 bg-primary/10 border border-primary/20 px-6 py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-primary">
+              Communications
+            </div>
+            <h1 class="text-5xl md:text-7xl font-serif font-black text-foreground tracking-tight leading-[1.1]">
+              Initialize <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Contact</span>
             </h1>
-            <h3 class="text-xl md:text-2xl font-serif text-primary italic max-w-2xl mx-auto">
-              Connect with our protocol intelligence team.
+            <h3 class="text-xl md:text-2xl font-serif text-muted-foreground font-medium max-w-2xl mx-auto">
+              Connect with our protocol intelligence team to start your autonomous transformation.
             </h3>
-          </div>
+          </ScrollReveal>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             {/* Left: Contact Info */}
-            <div class="space-y-10">
+            <ScrollReveal animation="slide-right" class="space-y-10">
               <div class="glass-card p-10 space-y-6">
                 <h2 class="text-2xl font-serif font-black uppercase tracking-wide text-foreground">
                   Enterprise Sales
@@ -93,10 +97,12 @@ export default function Contact({ data }: PageProps<ContactData>) {
                   support@mou-guru.co.ke
                 </a>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Right: Contact Form */}
-            <div class="glass-card p-12 border border-primary/20 bg-primary/5">
+            <ScrollReveal animation="slide-left" class="glass-card p-12 border border-primary/20 bg-primary/5 shadow-2xl relative">
+              <div class="absolute inset-0 bg-primary/5 blur-3xl rounded-[3rem] pointer-events-none" />
+              <div class="relative z-10">
               {data.success
                 ? (
                   <div class="flex flex-col items-center justify-center text-center space-y-6 py-12">
@@ -132,7 +138,7 @@ export default function Contact({ data }: PageProps<ContactData>) {
                           name="name"
                           type="text"
                           required
-                          class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                          class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner"
                           placeholder="Jane Doe"
                         />
                       </div>
@@ -145,7 +151,7 @@ export default function Contact({ data }: PageProps<ContactData>) {
                           name="email"
                           type="email"
                           required
-                          class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                          class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner"
                           placeholder="enterprise@example.com"
                         />
                       </div>
@@ -159,7 +165,7 @@ export default function Contact({ data }: PageProps<ContactData>) {
                         id="subject"
                         name="subject"
                         type="text"
-                        class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                        class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner"
                         placeholder="Enterprise Partnership Inquiry"
                       />
                     </div>
@@ -173,17 +179,18 @@ export default function Contact({ data }: PageProps<ContactData>) {
                         name="message"
                         required
                         rows={5}
-                        class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-none"
+                        class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-none shadow-inner"
                         placeholder="Tell us about your organisation and what you're looking to achieve..."
                       />
                     </div>
 
-                    <button type="submit" class="btn rounded-full w-full py-4">
+                    <button type="submit" class="btn rounded-full w-full py-4 mt-4 shadow-lg shadow-primary/20">
                       Send Message
                     </button>
                   </form>
                 )}
-            </div>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </div>
