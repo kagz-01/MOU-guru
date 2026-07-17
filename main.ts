@@ -67,4 +67,17 @@ import { start } from "$fresh/server.ts";
 import manifest from "./backend/fresh.gen.ts";
 import config from "./backend/fresh.config.ts";
 
+import { closePool } from "./database/connection.ts";
+
+const shutdown = async () => {
+  console.log(
+    "\n🛑 [Main] Received termination signal. Shutting down gracefully...",
+  );
+  await closePool();
+  Deno.exit(0);
+};
+
+Deno.addSignalListener("SIGINT", shutdown);
+Deno.addSignalListener("SIGTERM", shutdown);
+
 await start(manifest, config);

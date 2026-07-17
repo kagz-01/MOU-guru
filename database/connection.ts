@@ -8,7 +8,7 @@ let connectionPool: Pool | null = null;
 
 const getPool = () => {
   if (!connectionPool) {
-    const POOL_CONNECTIONS = 20;
+    const POOL_CONNECTIONS = Number(Deno.env.get("POOL_CONNECTIONS")) || 20;
 
     // CockroachDB connection configuration
     // Supports both direct connection and connection string
@@ -53,6 +53,14 @@ export const getConnection = async () => {
   }
   return await getPool().connect();
 };
+
+export async function closePool() {
+  if (connectionPool) {
+    console.log("🛑 [DB] Closing connection pool...");
+    await connectionPool.end();
+    connectionPool = null;
+  }
+}
 
 const DEBUG_DB = Deno.env.get("DEBUG_DB") === "true";
 
