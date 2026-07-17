@@ -8,6 +8,8 @@ import {
 import { askGeminiJSON } from "../llm.ts";
 import { queryObject } from "../../../database/connection.ts";
 
+import { Agent } from "./base.ts";
+
 const SYSTEM_USER_ID = "00000000-0000-0000-0000-000000000000"; // Represents the Autonomous Engine
 
 type SimulationResult = {
@@ -19,21 +21,24 @@ type SimulationResult = {
   estimated_impact_financial: number;
 };
 
-export async function runRiskAssessor() {
-  console.log("🤖 [RiskAssessor] Starting scan for missed obligations...");
+export class RiskAssessorAgent implements Agent {
+  name = "RiskAssessor";
 
-  const missedObligations = await getMissedObligations();
-  if (missedObligations.length === 0) {
-    console.log("🤖 [RiskAssessor] No unsimulated missed obligations found.");
-    return;
-  }
+  async execute(): Promise<void> {
+    console.log(`🤖 [${this.name}] Starting scan for missed obligations...`);
 
-  console.log(
-    `🤖 [RiskAssessor] Found ${missedObligations.length} obligations to simulate.`,
-  );
+    const missedObligations = await getMissedObligations();
+    if (missedObligations.length === 0) {
+      console.log("🤖 [RiskAssessor] No unsimulated missed obligations found.");
+      return;
+    }
 
-  for (const obs of missedObligations) {
-    const prompt = `
+    console.log(
+      `🤖 [RiskAssessor] Found ${missedObligations.length} obligations to simulate.`,
+    );
+
+    for (const obs of missedObligations) {
+      const prompt = `
 You are the autonomous Legal Risk Assessor for MOU-Guru.
 An obligation has been marked as "${obs.status}". 
 
@@ -53,56 +58,57 @@ Provide a risk assessment using this JSON structure:
 }
     `;
 
-    const fallback: SimulationResult = {
-      scenario_title:
-        `Missed Obligation - [Obligation ID: ${obs.obligation_id}]`,
-      scenario_description: "The party failed to meet the deadline.",
-      ai_analysis: "Potential breach of contract terms.",
-      legal_risk_level: "medium",
-      recommended_remedies: "Review contract and contact party.",
-      estimated_impact_financial: 0,
-    };
+      const fallback: SimulationResult = {
+        scenario_title:
+          `Missed Obligation - [Obligation ID: ${obs.obligation_id}]`,
+        scenario_description: "The party failed to meet the deadline.",
+        ai_analysis: "Potential breach of contract terms.",
+        legal_risk_level: "medium",
+        recommended_remedies: "Review contract and contact party.",
+        estimated_impact_financial: 0,
+      };
 
-    const result = await askGeminiJSON<SimulationResult>(prompt, fallback);
+      const result = await askGeminiJSON<SimulationResult>(prompt, fallback);
 
-    // Ensure the ID is in the title so we don't simulate it again (per our SQL query)
-    if (!result.scenario_title.includes(obs.obligation_id)) {
-      result.scenario_title += ` - [Obligation ID: ${obs.obligation_id}]`;
-    }
+      // Ensure the ID is in the title so we don't simulate it again (per our SQL query)
+      if (!result.scenario_title.includes(obs.obligation_id)) {
+        result.scenario_title += ` - [Obligation ID: ${obs.obligation_id}]`;
+      }
 
-    await logDisputeSimulation(
-      obs.mou_id,
-      SYSTEM_USER_ID,
-      result.scenario_title,
-      result.scenario_description,
-      result.ai_analysis,
-      result.legal_risk_level,
-      result.recommended_remedies,
-      result.estimated_impact_financial,
-    );
-
-    console.log(
-      `🤖 [RiskAssessor] Logged simulation for Obligation ${obs.obligation_id}`,
-    );
-
-    // Find the admins of this tenant to notify them
-    const admins = await queryObject<{ user_id: string }>(
-      `SELECT user_id FROM app_users WHERE tenant_id = $1 AND role IN ('admin', 'superadmin')`,
-      [obs.tenant_id],
-    );
-
-    for (const admin of admins) {
-      await createNotification(
-        admin.user_id,
-        "⚠️ AI Risk Simulation Complete",
-        `A missed obligation ("${obs.title}") generated a ${result.legal_risk_level.toUpperCase()} risk simulation. Financial impact est: Ksh ${result.estimated_impact_financial.toLocaleString()}.`,
-        result.legal_risk_level === "critical" ||
-          result.legal_risk_level === "high"
-          ? "critical"
-          : "warning",
-        "mou",
+      await logDisputeSimulation(
         obs.mou_id,
+        SYSTEM_USER_ID,
+        result.scenario_title,
+        result.scenario_description,
+        result.ai_analysis,
+        result.legal_risk_level,
+        result.recommended_remedies,
+        result.estimated_impact_financial,
       );
+
+      console.log(
+        `🤖 [RiskAssessor] Logged simulation for Obligation ${obs.obligation_id}`,
+      );
+
+      // Find the admins of this tenant to notify them
+      const admins = await queryObject<{ user_id: string }>(
+        `SELECT user_id FROM app_users WHERE tenant_id = $1 AND role IN ('admin', 'superadmin')`,
+        [obs.tenant_id],
+      );
+
+      for (const admin of admins) {
+        await createNotification(
+          admin.user_id,
+          "⚠️ AI Risk Simulation Complete",
+          `A missed obligation ("${obs.title}") generated a ${result.legal_risk_level.toUpperCase()} risk simulation. Financial impact est: Ksh ${result.estimated_impact_financial.toLocaleString()}.`,
+          result.legal_risk_level === "critical" ||
+            result.legal_risk_level === "high"
+            ? "critical"
+            : "warning",
+          "mou",
+          obs.mou_id,
+        );
+      }
     }
   }
 }

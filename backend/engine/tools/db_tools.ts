@@ -127,3 +127,43 @@ export async function createNotification(
     entity_id || null,
   ]);
 }
+
+/**
+ * Fetches Active MOUs that have no obligations tracked.
+ * Used by the Obligation Miner Agent.
+ */
+export async function getMOUsWithNoObligations(): Promise<any[]> {
+  const sql = `
+    SELECT m.mou_id, m.title, m.description, m.ip_terms, m.renewal_terms, m.termination_clause, m.start_date, m.end_date, m.tenant_id, m.owning_department_id
+    FROM mous m
+    LEFT JOIN obligations o ON m.mou_id = o.mou_id
+    WHERE m.status IN ('Active', 'Pending Approval') AND o.obligation_id IS NULL
+  `;
+  return await queryObject(sql);
+}
+
+/**
+ * Fetches portfolio stats for a tenant.
+ * Used by the Strategic Advisor Agent.
+ */
+export async function getTenantPortfolioSummary(
+  tenantId: string,
+): Promise<any> {
+  const sql = `
+    SELECT 
+      COUNT(*) as total_mous,
+      COUNT(CASE WHEN status = 'Active' THEN 1 END) as active_mous,
+      COUNT(CASE WHEN status = 'Expired' THEN 1 END) as expired_mous,
+      SUM(CASE WHEN end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + interval '30 days' THEN 1 ELSE 0 END) as expiring_soon
+    FROM mous 
+    WHERE tenant_id = $1
+  `;
+  const result = await queryObject(sql, [tenantId]);
+  return result[0];
+}
+
+export async function getTenants(): Promise<
+  { tenant_id: string; name: string }[]
+> {
+  return await queryObject(`SELECT tenant_id, name FROM tenants`);
+}

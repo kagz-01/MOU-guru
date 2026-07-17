@@ -171,3 +171,22 @@ export async function deactivateUser(userId: string): Promise<void> {
     conn.release();
   }
 }
+
+export async function getSystemUserForTenant(
+  tenantId: string,
+): Promise<User | null> {
+  const conn = await getConnection();
+  try {
+    const result = await conn.queryObject(
+      `
+      SELECT * FROM app_users
+      WHERE tenant_id = $1 AND role IN ('admin', 'superadmin')
+      LIMIT 1
+      `,
+      [tenantId],
+    );
+    return (result.rows[0] as User) || null;
+  } finally {
+    conn.release();
+  }
+}

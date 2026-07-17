@@ -1,14 +1,15 @@
 // backend/engine/orchestrator.ts
 
-import { runRiskAssessor } from "./agents/risk_assessor.ts";
-import { runDrafter } from "./agents/drafter.ts";
+import { Agent } from "./agents/base.ts";
+import { RiskAssessorAgent } from "./agents/risk_assessor.ts";
+import { DrafterAgent } from "./agents/drafter.ts";
+import { ObligationMinerAgent } from "./agents/obligation_miner.ts";
+import { StrategicAdvisorAgent } from "./agents/strategic_advisor.ts";
 
 /**
  * The MOU-Guru Autonomous Engine (MOU-GAE) Orchestrator.
  *
  * This is the central brain that decides when and how the agents operate.
- * In a production environment, this would be hooked up to a cron job
- * (e.g., Deno.cron) or a webhook queue.
  */
 export async function runEngineCycle() {
   console.log("=====================================================");
@@ -17,16 +18,31 @@ export async function runEngineCycle() {
 
   const startTime = performance.now();
 
-  try {
-    // 1. Run the Risk Assessor to check for missed obligations
-    await runRiskAssessor();
+  // Register all active agents
+  const agents: Agent[] = [
+    new RiskAssessorAgent(),
+    new DrafterAgent(),
+    new ObligationMinerAgent(),
+    new StrategicAdvisorAgent(),
+  ];
 
-    // 2. Run the Drafter to prepare renewals for expiring MOUs
-    await runDrafter();
+  try {
+    // Execute all agents sequentially (or could be Promise.all for parallel)
+    for (const agent of agents) {
+      try {
+        await agent.execute();
+      } catch (agentError) {
+        console.error(
+          `❌ [MOU-GAE] Agent ${agent.name} encountered an error:`,
+          agentError,
+        );
+        // Continue with other agents even if one fails
+      }
+    }
 
     console.log("✅ [MOU-GAE] All agent tasks completed successfully.");
   } catch (error) {
-    console.error("❌ [MOU-GAE] Engine encountered an error:", error);
+    console.error("❌ [MOU-GAE] Engine encountered a fatal error:", error);
   } finally {
     const endTime = performance.now();
     console.log(
