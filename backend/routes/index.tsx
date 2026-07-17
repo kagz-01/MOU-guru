@@ -1,8 +1,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
-import { IconTarget } from "../components/Icons.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
-import PillarsSection from "../islands/PillarsSection.tsx";
+import SystemShowcase from "../islands/SystemShowcase.tsx";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -76,43 +75,9 @@ export default function Home(_props: PageProps) {
             </div>
           </section>
 
-          {/* 1B. MOU-GAE Core System Section (Separated from Hero) */}
-          <section class="relative py-16">
-            <ScrollReveal animation="scale-up" duration={1000} class="w-full max-w-5xl mx-auto relative perspective-1000">
-              <div class="absolute inset-0 bg-primary/10 animate-pulse rounded-full blur-[80px]" />
-              <div class="relative h-[400px] md:h-[500px] w-full glass-card border border-white/10 dark:border-white/5 rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl">
-                {/* Visual Header */}
-                <div class="h-14 border-b border-white/5 bg-black/10 backdrop-blur-md flex items-center px-6 justify-between">
-                  <div class="flex gap-2.5">
-                    <div class="w-3.5 h-3.5 bg-rose-500/80 rounded-full" />
-                    <div class="w-3.5 h-3.5 bg-amber-500/80 rounded-full" />
-                    <div class="w-3.5 h-3.5 bg-emerald-500/80 rounded-full" />
-                  </div>
-                  <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">MOU-GAE Core Intelligence</span>
-                </div>
-                {/* Visual Body - Animated Nodes */}
-                <div class="flex-1 relative overflow-hidden flex items-center justify-center p-8 bg-black/40">
-                  <div class="absolute w-[200%] h-[200%] animate-[spin_60s_linear_infinite]">
-                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] border border-primary/30 rounded-full" />
-                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] border border-accent/20 rounded-full border-dashed" />
-                  </div>
-                  <div class="z-10 text-center space-y-6">
-                    <div class="w-24 h-24 mx-auto rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_30px_var(--primary)] animate-pulse">
-                      <IconTarget class="w-10 h-10 text-primary" />
-                    </div>
-                    <div class="space-y-3">
-                      <div class="h-2 w-32 bg-primary/60 rounded-full mx-auto" />
-                      <div class="h-2 w-48 bg-muted-foreground/40 rounded-full mx-auto" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </ScrollReveal>
-          </section>
-
-          {/* 2. Compact Pillars Section */}
-          <ScrollReveal animation="slide-up" class="w-full flex justify-center">
-            <PillarsSection />
+          {/* 2. System Showcase (MOU-GAE + Pillars) */}
+          <ScrollReveal animation="slide-up">
+            <SystemShowcase />
           </ScrollReveal>
 
           {/* Cross-page connector */}

@@ -55,12 +55,12 @@ import * as $MouComments from "./islands/MouComments.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
-import * as $PillarsSection from "./islands/PillarsSection.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
 import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
 import * as $ScrollReveal from "./islands/ScrollReveal.tsx";
 import * as $SemanticSearch from "./islands/SemanticSearch.tsx";
 import * as $SolutionsCarousel from "./islands/SolutionsCarousel.tsx";
+import * as $SystemShowcase from "./islands/SystemShowcase.tsx";
 import * as $ThematicSynthesis from "./islands/ThematicSynthesis.tsx";
 import * as $ThemeToggle from "./islands/ThemeToggle.tsx";
 import type { Manifest } from "$fresh/server.ts";
@@ -122,12 +122,12 @@ const manifest = {
     "./islands/MouWizard.tsx": $MouWizard,
     "./islands/NotificationBell.tsx": $NotificationBell,
     "./islands/PartyManager.tsx": $PartyManager,
-    "./islands/PillarsSection.tsx": $PillarsSection,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,
     "./islands/PuterAIDemo.tsx": $PuterAIDemo,
     "./islands/ScrollReveal.tsx": $ScrollReveal,
     "./islands/SemanticSearch.tsx": $SemanticSearch,
     "./islands/SolutionsCarousel.tsx": $SolutionsCarousel,
+    "./islands/SystemShowcase.tsx": $SystemShowcase,
     "./islands/ThematicSynthesis.tsx": $ThematicSynthesis,
     "./islands/ThemeToggle.tsx": $ThemeToggle,
   },
