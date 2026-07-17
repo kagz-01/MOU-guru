@@ -61,6 +61,7 @@ technologies** and **Generative AI**.
    - `RELAYER_PRIVATE_KEY` (Server wallet for blockchain anchoring)
    - `MOU_REGISTRY_ADDRESS` (Deployed Polygon contract)
    - `DATABASE_URL` (CockroachDB connection string)
+   - `JWT_SECRET` (Strong random secret for auth tokens)
 
 2. **Initialize the Database:**
    ```bash
@@ -76,7 +77,10 @@ technologies** and **Generative AI**.
    ENABLE_CRON=true deno task start
    ```
 
-4. **Deploy Smart Contract (Optional):**
+4. **Operational Runbook:** See [OPERATIONS.md](./OPERATIONS.md) for startup,
+   troubleshooting, env var, and deployment guidance.
+
+5. **Deploy Smart Contract (Optional):**
    ```bash
    npx hardhat run contracts/deploy.ts --network amoy
    ```
