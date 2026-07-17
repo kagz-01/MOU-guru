@@ -10,6 +10,8 @@ import { queryObject } from "../../../database/connection.ts";
 
 import { Agent } from "./base.ts";
 
+import { getLegalContextForJurisdiction } from "../tools/legal_context.ts";
+
 const SYSTEM_USER_ID = "00000000-0000-0000-0000-000000000000"; // Represents the Autonomous Engine
 
 type SimulationResult = {
@@ -19,6 +21,7 @@ type SimulationResult = {
   legal_risk_level: "low" | "medium" | "high" | "critical";
   recommended_remedies: string;
   estimated_impact_financial: number;
+  cited_law?: string;
 };
 
 export class RiskAssessorAgent implements Agent {
@@ -29,15 +32,17 @@ export class RiskAssessorAgent implements Agent {
 
     const missedObligations = await getMissedObligations();
     if (missedObligations.length === 0) {
-      console.log("🤖 [RiskAssessor] No unsimulated missed obligations found.");
+      console.log(`🤖 [${this.name}] No unsimulated missed obligations found.`);
       return;
     }
 
     console.log(
-      `🤖 [RiskAssessor] Found ${missedObligations.length} obligations to simulate.`,
+      `🤖 [${this.name}] Found ${missedObligations.length} obligations to simulate.`,
     );
 
     for (const obs of missedObligations) {
+      const legalContext = getLegalContextForJurisdiction(obs.governing_law);
+
       const prompt = `
 You are the autonomous Legal Risk Assessor for MOU-Guru.
 An obligation has been marked as "${obs.status}". 
@@ -46,15 +51,18 @@ Obligation Title: ${obs.title}
 Description: ${obs.description}
 Due Date: ${obs.due_date}
 
-Run a dispute simulation based on standard Kenyan/East African commercial law. 
+Run a dispute simulation based on the specific legal context provided below.
+${legalContext}
+
 Provide a risk assessment using this JSON structure:
 {
   "scenario_title": "Short title (e.g. Breach of Confidentiality - [Obligation ID: ${obs.obligation_id}])",
   "scenario_description": "What is the worst-case scenario if this is ignored?",
-  "ai_analysis": "Detailed legal reasoning",
+  "ai_analysis": "Detailed legal reasoning. You MUST cite the specific laws/articles provided in the context.",
   "legal_risk_level": "low" | "medium" | "high" | "critical",
   "recommended_remedies": "What should the department lead do today? (e.g. Issue a cure notice)",
-  "estimated_impact_financial": 10000
+  "estimated_impact_financial": 10000,
+  "cited_law": "Name of the specific Article or Section cited"
 }
     `;
 

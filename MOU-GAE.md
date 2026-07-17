@@ -37,7 +37,8 @@ The platform shifts from being a _tool you use_ to a _team member you manage_.
 ## 2. Engine Architecture
 
 The engine is completely isolated from the standard web server logic. It lives
-in `backend/engine/` and uses an object-oriented modular design for its autonomous operatives:
+in `backend/engine/` and uses an object-oriented modular design for its
+autonomous operatives:
 
 ```text
 backend/engine/
@@ -58,49 +59,67 @@ backend/engine/
 ## 3. The Orchestrator
 
 The Orchestrator (`orchestrator.ts`) is the brain of the engine. It wakes up on
-a scheduled cron cycle (e.g., daily at midnight) and dynamically instantiates all registered agents that implement the `Agent` interface.
+a scheduled cron cycle (e.g., daily at midnight) and dynamically instantiates
+all registered agents that implement the `Agent` interface.
 
 It ensures that:
-1. Operations run silently in the background without blocking the main UI thread.
-2. Agents execute sequentially or in parallel, catching errors gracefully without crashing the entire system.
+
+1. Operations run silently in the background without blocking the main UI
+   thread.
+2. Agents execute sequentially or in parallel, catching errors gracefully
+   without crashing the entire system.
 
 ---
 
 ## 4. Agent Roster
 
 ### 4.1. The Legal Risk Assessor
-**Trigger:** Discovers any Obligation marked as `Missed` or `Overdue` that has not yet been simulated.
-**Operation:**
+
+**Trigger:** Discovers any Obligation marked as `Missed` or `Overdue` that has
+not yet been simulated. **Operation:**
+
 1. Extracts the obligation details and the parent MOU context.
-2. Runs a **Dispute Simulation** against the LLM (Gemini 1.5 Pro), grounded in East African commercial law.
-3. Assigns a `legal_risk_level` (low, medium, high, critical) and calculates the `estimated_impact_financial` penalty.
+2. Runs a **Dispute Simulation** against the LLM (Gemini 1.5 Pro), grounded in
+   East African commercial law.
+3. Assigns a `legal_risk_level` (low, medium, high, critical) and calculates the
+   `estimated_impact_financial` penalty.
 4. Suggests immediate `recommended_remedies` (e.g., "Issue formal cure notice").
 5. Saves the simulation and alerts the Organization Admin.
 
 ### 4.2. The Contract Drafter
+
 **Trigger:** Discovers any active MOU expiring in less than 30 days.
 **Operation:**
+
 1. Checks if a renewal has already been drafted.
 2. Extracts the title, reference number, current end date, and renewal clauses.
 3. Autonomously drafts a **1-Year Renewal Addendum** using the LLM.
 4. Formats the changes into a structured JSON payload.
-5. Saves the draft as `Proposed` and alerts Legal Editors: *"Auto-Draft Ready."*
+5. Saves the draft as `Proposed` and alerts Legal Editors: _"Auto-Draft Ready."_
 
 ### 4.3. The Obligation Miner
-**Trigger:** Detects newly "Active" MOUs that have no timeline obligations tracked in the database.
-**Operation:**
-1. Extracts the MOU's strategic description, IP terms, renewal terms, and termination clauses.
+
+**Trigger:** Detects newly "Active" MOUs that have no timeline obligations
+tracked in the database. **Operation:**
+
+1. Extracts the MOU's strategic description, IP terms, renewal terms, and
+   termination clauses.
 2. Prompts the LLM to identify all actionable milestones and implied deadlines.
 3. Calculates explicit due dates relative to the start/end dates.
-4. Auto-populates the database's `obligations` timeline, instantly turning a static PDF into a trackable operational project.
+4. Auto-populates the database's `obligations` timeline, instantly turning a
+   static PDF into a trackable operational project.
 
 ### 4.4. The Strategic Advisor
+
 **Trigger:** Runs a macro-level portfolio scan across all tenants.
 **Operation:**
+
 1. Aggregates data on active, expired, and expiring MOUs.
 2. Analyzes the concentration of risk and operational bottlenecks.
-3. Generates a **Strategic Intelligence Brief** featuring a health score and key risk insights.
-4. Dispatches the brief as an executive-level in-app notification to tenant superadmins.
+3. Generates a **Strategic Intelligence Brief** featuring a health score and key
+   risk insights.
+4. Dispatches the brief as an executive-level in-app notification to tenant
+   superadmins.
 
 ---
 

@@ -9,6 +9,7 @@ export interface Obligation {
   status: string;
   due_date: string;
   tenant_id: string; // From the parent MOU
+  governing_law?: string; // From the parent MOU
 }
 
 /**
@@ -32,7 +33,7 @@ export async function getExpiringMOUs(daysAhead: number = 30): Promise<MOU[]> {
 export async function getMissedObligations(): Promise<Obligation[]> {
   const sql = `
     SELECT 
-      o.obligation_id, o.mou_id, o.title, o.description, o.status, o.due_date, m.tenant_id
+      o.obligation_id, o.mou_id, o.title, o.description, o.status, o.due_date, m.tenant_id, m.governing_law
     FROM obligations o
     JOIN mous m ON o.mou_id = m.mou_id
     WHERE o.status IN ('Missed', 'Overdue')

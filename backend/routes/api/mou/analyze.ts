@@ -530,9 +530,16 @@ function analyzeLocally(data: MouAnalysisInput) {
   };
 }
 
+import { getLegalContextForJurisdiction } from "../../../engine/tools/legal_context.ts";
+
 async function analyzeWithGemini(data: MouAnalysisInput) {
+  const legalContext = getLegalContextForJurisdiction(data.governing_law);
+
   const prompt = `
 You are an expert corporate counsel and legal playbook auditor. Analyze this Memorandum of Understanding (MOU) draft for legal risks, with a specific focus on "accidental enforceability" (e.g., whether non-binding sections use words like "shall" or "agree" that make them look like binding contracts, or whether binding sections lack proper definitions).
+
+Base your analysis strictly on the following legal statutes:
+${legalContext}
 
 Here is the MOU data:
 Title: ${data.title}
@@ -551,7 +558,8 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
       "field": string (e.g. "ip_terms", "description", etc.),
       "severity": "LOW" | "MEDIUM" | "HIGH",
       "message": string (the explanation of the risk),
-      "option": string (how to fix it, e.g. toggling binding, rewriting)
+      "option": string (how to fix it, e.g. toggling binding, rewriting),
+      "cited_law": string (Name of the specific Article or Section cited, if applicable)
     }
   ],
   "suggestions": {
@@ -565,7 +573,7 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
 `;
 
   const url =
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${GEMINI_API_KEY}`;
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -590,8 +598,13 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
 }
 
 async function analyzeWithOllama(data: MouAnalysisInput) {
+  const legalContext = getLegalContextForJurisdiction(data.governing_law);
+
   const prompt = `
 You are an expert corporate counsel and legal playbook auditor. Analyze this Memorandum of Understanding (MOU) draft for legal risks, with a specific focus on "accidental enforceability" (e.g., whether non-binding sections use words like "shall" or "agree" that make them look like binding contracts, or whether binding sections lack proper definitions).
+
+Base your analysis strictly on the following legal statutes:
+${legalContext}
 
 Here is the MOU data:
 Title: ${data.title}
@@ -610,7 +623,8 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
       "field": string (e.g. "ip_terms", "description", etc.),
       "severity": "LOW" | "MEDIUM" | "HIGH",
       "message": string (the explanation of the risk),
-      "option": string (how to fix it, e.g. toggling binding, rewriting)
+      "option": string (how to fix it, e.g. toggling binding, rewriting),
+      "cited_law": string (Name of the specific Article or Section cited, if applicable)
     }
   ],
   "suggestions": {
