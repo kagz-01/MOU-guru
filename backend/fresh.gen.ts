@@ -13,6 +13,7 @@ import * as $api_auth_signup from "./routes/api/auth/signup.ts";
 import * as $api_billing_mpesa_callback from "./routes/api/billing/mpesa-callback.ts";
 import * as $api_billing_subscribe from "./routes/api/billing/subscribe.ts";
 import * as $api_engine_action from "./routes/api/engine/action.ts";
+import * as $api_legal_search from "./routes/api/legal/search.ts";
 import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
 import * as $api_mou_id_finalize from "./routes/api/mou/[id]/finalize.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
@@ -79,6 +80,7 @@ const manifest = {
     "./routes/api/billing/mpesa-callback.ts": $api_billing_mpesa_callback,
     "./routes/api/billing/subscribe.ts": $api_billing_subscribe,
     "./routes/api/engine/action.ts": $api_engine_action,
+    "./routes/api/legal/search.ts": $api_legal_search,
     "./routes/api/mou/[id]/comments.ts": $api_mou_id_comments,
     "./routes/api/mou/[id]/finalize.ts": $api_mou_id_finalize,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,

@@ -6,6 +6,7 @@ import {
   Obligation,
 } from "../../../database/models/obligation.ts";
 import { getSystemUserForTenant } from "../../../database/models/user.ts";
+import { getLegalContextForJurisdiction } from "../tools/legal_context.ts";
 
 type ExtractedObligation = {
   title: string;
@@ -33,10 +34,19 @@ export class ObligationMinerAgent implements Agent {
     for (const mou of mous) {
       console.log(`🤖 [${this.name}] Mining obligations for MOU: ${mou.title}`);
 
+      const legalContext = await getLegalContextForJurisdiction(
+        mou.governing_law,
+        `${mou.description || ""} ${mou.ip_terms || ""} ${
+          mou.termination_clause || ""
+        }`,
+      );
+
       const prompt = `
 You are the autonomous Obligation Miner for MOU-Guru.
-Extract the key actionable milestones/obligations from the following MOU data.
+Extract ALL key actionable milestones and obligations from the following MOU data, grounded in the legal statutes provided.
 If dates are relative (e.g. "within 30 days of signing"), calculate them using Start Date: ${mou.start_date} and End Date: ${mou.end_date}.
+
+${legalContext}
 
 MOU Title: ${mou.title}
 Strategic Description: ${mou.description}
@@ -44,13 +54,13 @@ IP Terms: ${mou.ip_terms || "None specified"}
 Renewal Terms: ${mou.renewal_terms || "None specified"}
 Termination Clause: ${mou.termination_clause || "None specified"}
 
-Provide an array of extracted obligations in the following JSON structure:
+Return ONLY a valid JSON array of obligations. For each one, reference the applicable legal provision where relevant:
 [
   {
     "title": "Short title of obligation",
-    "description": "Detailed description of what must be done",
+    "description": "Detailed description including the specific legal basis (e.g. 'Per DPA 2019 Section 41...')",
     "due_date": "YYYY-MM-DD",
-    "obligation_type": "delivery | reporting | compliance | payment | other"
+    "obligation_type": "delivery | reporting | compliance | payment | confidentiality | data_protection | other"
   }
 ]
 `;

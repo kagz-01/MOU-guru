@@ -7,8 +7,8 @@ import {
 } from "../tools/db_tools.ts";
 import { askGeminiJSON } from "../llm.ts";
 import { queryObject } from "../../../database/connection.ts";
-
 import { Agent } from "./base.ts";
+import { getLegalContextForJurisdiction } from "../tools/legal_context.ts";
 
 const SYSTEM_USER_ID = "00000000-0000-0000-0000-000000000000"; // Represents the Autonomous Engine
 
@@ -54,25 +54,33 @@ export class DrafterAgent implements Agent {
         continue;
       }
 
+      const legalContext = await getLegalContextForJurisdiction(
+        mou.governing_law,
+        `MOU renewal extension termination ${mou.renewal_terms || ""}`,
+      );
+
       const prompt = `
 You are the autonomous Legal Drafting Agent for MOU-Guru.
-An MOU is expiring in less than 30 days.
+An MOU is expiring in less than 30 days. Draft a legally sound renewal amendment grounded in the applicable statutes below.
+
+${legalContext}
 
 MOU Title: ${mou.title}
 Reference: ${mou.reference_no}
+Governing Law: ${mou.governing_law || "Kenya"}
 Current End Date: ${mou.end_date}
 Renewal Terms (if any): ${mou.renewal_terms || "Not specified"}
 
-Draft a standard 1-year renewal/extension amendment. 
+Draft a standard 1-year renewal/extension amendment that is compliant with the governing law statutes provided. 
 Provide the draft using this JSON structure:
 {
   "amendment_title": "Renewal Addendum 1: [MOU Title]",
-  "amendment_description": "A formal extension of the MOU for 1 additional year.",
+  "amendment_description": "A formal extension of the MOU for 1 additional year, executed in accordance with [cited law].",
   "changes_json": {
     "extension_years": 1,
     "proposed_end_date": "YYYY-MM-DD",
     "clauses_modified": ["Term and Duration"],
-    "justification": "Standard renewal prior to expiration."
+    "justification": "Standard renewal prior to expiration. Refer to [specific Act/Section]."
   }
 }
     `;

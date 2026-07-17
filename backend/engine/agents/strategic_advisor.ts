@@ -6,6 +6,7 @@ import {
 } from "../tools/db_tools.ts";
 import { askGeminiJSON } from "../llm.ts";
 import { getSystemUserForTenant } from "../../../database/models/user.ts";
+import { getLegalContextForJurisdiction } from "../tools/legal_context.ts";
 
 type StrategicBrief = {
   briefing_title: string;
@@ -37,21 +38,29 @@ export class StrategicAdvisorAgent implements Agent {
         continue; // Nothing to report
       }
 
+      // Pull general regulatory context (applicable to all MOUs in the portfolio)
+      const legalContext = await getLegalContextForJurisdiction(
+        "Kenya",
+        "contract management governance data protection employment compliance",
+      );
+
       const prompt = `
 You are the autonomous Strategic Advisor for MOU-Guru.
-Analyze the following tenant portfolio metrics and generate a concise executive brief.
+Analyze the following tenant portfolio metrics and generate a concise executive brief, grounded in the applicable regulatory landscape below.
+
+${legalContext}
 
 Tenant: ${tenant.name}
 Total Active MOUs: ${summary.active_mous} / ${summary.total_mous}
 Expired MOUs: ${summary.expired_mous}
 MOUs Expiring in <30 Days: ${summary.expiring_soon}
 
-Provide your brief in the following JSON format:
+Provide your brief in the following JSON format, citing any applicable laws in your risks and recommendations:
 {
   "briefing_title": "Q3 Protocol Portfolio Brief",
   "portfolio_health_score": 85,
   "executive_summary": "High-level 2 sentence summary of their operational standing.",
-  "key_risks": ["Risk 1", "Risk 2"],
+  "key_risks": ["Risk 1 (e.g. cites DPA 2019 Section 41)", "Risk 2"],
   "strategic_recommendations": ["Recommendation 1", "Recommendation 2"]
 }
 `;
