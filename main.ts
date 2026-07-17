@@ -8,6 +8,9 @@ import { load } from "$std/dotenv/mod.ts";
 await load({ export: true, allowEmptyValues: true });
 
 import { validateLLMConfig } from "./backend/engine/llm.ts";
+import { createLogger } from "./utils/logger.ts";
+
+const log = createLogger("Startup");
 
 /**
  * Verify critical DB tables exist before enabling autonomous agents.
@@ -23,9 +26,13 @@ async function checkDBReadiness(): Promise<boolean> {
     return true;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    console.warn(
-      `[Startup] DB readiness check failed: ${msg}\n` +
-        `  → Run migrations and seed scripts before enabling ENABLE_CRON=true.`,
+    log.warn(
+      "DB readiness check failed",
+      {
+        error: msg,
+        hint:
+          "Run migrations and seed scripts before enabling ENABLE_CRON=true.",
+      },
     );
     return false;
   }
@@ -34,32 +41,28 @@ async function checkDBReadiness(): Promise<boolean> {
 const enableCron = Deno.env.get("ENABLE_CRON") === "true";
 
 if (enableCron) {
-  console.log(
-    "🔍 [Startup] Running pre-flight checks before enabling agents...",
-  );
+  log.info("Running pre-flight checks before enabling agents...");
 
   const llmStatus = validateLLMConfig();
   if (!llmStatus.ok) {
-    console.warn(`⚠️  [Startup] LLM: ${llmStatus.message}`);
+    log.warn("LLM configuration is incomplete", { message: llmStatus.message });
   } else {
-    console.log(`✅ [Startup] LLM: ${llmStatus.message}`);
+    log.info("LLM configuration validated", { message: llmStatus.message });
   }
 
   const dbReady = await checkDBReadiness();
   if (dbReady) {
-    console.log(
-      "✅ [Startup] DB readiness check passed. Starting scheduler...",
-    );
+    log.info("DB readiness check passed. Starting scheduler...");
     await import("./automation/cron/scheduler.ts");
   } else {
-    console.warn(
-      "⚠️  [Startup] Skipping scheduler — DB not ready. " +
+    log.warn("Skipping scheduler because DB is not ready", {
+      hint:
         "Apply migrations and run seeds, then restart with ENABLE_CRON=true.",
-    );
+    });
   }
 } else {
-  console.log(
-    "⚠️  Scheduler disabled. Set ENABLE_CRON=true to enable background agents.",
+  log.info(
+    "Scheduler disabled. Set ENABLE_CRON=true to enable background agents.",
   );
 }
 
@@ -69,11 +72,26 @@ import config from "./backend/fresh.config.ts";
 
 import { closePool } from "./database/connection.ts";
 
+let shuttingDown = false;
+
 const shutdown = async () => {
-  console.log(
-    "\n🛑 [Main] Received termination signal. Shutting down gracefully...",
-  );
-  await closePool();
+  if (shuttingDown) {
+    return;
+  }
+  shuttingDown = true;
+
+  log.info("Received termination signal. Shutting down gracefully...");
+  try {
+    const { stopScheduler } = await import("./automation/cron/scheduler.ts");
+    stopScheduler();
+  } catch {
+    // Scheduler is only loaded when cron is enabled and DB is ready.
+  }
+  try {
+    await closePool();
+  } catch (error) {
+    log.error("Failed to close DB pool during shutdown", error);
+  }
   Deno.exit(0);
 };
 

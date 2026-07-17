@@ -6,6 +6,19 @@ const MOCK_DB = Deno.env.get("MOCK_DB") === "true" ||
   (!Deno.env.get("DATABASE_URL") && !Deno.env.get("DB_HOST"));
 let connectionPool: Pool | null = null;
 
+type MockQueryResult = { rows: unknown[]; rowCount?: number };
+let mockConnectionOverride:
+  | ((query: unknown, ...args: unknown[]) => Promise<MockQueryResult>)
+  | null = null;
+
+export function setMockConnectionOverride(
+  handler:
+    | ((query: unknown, ...args: unknown[]) => Promise<MockQueryResult>)
+    | null,
+) {
+  mockConnectionOverride = handler;
+}
+
 const getPool = () => {
   if (!connectionPool) {
     const POOL_CONNECTIONS = Number(Deno.env.get("POOL_CONNECTIONS")) || 20;
@@ -35,15 +48,26 @@ export const getConnection = async () => {
   if (MOCK_DB) {
     console.log("⚠️ Using Mock Database Connection");
     return {
-      queryObject: <T>(query: unknown, ...args: unknown[]) => {
+      queryObject: async <T>(query: unknown, ...args: unknown[]) => {
+        if (mockConnectionOverride) {
+          const result = await mockConnectionOverride(query, ...args);
+          return { ...result, rows: result.rows as T[] };
+        }
         console.log("Mock Query (Object):", query, args);
         return Promise.resolve({ rows: [] as T[] });
       },
-      queryArray: <T>(query: unknown, ...args: unknown[]) => {
+      queryArray: async <T>(query: unknown, ...args: unknown[]) => {
+        if (mockConnectionOverride) {
+          const result = await mockConnectionOverride(query, ...args);
+          return { ...result, rows: result.rows as T[][] };
+        }
         console.log("Mock Query (Array):", query, args);
         return Promise.resolve({ rows: [] as T[][] });
       },
-      query: (query: unknown, ...args: unknown[]) => {
+      query: async (query: unknown, ...args: unknown[]) => {
+        if (mockConnectionOverride) {
+          return await mockConnectionOverride(query, ...args);
+        }
         console.log("Mock Query (Generic):", query, args);
         return Promise.resolve({ rows: [] });
       },

@@ -50,7 +50,9 @@ export async function handler(
   if (Deno.env.get("ALLOW_DEV_ENDPOINTS") === "true") {
     if (
       url.pathname.startsWith("/api/dev") ||
-      url.pathname === "/api/reports/generate"
+      url.pathname === "/api/reports/generate" ||
+      url.pathname === "/api/health" ||
+      url.pathname === "/api/mou/analyze"
     ) {
       return await ctx.next();
     }

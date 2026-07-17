@@ -112,12 +112,39 @@ export async function getUpcomingObligations(
   }
 }
 
+function normalizeDueDate(dueDate: Date | string): string {
+  const parsed = dueDate instanceof Date ? dueDate : new Date(dueDate);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error("Invalid due_date provided for obligation");
+  }
+  return parsed.toISOString().split("T")[0];
+}
+
+function validateObligation(
+  obligation: Omit<Obligation, "obligation_id" | "created_at" | "updated_at">,
+  index?: number,
+) {
+  const label = index === undefined ? "obligation" : `obligation[${index}]`;
+  if (!obligation.mou_id || !obligation.responsible_party_id) {
+    throw new Error(`${label} must include mou_id and responsible_party_id`);
+  }
+  if (!obligation.title || !obligation.description) {
+    throw new Error(`${label} must include title and description`);
+  }
+  if (!obligation.status) {
+    throw new Error(`${label} must include status`);
+  }
+  normalizeDueDate(obligation.due_date);
+}
+
 export async function createObligation(
   obligation: Omit<
     Obligation,
     "obligation_id" | "created_at" | "updated_at"
   >,
 ): Promise<Obligation> {
+  validateObligation(obligation);
+
   const conn = await getConnection();
   try {
     const params = [
@@ -126,10 +153,7 @@ export async function createObligation(
       obligation.title,
       obligation.description,
       obligation.obligation_type || null,
-      // Store date as ISO YYYY-MM-DD to match DATE column
-      obligation.due_date instanceof Date
-        ? obligation.due_date.toISOString().split("T")[0]
-        : new Date(obligation.due_date).toISOString().split("T")[0],
+      normalizeDueDate(obligation.due_date),
       obligation.due_date_type || null,
       obligation.recurring_pattern || null,
       obligation.status,
@@ -151,6 +175,9 @@ export async function createObligation(
         args: params,
       },
     );
+    if (!result.rows[0]) {
+      throw new Error("Failed to create obligation: insert returned no row");
+    }
     return result.rows[0]!;
   } finally {
     conn.release();
@@ -165,9 +192,17 @@ export async function createObligationsBatch(
     "obligation_id" | "created_at" | "updated_at"
   >[],
 ): Promise<Obligation[]> {
+  if (!obligations.length) {
+    throw new Error("createObligationsBatch requires at least one obligation");
+  }
+
   // Use a transaction so the batch is atomic
   const conn = await beginTransaction();
   try {
+    obligations.forEach((obligation, index) =>
+      validateObligation(obligation, index)
+    );
+
     const results: Obligation[] = [];
     for (const obligation of obligations) {
       const params = [
@@ -176,9 +211,7 @@ export async function createObligationsBatch(
         obligation.title,
         obligation.description,
         obligation.obligation_type || null,
-        obligation.due_date instanceof Date
-          ? obligation.due_date.toISOString().split("T")[0]
-          : new Date(obligation.due_date).toISOString().split("T")[0],
+        normalizeDueDate(obligation.due_date),
         obligation.due_date_type || null,
         obligation.recurring_pattern || null,
         obligation.status,
@@ -187,14 +220,22 @@ export async function createObligationsBatch(
         obligation.reminder_days_before ?? 7,
       ];
 
-      const result = await conn.queryObject({ text: `
+      const result = await conn.queryObject({
+        text: `
         INSERT INTO obligations (
           mou_id, responsible_party_id, title, description, obligation_type,
           due_date, due_date_type, recurring_pattern, status, extracted_by_ai,
           ai_confidence_score, reminder_days_before
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         RETURNING *
-      `, args: params });
+      `,
+        args: params,
+      });
+      if (!result.rows[0]) {
+        throw new Error(
+          "Failed to create obligation batch: insert returned no row",
+        );
+      }
       results.push(result.rows[0]!);
     }
 

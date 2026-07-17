@@ -3,6 +3,11 @@
 import { execute, queryObject } from "./connection.ts";
 
 export async function seedDatabase() {
+  if (Deno.env.get("MOCK_DB") === "true") {
+    console.log("⚠️ MOCK_DB=true; skipping database seeding.");
+    return;
+  }
+
   console.log("🌱 Starting Database Seeding (Multi-Tenant Schema)...");
 
   try {

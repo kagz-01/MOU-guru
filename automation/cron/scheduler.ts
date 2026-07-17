@@ -11,6 +11,23 @@ const log = createLogger("Scheduler");
 
 // Run every 6 hours
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
+let schedulerTimer: number | undefined;
+let isShuttingDown = false;
+
+function scheduleNextRun() {
+  if (isShuttingDown) {
+    return;
+  }
+
+  if (schedulerTimer !== undefined) {
+    clearTimeout(schedulerTimer);
+  }
+
+  schedulerTimer = setTimeout(() => {
+    schedulerTimer = undefined;
+    runCronTasks();
+  }, INTERVAL_MS);
+}
 
 async function runCronTasks() {
   log.info("Starting automated cron tasks...");
@@ -46,7 +63,7 @@ async function runCronTasks() {
   }
 
   // Schedule the next run
-  setTimeout(runCronTasks, INTERVAL_MS);
+  scheduleNextRun();
 }
 
 /**
@@ -240,6 +257,14 @@ async function checkOverdueObligations() {
 // Start the cron job immediately
 log.info("Starting MOU-Guru Phase 3 Autonomous Reminder Scheduler...");
 runCronTasks();
+
+export function stopScheduler() {
+  isShuttingDown = true;
+  if (schedulerTimer !== undefined) {
+    clearTimeout(schedulerTimer);
+    schedulerTimer = undefined;
+  }
+}
 
 // Export for testing
 export { runCronTasks };
