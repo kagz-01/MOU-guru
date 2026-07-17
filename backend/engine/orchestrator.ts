@@ -5,6 +5,7 @@ import { RiskAssessorAgent } from "./agents/risk_assessor.ts";
 import { DrafterAgent } from "./agents/drafter.ts";
 import { ObligationMinerAgent } from "./agents/obligation_miner.ts";
 import { StrategicAdvisorAgent } from "./agents/strategic_advisor.ts";
+import { CredibilityAssessorAgent } from "./agents/credibility_assessor.ts";
 import { createLogger } from "../../utils/logger.ts";
 
 const log = createLogger("Orchestrator");
@@ -25,6 +26,7 @@ export async function runEngineCycle() {
     new DrafterAgent(),
     new ObligationMinerAgent(),
     new StrategicAdvisorAgent(),
+    new CredibilityAssessorAgent(),
   ];
 
   try {

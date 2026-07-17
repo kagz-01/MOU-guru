@@ -100,6 +100,8 @@ Act.
 
 ### Initial Kenya Seed (Acts Included)
 
+> Note: There is currently no reliable open Kenyan legal API service for statutes or contract law. MOU-Guru therefore relies on an internally curated legal knowledge base seeded from verified Kenyan legislation, not on third-party open legal APIs.
+
 | # | Act                                                 | Sections Seeded                                                     |
 | - | --------------------------------------------------- | ------------------------------------------------------------------- |
 | 1 | **Constitution of Kenya, 2010**                     | Bill of Rights (Articles 19–57), Chapter 6 (Leadership & Integrity) |

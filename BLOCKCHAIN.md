@@ -40,10 +40,11 @@ graph TD
 
 When a user clicks "Verify" on an MOU:
 
-1. The backend recalculates the SHA-256 hash of the current MOU payload.
+1. The backend reads the MOU's stored post-quantum audit hash (`pqc_hash`) from the local database.
 2. The `verifyMouOnChain` function queries the `MouRegistry` on Polygon.
-3. If the stored hash matches the recalculated hash, the MOU is
-   cryptographically verified as intact.
+3. If the stored on-chain hash matches the platform's stored `pqc_hash`, the MOU is
+   cryptographically verified as intact and the local audit seal is consistent with the blockchain anchor.
+4. If the chain hash exists but does not match the stored `pqc_hash`, the system flags a mismatch and surfaces it for investigation.
 
 ## Deployment Instructions (Testnet)
 

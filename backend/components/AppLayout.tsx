@@ -116,43 +116,52 @@ export default function AppLayout(
       ),
     });
     navItems.push({
-        label: "Partner Settings",
-        href: "/settings/partners",
-        id: "partner_settings",
-        icon: <IconHandshake class="w-6 h-6" />,
-      });
-      navItems.push({
-            class="w-10 h-10 bg-primary/10 flex items-center justify-center rounded-xl border border-primary/20 hover:border-primary/50 transition-colors overflow-hidden"
-          >
-            <img
-              src="/logo.png"
-              alt="MOU-Guru"
-              class="w-full h-full object-cover p-1"
-            />
-          </a>
-          <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground border-l border-border/50 pl-4 hidden md:block">
-            MOU-Guru
-          </span>
-        </div>
+      label: "Partner Settings",
+      href: "/settings/partners",
+      id: "partner_settings",
+      icon: <IconHandshake class="w-6 h-6" />,
+    });
+  }
 
-        <div class="flex flex-wrap items-center gap-4">
-          <div class="flex flex-col items-end">
-            <span class="font-bold text-sm leading-none">{user?.name}</span>
-            <span class="text-[10px] uppercase tracking-widest text-primary font-black mt-1">
-              [ {user?.role} ]
+  return (
+    <div class="min-h-screen bg-background text-foreground">
+      <header class="border-b border-border/50 py-6 px-6 md:px-10">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div class="flex items-center gap-4">
+            <a
+              href="/"
+              class="w-10 h-10 bg-primary/10 flex items-center justify-center rounded-xl border border-primary/20 hover:border-primary/50 transition-colors overflow-hidden"
+            >
+              <img
+                src="/logo.png"
+                alt="MOU-Guru"
+                class="w-full h-full object-cover p-1"
+              />
+            </a>
+            <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground hidden md:block">
+              MOU-Guru
             </span>
           </div>
-          <div class="h-6 w-px bg-border mx-2" />
-          <NotificationBell />
-          <div class="h-6 w-px bg-border mx-2" />
-          <ThemeToggle />
-          <div class="h-6 w-px bg-border mx-2" />
-          <a
-            href="/logout"
-            class="text-xs border border-border px-4 py-2 rounded-full font-bold uppercase tracking-wider text-muted-foreground hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors"
-          >
-            Sign Out
-          </a>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex flex-col items-end">
+              <span class="font-bold text-sm leading-none">{user?.name}</span>
+              <span class="text-[10px] uppercase tracking-widest text-primary font-black mt-1">
+                [ {user?.role} ]
+              </span>
+            </div>
+            <div class="h-6 w-px bg-border mx-2" />
+            <NotificationBell />
+            <div class="h-6 w-px bg-border mx-2" />
+            <ThemeToggle />
+            <div class="h-6 w-px bg-border mx-2" />
+            <a
+              href="/logout"
+              class="text-xs border border-border px-4 py-2 rounded-full font-bold uppercase tracking-wider text-muted-foreground hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors"
+            >
+              Sign Out
+            </a>
+          </div>
         </div>
       </header>
 

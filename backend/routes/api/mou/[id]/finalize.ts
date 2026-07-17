@@ -1,6 +1,10 @@
 // routes/api/mou/[id]/finalize.ts
 import { Handlers } from "$fresh/server.ts";
-import { getMOUById, updateMOU } from "../../../../../database/models/mou.ts";
+import {
+  finalizeMOU,
+  getMOUById,
+  updateMOU,
+} from "../../../../../database/models/mou.ts";
 import {
   createImmutableAuditHash,
   getAuditTrailForRecord,
@@ -81,11 +85,15 @@ export const handler: Handlers = {
         payloadHash,
       );
 
-      // 5. Update MOU status to Active and save blockchain TX hash
-      await updateMOU(mouId, {
+      // 5. Persist the finalized MOU state and blockchain proof
+      await finalizeMOU(mouId, payloadHash);
+      const updatePayload: Parameters<typeof updateMOU>[1] = {
         status: "Active",
-        blockchain_tx_hash: blockchainTxHash,
-      });
+      };
+      if (!blockchainTxHash.startsWith("ALREADY_ANCHORED:")) {
+        updatePayload.blockchain_tx_hash = blockchainTxHash;
+      }
+      await updateMOU(mouId, updatePayload);
 
       // 6. Fetch the newly created audit log entry
       const trail = await getAuditTrailForRecord(mou.mou_id, "mou");
@@ -97,6 +105,8 @@ export const handler: Handlers = {
         JSON.stringify({
           message: "Protocol Cryptographically Sealed & Finalized",
           status: "Active",
+          pqc_hash: payloadHash,
+          blockchain_tx_hash: blockchainTxHash,
           audit_entry: finalEntry,
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
