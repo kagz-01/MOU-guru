@@ -1,6 +1,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { queryObject } from "../../database/connection.ts";
 import AppLayout from "../components/AppLayout.tsx";
+import PartnerCredibility from "../islands/PartnerCredibility.tsx";
 
 type PartyWithStats = {
   party_id: string;
@@ -182,6 +183,7 @@ export default function EntityDirectory(
                         </div>
                       </div>
                     </div>
+                    <PartnerCredibility partyId={Number(party.party_id)} />
                   </div>
                 );
               })}

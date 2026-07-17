@@ -96,9 +96,9 @@ export default function AppLayout(
       icon: <IconUsers class="w-6 h-6" />,
     });
     navItems.push({
-      label: "Team Settings",
-      href: "/settings/team",
-      id: "team",
+      label: "Organization Profile",
+      href: "/settings/organization",
+      id: "organization",
       icon: (
         <svg
           class="w-6 h-6"
@@ -110,20 +110,18 @@ export default function AppLayout(
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
-            d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+            d="M4 6h16M4 10h16M7 14h10M7 18h7"
           />
         </svg>
       ),
     });
-  }
-
-  return (
-    <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground bg-secondary/10 font-sans">
-      {/* Smooth Glass Top Bar for App */}
-      <header class="flex justify-between items-center px-8 py-4 bg-background/80 backdrop-blur-md border-b border-border/50 sticky top-0 z-50 shadow-sm">
-        <div class="flex items-center gap-4">
-          <a
-            href="/dashboard"
+    navItems.push({
+        label: "Partner Settings",
+        href: "/settings/partners",
+        id: "partner_settings",
+        icon: <IconHandshake class="w-6 h-6" />,
+      });
+      navItems.push({
             class="w-10 h-10 bg-primary/10 flex items-center justify-center rounded-xl border border-primary/20 hover:border-primary/50 transition-colors overflow-hidden"
           >
             <img

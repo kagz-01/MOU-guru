@@ -13,6 +13,8 @@ import * as $api_auth_invite from "./routes/api/auth/invite.ts";
 import * as $api_auth_signup from "./routes/api/auth/signup.ts";
 import * as $api_billing_mpesa_callback from "./routes/api/billing/mpesa-callback.ts";
 import * as $api_billing_subscribe from "./routes/api/billing/subscribe.ts";
+import * as $api_credibility_partner from "./routes/api/credibility/partner.ts";
+import * as $api_credibility_tenant from "./routes/api/credibility/tenant.ts";
 import * as $api_engine_action from "./routes/api/engine/action.ts";
 import * as $api_health from "./routes/api/health.ts";
 import * as $api_legal_search from "./routes/api/legal/search.ts";
@@ -45,6 +47,8 @@ import * as $mou_new from "./routes/mou/new.tsx";
 import * as $parties from "./routes/parties.tsx";
 import * as $search from "./routes/search.tsx";
 import * as $settings_billing from "./routes/settings/billing.tsx";
+import * as $settings_organization from "./routes/settings/organization.tsx";
+import * as $settings_partners from "./routes/settings/partners.tsx";
 import * as $settings_team from "./routes/settings/team.tsx";
 import * as $signup from "./routes/signup.tsx";
 import * as $solutions from "./routes/solutions.tsx";
@@ -59,6 +63,7 @@ import * as $MouComments from "./islands/MouComments.tsx";
 import * as $MouTableIsland from "./islands/MouTableIsland.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
+import * as $PartnerCredibility from "./islands/PartnerCredibility.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
 import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
@@ -83,6 +88,8 @@ const manifest = {
     "./routes/api/auth/signup.ts": $api_auth_signup,
     "./routes/api/billing/mpesa-callback.ts": $api_billing_mpesa_callback,
     "./routes/api/billing/subscribe.ts": $api_billing_subscribe,
+    "./routes/api/credibility/partner.ts": $api_credibility_partner,
+    "./routes/api/credibility/tenant.ts": $api_credibility_tenant,
     "./routes/api/engine/action.ts": $api_engine_action,
     "./routes/api/health.ts": $api_health,
     "./routes/api/legal/search.ts": $api_legal_search,
@@ -115,6 +122,8 @@ const manifest = {
     "./routes/parties.tsx": $parties,
     "./routes/search.tsx": $search,
     "./routes/settings/billing.tsx": $settings_billing,
+    "./routes/settings/organization.tsx": $settings_organization,
+    "./routes/settings/partners.tsx": $settings_partners,
     "./routes/settings/team.tsx": $settings_team,
     "./routes/signup.tsx": $signup,
     "./routes/solutions.tsx": $solutions,
@@ -131,6 +140,7 @@ const manifest = {
     "./islands/MouTableIsland.tsx": $MouTableIsland,
     "./islands/MouWizard.tsx": $MouWizard,
     "./islands/NotificationBell.tsx": $NotificationBell,
+    "./islands/PartnerCredibility.tsx": $PartnerCredibility,
     "./islands/PartyManager.tsx": $PartyManager,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,
     "./islands/PuterAIDemo.tsx": $PuterAIDemo,

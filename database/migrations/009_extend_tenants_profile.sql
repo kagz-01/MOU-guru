@@ -1,0 +1,13 @@
+-- Migration 009: Extend tenants table with professional profile fields
+-- Adds organizational metadata for Kenya-based B2B context
+
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS registration_number VARCHAR(100);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS tax_id VARCHAR(100);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS contact_person_name VARCHAR(255);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS contact_email VARCHAR(255);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(20);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS physical_address TEXT;
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS industry VARCHAR(100);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS company_size VARCHAR(50);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS description TEXT;
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS logo_url VARCHAR(500);

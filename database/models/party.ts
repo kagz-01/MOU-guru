@@ -37,6 +37,39 @@ export async function getPartyById(id: number) {
   }
 }
 
+export async function getPartyByIdForTenant(
+  id: number,
+  tenantId: string,
+) {
+  const conn = await getConnection();
+  try {
+    const result = await conn.queryObject(
+      `
+      SELECT * FROM parties WHERE party_id = $1 AND tenant_id = $2
+    `,
+      [id, tenantId],
+    );
+    return result.rows[0] || null;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function getPartiesByTenant(tenantId: string) {
+  const conn = await getConnection();
+  try {
+    const result = await conn.queryObject(
+      `
+      SELECT * FROM parties WHERE tenant_id = $1 ORDER BY name
+    `,
+      [tenantId],
+    );
+    return result.rows;
+  } finally {
+    conn.release();
+  }
+}
+
 export async function createParty(party: Omit<Party, "party_id">) {
   const conn = await getConnection();
   try {
