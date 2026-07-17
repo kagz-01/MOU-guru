@@ -40,15 +40,18 @@ export const handler: Handlers<MOUViewData | null> = {
 export default function MOUOperativeDossier(
   { data, state }: PageProps<MOUViewData>,
 ) {
-  if (!data) return <div class="p-8 text-foreground">MOU Not found</div>;
+  if (!data) return <div class="p-8 text-foreground">Protocol Not found</div>;
   const { mou, obligations, stats, simulations } = data;
 
   const isCritical = simulations.some((s) =>
     s.legal_risk_level === "critical" || s.legal_risk_level === "high"
   );
-  const glowColor = isCritical
-    ? "shadow-[0_0_40px_-10px_rgba(244,63,94,0.3)]"
-    : "shadow-[0_0_40px_-10px_rgba(var(--primary),0.2)]";
+
+  // Calculate days until expiration
+  const daysUntilExpiry = Math.ceil(
+    (new Date(mou.end_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+  );
+  const isExpiringSoon = daysUntilExpiry > 0 && daysUntilExpiry <= 30;
 
   return (
     <AppLayout
@@ -56,112 +59,255 @@ export default function MOUOperativeDossier(
       active="mous"
     >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
-        {/* ── Header Dossier ── */}
-        <header
-          class={`mb-12 p-8 rounded-[2rem] glass-card ${
-            isCritical ? "border-rose-500/30 bg-rose-500/5" : ""
-          } ${glowColor}`}
-        >
-          <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
-            <div>
-              <div class="flex items-center gap-3 mb-4">
-                <a
-                  href="/dashboard"
-                  class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
-                >
-                  ← Operations Center
-                </a>
-                <span class="text-muted-foreground/50">/</span>
-                <span class="text-xs font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
-                  {mou.reference_no}
-                </span>
-                {mou.status === "Active" && (
-                  <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20 flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse">
-                    </span>
-                    Active
-                  </span>
-                )}
-              </div>
-              <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight mb-4">
-                {mou.title}
-              </h1>
-              <p class="text-lg text-muted-foreground max-w-3xl leading-relaxed font-bold">
-                {mou.description ||
-                  "No strategic overview provided for this documentation."}
-              </p>
-            </div>
-
-            <div class="flex flex-col items-end gap-2 shrink-0">
-              <div class="text-right">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                  Health Score
-                </p>
-                <div class="text-4xl font-serif font-black text-foreground">
-                  {stats?.completion_percentage || 0}%
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
+        {/* Navigation Breadcrumb */}
+        <div class="mb-8 flex items-center gap-3">
+          <a
+            href="/dashboard"
+            class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+            Protocol Directory
+          </a>
+          <span class="text-muted-foreground/50">/</span>
+          <span class="text-xs font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+            {mou.reference_no}
+          </span>
+        </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-          {/* ── Main Column: Obligations Timeline ── */}
+          {/* ── Main Column ── */}
           <div class="xl:col-span-2 space-y-8">
-            <section>
-              <h2 class="text-xl font-bold text-foreground flex items-center gap-2 mb-8">
-                <span class="w-2 h-2 rounded-full bg-primary"></span>
-                Obligations Timeline
+            {/* Header Dossier */}
+            <header
+              class={`relative overflow-hidden p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 ${
+                isCritical
+                  ? "border-rose-500/30 shadow-[0_0_40px_-10px_rgba(244,63,94,0.15)]"
+                  : "shadow-2xl"
+              }`}
+            >
+              <div
+                class={`absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] ${
+                  isCritical
+                    ? "from-rose-500 via-transparent to-transparent"
+                    : "from-primary via-transparent to-transparent"
+                }`}
+              >
+              </div>
+
+              <div class="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-8">
+                <div class="flex-1">
+                  <div class="flex flex-wrap items-center gap-3 mb-6">
+                    <span
+                      class={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border flex items-center gap-2 ${
+                        mou.status === "Active"
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                          : mou.status === "Draft"
+                          ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                          : "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                      }`}
+                    >
+                      {mou.status === "Active" && (
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse">
+                        </span>
+                      )}
+                      {mou.status}
+                    </span>
+
+                    {isExpiringSoon && (
+                      <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/20 flex items-center gap-1.5">
+                        <svg
+                          class="w-3 h-3"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                        Expiring in {daysUntilExpiry} days
+                      </span>
+                    )}
+                  </div>
+
+                  <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight mb-4 leading-tight">
+                    {mou.title}
+                  </h1>
+                  <p class="text-lg text-muted-foreground max-w-3xl leading-relaxed">
+                    {mou.description ||
+                      "No strategic overview provided for this documentation."}
+                  </p>
+                </div>
+
+                <div class="flex flex-col items-start md:items-end gap-2 shrink-0 bg-black/40 p-6 rounded-2xl border border-white/5">
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                    Protocol Health
+                  </p>
+                  <div class="text-5xl font-serif font-black text-primary tracking-tighter">
+                    {stats?.completion_percentage || 0}%
+                  </div>
+                  <p class="text-xs font-mono text-muted-foreground mt-2">
+                    {stats?.completed_obligations || 0} /{" "}
+                    {stats?.total_obligations || 0} Fulfilled
+                  </p>
+                </div>
+              </div>
+            </header>
+
+            {/* Immutable Ledger Verification */}
+            <section class="glass-card rounded-[2rem] p-8 border border-border/40 relative overflow-hidden group">
+              <div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+              </div>
+
+              <div class="flex items-start md:items-center justify-between flex-col md:flex-row gap-6 relative z-10">
+                <div class="flex items-center gap-5">
+                  <div
+                    class={`w-12 h-12 rounded-xl flex items-center justify-center shadow-inner ${
+                      mou.is_finalized
+                        ? "bg-emerald-500/20 text-emerald-400 shadow-emerald-500/20"
+                        : "bg-white/5 text-muted-foreground"
+                    }`}
+                  >
+                    <svg
+                      class="w-6 h-6"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 class="text-lg font-bold text-foreground mb-1">
+                      Immutable Ledger State
+                    </h2>
+                    {mou.is_finalized
+                      ? (
+                        <p class="text-xs text-muted-foreground">
+                          Anchored to blockchain on {mou.finalized_at
+                            ? new Date(mou.finalized_at).toLocaleString()
+                            : "N/A"}
+                        </p>
+                      )
+                      : (
+                        <p class="text-xs text-muted-foreground">
+                          Protocol is currently pending cryptographic anchoring.
+                        </p>
+                      )}
+                  </div>
+                </div>
+
+                {mou.is_finalized && mou.blockchain_tx_hash && (
+                  <div class="bg-black/40 p-3 rounded-lg border border-white/5 w-full md:w-auto">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                      TX Hash
+                    </p>
+                    <p class="text-xs font-mono text-emerald-400 break-all">
+                      {mou.blockchain_tx_hash}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Obligations Timeline */}
+            <section class="glass-card rounded-[2rem] p-8 md:p-12 border border-border/40">
+              <h2 class="text-xl font-bold text-foreground flex items-center gap-3 mb-10 border-b border-border/40 pb-6">
+                <svg
+                  class="w-5 h-5 text-primary"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                Lifecycle Obligations
               </h2>
 
-              <div class="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-border before:to-transparent">
+              <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-px before:bg-gradient-to-b before:from-primary/50 before:via-border/50 before:to-transparent">
                 {obligations.length === 0
                   ? (
-                    <div class="text-muted-foreground italic pl-12 font-bold">
-                      No obligations tracked.
+                    <div class="text-muted-foreground italic pl-12">
+                      No obligations currently tracked in the system.
                     </div>
                   )
                   : (
                     obligations.map((obs) => (
-                      <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                      <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
                         {/* Timeline Dot */}
                         <div
-                          class={`flex items-center justify-center w-10 h-10 rounded-full border-4 border-background shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg
-                        ${
+                          class={`flex items-center justify-center w-10 h-10 rounded-full border-[3px] border-background shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg z-10
+                          ${
                             obs.status === "Completed"
-                              ? "bg-primary"
+                              ? "bg-primary shadow-primary/30"
                               : obs.status === "Overdue"
-                              ? "bg-rose-500"
-                              : "bg-amber-400"
+                              ? "bg-rose-500 shadow-rose-500/30"
+                              : "bg-amber-400 shadow-amber-400/30"
                           }
-                      `}
+                        `}
                         >
                         </div>
 
                         {/* Card */}
-                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] glass-card p-6 transition-transform hover:-translate-y-1">
-                          <div class="flex items-center justify-between mb-3">
+                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-black/20 border border-white/5 p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-black/40 group-hover:shadow-2xl">
+                          <div class="flex items-center justify-between mb-4">
                             <span
-                              class={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full
-                            ${
+                              class={`text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border ${
                                 obs.status === "Completed"
-                                  ? "bg-primary/10 text-primary border border-primary/20"
+                                  ? "bg-primary/10 text-primary border-primary/20"
                                   : obs.status === "Overdue"
-                                  ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                                  : "bg-amber-400/10 text-amber-500 border border-amber-400/20"
-                              }
-                          `}
+                                  ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                                  : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                              }`}
                             >
                               {obs.status}
                             </span>
-                            <span class="text-xs font-mono text-muted-foreground">
+                            <span class="text-xs font-mono text-muted-foreground flex items-center gap-1.5">
+                              <svg
+                                class="w-3.5 h-3.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                />
+                              </svg>
                               {new Date(obs.due_date).toLocaleDateString()}
                             </span>
                           </div>
-                          <h3 class="font-bold text-foreground mb-1">
+                          <h3 class="font-bold text-foreground mb-2 text-lg">
                             {obs.title}
                           </h3>
-                          <p class="text-sm text-muted-foreground leading-relaxed font-bold">
+                          <p class="text-sm text-muted-foreground leading-relaxed">
                             {obs.description}
                           </p>
                         </div>
@@ -172,20 +318,24 @@ export default function MOUOperativeDossier(
             </section>
           </div>
 
-          {/* ── Sidebar: AI Agent Context ── */}
-          <div class="space-y-6">
-            <section class="glass-card p-6 bg-primary/5">
+          {/* ── Sidebar Column ── */}
+          <div class="space-y-8">
+            {/* AI Risk Assessor */}
+            <section class="glass-card rounded-[2rem] p-6 border border-border/40 relative overflow-hidden">
+              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50">
+              </div>
+
               <h2 class="text-lg font-bold text-primary flex items-center gap-2 mb-6">
                 <svg
                   class="w-5 h-5 animate-pulse"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
-                  stroke-width={2}
                 >
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
+                    stroke-width="2"
                     d="M13 10V3L4 14h7v7l9-11h-7z"
                   />
                 </svg>
@@ -194,43 +344,43 @@ export default function MOUOperativeDossier(
 
               {simulations.length === 0
                 ? (
-                  <p class="text-sm text-muted-foreground font-bold leading-relaxed">
-                    The AI Engine is monitoring this protocol. No severe risks
-                    or missed obligations have been detected at this time.
-                  </p>
+                  <div class="bg-black/20 border border-white/5 rounded-xl p-5 text-center">
+                    <p class="text-sm text-muted-foreground font-medium leading-relaxed">
+                      The intelligence engine is monitoring this protocol. Zero
+                      critical risks or deviations detected.
+                    </p>
+                  </div>
                 )
                 : (
                   <div class="space-y-4">
                     {simulations.map((sim) => (
-                      <div class="p-4 rounded-xl border border-border/50 bg-background/50">
-                        <div class="flex justify-between items-start mb-2">
+                      <div class="p-5 rounded-xl border border-white/10 bg-black/40 hover:bg-black/60 transition-colors">
+                        <div class="flex justify-between items-start mb-3">
                           <span
-                            class={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border
-                          ${
+                            class={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${
                               sim.legal_risk_level === "critical"
-                                ? "bg-rose-500/10 text-rose-500 border-rose-500/20"
-                                : "bg-amber-500/10 text-amber-500 border-amber-500/20"
-                            }
-                        `}
+                                ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                                : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                            }`}
                           >
                             {sim.legal_risk_level} RISK
                           </span>
-                          <span class="text-xs font-mono text-muted-foreground">
+                          <span class="text-[10px] font-mono text-muted-foreground">
                             {new Date(sim.created_at).toLocaleDateString()}
                           </span>
                         </div>
-                        <h4 class="font-bold text-foreground mb-2">
+                        <h4 class="font-bold text-foreground mb-2 text-sm leading-tight">
                           {sim.scenario_title}
                         </h4>
-                        <p class="text-xs text-muted-foreground mb-4 leading-relaxed font-bold">
+                        <p class="text-xs text-muted-foreground mb-4 leading-relaxed">
                           {sim.ai_analysis}
                         </p>
 
-                        <div class="pt-3 border-t border-border/50">
-                          <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-1 font-bold">
+                        <div class="pt-3 border-t border-white/10">
+                          <p class="text-[9px] uppercase tracking-widest text-muted-foreground mb-1.5 font-bold">
                             Recommended Action
                           </p>
-                          <p class="text-sm text-primary font-bold">
+                          <p class="text-xs text-primary font-bold leading-relaxed bg-primary/5 p-2 rounded border border-primary/10">
                             {sim.recommended_remedies}
                           </p>
                         </div>
@@ -240,34 +390,59 @@ export default function MOUOperativeDossier(
                 )}
             </section>
 
-            <section class="glass-card p-6">
-              <h2 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-5 pb-4 border-b border-border/50">
-                Legal Parameters
+            {/* Legal Parameters */}
+            <section class="glass-card rounded-[2rem] p-6 border border-border/40">
+              <h2 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-5 pb-4 border-b border-white/10">
+                Core Parameters
               </h2>
-              <div class="space-y-4">
-                <div>
-                  <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+              <div class="space-y-5">
+                <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                  <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                     Governing Law
                   </p>
-                  <p class="text-sm font-bold text-foreground">
-                    {mou.governing_law || "Not Specified"}
+                  <p class="text-sm font-bold text-foreground font-serif">
+                    {mou.governing_law || "Unspecified"}
                   </p>
                 </div>
-                <div>
-                  <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                    Confidentiality
+                <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                  <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                    Confidentiality Tier
                   </p>
-                  <p class="text-sm font-bold text-foreground capitalize">
+                  <p class="text-sm font-bold text-foreground capitalize flex items-center gap-2">
+                    {mou.confidentiality_level === "secret" ||
+                        mou.confidentiality_level === "confidential"
+                      ? (
+                        <svg
+                          class="w-4 h-4 text-rose-400"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                          />
+                        </svg>
+                      )
+                      : null}
                     {mou.confidentiality_level}
                   </p>
                 </div>
-                <div>
-                  <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                    Expiration
+                <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                  <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                    Execution Window
                   </p>
-                  <p class="text-sm font-bold text-foreground">
-                    {new Date(mou.end_date).toLocaleDateString()}
-                  </p>
+                  <div class="flex items-center gap-2 text-sm font-mono text-foreground">
+                    <span>{new Date(mou.start_date).toLocaleDateString()}</span>
+                    <span class="text-muted-foreground">→</span>
+                    <span
+                      class={isExpiringSoon ? "text-amber-400 font-bold" : ""}
+                    >
+                      {new Date(mou.end_date).toLocaleDateString()}
+                    </span>
+                  </div>
                 </div>
               </div>
             </section>
