@@ -1,9 +1,8 @@
 // db/models/mou.ts
-// MOU Core Model with Phase 3 Support
-import { getConnection } from "../connection.ts";
+import { queryObject } from "../connection.ts";
 
 export type MOU = {
-  mou_id: string;  // UUID
+  mou_id: string;
   reference_no: string;
   title: string;
   description: string;
@@ -15,222 +14,154 @@ export type MOU = {
   ip_terms: string;
   renewal_terms: string;
   termination_clause: string;
-  tenant_id: string; // UUID
-  owning_department_id: string;  // UUID
-  created_by: string;  // UUID
+  tenant_id: string;
+  owning_department_id: string;
+  created_by: string;
   created_at: Date;
   updated_at: Date;
   binding_metadata?: Record<string, unknown>;
-  pqc_hash?: string;  // Post-Quantum Cryptography hash
-  blockchain_tx_hash?: string;  // Phase 4: Blockchain
+  pqc_hash?: string;
+  blockchain_tx_hash?: string;
   is_finalized: boolean;
   finalized_at?: Date;
 };
 
 export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject(
-      `
-      SELECT * FROM mous WHERE tenant_id = $1 ORDER BY created_at DESC
-    `,
-      [tenantId]
-    );
-    // @ts-ignore: mock
-    return result.rows || [];
-  } finally {
-    conn.release();
-  }
+  return await queryObject<MOU>(
+    `SELECT * FROM mous WHERE tenant_id = $1 ORDER BY created_at DESC`,
+    [tenantId],
+  );
 }
 
 export async function getMOUById(id: string, tenantId?: string): Promise<MOU | null> {
-  const conn = await getConnection();
-  try {
-    let sql = `SELECT * FROM mous WHERE mou_id = $1`;
-    const params: unknown[] = [id];
-    
-    if (tenantId) {
-      sql += ` AND tenant_id = $2`;
-      params.push(tenantId);
-    }
-    
-    // @ts-ignore: Mock DB
-    const result = await conn.queryObject<MOU>(sql, ...params);
-    return result.rows[0] || null;
-  } finally {
-    conn.release();
+  let sql = `SELECT * FROM mous WHERE mou_id = $1`;
+  const params: unknown[] = [id];
+
+  if (tenantId) {
+    sql += ` AND tenant_id = $2`;
+    params.push(tenantId);
   }
+
+  const rows = await queryObject<MOU>(sql, params);
+  return rows[0] ?? null;
 }
 
 export async function getMOUByReferenceNo(refNo: string): Promise<MOU | null> {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject(
-      `
-      SELECT * FROM mous WHERE reference_no = $1
-    `
-    );
-    return result.rows[0] || null;
-  } finally {
-    conn.release();
-  }
+  const rows = await queryObject<MOU>(
+    `SELECT * FROM mous WHERE reference_no = $1`,
+    [refNo],
+  );
+  return rows[0] ?? null;
 }
 
-export async function getMOUsByDepartment(
-  departmentId: string,
-): Promise<MOU[]> {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject(
-      `
-      SELECT * FROM mous
-      WHERE owning_department_id = $1
-      ORDER BY created_at DESC
-    `
-    );
-    return result.rows;
-  } finally {
-    conn.release();
-  }
+export async function getMOUsByDepartment(departmentId: string): Promise<MOU[]> {
+  return await queryObject<MOU>(
+    `SELECT * FROM mous WHERE owning_department_id = $1 ORDER BY created_at DESC`,
+    [departmentId],
+  );
 }
 
-export async function getMOUsByStatus(status: MOU["status"]): Promise<MOU[]> {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject(
-      `
-      SELECT * FROM mous
-      WHERE status = $1
-      ORDER BY created_at DESC
-    `
-    );
-    return result.rows;
-  } finally {
-    conn.release();
+export async function getMOUsByStatus(status: MOU["status"], tenantId?: string): Promise<MOU[]> {
+  let sql = `SELECT * FROM mous WHERE status = $1`;
+  const params: unknown[] = [status];
+  if (tenantId) {
+    sql += ` AND tenant_id = $2`;
+    params.push(tenantId);
   }
+  sql += ` ORDER BY created_at DESC`;
+  return await queryObject<MOU>(sql, params);
 }
 
 export async function createMOU(
   mou: Omit<MOU, "mou_id" | "created_at" | "updated_at" | "is_finalized" | "binding_metadata">,
 ): Promise<MOU> {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject(
-      `
-      INSERT INTO mous (
-        reference_no, title, description, start_date, end_date, status,
-        governing_law, confidentiality_level, ip_terms, renewal_terms,
-        termination_clause, tenant_id, owning_department_id, created_by
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-      RETURNING *
-    `,
-      [mou.reference_no, mou.title, mou.description, mou.start_date, mou.end_date, mou.status, mou.governing_law, mou.confidentiality_level, mou.ip_terms, mou.renewal_terms, mou.termination_clause, mou.tenant_id, mou.owning_department_id, mou.created_by]
-    );
-    // @ts-ignore: mock
-    return result.rows[0]!;
-  } finally {
-    conn.release();
-  }
+  const rows = await queryObject<MOU>(
+    `INSERT INTO mous (
+      reference_no, title, description, start_date, end_date, status,
+      governing_law, confidentiality_level, ip_terms, renewal_terms,
+      termination_clause, tenant_id, owning_department_id, created_by
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+    RETURNING *`,
+    [
+      mou.reference_no, mou.title, mou.description,
+      mou.start_date, mou.end_date, mou.status,
+      mou.governing_law, mou.confidentiality_level,
+      mou.ip_terms, mou.renewal_terms, mou.termination_clause,
+      mou.tenant_id, mou.owning_department_id, mou.created_by,
+    ],
+  );
+  return rows[0]!;
 }
 
 export async function updateMOU(
   mouId: string,
   updates: Partial<Omit<MOU, "mou_id" | "created_at" | "created_by">>,
 ): Promise<MOU> {
-  const conn = await getConnection();
-  try {
-    const updateFields: string[] = [];
-    const params: unknown[] = [];
-    let paramIndex = 1;
+  const updateFields: string[] = [];
+  const params: unknown[] = [];
+  let paramIndex = 1;
 
-    const updateableFields: (keyof Omit<MOU, "mou_id" | "created_at" | "created_by">)[] = [
-      "title",
-      "description",
-      "status",
-      "governing_law",
-      "confidentiality_level",
-      "ip_terms",
-      "renewal_terms",
-      "termination_clause",
-      "binding_metadata",
-      "pqc_hash",
-      "blockchain_tx_hash",
-      "is_finalized",
-      "finalized_at",
-    ];
+  const updateableFields: (keyof Omit<MOU, "mou_id" | "created_at" | "created_by">)[] = [
+    "title", "description", "status", "governing_law",
+    "confidentiality_level", "ip_terms", "renewal_terms",
+    "termination_clause", "binding_metadata", "pqc_hash",
+    "blockchain_tx_hash", "is_finalized", "finalized_at",
+  ];
 
-    for (const field of updateableFields) {
-      if (field in updates) {
-        updateFields.push(`${field} = $${paramIndex++}`);
-        params.push(updates[field]);
-      }
+  for (const field of updateableFields) {
+    if (field in updates) {
+      updateFields.push(`${field} = $${paramIndex++}`);
+      params.push(updates[field]);
     }
-
-    params.push(mouId);
-    const sql = `
-      UPDATE mous
-      SET ${updateFields.join(", ")}, updated_at = CURRENT_TIMESTAMP
-      WHERE mou_id = $${paramIndex}
-      RETURNING *
-    `;
-
-    // @ts-ignore: Mock DB
-    const result = await conn.queryObject<MOU>(sql, ...params);
-    return result.rows[0]!;
-  } finally {
-    conn.release();
   }
+
+  params.push(mouId);
+  const sql = `
+    UPDATE mous
+    SET ${updateFields.join(", ")}, updated_at = CURRENT_TIMESTAMP
+    WHERE mou_id = $${paramIndex}
+    RETURNING *
+  `;
+
+  const rows = await queryObject<MOU>(sql, params);
+  return rows[0]!;
 }
 
 export async function finalizeMOU(mouId: string, pqcHash: string): Promise<MOU> {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject(
-      `
-      UPDATE mous
-      SET is_finalized = true, finalized_at = CURRENT_TIMESTAMP, pqc_hash = $2, updated_at = CURRENT_TIMESTAMP
-      WHERE mou_id = $1
-      RETURNING *
-    `
-    );
-    return result.rows[0]!;
-  } finally {
-    conn.release();
-  }
+  const rows = await queryObject<MOU>(
+    `UPDATE mous
+     SET is_finalized = true, finalized_at = CURRENT_TIMESTAMP,
+         pqc_hash = $2, updated_at = CURRENT_TIMESTAMP
+     WHERE mou_id = $1
+     RETURNING *`,
+    [mouId, pqcHash],
+  );
+  return rows[0]!;
 }
 
-export async function getActiveMOUs(): Promise<MOU[]> {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject(
-      `
-      SELECT * FROM mous
-      WHERE status = 'Active'
-      AND start_date <= CURRENT_DATE
-      AND end_date >= CURRENT_DATE
-      ORDER BY end_date ASC
-    `
-    );
-    return result.rows;
-  } finally {
-    conn.release();
+export async function getActiveMOUs(tenantId?: string): Promise<MOU[]> {
+  let sql = `SELECT * FROM mous
+             WHERE status = 'Active'
+             AND start_date <= CURRENT_DATE
+             AND end_date >= CURRENT_DATE`;
+  const params: unknown[] = [];
+  if (tenantId) {
+    sql += ` AND tenant_id = $1`;
+    params.push(tenantId);
   }
+  sql += ` ORDER BY end_date ASC`;
+  return await queryObject<MOU>(sql, params);
 }
 
-export async function getMOUsExpiringIn(days: number): Promise<MOU[]> {
-  const conn = await getConnection();
-  try {
-    const result = await conn.queryObject(
-      `
-      SELECT * FROM mous
-      WHERE status = 'Active'
-      AND end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '$1 day'
-      ORDER BY end_date ASC
-    `,
-      [days]
-    );
-    return result.rows;
-  } finally {
-    conn.release();
+export async function getMOUsExpiringIn(days: number, tenantId?: string): Promise<MOU[]> {
+  let sql = `SELECT * FROM mous
+             WHERE status = 'Active'
+             AND end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + ($1 || ' days')::interval`;
+  const params: unknown[] = [days];
+  if (tenantId) {
+    sql += ` AND tenant_id = $2`;
+    params.push(tenantId);
   }
+  sql += ` ORDER BY end_date ASC`;
+  return await queryObject<MOU>(sql, params);
 }

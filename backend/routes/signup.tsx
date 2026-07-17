@@ -1,5 +1,6 @@
 // routes/signup.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
+import AuthLottie from "../islands/AuthLottie.tsx";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -144,6 +145,18 @@ export default function Signup(_props: PageProps) {
                 </button>
               </form>
             </div>
+          </div>
+        </div>
+
+        {/* Decorative right panel with lottie/image for 'wow' */}
+        <div class="hidden lg:flex w-2/5 items-center justify-center pl-12">
+          <div class="w-96 h-96">
+            <AuthLottie
+              src="https://assets9.lottiefiles.com/packages/lf20_jcikwtux.json"
+              autoplay
+              loop
+              class="w-full h-full"
+            />
           </div>
         </div>
       </div>

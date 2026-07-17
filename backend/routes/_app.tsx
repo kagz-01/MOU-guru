@@ -21,11 +21,9 @@ export default function App({ Component }: PageProps) {
             __html: `
               (function() {
                 try {
-                  var mode = localStorage.getItem('mode');
-                  var theme = localStorage.getItem('theme') || 'executive';
-                  var supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
-                  if (!mode) mode = supportDarkMode ? 'dark' : 'light';
-                  if (mode === 'dark') document.documentElement.classList.add('dark');
+                  var theme = localStorage.getItem('theme') || 'semi-dark';
+                  var isDarkMode = theme === 'dark' || theme === 'semi-dark';
+                  if (isDarkMode) document.documentElement.classList.add('dark');
                   document.documentElement.setAttribute('data-theme', theme);
                 } catch (e) {}
               })();

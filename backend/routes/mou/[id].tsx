@@ -8,7 +8,7 @@ import { DisputeSimulation } from "../../../database/models/engine_views.ts";
 type MOUViewData = {
   mou: MOU;
   obligations: Obligation[];
-  stats: any;
+  stats: Awaited<ReturnType<typeof getCompletionStats>>;
   simulations: DisputeSimulation[];
 };
 
@@ -34,47 +34,47 @@ export const handler: Handlers<MOUViewData | null> = {
 };
 
 export default function MOUOperativeDossier({ data, state }: PageProps<MOUViewData>) {
-  if (!data) return <div>MOU Not found</div>;
+  if (!data) return <div class="p-8 text-foreground">MOU Not found</div>;
   const { mou, obligations, stats, simulations } = data;
 
   const isCritical = simulations.some(s => s.legal_risk_level === 'critical' || s.legal_risk_level === 'high');
-  const glowColor = isCritical ? 'shadow-[0_0_40px_-10px_rgba(244,63,94,0.3)]' : 'shadow-[0_0_40px_-10px_rgba(56,189,248,0.2)]';
+  const glowColor = isCritical ? 'shadow-[0_0_40px_-10px_rgba(244,63,94,0.3)]' : 'shadow-[0_0_40px_-10px_rgba(var(--primary),0.2)]';
 
   return (
     <AppLayout user={state.user as { name: string; role: string } | undefined} active="mous">
-      <div class="min-h-screen bg-[#0A0F1C] text-gray-200 p-4 md:p-8">
+      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
         
         {/* ── Header Dossier ── */}
-        <header class={`mb-12 p-8 rounded-3xl bg-slate-900/50 border ${isCritical ? 'border-rose-900/50' : 'border-slate-800'} backdrop-blur-xl ${glowColor}`}>
+        <header class={`mb-12 p-8 rounded-[2rem] glass-card ${isCritical ? 'border-rose-500/30 bg-rose-500/5' : ''} ${glowColor}`}>
           <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div>
               <div class="flex items-center gap-3 mb-4">
-                <a href="/dashboard" class="text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-300 transition-colors">
+                <a href="/dashboard" class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
                   ← Operations Center
                 </a>
-                <span class="text-slate-600">/</span>
-                <span class="text-xs font-mono text-cyan-500/80 uppercase tracking-widest bg-cyan-950/30 px-3 py-1 rounded-full border border-cyan-900/50">
+                <span class="text-muted-foreground/50">/</span>
+                <span class="text-xs font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
                   {mou.reference_no}
                 </span>
                 {mou.status === 'Active' && (
-                  <span class="text-xs font-medium text-emerald-400 uppercase tracking-widest bg-emerald-950/30 px-3 py-1 rounded-full border border-emerald-900/50 flex items-center gap-2">
+                  <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20 flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     Active
                   </span>
                 )}
               </div>
-              <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
+              <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight mb-4">
                 {mou.title}
               </h1>
-              <p class="text-lg text-slate-400 max-w-3xl leading-relaxed">
+              <p class="text-lg text-muted-foreground max-w-3xl leading-relaxed font-bold">
                 {mou.description || "No strategic overview provided for this documentation."}
               </p>
             </div>
             
             <div class="flex flex-col items-end gap-2 shrink-0">
               <div class="text-right">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">Health Score</p>
-                <div class="text-4xl font-black text-white">{stats?.completion_percentage || 0}%</div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Health Score</p>
+                <div class="text-4xl font-serif font-black text-foreground">{stats?.completion_percentage || 0}%</div>
               </div>
             </div>
           </div>
@@ -85,39 +85,39 @@ export default function MOUOperativeDossier({ data, state }: PageProps<MOUViewDa
           {/* ── Main Column: Obligations Timeline ── */}
           <div class="xl:col-span-2 space-y-8">
             <section>
-              <h2 class="text-xl font-bold text-gray-100 flex items-center gap-2 mb-6">
-                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              <h2 class="text-xl font-bold text-foreground flex items-center gap-2 mb-8">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>
                 Obligations Timeline
               </h2>
               
-              <div class="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-800 before:to-transparent">
+              <div class="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-border before:to-transparent">
                 {obligations.length === 0 ? (
-                  <div class="text-slate-500 italic pl-12">No obligations tracked.</div>
+                  <div class="text-muted-foreground italic pl-12 font-bold">No obligations tracked.</div>
                 ) : (
                   obligations.map((obs) => (
                     <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                       {/* Timeline Dot */}
-                      <div class={`flex items-center justify-center w-10 h-10 rounded-full border-4 border-[#0A0F1C] bg-slate-800 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow
-                        ${obs.status === 'Completed' ? 'bg-emerald-500' : 
-                          obs.status === 'Overdue' ? 'bg-rose-500' : 'bg-cyan-500'}
+                      <div class={`flex items-center justify-center w-10 h-10 rounded-full border-4 border-background shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg
+                        ${obs.status === 'Completed' ? 'bg-primary' : 
+                          obs.status === 'Overdue' ? 'bg-rose-500' : 'bg-amber-400'}
                       `}>
                       </div>
                       
                       {/* Card */}
-                      <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-5 rounded-2xl bg-slate-900/50 border border-slate-800 backdrop-blur-sm transition-transform hover:-translate-y-1 hover:border-slate-700">
-                        <div class="flex items-center justify-between mb-2">
-                          <span class={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded
-                            ${obs.status === 'Completed' ? 'bg-emerald-950/50 text-emerald-400' : 
-                              obs.status === 'Overdue' ? 'bg-rose-950/50 text-rose-400' : 'bg-cyan-950/50 text-cyan-400'}
+                      <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] glass-card p-6 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-3">
+                          <span class={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full
+                            ${obs.status === 'Completed' ? 'bg-primary/10 text-primary border border-primary/20' : 
+                              obs.status === 'Overdue' ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20' : 'bg-amber-400/10 text-amber-500 border border-amber-400/20'}
                           `}>
                             {obs.status}
                           </span>
-                          <span class="text-xs font-mono text-slate-500">
+                          <span class="text-xs font-mono text-muted-foreground">
                             {new Date(obs.due_date).toLocaleDateString()}
                           </span>
                         </div>
-                        <h3 class="font-semibold text-white mb-1">{obs.title}</h3>
-                        <p class="text-sm text-slate-400">{obs.description}</p>
+                        <h3 class="font-bold text-foreground mb-1">{obs.title}</h3>
+                        <p class="text-sm text-muted-foreground leading-relaxed font-bold">{obs.description}</p>
                       </div>
                     </div>
                   ))
@@ -127,9 +127,9 @@ export default function MOUOperativeDossier({ data, state }: PageProps<MOUViewDa
           </div>
 
           {/* ── Sidebar: AI Agent Context ── */}
-          <div class="space-y-8">
-            <section class="p-6 rounded-3xl bg-indigo-950/20 border border-indigo-900/30 backdrop-blur-md">
-              <h2 class="text-lg font-bold text-indigo-300 flex items-center gap-2 mb-6">
+          <div class="space-y-6">
+            <section class="glass-card p-6 bg-primary/5">
+              <h2 class="text-lg font-bold text-primary flex items-center gap-2 mb-6">
                 <svg class="w-5 h-5 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
@@ -137,27 +137,27 @@ export default function MOUOperativeDossier({ data, state }: PageProps<MOUViewDa
               </h2>
 
               {simulations.length === 0 ? (
-                <p class="text-sm text-indigo-200/50 leading-relaxed">
+                <p class="text-sm text-muted-foreground font-bold leading-relaxed">
                   The AI Engine is monitoring this protocol. No severe risks or missed obligations have been detected at this time.
                 </p>
               ) : (
                 <div class="space-y-4">
                   {simulations.map(sim => (
-                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <div class="p-4 rounded-xl border border-border/50 bg-background/50">
                       <div class="flex justify-between items-start mb-2">
-                        <span class={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded
-                          ${sim.legal_risk_level === 'critical' ? 'bg-rose-950/50 text-rose-400' : 'bg-amber-950/50 text-amber-400'}
+                        <span class={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border
+                          ${sim.legal_risk_level === 'critical' ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'}
                         `}>
                           {sim.legal_risk_level} RISK
                         </span>
-                        <span class="text-xs text-slate-500">{new Date(sim.created_at).toLocaleDateString()}</span>
+                        <span class="text-xs font-mono text-muted-foreground">{new Date(sim.created_at).toLocaleDateString()}</span>
                       </div>
-                      <h4 class="font-medium text-slate-200 mb-2">{sim.scenario_title}</h4>
-                      <p class="text-xs text-slate-400 mb-4">{sim.ai_analysis}</p>
+                      <h4 class="font-bold text-foreground mb-2">{sim.scenario_title}</h4>
+                      <p class="text-xs text-muted-foreground mb-4 leading-relaxed font-bold">{sim.ai_analysis}</p>
                       
-                      <div class="pt-3 border-t border-slate-800">
-                        <p class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Recommended Action</p>
-                        <p class="text-sm text-indigo-300 font-medium">{sim.recommended_remedies}</p>
+                      <div class="pt-3 border-t border-border/50">
+                        <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-1 font-bold">Recommended Action</p>
+                        <p class="text-sm text-primary font-bold">{sim.recommended_remedies}</p>
                       </div>
                     </div>
                   ))}
@@ -165,20 +165,20 @@ export default function MOUOperativeDossier({ data, state }: PageProps<MOUViewDa
               )}
             </section>
 
-            <section class="p-6 rounded-3xl bg-slate-900/30 border border-slate-800 backdrop-blur-md">
-               <h2 class="text-lg font-bold text-slate-300 mb-4 uppercase tracking-widest text-sm">Legal Parameters</h2>
+            <section class="glass-card p-6">
+               <h2 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-5 pb-4 border-b border-border/50">Legal Parameters</h2>
                <div class="space-y-4">
                  <div>
-                   <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">Governing Law</p>
-                   <p class="text-sm text-slate-300">{mou.governing_law || "Not Specified"}</p>
+                   <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Governing Law</p>
+                   <p class="text-sm font-bold text-foreground">{mou.governing_law || "Not Specified"}</p>
                  </div>
                  <div>
-                   <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">Confidentiality</p>
-                   <p class="text-sm text-slate-300 capitalize">{mou.confidentiality_level}</p>
+                   <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Confidentiality</p>
+                   <p class="text-sm font-bold text-foreground capitalize">{mou.confidentiality_level}</p>
                  </div>
                  <div>
-                   <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">Expiration</p>
-                   <p class="text-sm text-slate-300">{new Date(mou.end_date).toLocaleDateString()}</p>
+                   <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Expiration</p>
+                   <p class="text-sm font-bold text-foreground">{new Date(mou.end_date).toLocaleDateString()}</p>
                  </div>
                </div>
             </section>

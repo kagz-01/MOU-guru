@@ -6,124 +6,68 @@
 @import url("https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;700&display=swap");
 
 @layer base {
-  /* 1. The Airisa Green (Default) - Deep Emerald/Mint */
-  :root, [data-theme="executive"] {
-    --background: 160 20% 98%; /* Soft mint white */
-    --foreground: 164 50% 12%; /* Very dark green/black */
-    --primary: 162 70% 30%; /* Deep Emerald Green */
-    --primary-foreground: 160 20% 98%;
-    --secondary: 160 15% 92%;
-    --secondary-foreground: 162 70% 30%;
-    --accent: 150 60% 45%; /* Vibrant Leaf Green */
-    --accent-foreground: 160 20% 98%;
-    --border: 160 15% 90%;
-    --muted: 160 15% 92%;
-    --muted-foreground: 164 20% 40%;
-    --radius: 1.5rem; /* Smooth pill-like edges */
-  }
-
-  .dark, [data-theme="executive"].dark {
-    --background: 164 45% 6%; /* Deep dark emerald */
-    --foreground: 160 20% 95%; /* Soft mint */
-    --primary: 150 60% 45%; /* Vibrant Leaf Green */
-    --primary-foreground: 164 45% 6%;
-    --secondary: 164 40% 12%;
-    --secondary-foreground: 160 20% 95%;
-    --accent: 162 70% 40%; /* Deep Emerald Green */
-    --accent-foreground: 160 20% 95%;
-    --border: 164 35% 15%;
-    --muted: 164 40% 12%;
-    --muted-foreground: 160 15% 65%;
-  }
-
-  /* 2. The Terminal (Tech/Web3) - Obsidian/Acid Green */
-  [data-theme="terminal"] {
-    --background: 0 0% 95%; 
-    --foreground: 0 0% 10%;
-    --primary: 160 84% 39%; /* Emerald/Acid Green */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 85%;
-    --secondary-foreground: 0 0% 10%;
-    --accent: 0 0% 10%;
-    --accent-foreground: 160 84% 39%;
-    --border: 0 0% 80%;
-    --muted: 0 0% 90%;
-    --muted-foreground: 0 0% 40%;
-    --radius: 0px;
-  }
-
-  [data-theme="terminal"].dark {
-    --background: 0 0% 4%; /* Pure Obsidian */
-    --foreground: 160 84% 39%; /* Acid Green Text */
-    --primary: 160 84% 39%;
-    --primary-foreground: 0 0% 4%;
-    --secondary: 0 0% 15%;
-    --secondary-foreground: 160 84% 39%;
-    --accent: 0 0% 100%;
-    --accent-foreground: 0 0% 4%;
-    --border: 160 84% 39%; /* Acid Green Borders */
-    --muted: 0 0% 10%;
-    --muted-foreground: 160 40% 40%;
-  }
-
-  /* 3. The Chancellor (Academic) - Parchment/Crimson */
-  [data-theme="chancellor"] {
-    --background: 40 33% 93%; /* Warm Parchment */
-    --foreground: 350 30% 15%;
-    --primary: 348 83% 47%; /* Crimson */
-    --primary-foreground: 40 33% 93%;
-    --secondary: 40 20% 85%;
-    --secondary-foreground: 350 30% 15%;
-    --accent: 45 93% 47%; /* Gold */
-    --accent-foreground: 350 30% 15%;
-    --border: 40 20% 80%;
-    --muted: 40 20% 85%;
-    --muted-foreground: 350 20% 40%;
-    --radius: 2px;
-  }
-
-  [data-theme="chancellor"].dark {
-    --background: 350 30% 12%;
-    --foreground: 40 33% 93%;
-    --primary: 45 93% 47%; /* Gold */
-    --primary-foreground: 350 30% 12%;
-    --secondary: 350 20% 20%;
-    --secondary-foreground: 40 33% 93%;
-    --accent: 348 83% 47%;
-    --accent-foreground: 40 33% 93%;
-    --border: 350 20% 25%;
-    --muted: 350 20% 20%;
-    --muted-foreground: 40 20% 60%;
-  }
-
-  /* 4. The Catalyst (Modern) - Carbon/Cyan */
-  [data-theme="catalyst"] {
-    --background: 210 20% 98%;
-    --foreground: 220 50% 10%;
+  /* 1. Dark Mode - Pure OLED / Deep Carbon */
+  :root, [data-theme="dark"] {
+    --background: 220 50% 2%; /* Pure pitch carbon */
+    --foreground: 210 20% 98%; /* Crisp white */
     --primary: 190 90% 50%; /* Electric Cyan */
-    --primary-foreground: 220 50% 10%;
-    --secondary: 210 20% 90%;
-    --secondary-foreground: 220 50% 10%;
-    --accent: 250 80% 60%; /* Neon Orange */
-    --accent-foreground: 220 50% 10%;
-    --border: 210 20% 85%;
-    --muted: 210 20% 90%;
-    --muted-foreground: 220 20% 40%;
-    --radius: 0px;
+    --primary-foreground: 220 50% 2%;
+    --secondary: 220 30% 10%; /* Subtle elevation */
+    --secondary-foreground: 210 20% 98%;
+    --accent: 250 80% 60%; /* Neon Purple/Violet */
+    --accent-foreground: 220 50% 2%;
+    --border: 220 30% 15%;
+    --muted: 220 30% 8%;
+    --muted-foreground: 210 20% 50%;
+    --radius: 1rem;
   }
 
-  [data-theme="catalyst"].dark {
-    --background: 220 50% 6%; /* Carbon Black */
-    --foreground: 210 20% 98%;
-    --primary: 190 90% 50%; /* Cyan */
-    --primary-foreground: 220 50% 6%;
-    --secondary: 220 30% 15%;
+  /* 2. Semi-Dark Mode - Deep Indigo / Slate (MOU-Guru Legacy) */
+  [data-theme="semi-dark"] {
+    --background: 224 45% 8%; /* Deep Indigo */
+    --foreground: 210 20% 98%; /* Soft white */
+    --primary: 162 70% 40%; /* Deep Emerald (Heritage) */
+    --primary-foreground: 224 45% 8%;
+    --secondary: 224 40% 14%;
     --secondary-foreground: 210 20% 98%;
-    --accent: 30 100% 50%; /* Neon Orange */
-    --accent-foreground: 220 50% 6%;
-    --border: 220 30% 20%;
-    --muted: 220 30% 15%;
-    --muted-foreground: 210 20% 60%;
+    --accent: 190 90% 50%; /* Electric Cyan */
+    --accent-foreground: 224 45% 8%;
+    --border: 224 35% 20%;
+    --muted: 224 40% 12%;
+    --muted-foreground: 210 15% 65%;
+    --radius: 1rem;
+  }
+
+  /* 3. Semi-Light Mode - Soft Parchment / Minimalist */
+  [data-theme="semi-light"] {
+    --background: 40 20% 97%; /* Warm off-white */
+    --foreground: 224 45% 15%; /* Deep slate text */
+    --primary: 162 70% 30%; /* Deep Emerald */
+    --primary-foreground: 40 20% 97%;
+    --secondary: 40 15% 92%;
+    --secondary-foreground: 224 45% 15%;
+    --accent: 30 100% 50%; /* Vibrant Orange */
+    --accent-foreground: 40 20% 97%;
+    --border: 40 15% 85%;
+    --muted: 40 15% 94%;
+    --muted-foreground: 224 20% 45%;
+    --radius: 1rem;
+  }
+
+  /* 4. Light Mode - Stark / High Contrast */
+  [data-theme="light"] {
+    --background: 0 0% 100%; /* Pure White */
+    --foreground: 0 0% 10%; /* Almost Black */
+    --primary: 250 80% 50%; /* Deep Violet */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 10%;
+    --accent: 190 90% 45%; /* Deep Cyan */
+    --accent-foreground: 0 0% 100%;
+    --border: 0 0% 90%;
+    --muted: 0 0% 97%;
+    --muted-foreground: 0 0% 45%;
+    --radius: 1rem;
   }
 }
 

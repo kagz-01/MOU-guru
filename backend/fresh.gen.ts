@@ -46,6 +46,7 @@ import * as $signup from "./routes/signup.tsx";
 import * as $solutions from "./routes/solutions.tsx";
 import * as $synthesis from "./routes/synthesis.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
+import * as $AuthLottie from "./islands/AuthLottie.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
 import * as $InviteForm from "./islands/InviteForm.tsx";
@@ -109,6 +110,7 @@ const manifest = {
   },
   islands: {
     "./islands/Accordion.tsx": $Accordion,
+    "./islands/AuthLottie.tsx": $AuthLottie,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
     "./islands/InviteForm.tsx": $InviteForm,

@@ -40,6 +40,8 @@ export const handler: Handlers<LoginData> = {
   },
 };
 
+import AuthLottie from "../islands/AuthLottie.tsx";
+
 export default function Login({ data }: PageProps<LoginData>) {
   const { error } = data;
 
@@ -147,6 +149,18 @@ export default function Login({ data }: PageProps<LoginData>) {
                 </button>
               </form>
             </div>
+          </div>
+        </div>
+
+        {/* Decorative right panel with lottie/image for 'wow' */}
+        <div class="hidden lg:flex w-2/5 items-center justify-center pl-12">
+          <div class="w-96 h-96">
+            <AuthLottie
+              src="https://assets9.lottiefiles.com/packages/lf20_jcikwtux.json"
+              autoplay
+              loop
+              class="w-full h-full"
+            />
           </div>
         </div>
       </div>

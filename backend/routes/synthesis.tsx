@@ -9,30 +9,30 @@ export default function SynthesisWarRoom({ state }: PageProps) {
       user={state.user as { name: string; role: string } | undefined}
       active="synthesis"
     >
-      <div class="min-h-screen bg-[#0A0F1C] text-gray-200 p-4 md:p-8">
+      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
         {/* ── War Room Header ── */}
-        <header class="mb-12 border-b border-slate-800 pb-8">
+        <header class="mb-12 border-b border-border/50 pb-8">
           <div class="flex items-start justify-between flex-wrap gap-6">
             <div>
-              <div class="flex items-center gap-3 mb-2">
-                <div class="w-2 h-2 rounded-full bg-violet-400 animate-ping"></div>
-                <span class="text-xs font-bold uppercase tracking-widest text-violet-400">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-2 h-2 rounded-full bg-primary animate-ping"></div>
+                <span class="text-xs font-bold uppercase tracking-widest text-primary">
                   AI Insights Mode
                 </span>
               </div>
-              <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
+              <h1 class="text-4xl md:text-5xl font-serif font-bold text-foreground tracking-wide">
                 AI Insights
               </h1>
-              <p class="text-slate-400 mt-2 text-lg max-w-2xl">
+              <p class="text-muted-foreground mt-2 text-lg max-w-2xl font-bold">
                 Upload any agreement and our AI will extract key themes, obligations, and risks — explained in plain language.
               </p>
             </div>
 
             {/* AI Provider Badge */}
             <div class="flex flex-col items-end gap-2 shrink-0">
-              <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-violet-950/30 border border-violet-900/40">
+              <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
                 <svg
-                  class="w-4 h-4 text-violet-400"
+                  class="w-4 h-4 text-primary"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -44,11 +44,11 @@ export default function SynthesisWarRoom({ state }: PageProps) {
                     d="M13 10V3L4 14h7v7l9-11h-7z"
                   />
                 </svg>
-                <span class="text-sm font-semibold text-violet-300">
+                <span class="text-sm font-semibold text-primary">
                   Gemini 1.5 Flash
                 </span>
               </div>
-              <p class="text-[10px] text-slate-600 font-mono text-right">
+              <p class="text-[10px] text-muted-foreground font-mono text-right">
                 Zero PII transmitted · Local fallback enabled
               </p>
             </div>
@@ -75,13 +75,12 @@ export default function SynthesisWarRoom({ state }: PageProps) {
             ].map((item) => (
               <div
                 key={item.label}
-                class="p-4 rounded-xl bg-slate-900/40 border border-slate-800 flex items-start gap-3"
+                class="glass-card p-4 flex items-start gap-3"
               >
                 <span class="text-2xl">{item.icon}</span>
                 <div>
-                  <h3 class="text-sm font-bold text-slate-200">{item.label}
-                  </h3>
-                  <p class="text-xs text-slate-500">{item.desc}</p>
+                  <h3 class="text-sm font-bold text-foreground">{item.label}</h3>
+                  <p class="text-xs text-muted-foreground font-bold mt-1">{item.desc}</p>
                 </div>
               </div>
             ))}
