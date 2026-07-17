@@ -1,79 +1,105 @@
-import { useEffect, useState, useRef } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 
+// Cycle order: dark → semi-dark → semi-light → light → dark
 const THEMES = [
-  { id: "dark", name: "Deep Space" },
-  { id: "semi-dark", name: "Indigo Slate" },
-  { id: "semi-light", name: "Soft Parchment" },
-  { id: "light", name: "Stark White" },
+  {
+    id: "dark",
+    label: "Dark",
+    // Full moon
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+      </svg>
+    ),
+  },
+  {
+    id: "semi-dark",
+    label: "Semi-Dark",
+    // Half moon (crescent)
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a10 10 0 0 0 0 20V2z"/>
+      </svg>
+    ),
+  },
+  {
+    id: "semi-light",
+    label: "Semi-Light",
+    // Half sun — sun with half rays shown
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/>
+        <line x1="12" y1="2"  x2="12" y2="4"/>
+        <line x1="12" y1="20" x2="12" y2="22"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="2" y1="12" x2="4" y2="12"/>
+        {/* right side only — clipped visually by filled left half */}
+        <path d="M12 2a10 10 0 0 1 0 20V2z" fill="currentColor" stroke="none" opacity="0.15"/>
+      </svg>
+    ),
+  },
+  {
+    id: "light",
+    label: "Light",
+    // Full sun
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/>
+        <line x1="12" y1="2"  x2="12" y2="4"/>
+        <line x1="12" y1="20" x2="12" y2="22"/>
+        <line x1="4.22" y1="4.22"   x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="2"  y1="12" x2="4"  y2="12"/>
+        <line x1="20" y1="12" x2="22" y2="12"/>
+        <line x1="4.22" y1="19.78"  x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64"  x2="19.78" y2="4.22"/>
+      </svg>
+    ),
+  },
 ];
 
 export default function ThemeToggle() {
-  const [isOpen, setIsOpen] = useState(false);
   const [activeTheme, setActiveTheme] = useState("semi-dark");
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Initial load
-    const savedTheme = localStorage.getItem("theme") || "semi-dark";
-    
-    setActiveTheme(savedTheme);
-    
-    const isDarkMode = savedTheme === "dark" || savedTheme === "semi-dark";
-    document.documentElement.classList.toggle("dark", isDarkMode);
-    document.documentElement.setAttribute("data-theme", savedTheme);
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const saved = localStorage.getItem("theme") || "semi-dark";
+    applyTheme(saved);
+    setActiveTheme(saved);
   }, []);
 
-  const selectTheme = (themeId: string) => {
-    setActiveTheme(themeId);
-    
-    const isDarkMode = themeId === "dark" || themeId === "semi-dark";
-    document.documentElement.classList.toggle("dark", isDarkMode);
+  function applyTheme(themeId: string) {
+    const isDark = themeId === "dark" || themeId === "semi-dark";
+    document.documentElement.classList.toggle("dark", isDark);
     document.documentElement.setAttribute("data-theme", themeId);
-    
     localStorage.setItem("theme", themeId);
-    setIsOpen(false);
-  };
+  }
+
+  function cycleTheme() {
+    const idx = THEMES.findIndex((t) => t.id === activeTheme);
+    const next = THEMES[(idx + 1) % THEMES.length];
+    setActiveTheme(next.id);
+    applyTheme(next.id);
+  }
+
+  const current = THEMES.find((t) => t.id === activeTheme) ?? THEMES[0];
 
   return (
-    <div class="relative" ref={dropdownRef}>
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        class="flex items-center gap-2 px-4 py-2 border border-border/50 rounded-full hover:bg-primary/10 hover:border-primary/30 transition-colors font-bold uppercase tracking-wider text-[10px]"
-      >
-        <div class="w-2 h-2 bg-primary rounded-full animate-pulse" />
-        {THEMES.find(t => t.id === activeTheme)?.name || "Theme"}
-      </button>
+    <button
+      type="button"
+      onClick={cycleTheme}
+      title={`Atmosphere: ${current.label} — click to switch`}
+      class="relative group w-9 h-9 flex items-center justify-center rounded-full border border-border/50 hover:border-primary/50 hover:bg-primary/10 transition-all duration-300 text-foreground hover:text-primary"
+    >
+      {/* Icon with smooth crossfade via key */}
+      <span key={current.id} class="animate-[fadeIn_0.25s_ease]">
+        {current.icon}
+      </span>
 
-      {isOpen && (
-        <div class="absolute right-0 top-full mt-2 w-56 glass-card z-50 animate-fade-in p-3 rounded-2xl">
-          <span class="px-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground block mb-2">Atmosphere</span>
-          <div class="flex flex-col gap-1">
-            {THEMES.map((t) => (
-              <button
-                type="button"
-                key={t.id}
-                onClick={() => selectTheme(t.id)}
-                class={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
-                  activeTheme === t.id 
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" 
-                    : "hover:bg-primary/5 text-foreground hover:text-primary"
-                }`}
-              >
-                {t.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+      {/* Tooltip */}
+      <span class="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-foreground/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-background opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg">
+        {current.label}
+      </span>
+    </button>
   );
 }
