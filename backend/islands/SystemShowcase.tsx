@@ -1,6 +1,5 @@
 import { useState, useEffect } from "preact/hooks";
-
-// --- System UI Mocks for the Left Window ---
+// --- System UI Mocks for the Left Window (Independent Engine) ---
 
 function ProtocolUI() {
   return (
@@ -96,47 +95,76 @@ function TrustUI() {
   );
 }
 
-// --- Data for Pillars ---
+// --- Independent Pillar Animations for the Right Side ---
 
-const PILLARS = [
-  {
-    id: 0,
-    title: "Autonomous Transformation",
-    desc: "We don't store documents; we activate them. MOU-Guru transforms static legal PDFs into living protocols monitored by our AI engine.",
-    color: "primary",
-  },
-  {
-    id: 1,
-    title: "Cryptographic Accountability",
-    desc: "Ambiguity is the enemy. Every extracted obligation is immutably anchored to the blockchain, providing an undeniable trail.",
-    color: "accent",
-  },
-  {
-    id: 2,
-    title: "The Ultimate Trust Layer",
-    desc: "Whether managing cross-border mandates or enterprise supply chains, MOU-Guru ensures institutional promises are met.",
-    color: "emerald-500",
-  }
-];
+function ProtocolAnimation() {
+  return (
+    <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+      <div class="absolute inset-0 bg-primary/10 rounded-2xl animate-pulse" />
+      <div class="relative w-full h-full rounded-2xl border border-primary/30 overflow-hidden flex flex-col gap-1 p-2">
+        {[0,1,2,3].map((i) => (
+          <div key={i} class="relative h-1 rounded-full bg-primary/10 overflow-hidden">
+            <div
+              class="absolute inset-y-0 left-0 bg-primary rounded-full"
+              style={{
+                animation: `scanLine 2.4s ease-in-out ${i * 0.3}s infinite`,
+                width: `${60 + i * 8}%`,
+              }}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PrecisionAnimation() {
+  return (
+    <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+      <div class="absolute inset-0 bg-accent/10 rounded-2xl animate-pulse" />
+      <div class="relative w-10 h-10 flex items-center justify-center">
+        <svg viewBox="0 0 64 64" class="w-full h-full animate-[spin_8s_linear_infinite]">
+          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="none" stroke="currentColor" stroke-width="2" class="text-accent/40" />
+          <polygon points="32,12 50,22 50,42 32,52 14,42 14,22" fill="none" stroke="currentColor" stroke-width="1.5" class="text-accent/70" />
+          <circle cx="32" cy="32" r="6" fill="currentColor" class="text-accent" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function TrustAnimation() {
+  return (
+    <div class="relative w-16 h-16 shrink-0 flex items-center justify-center overflow-hidden">
+      <div class="absolute inset-0 bg-emerald-500/10 rounded-2xl animate-pulse" />
+      <div class="relative w-10 h-10">
+        <div class="absolute inset-0 rounded-full border border-emerald-500/30 border-dashed animate-[spin_6s_linear_infinite]" />
+        <div class="absolute top-1/2 left-0 -translate-y-1/2 w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-[ping_2s_ease-out_infinite]" />
+        <div class="absolute top-1/2 right-0 -translate-y-1/2 w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_var(--primary)] animate-[ping_2s_ease-out_0.6s_infinite]" />
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white/80" />
+      </div>
+    </div>
+  );
+}
 
 export default function SystemShowcase() {
-  const [active, setActive] = useState(0);
+  // The Engine (Left Side) runs independently
+  const [engineState, setEngineState] = useState(0);
 
-  // Auto-switch every 5 seconds
   useEffect(() => {
     const timer = setInterval(() => {
-      setActive((prev) => (prev + 1) % PILLARS.length);
-    }, 5000);
+      setEngineState((prev) => (prev + 1) % 3);
+    }, 4000);
     return () => clearInterval(timer);
   }, []);
 
   return (
-    <section class="w-full max-w-6xl mx-auto py-24 px-4 sm:px-6">
+    <section class="w-full max-w-7xl mx-auto py-24 px-4 sm:px-6">
       
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
         
-        {/* LEFT: MOU-GAE Window */}
-        <div class="relative h-[450px] w-full glass-card border border-white/10 dark:border-white/5 rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl transition-all duration-500">
+        {/* LEFT: Independent MOU-GAE Engine Window */}
+        <div class="sticky top-32 h-[500px] w-full glass-card border border-white/10 dark:border-white/5 rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl">
           {/* Mac-style Window Header */}
           <div class="h-12 border-b border-white/5 bg-black/20 backdrop-blur-md flex items-center px-6 justify-between">
             <div class="flex gap-2.5">
@@ -144,55 +172,74 @@ export default function SystemShowcase() {
               <div class="w-3 h-3 bg-amber-500/80 rounded-full" />
               <div class="w-3 h-3 bg-emerald-500/80 rounded-full" />
             </div>
-            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">MOU-GAE Core</span>
+            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">MOU-GAE Core Intelligence</span>
           </div>
           
           {/* Window Body */}
           <div class="flex-1 bg-black/60 relative overflow-hidden">
-            {active === 0 && <ProtocolUI />}
-            {active === 1 && <PrecisionUI />}
-            {active === 2 && <TrustUI />}
+            {engineState === 0 && <ProtocolUI />}
+            {engineState === 1 && <PrecisionUI />}
+            {engineState === 2 && <TrustUI />}
           </div>
         </div>
 
-        {/* RIGHT: Zigzag Pillars */}
-        <div class="flex flex-col gap-6 relative">
-          {PILLARS.map((p, i) => {
-            const isActive = active === i;
-            // Zigzag logic: middle item gets ml-12 on large screens
-            const zigzagClass = i === 1 ? "lg:ml-12" : "lg:mr-12";
-            
-            return (
-              <button
-                type="button"
-                key={p.id}
-                onClick={() => setActive(i)}
-                class={`text-left p-6 rounded-[2rem] border transition-all duration-500 glass-card ${zigzagClass} ${
-                  isActive 
-                    ? `border-${p.color}/50 bg-${p.color}/10 shadow-[0_10px_30px_rgba(0,0,0,0.1)] scale-100 opacity-100` 
-                    : `border-transparent bg-transparent opacity-50 scale-95 hover:opacity-80`
-                }`}
-              >
-                <div class="flex items-start gap-4">
-                  <div class={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-black text-sm transition-colors ${
-                    isActive ? `bg-${p.color} text-background` : `bg-white/10 text-muted-foreground`
-                  }`}>
-                    0{i + 1}
-                  </div>
-                  <div class="space-y-2 pt-1">
-                    <h3 class={`text-xl font-serif font-black transition-colors ${isActive ? `text-foreground` : `text-muted-foreground`}`}>
-                      {p.title}
-                    </h3>
-                    {isActive && (
-                      <p class="text-sm font-medium text-muted-foreground leading-relaxed animate-fade-in">
-                        {p.desc}
-                      </p>
-                    )}
-                  </div>
+        {/* RIGHT: Independent Zigzag Pillars */}
+        <div class="flex flex-col gap-10">
+          <div class="space-y-3 mb-6">
+            <span class="text-xs font-bold uppercase tracking-[0.25em] text-primary">Our Approach</span>
+            <h2 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight">
+              Protocol.<br/>Precision.<br/>Partnership.
+            </h2>
+          </div>
+
+          {/* Card 1 */}
+          <div class="glass-card p-8 rounded-[2rem] border border-border/40 hover:border-primary/30 transition-all duration-300 ml-0 mr-8">
+            <div class="flex flex-col sm:flex-row items-start gap-6">
+              <ProtocolAnimation />
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-black uppercase text-primary bg-primary/10 px-3 py-1 rounded-full">01</span>
+                  <h3 class="text-2xl font-serif font-black text-foreground">The Autonomous Transformation</h3>
                 </div>
-              </button>
-            );
-          })}
+                <p class="text-base font-medium text-muted-foreground leading-relaxed">
+                  We don't store documents; we activate them. MOU-Guru transforms static legal PDFs into living, breathing protocols monitored continuously without human intervention.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2 */}
+          <div class="glass-card p-8 rounded-[2rem] border border-border/40 hover:border-accent/30 transition-all duration-300 ml-8 mr-0">
+            <div class="flex flex-col sm:flex-row items-start gap-6">
+              <PrecisionAnimation />
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-black uppercase text-accent bg-accent/10 px-3 py-1 rounded-full">02</span>
+                  <h3 class="text-2xl font-serif font-black text-foreground">Cryptographic Accountability</h3>
+                </div>
+                <p class="text-base font-medium text-muted-foreground leading-relaxed">
+                  Ambiguity is the enemy of enterprise partnerships. Every extracted obligation is immutably anchored to the blockchain, providing an undeniable trail of execution.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3 */}
+          <div class="glass-card p-8 rounded-[2rem] border border-border/40 hover:border-emerald-500/30 transition-all duration-300 ml-0 mr-8">
+            <div class="flex flex-col sm:flex-row items-start gap-6">
+              <TrustAnimation />
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-black uppercase text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full">03</span>
+                  <h3 class="text-2xl font-serif font-black text-foreground">The Ultimate Trust Layer</h3>
+                </div>
+                <p class="text-base font-medium text-muted-foreground leading-relaxed">
+                  Whether managing cross-border mandates or securing enterprise supply chains, MOU-Guru serves as your trust layer. We ensure promises are not just made, but met.
+                </p>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>

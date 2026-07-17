@@ -1024,6 +1024,10 @@ video {
   top: 3rem;
 }
 
+.top-32 {
+  top: 8rem;
+}
+
 .top-8 {
   top: 2rem;
 }
@@ -1155,6 +1159,10 @@ video {
   margin-bottom: 2rem;
 }
 
+.ml-0 {
+  margin-left: 0px;
+}
+
 .ml-12 {
   margin-left: 3rem;
 }
@@ -1165,6 +1173,22 @@ video {
 
 .ml-4 {
   margin-left: 1rem;
+}
+
+.ml-8 {
+  margin-left: 2rem;
+}
+
+.mr-0 {
+  margin-right: 0px;
+}
+
+.mr-12 {
+  margin-right: 3rem;
+}
+
+.mr-8 {
+  margin-right: 2rem;
 }
 
 .mt-0 {
@@ -1365,8 +1389,8 @@ video {
   height: 400px;
 }
 
-.h-\[450px\] {
-  height: 450px;
+.h-\[500px\] {
+  height: 500px;
 }
 
 .h-\[600px\] {
@@ -1837,6 +1861,28 @@ video {
   }
 }
 
+.animate-\[ping_2s_ease-out_0\.6s_infinite\] {
+  animation: ping 2s ease-out 0.6s infinite;
+}
+
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.animate-\[ping_2s_ease-out_infinite\] {
+  animation: ping 2s ease-out infinite;
+}
+
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
 .animate-\[ping_3s_ease-in-out_infinite\] {
   animation: ping 3s ease-in-out infinite;
 }
@@ -1957,8 +2003,28 @@ video {
   }
 }
 
+.animate-\[spin_6s_linear_infinite\] {
+  animation: spin 6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .animate-\[spin_6s_linear_infinite_reverse\] {
   animation: spin 6s linear infinite reverse;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-\[spin_8s_linear_infinite\] {
+  animation: spin 8s linear infinite;
 }
 
 @keyframes fadeIn {
@@ -3146,12 +3212,12 @@ video {
   background-color: rgb(255 255 255 / var(--tw-bg-opacity));
 }
 
-.bg-white\/10 {
-  background-color: rgb(255 255 255 / 0.1);
-}
-
 .bg-white\/5 {
   background-color: rgb(255 255 255 / 0.05);
+}
+
+.bg-white\/80 {
+  background-color: rgb(255 255 255 / 0.8);
 }
 
 .bg-yellow-500 {
@@ -3795,6 +3861,14 @@ video {
   color: hsl(var(--accent));
 }
 
+.text-accent\/40 {
+  color: hsl(var(--accent) / 0.4);
+}
+
+.text-accent\/70 {
+  color: hsl(var(--accent) / 0.7);
+}
+
 .text-amber-400 {
   --tw-text-opacity: 1;
   color: rgb(251 191 36 / var(--tw-text-opacity));
@@ -4165,9 +4239,15 @@ video {
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
-.shadow-\[0_10px_30px_rgba\(0\2c 0\2c 0\2c 0\.1\)\] {
-  --tw-shadow: 0 10px 30px rgba(0,0,0,0.1);
-  --tw-shadow-colored: 0 10px 30px var(--tw-shadow-color);
+.shadow-\[0_0_8px_rgba\(16\2c 185\2c 129\2c 0\.8\)\] {
+  --tw-shadow: 0 0 8px rgba(16,185,129,0.8);
+  --tw-shadow-colored: 0 0 8px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.shadow-\[0_0_8px_var\(--primary\)\] {
+  --tw-shadow: 0 0 8px var(--primary);
+  --tw-shadow-colored: 0 0 8px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
@@ -4639,8 +4719,16 @@ body {
   border-bottom-width: 2px;
 }
 
+.hover\:border-accent\/30:hover {
+  border-color: hsl(var(--accent) / 0.3);
+}
+
 .hover\:border-border:hover {
   border-color: hsl(var(--border));
+}
+
+.hover\:border-emerald-500\/30:hover {
+  border-color: rgb(16 185 129 / 0.3);
 }
 
 .hover\:border-foreground:hover {
@@ -5172,14 +5260,6 @@ body {
 
   .lg\:col-span-7 {
     grid-column: span 7 / span 7;
-  }
-
-  .lg\:ml-12 {
-    margin-left: 3rem;
-  }
-
-  .lg\:mr-12 {
-    margin-right: 3rem;
   }
 
   .lg\:flex {
