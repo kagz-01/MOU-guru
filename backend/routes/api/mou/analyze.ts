@@ -65,34 +65,45 @@ export const handler: Handlers = {
         };
       }
 
-      // 3. Store obligations in database
+      // 3. Store obligations in database atomically using a transactional batch
       console.log(
-        `💾 Storing ${obligations.length} obligations in database...`,
+        `💾 Attempting to store ${obligations.length} obligations in database (transactional batch)...`,
       );
-      const storedObligations = [];
-      for (const obligation of obligations) {
+
+      // Validate and map obligations to DB shape
+      const obligationsToInsert = obligations.map((o) => ({
+        mou_id,
+        responsible_party_id: o.responsible_party_id || party_id,
+        title: String(o.title || "Untitled").trim(),
+        description: String(o.description || "").trim(),
+        obligation_type: o.type || null,
+        due_date: new Date(o.due_date),
+        due_date_type: o.due_date_type || (o.due_date ? "fixed" : "relative"),
+        recurring_pattern: (o.recurring_pattern as
+          | "monthly"
+          | "quarterly"
+          | "annually") || null,
+        status: "Pending",
+        extracted_by_ai: true,
+        ai_confidence_score: Number.isFinite(o.confidence_score)
+          ? o.confidence_score
+          : 0.0,
+        reminder_days_before: o.reminder_days_before ?? 7,
+      }));
+
+      // Basic validation: ensure required fields
+      const invalid = obligationsToInsert.filter((o) => !o.title || !o.description || Number.isNaN(o.due_date.getTime()));
+      let storedObligations: obligationModel.Obligation[] = [];
+      if (invalid.length > 0) {
+        console.error("Aborting batch insert: some obligations failed validation", {
+          invalidCount: invalid.length,
+          sampleInvalid: invalid.slice(0, 3),
+        });
+      } else {
         try {
-          const stored = await obligationModel.createObligation({
-            mou_id,
-            responsible_party_id: obligation.responsible_party_id || party_id,
-            title: obligation.title,
-            description: obligation.description,
-            obligation_type: obligation.type,
-            due_date: new Date(obligation.due_date),
-            due_date_type: obligation.due_date_type || "fixed",
-            recurring_pattern: obligation.recurring_pattern as
-              | "monthly"
-              | "quarterly"
-              | "annually"
-              | undefined,
-            status: "Pending",
-            extracted_by_ai: true,
-            ai_confidence_score: obligation.confidence_score,
-            reminder_days_before: obligation.reminder_days_before || 7,
-          });
-          storedObligations.push(stored);
-        } catch (dbErr) {
-          console.error("Failed to store obligation:", dbErr);
+          storedObligations = await obligationModel.createObligationsBatch(obligationsToInsert as unknown as Omit<obligationModel.Obligation, 'obligation_id' | 'created_at' | 'updated_at'>[]);
+        } catch (batchErr) {
+          console.error("Transactional batch insert failed:", batchErr);
         }
       }
 
@@ -158,6 +169,8 @@ interface FlaggedRisk {
 // PHASE 3: OBLIGATION EXTRACTION FUNCTIONS
 // ============================================================================
 
+import { askGeminiJSON } from "../../../engine/llm.ts";
+
 async function extractObligationsWithGemini(
   data: MouAnalysisInput,
 ): Promise<ExtractedObligation[]> {
@@ -183,39 +196,56 @@ Governing Law: ${data.governing_law || ""}
 Return ONLY a valid JSON array of obligations. Do not include markdown formatting or backticks.
 Schema for each obligation:
 {
-  "title": string (short name of the obligation),
-  "description": string (full description of what must be done),
-  "type": string (one of: payment, delivery, reporting, compliance, performance, notification, insurance, audit, confidentiality, maintenance, training, support, other),
-  "due_date": string (ISO 8601 date like "2026-12-31", or a relative date like "30 days after signing"),
-  "due_date_type": string ("fixed" for specific dates, "relative" for relative dates, "recurring"),
-  "recurring_pattern": string or null ("monthly", "quarterly", "annually", "weekly", null if not recurring),
-  "confidence_score": number (0.0 to 1.0, how confident you are in this extraction),
-  "reminder_days_before": number (suggested days before due date to remind, default 7)
+  "title": string,
+  "description": string,
+  "type": string,
+  "due_date": string,
+  "due_date_type": string,
+  "recurring_pattern": string | null,
+  "confidence_score": number,
+  "reminder_days_before": number
 }
 `;
 
-  const url =
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json" },
-    }),
-  });
+  // Use centralized askGeminiJSON which handles retries and fallbacks
+  const fallback: ExtractedObligation[] = [];
+  try {
+    const result = await askGeminiJSON<ExtractedObligation[]>(prompt, fallback);
+    if (!Array.isArray(result)) return fallback;
 
-  if (!response.ok) {
-    throw new Error(`Gemini API returned status ${response.status}`);
+    // Basic validation & normalization
+    const normalized = result.map((r) => {
+      const dueDateRaw = r.due_date || null;
+      let dueDateStr = null;
+      if (dueDateRaw) {
+        const parsed = Date.parse(String(dueDateRaw));
+        if (!Number.isNaN(parsed)) {
+          dueDateStr = new Date(parsed).toISOString().split("T")[0];
+        }
+      }
+      return {
+        title: String(r.title || "Untitled Obligation").trim(),
+        description: String(r.description || "").trim(),
+        type: String(r.type || "other").toLowerCase(),
+        responsible_party_id: r.responsible_party_id,
+        due_date: dueDateStr || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+          .toISOString()
+          .split("T")[0],
+        due_date_type: r.due_date_type || (dueDateStr ? "fixed" : "relative"),
+        recurring_pattern: r.recurring_pattern || null,
+        confidence_score: typeof r.confidence_score === "number"
+          ? r.confidence_score
+          : 0.5,
+        reminder_days_before: r.reminder_days_before ?? 7,
+        source_field: r.source_field || undefined,
+      } as ExtractedObligation;
+    });
+
+    return normalized;
+  } catch (e) {
+    console.warn("[Analyze] Gemini extraction failed, using fallback", e);
+    return fallback;
   }
-
-  const json = await response.json();
-  let rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) throw new Error("Empty response from Gemini API");
-
-  rawText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
-  const parsed = JSON.parse(rawText);
-  return Array.isArray(parsed) ? parsed : [];
 }
 
 async function extractObligationsWithOllama(
@@ -577,29 +607,19 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
 }
 `;
 
-  const url =
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${GEMINI_API_KEY}`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json" },
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Gemini API returned status ${response.status}`);
+  try {
+    const fallback = {
+      riskScore: 0,
+      flaggedRisks: [] as FlaggedRisk[],
+      suggestions: {},
+    };
+    const raw = await askGeminiJSON<typeof fallback>(prompt, fallback);
+    // If we got the fallback shape directly, return it
+    return raw;
+  } catch (e) {
+    console.warn("[Analyze] Gemini legal analysis failed, falling back to local analysis", e);
+    return analyzeLocally(data);
   }
-
-  const json = await response.json();
-  let rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) throw new Error("Empty response from Gemini API");
-
-  // Clean markdown block if model outputted it despite instructions
-  rawText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
-
-  return JSON.parse(rawText);
 }
 
 async function analyzeWithOllama(data: MouAnalysisInput) {

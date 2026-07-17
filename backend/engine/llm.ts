@@ -3,6 +3,8 @@
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 // Override model via env for easy testing/downgrade. Default to gemini-1.5-pro.
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-1.5-pro";
+const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
+const OLLAMA_MODEL = Deno.env.get("OLLAMA_MODEL") || "llama3";
 const MAX_RETRIES = 2;
 
 /**
@@ -10,34 +12,66 @@ const MAX_RETRIES = 2;
  * Call this once before enabling agents to avoid silent failures.
  */
 export function validateLLMConfig(): { ok: boolean; message: string } {
-  if (!GEMINI_API_KEY) {
+  if (!GEMINI_API_KEY && !OLLAMA_URL) {
     return {
       ok: false,
       message:
-        "GEMINI_API_KEY is not set — agents will use fallback responses.",
+        "No LLM configured — set GEMINI_API_KEY or OLLAMA_URL for AI features.",
     };
   }
+  const active = GEMINI_API_KEY ? `gemini:${GEMINI_MODEL}` : `ollama:${OLLAMA_MODEL}`;
   return {
     ok: true,
-    message: `LLM configured: model=${GEMINI_MODEL}`,
+    message: `LLM configured: ${active}`,
   };
+}
+
+async function askOllamaJSON<T>(prompt: string, fallbackResponse: T): Promise<T> {
+  if (!OLLAMA_URL) {
+    return fallbackResponse;
+  }
+  try {
+    const url = `${OLLAMA_URL.replace(/\/+$/, "")}/api/generate`;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: OLLAMA_MODEL, prompt, stream: false, format: "json" }),
+    });
+    if (!resp.ok) {
+      console.warn(`[Engine LLM] Ollama API returned status ${resp.status}`);
+      return fallbackResponse;
+    }
+    const json = await resp.json();
+    const raw = json.response || json[0]?.response || '';
+    const clean = String(raw).replace(/```json/g, "").replace(/```/g, "").trim();
+    try {
+      return JSON.parse(clean) as T;
+    } catch (e) {
+      console.warn('[Engine LLM] Ollama returned non-JSON or unparsable output, falling back', e);
+      return fallbackResponse;
+    }
+  } catch (e) {
+    console.warn('[Engine LLM] Ollama call failed, using fallback', e);
+    return fallbackResponse;
+  }
 }
 
 /**
  * Generic function to call Gemini with a highly-structured prompt and enforce JSON return.
- * Automatically falls back to the provided fallback value on any error.
+ * Automatically falls back to the provided fallback value on any error. If Gemini returns
+ * model-not-found or 400/404, will attempt Ollama if configured.
  */
 export async function askGeminiJSON<T>(
   prompt: string,
   fallbackResponse: T,
 ): Promise<T> {
   if (!GEMINI_API_KEY) {
-    console.warn("[Engine LLM] No GEMINI_API_KEY — using fallback response.");
-    return fallbackResponse;
+    console.warn("[Engine LLM] No GEMINI_API_KEY — falling back to Ollama or default.");
+    return await askOllamaJSON(prompt, fallbackResponse);
   }
 
   const enhancedPrompt =
-    `${prompt}\n\nRETURN ONLY VALID JSON. Do not wrap in markdown fences (\`\`\`json). Just return the raw JSON object or array.`;
+    `${prompt}\n\nRETURN ONLY VALID JSON. Do not include markdown fences (triple backticks). Just return the raw JSON object or array.`;
 
   const apiUrl =
     `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
@@ -59,13 +93,13 @@ export async function askGeminiJSON<T>(
         const errText = await response.text();
         // Don't retry on auth errors or model-not-found — log and fall back immediately
         if (response.status === 400 || response.status === 404) {
-          console.error(
-            `[Engine LLM] Unrecoverable Gemini error (${response.status}). ` +
-              `Check GEMINI_MODEL="${GEMINI_MODEL}" and your API key. Body: ${
-                errText.slice(0, 200)
-              }`,
+          console.warn(
+            `[Engine LLM] Gemini returned ${response.status}. Checking Ollama fallback. Message: ${
+              errText.slice(0, 200)
+            }`,
           );
-          return fallbackResponse;
+          // Try Ollama if available
+          return await askOllamaJSON(prompt, fallbackResponse);
         }
         console.warn(
           `[Engine LLM] Gemini API error (attempt ${attempt}/${MAX_RETRIES}) status=${response.status}`,
@@ -82,9 +116,9 @@ export async function askGeminiJSON<T>(
 
       if (!rawText) {
         console.warn(
-          "[Engine LLM] Empty response from Gemini. Using fallback.",
+          "[Engine LLM] Empty response from Gemini. Trying Ollama fallback.",
         );
-        return fallbackResponse;
+        return await askOllamaJSON(prompt, fallbackResponse);
       }
 
       // Strip any markdown fencing if the model ignored instructions
@@ -102,6 +136,6 @@ export async function askGeminiJSON<T>(
     }
   }
 
-  console.warn("[Engine LLM] All retries exhausted. Using fallback response.");
-  return fallbackResponse;
+  console.warn("[Engine LLM] All retries exhausted. Falling back to Ollama or default response.");
+  return await askOllamaJSON(prompt, fallbackResponse);
 }

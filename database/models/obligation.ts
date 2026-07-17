@@ -120,8 +120,27 @@ export async function createObligation(
 ): Promise<Obligation> {
   const conn = await getConnection();
   try {
+    const params = [
+      obligation.mou_id,
+      obligation.responsible_party_id,
+      obligation.title,
+      obligation.description,
+      obligation.obligation_type || null,
+      // Store date as ISO YYYY-MM-DD to match DATE column
+      obligation.due_date instanceof Date
+        ? obligation.due_date.toISOString().split("T")[0]
+        : new Date(obligation.due_date).toISOString().split("T")[0],
+      obligation.due_date_type || null,
+      obligation.recurring_pattern || null,
+      obligation.status,
+      obligation.extracted_by_ai,
+      obligation.ai_confidence_score ?? null,
+      obligation.reminder_days_before ?? 7,
+    ];
+
     const result = await conn.queryObject(
-      `
+      {
+        text: `
       INSERT INTO obligations (
         mou_id, responsible_party_id, title, description, obligation_type,
         due_date, due_date_type, recurring_pattern, status, extracted_by_ai,
@@ -129,6 +148,8 @@ export async function createObligation(
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       RETURNING *
     `,
+        args: params,
+      },
     );
     return result.rows[0]!;
   } finally {
@@ -136,31 +157,52 @@ export async function createObligation(
   }
 }
 
+import { beginTransaction, commit, rollback } from "../connection.ts";
+
 export async function createObligationsBatch(
   obligations: Omit<
     Obligation,
     "obligation_id" | "created_at" | "updated_at"
   >[],
 ): Promise<Obligation[]> {
-  const conn = await getConnection();
+  // Use a transaction so the batch is atomic
+  const conn = await beginTransaction();
   try {
     const results: Obligation[] = [];
     for (const obligation of obligations) {
-      const result = await conn.queryObject(
-        `
+      const params = [
+        obligation.mou_id,
+        obligation.responsible_party_id,
+        obligation.title,
+        obligation.description,
+        obligation.obligation_type || null,
+        obligation.due_date instanceof Date
+          ? obligation.due_date.toISOString().split("T")[0]
+          : new Date(obligation.due_date).toISOString().split("T")[0],
+        obligation.due_date_type || null,
+        obligation.recurring_pattern || null,
+        obligation.status,
+        obligation.extracted_by_ai,
+        obligation.ai_confidence_score ?? null,
+        obligation.reminder_days_before ?? 7,
+      ];
+
+      const result = await conn.queryObject({ text: `
         INSERT INTO obligations (
           mou_id, responsible_party_id, title, description, obligation_type,
           due_date, due_date_type, recurring_pattern, status, extracted_by_ai,
           ai_confidence_score, reminder_days_before
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         RETURNING *
-      `,
-      );
+      `, args: params });
       results.push(result.rows[0]!);
     }
+
+    await commit(conn);
     return results;
-  } finally {
-    conn.release();
+  } catch (e) {
+    await rollback(conn);
+    throw e;
   }
 }
 
