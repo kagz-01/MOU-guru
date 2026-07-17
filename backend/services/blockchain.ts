@@ -10,6 +10,9 @@
  */
 
 import { ethers } from "npm:ethers@6.11.1";
+import { createLogger } from "../../utils/logger.ts";
+
+const log = createLogger("Blockchain");
 
 // Load the compiled contract ABI from the build artifact
 const _artifact = JSON.parse(
@@ -46,15 +49,11 @@ export async function submitMouHashToBlockchain(
     contractAddress === "0x0000000000000000000000000000000000000000";
 
   if (isPlaceholderKey || isPlaceholderAddr) {
-    console.log(`\n[Blockchain] ⚡ SIMULATION MODE`);
-    console.log(`[Blockchain]   MOU ID  : ${mouId}`);
-    console.log(`[Blockchain]   Hash    : ${sha256Hash.slice(0, 16)}...`);
-    console.log(
-      `[Blockchain]   Reason  : RELAYER_PRIVATE_KEY or MOU_REGISTRY_ADDRESS not set`,
-    );
-    console.log(
-      `[Blockchain]   Action  : Run 'deno run -A contracts/deploy.ts' to activate.\n`,
-    );
+    log.info(`SIMULATION MODE`);
+    log.info(`  MOU ID  : ${mouId}`);
+    log.info(`  Hash    : ${sha256Hash.slice(0, 16)}...`);
+    log.info(`  Reason  : RELAYER_PRIVATE_KEY or MOU_REGISTRY_ADDRESS not set`);
+    log.info(`  Action  : Run 'deno run -A contracts/deploy.ts' to activate.`);
 
     await new Promise((r) => setTimeout(r, 1500));
     const mockTx = "0x" +
@@ -62,15 +61,15 @@ export async function submitMouHashToBlockchain(
         { length: 64 },
         () => Math.floor(Math.random() * 16).toString(16),
       ).join("");
-    console.log(`[Blockchain] ✅ Simulated TX: ${mockTx}`);
+    log.info(`Simulated TX: ${mockTx}`);
     return mockTx;
   }
 
   // ── Live Mode ────────────────────────────────────────────────────
-  console.log(`\n[Blockchain] 🔗 Submitting to Polygon Amoy Testnet...`);
-  console.log(`[Blockchain]   MOU ID  : ${mouId}`);
-  console.log(`[Blockchain]   Hash    : ${sha256Hash.slice(0, 16)}...`);
-  console.log(`[Blockchain]   Contract: ${contractAddress}`);
+  log.info(`Submitting to Polygon Amoy Testnet...`);
+  log.info(`  MOU ID  : ${mouId}`);
+  log.info(`  Hash    : ${sha256Hash.slice(0, 16)}...`);
+  log.info(`  Contract: ${contractAddress}`);
 
   try {
     const provider = new ethers.JsonRpcProvider(rpcUrl);
@@ -78,15 +77,13 @@ export async function submitMouHashToBlockchain(
     const contract = new ethers.Contract(contractAddress, CONTRACT_ABI, wallet);
 
     const tx = await contract.anchorMOU(mouId, sha256Hash);
-    console.log(`[Blockchain]   TX Submitted: ${tx.hash}`);
-    console.log(`[Blockchain]   ⏳ Waiting for confirmation...`);
+    log.info(`  TX Submitted: ${tx.hash}`);
+    log.info(`  Waiting for confirmation...`);
 
     await tx.wait(1); // Wait for 1 block confirmation
 
-    console.log(`[Blockchain] ✅ Confirmed on-chain: ${tx.hash}`);
-    console.log(
-      `[Blockchain]   View: https://amoy.polygonscan.com/tx/${tx.hash}\n`,
-    );
+    log.info(`Confirmed on-chain: ${tx.hash}`);
+    log.info(`  View: https://amoy.polygonscan.com/tx/${tx.hash}`);
 
     return tx.hash;
   } catch (error) {
@@ -94,13 +91,13 @@ export async function submitMouHashToBlockchain(
 
     // Graceful degrade — if the MOU was already anchored, return the revert message as info
     if (msg.includes("MOU already anchored")) {
-      console.warn(
-        `[Blockchain] ⚠️  MOU ${mouId} already anchored on-chain. Returning existing hash.`,
+      log.warn(
+        `MOU ${mouId} already anchored on-chain. Returning existing hash.`,
       );
       return `ALREADY_ANCHORED:${mouId}`;
     }
 
-    console.error("[Blockchain] ❌ Transaction failed:", msg);
+    log.error("Transaction failed:", msg);
     throw new Error(`Blockchain anchoring failed: ${msg}`);
   }
 }

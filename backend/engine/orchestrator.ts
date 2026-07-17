@@ -5,6 +5,9 @@ import { RiskAssessorAgent } from "./agents/risk_assessor.ts";
 import { DrafterAgent } from "./agents/drafter.ts";
 import { ObligationMinerAgent } from "./agents/obligation_miner.ts";
 import { StrategicAdvisorAgent } from "./agents/strategic_advisor.ts";
+import { createLogger } from "../../utils/logger.ts";
+
+const log = createLogger("Orchestrator");
 
 /**
  * The MOU-Guru Autonomous Engine (MOU-GAE) Orchestrator.
@@ -12,9 +15,7 @@ import { StrategicAdvisorAgent } from "./agents/strategic_advisor.ts";
  * This is the central brain that decides when and how the agents operate.
  */
 export async function runEngineCycle() {
-  console.log("=====================================================");
-  console.log("🚀 [MOU-GAE] Waking up autonomous operatives...");
-  console.log("=====================================================");
+  log.info("Waking up autonomous operatives...");
 
   const startTime = performance.now();
 
@@ -32,23 +33,17 @@ export async function runEngineCycle() {
       try {
         await agent.execute();
       } catch (agentError) {
-        console.error(
-          `❌ [MOU-GAE] Agent ${agent.name} encountered an error:`,
-          agentError,
-        );
+        log.error(`Agent ${agent.name} encountered an error:`, agentError);
         // Continue with other agents even if one fails
       }
     }
 
-    console.log("✅ [MOU-GAE] All agent tasks completed successfully.");
+    log.info("All agent tasks completed successfully.");
   } catch (error) {
-    console.error("❌ [MOU-GAE] Engine encountered a fatal error:", error);
+    log.error("Engine encountered a fatal error:", error);
   } finally {
     const endTime = performance.now();
-    console.log(
-      `⏱️  [MOU-GAE] Cycle finished in ${Math.round(endTime - startTime)}ms.`,
-    );
-    console.log("=====================================================\n");
+    log.info(`Cycle finished in ${Math.round(endTime - startTime)}ms.`);
   }
 }
 

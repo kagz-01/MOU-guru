@@ -2,6 +2,10 @@
 // Unified notification dispatcher — Email (Resend), SMS (Africa's Talking), In-App (CockroachDB)
 
 import { execute } from "../../database/connection.ts";
+import { createLogger } from "../../utils/logger.ts";
+import { withRetry } from "../../utils/circuit_breaker.ts";
+
+const log = createLogger("Notifications");
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const AFRICAS_TALKING_API_KEY = Deno.env.get("AFRICAS_TALKING_API_KEY");
@@ -77,37 +81,38 @@ export async function sendEmail(
   html: string,
 ): Promise<boolean> {
   if (!RESEND_API_KEY) {
-    console.warn(
-      "[Email] RESEND_API_KEY not set — skipping. Set it in .env to enable email.",
+    log.warn(
+      "RESEND_API_KEY not set — skipping. Set it in .env to enable email.",
     );
     return false;
   }
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: FROM_EMAIL,
-        to: [to],
-        subject,
-        html,
-      }),
-    });
+    return await withRetry(async () => {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: FROM_EMAIL,
+          to: [to],
+          subject,
+          html,
+        }),
+      });
 
-    if (response.ok) {
-      console.log(`[Email] ✅ Sent to ${to}: "${subject}"`);
-      return true;
-    }
+      if (response.ok) {
+        log.info(`Sent to ${to}: "${subject}"`);
+        return true;
+      }
 
-    const err = await response.text();
-    console.error(`[Email] ❌ Resend API error (${response.status}):`, err);
-    return false;
+      const err = await response.text();
+      throw new Error(`Resend API error (${response.status}): ${err}`);
+    }, { serviceName: "Email", maxRetries: 3, fallback: false });
   } catch (err) {
-    console.error("[Email] ❌ Network error:", err);
+    log.error("Email network error:", err);
     return false;
   }
 }
@@ -119,48 +124,52 @@ export async function sendSMS(
   message: string,
 ): Promise<boolean> {
   if (!AFRICAS_TALKING_API_KEY) {
-    console.warn(
-      "[SMS] AFRICAS_TALKING_API_KEY not set — skipping. Set it in .env to enable SMS.",
+    log.warn(
+      "AFRICAS_TALKING_API_KEY not set — skipping. Set it in .env to enable SMS.",
     );
     return false;
   }
 
   try {
-    // Africa's Talking expects E.164 format, e.g. +254712345678
-    const normalised = to.startsWith("+") ? to : `+254${to.replace(/^0/, "")}`;
+    return await withRetry(async () => {
+      // Africa's Talking expects E.164 format, e.g. +254712345678
+      const normalised = to.startsWith("+")
+        ? to
+        : `+254${to.replace(/^0/, "")}`;
 
-    const body = new URLSearchParams({
-      username: AFRICAS_TALKING_USERNAME,
-      to: normalised,
-      message,
-    });
+      const body = new URLSearchParams({
+        username: AFRICAS_TALKING_USERNAME,
+        to: normalised,
+        message,
+      });
 
-    const response = await fetch(
-      "https://api.africastalking.com/version1/messaging",
-      {
-        method: "POST",
-        headers: {
-          "apiKey": AFRICAS_TALKING_API_KEY,
-          "Content-Type": "application/x-www-form-urlencoded",
-          "Accept": "application/json",
+      const response = await fetch(
+        "https://api.africastalking.com/version1/messaging",
+        {
+          method: "POST",
+          headers: {
+            "apiKey": AFRICAS_TALKING_API_KEY,
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json",
+          },
+          body: body.toString(),
         },
-        body: body.toString(),
-      },
-    );
+      );
 
-    const json = await response.json();
+      const json = await response.json();
 
-    if (
-      response.ok && json.SMSMessageData?.Recipients?.[0]?.status === "Success"
-    ) {
-      console.log(`[SMS] ✅ Sent to ${normalised}`);
-      return true;
-    }
+      if (
+        response.ok &&
+        json.SMSMessageData?.Recipients?.[0]?.status === "Success"
+      ) {
+        log.info(`Sent SMS to ${normalised}`);
+        return true;
+      }
 
-    console.error("[SMS] ❌ Africa's Talking error:", json);
-    return false;
+      throw new Error(`Africa's Talking error: ${JSON.stringify(json)}`);
+    }, { serviceName: "SMS", maxRetries: 3, fallback: false });
   } catch (err) {
-    console.error("[SMS] ❌ Network error:", err);
+    log.error("SMS network error:", err);
     return false;
   }
 }
@@ -183,10 +192,10 @@ export async function createInAppNotification(
         payload.entityId ?? null,
       ],
     );
-    console.log(`[InApp] ✅ Notification stored for user ${payload.userId}`);
+    log.info(`Notification stored for user ${payload.userId}`);
     return true;
   } catch (err) {
-    console.error("[InApp] ❌ Failed to store notification:", err);
+    log.error("Failed to store in-app notification:", err);
     return false;
   }
 }

@@ -5,44 +5,44 @@ import * as reminderModel from "../../database/models/reminder.ts";
 import * as mouModel from "../../database/models/mou.ts";
 import { sendReminderNotification } from "../../utils/notifications.ts";
 import { runEngineCycle } from "../../backend/engine/orchestrator.ts";
+import { createLogger } from "../../utils/logger.ts";
+
+const log = createLogger("Scheduler");
 
 // Run every 6 hours
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 async function runCronTasks() {
-  console.log(
-    "\n🕐 Starting automated cron tasks at:",
-    new Date().toISOString(),
-  );
+  log.info("Starting automated cron tasks...");
 
   try {
     // Task 1: Create reminders for upcoming obligations
-    console.log("📅 Task 1: Creating reminders for upcoming obligations...");
+    log.info("Task 1: Creating reminders for upcoming obligations...");
     await createUpcomingObligationReminders();
 
     // Task 2: Send scheduled reminders
-    console.log("📧 Task 2: Sending scheduled reminders...");
+    log.info("Task 2: Sending scheduled reminders...");
     await sendScheduledReminders();
 
     // Task 3: Retry failed reminders
-    console.log("🔄 Task 3: Retrying failed reminders...");
+    log.info("Task 3: Retrying failed reminders...");
     await retryFailedReminders();
 
     // Task 4: Check for overdue obligations
-    console.log("⚠️ Task 4: Checking for overdue obligations...");
+    log.info("Task 4: Checking for overdue obligations...");
     await checkOverdueObligations();
 
     // Task 5: Clean up old reminders
-    console.log("🧹 Task 5: Cleaning up old processed reminders...");
+    log.info("Task 5: Cleaning up old processed reminders...");
     await reminderModel.deleteOldReminders(30);
 
     // Task 6: Trigger MOU-GAE (Autonomous Engine)
-    console.log("🤖 Task 6: Waking up MOU-GAE Autonomous Operatives...");
+    log.info("Task 6: Waking up MOU-GAE Autonomous Operatives...");
     await runEngineCycle();
 
-    console.log("✅ All cron tasks completed successfully\n");
+    log.info("All cron tasks completed successfully");
   } catch (error) {
-    console.error("❌ Error in cron tasks:", error);
+    log.error("Error in cron tasks:", error);
   }
 
   // Schedule the next run
@@ -58,7 +58,7 @@ async function createUpcomingObligationReminders() {
     const obligations = await obligationModel.getUpcomingObligations(
       upcomingDays,
     );
-    console.log(`  Found ${obligations.length} upcoming obligations`);
+    log.info(`Found ${obligations.length} upcoming obligations`);
 
     for (const obligation of obligations) {
       // Check if reminder already exists for this obligation
@@ -94,12 +94,10 @@ async function createUpcomingObligationReminders() {
               status: "Scheduled",
               retry_count: 0,
             });
-            console.log(
-              `  ✓ Created reminder for obligation: ${obligation.title}`,
-            );
+            log.info(`Created reminder for obligation: ${obligation.title}`);
           } catch (err) {
-            console.error(
-              `  ✗ Failed to create reminder for ${obligation.title}:`,
+            log.error(
+              `Failed to create reminder for ${obligation.title}:`,
               err,
             );
           }
@@ -107,7 +105,7 @@ async function createUpcomingObligationReminders() {
       }
     }
   } catch (error) {
-    console.error("  Error creating upcoming obligation reminders:", error);
+    log.error("Error creating upcoming obligation reminders:", error);
   }
 }
 
@@ -117,7 +115,7 @@ async function createUpcomingObligationReminders() {
 async function sendScheduledReminders() {
   try {
     const scheduledReminders = await reminderModel.getScheduledReminders();
-    console.log(`  Found ${scheduledReminders.length} reminders to send`);
+    log.info(`Found ${scheduledReminders.length} reminders to send`);
 
     for (const reminder of scheduledReminders) {
       try {
@@ -127,8 +125,8 @@ async function sendScheduledReminders() {
         const mou = await mouModel.getMOUById(reminder.mou_id);
 
         if (!obligation || !mou) {
-          console.log(
-            `  ⚠️  Missing obligation or MOU for reminder ${reminder.reminder_id}`,
+          log.warn(
+            `Missing obligation or MOU for reminder ${reminder.reminder_id}`,
           );
           continue;
         }
@@ -146,7 +144,7 @@ async function sendScheduledReminders() {
             reminder.reminder_id,
             "Sent",
           );
-          console.log(`  ✓ Sent reminder for: ${obligation.title}`);
+          log.info(`Sent reminder for: ${obligation.title}`);
         } else {
           // Mark as failed but don't give up immediately
           await reminderModel.updateReminderStatus(
@@ -154,14 +152,14 @@ async function sendScheduledReminders() {
             "Failed",
             "Initial send attempt failed",
           );
-          console.log(`  ✗ Failed to send reminder for: ${obligation.title}`);
+          log.warn(`Failed to send reminder for: ${obligation.title}`);
         }
       } catch (err) {
-        console.error(`  Error sending reminder:`, err);
+        log.error(`Error sending reminder:`, err);
       }
     }
   } catch (error) {
-    console.error("  Error in sendScheduledReminders:", error);
+    log.error("Error in sendScheduledReminders:", error);
   }
 }
 
@@ -171,7 +169,7 @@ async function sendScheduledReminders() {
 async function retryFailedReminders() {
   try {
     const failedReminders = await reminderModel.getFailedReminders();
-    console.log(`  Found ${failedReminders.length} failed reminders to retry`);
+    log.info(`Found ${failedReminders.length} failed reminders to retry`);
 
     for (const reminder of failedReminders) {
       try {
@@ -194,18 +192,18 @@ async function retryFailedReminders() {
             reminder.reminder_id,
             "Sent",
           );
-          console.log(`  ✓ Retry successful for: ${obligation.title}`);
+          log.info(`Retry successful for: ${obligation.title}`);
         } else {
           // Retry again next time
           await reminderModel.retryFailedReminder(reminder.reminder_id);
-          console.log(`  ⟳ Retrying next cycle for: ${obligation.title}`);
+          log.warn(`Retrying next cycle for: ${obligation.title}`);
         }
       } catch (err) {
-        console.error(`  Error retrying reminder:`, err);
+        log.error(`Error retrying reminder:`, err);
       }
     }
   } catch (error) {
-    console.error("  Error in retryFailedReminders:", error);
+    log.error("Error in retryFailedReminders:", error);
   }
 }
 
@@ -215,7 +213,7 @@ async function retryFailedReminders() {
 async function checkOverdueObligations() {
   try {
     const overdue = await obligationModel.getOverdueObligations();
-    console.log(`  Found ${overdue.length} overdue obligations`);
+    log.info(`Found ${overdue.length} overdue obligations`);
 
     for (const obligation of overdue) {
       if (obligation.status !== "Overdue") {
@@ -225,22 +223,22 @@ async function checkOverdueObligations() {
             "Overdue",
             "Automatically marked as overdue by system",
           );
-          console.log(`  ⚠️  Marked overdue: ${obligation.title}`);
+          log.info(`Marked overdue: ${obligation.title}`);
         } catch (err) {
-          console.error(
-            `  Error updating obligation ${obligation.obligation_id}:`,
+          log.error(
+            `Error updating obligation ${obligation.obligation_id}:`,
             err,
           );
         }
       }
     }
   } catch (error) {
-    console.error("  Error checking overdue obligations:", error);
+    log.error("Error checking overdue obligations:", error);
   }
 }
 
 // Start the cron job immediately
-console.log("🚀 Starting MOU-Guru Phase 3 Autonomous Reminder Scheduler...");
+log.info("Starting MOU-Guru Phase 3 Autonomous Reminder Scheduler...");
 runCronTasks();
 
 // Export for testing
