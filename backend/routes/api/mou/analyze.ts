@@ -533,7 +533,12 @@ function analyzeLocally(data: MouAnalysisInput) {
 import { getLegalContextForJurisdiction } from "../../../engine/tools/legal_context.ts";
 
 async function analyzeWithGemini(data: MouAnalysisInput) {
-  const legalContext = getLegalContextForJurisdiction(data.governing_law);
+  const legalContext = await getLegalContextForJurisdiction(
+    data.governing_law,
+    `${data.description || ""} ${data.ip_terms || ""} ${
+      data.termination_clause || ""
+    }`,
+  );
 
   const prompt = `
 You are an expert corporate counsel and legal playbook auditor. Analyze this Memorandum of Understanding (MOU) draft for legal risks, with a specific focus on "accidental enforceability" (e.g., whether non-binding sections use words like "shall" or "agree" that make them look like binding contracts, or whether binding sections lack proper definitions).
@@ -598,7 +603,12 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
 }
 
 async function analyzeWithOllama(data: MouAnalysisInput) {
-  const legalContext = getLegalContextForJurisdiction(data.governing_law);
+  const legalContext = await getLegalContextForJurisdiction(
+    data.governing_law,
+    `${data.description || ""} ${data.ip_terms || ""} ${
+      data.termination_clause || ""
+    }`,
+  );
 
   const prompt = `
 You are an expert corporate counsel and legal playbook auditor. Analyze this Memorandum of Understanding (MOU) draft for legal risks, with a specific focus on "accidental enforceability" (e.g., whether non-binding sections use words like "shall" or "agree" that make them look like binding contracts, or whether binding sections lack proper definitions).

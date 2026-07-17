@@ -41,7 +41,10 @@ export class RiskAssessorAgent implements Agent {
     );
 
     for (const obs of missedObligations) {
-      const legalContext = getLegalContextForJurisdiction(obs.governing_law);
+      const legalContext = await getLegalContextForJurisdiction(
+        obs.governing_law,
+        `${obs.title} ${obs.description}`,
+      );
 
       const prompt = `
 You are the autonomous Legal Risk Assessor for MOU-Guru.
