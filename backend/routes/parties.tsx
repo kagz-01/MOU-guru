@@ -21,25 +21,44 @@ export const handler: Handlers<{ parties: PartyWithStats[] }> = {
     const parties = tenantId
       ? await queryObject<PartyWithStats>(
         `SELECT
-            p.party_id, p.name, p.type, p.email, p.address,
-            COUNT(mp.mou_id)::int as mou_count,
+            p.party_id,
+            p.name,
+            CASE
+              WHEN p.party_type = 'individual' THEN 'Individual'
+              WHEN p.party_type = 'organization' THEN 'Organization'
+              ELSE 'External Entity'
+            END AS type,
+            MAX(c.email) AS email,
+            p.address,
+            COUNT(DISTINCT mp.mou_id)::int as mou_count,
             COUNT(CASE WHEN m.status = 'Active' THEN 1 END)::int as active_count
            FROM parties p
            LEFT JOIN mou_parties mp ON p.party_id = mp.party_id
            LEFT JOIN mous m ON mp.mou_id = m.mou_id AND m.tenant_id = $1
-           GROUP BY p.party_id, p.name, p.type, p.email, p.address
+           LEFT JOIN contacts c ON p.party_id = c.party_id
+           WHERE p.tenant_id = $1
+           GROUP BY p.party_id, p.name, p.party_type, p.address
            ORDER BY mou_count DESC`,
         [tenantId],
       )
       : await queryObject<PartyWithStats>(
         `SELECT
-            p.party_id, p.name, p.type, p.email, p.address,
-            COUNT(mp.mou_id)::int as mou_count,
+            p.party_id,
+            p.name,
+            CASE
+              WHEN p.party_type = 'individual' THEN 'Individual'
+              WHEN p.party_type = 'organization' THEN 'Organization'
+              ELSE 'External Entity'
+            END AS type,
+            MAX(c.email) AS email,
+            p.address,
+            COUNT(DISTINCT mp.mou_id)::int as mou_count,
             COUNT(CASE WHEN m.status = 'Active' THEN 1 END)::int as active_count
            FROM parties p
            LEFT JOIN mou_parties mp ON p.party_id = mp.party_id
            LEFT JOIN mous m ON mp.mou_id = m.mou_id
-           GROUP BY p.party_id, p.name, p.type, p.email, p.address
+           LEFT JOIN contacts c ON p.party_id = c.party_id
+           GROUP BY p.party_id, p.name, p.party_type, p.address
            ORDER BY mou_count DESC`,
       );
 

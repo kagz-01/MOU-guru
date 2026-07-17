@@ -5,6 +5,8 @@
 /// <reference lib="deno.ns" />
 
 import { load } from "$std/dotenv/mod.ts";
+
+Deno.env.set("LOG_LEVEL", Deno.env.get("LOG_LEVEL") || "info");
 await load({ export: true, allowEmptyValues: true });
 
 import { validateLLMConfig } from "./backend/engine/llm.ts";

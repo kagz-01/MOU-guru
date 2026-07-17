@@ -6,6 +6,7 @@ import * as $_404 from "./routes/_404.tsx";
 import * as $_app from "./routes/_app.tsx";
 import * as $_middleware from "./routes/_middleware.ts";
 import * as $about from "./routes/about.tsx";
+import * as $admin_users from "./routes/admin/users.tsx";
 import * as $analytics from "./routes/analytics.tsx";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
 import * as $api_auth_invite from "./routes/api/auth/invite.ts";
@@ -38,6 +39,7 @@ import * as $mou_id_attachments from "./routes/mou/[id]/attachments.tsx";
 import * as $mou_id_edit from "./routes/mou/[id]/edit.tsx";
 import * as $mou_id_milestones from "./routes/mou/[id]/milestones.tsx";
 import * as $mou_id_parties from "./routes/mou/[id]/parties.tsx";
+import * as $mou_index from "./routes/mou/index.tsx";
 import * as $mou_init from "./routes/mou/init.tsx";
 import * as $mou_new from "./routes/mou/new.tsx";
 import * as $parties from "./routes/parties.tsx";
@@ -74,6 +76,7 @@ const manifest = {
     "./routes/_app.tsx": $_app,
     "./routes/_middleware.ts": $_middleware,
     "./routes/about.tsx": $about,
+    "./routes/admin/users.tsx": $admin_users,
     "./routes/analytics.tsx": $analytics,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
     "./routes/api/auth/invite.ts": $api_auth_invite,
@@ -106,6 +109,7 @@ const manifest = {
     "./routes/mou/[id]/edit.tsx": $mou_id_edit,
     "./routes/mou/[id]/milestones.tsx": $mou_id_milestones,
     "./routes/mou/[id]/parties.tsx": $mou_id_parties,
+    "./routes/mou/index.tsx": $mou_index,
     "./routes/mou/init.tsx": $mou_init,
     "./routes/mou/new.tsx": $mou_new,
     "./routes/parties.tsx": $parties,
