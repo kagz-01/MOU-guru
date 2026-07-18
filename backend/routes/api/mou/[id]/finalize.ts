@@ -70,6 +70,13 @@ export const handler: Handlers = {
         binding_metadata: mou.binding_metadata || {},
       };
 
+      const signedState = {
+        finalized_by: String(user.user_id),
+        finalized_at: new Date().toISOString(),
+        signatories: (mou.signed_state as Record<string, unknown> | undefined)?.signatories ?? [],
+        binding_metadata: mou.binding_metadata || {},
+      };
+
       // 4. Generate the post-quantum cryptographic audit hash and log it
       const payloadHash = await createImmutableAuditHash(
         "mous",
@@ -86,7 +93,7 @@ export const handler: Handlers = {
       );
 
       // 5. Persist the finalized MOU state and blockchain proof
-      await finalizeMOU(mouId, payloadHash);
+      await finalizeMOU(mouId, payloadHash, signedState);
       const updatePayload: Parameters<typeof updateMOU>[1] = {
         status: "Active",
       };
@@ -107,6 +114,7 @@ export const handler: Handlers = {
           status: "Active",
           pqc_hash: payloadHash,
           blockchain_tx_hash: blockchainTxHash,
+          signed_state: signedState,
           audit_entry: finalEntry,
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },

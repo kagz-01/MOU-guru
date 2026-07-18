@@ -13,6 +13,7 @@ import MouPageTabs from "../../components/MouPageTabs.tsx";
 import ExperienceRefreshIsland from "../../islands/ExperienceRefreshIsland.tsx";
 import { DisputeSimulation } from "../../../database/models/engine_views.ts";
 import { ExperienceProfile, generateExperienceProfile } from "../../engine/experience.ts";
+import MOUExecution from "../../islands/MOUExecution.tsx";
 
 type MOUViewData = {
   mou: MOU;
@@ -395,6 +396,43 @@ export default function MOUOperativeDossier(
                     </p>
                   </div>
                 )}
+              </div>
+            </section>
+
+            <MOUExecution
+              mouId={`${mou.mou_id}`}
+              _referenceNo={mou.reference_no}
+              initialStatus={mou.status}
+              bindingMetadata={(mou.binding_metadata as Record<string, boolean> | undefined) ?? {}}
+              clauses={{
+                description: mou.description,
+                governing_law: mou.governing_law,
+                ip_terms: mou.ip_terms,
+                renewal_terms: mou.renewal_terms,
+                termination_clause: mou.termination_clause,
+              }}
+              initialAuditLogs={[]}
+              parties={parties}
+            />
+
+            <section class="glass-card rounded-[2rem] p-6 border border-border/40">
+              <div class="flex items-center justify-between gap-4 mb-4">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-muted-foreground">
+                    Execution record
+                  </p>
+                  <h2 class="text-xl font-bold text-foreground">
+                    Signed & finalized state
+                  </h2>
+                </div>
+                <span class="text-xs font-semibold uppercase tracking-widest text-primary">
+                  {mou.is_finalized ? "Finalized" : "Pending"}
+                </span>
+              </div>
+              <div class="rounded-2xl border border-border/40 bg-black/20 p-4 space-y-2 text-sm">
+                <p><span class="font-semibold">Version:</span> {mou.version_no ?? 1}</p>
+                <p><span class="font-semibold">Signed state:</span> {mou.signed_state ? "Captured" : "Not yet recorded"}</p>
+                <p><span class="font-semibold">Finalized:</span> {mou.is_finalized ? "Yes" : "No"}</p>
               </div>
             </section>
 

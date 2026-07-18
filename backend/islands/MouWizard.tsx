@@ -55,6 +55,7 @@ export default function MouWizard() {
   const [flaggedRisks, setFlaggedRisks] = useState<FlaggedRisk[]>([]);
   const [suggestions, setSuggestions] = useState<Record<string, string>>({});
   const [isExtracting, setIsExtracting] = useState(false);
+  const [extractionSummary, setExtractionSummary] = useState<string | null>(null);
 
   const totalSteps = 3;
 
@@ -152,6 +153,7 @@ export default function MouWizard() {
 
     setIsExtracting(true);
     setError(null);
+    setExtractionSummary(null);
 
     try {
       const response = await fetch("/api/mou/extract", {
@@ -164,14 +166,39 @@ export default function MouWizard() {
       }
 
       const result = await response.json();
+      const structuredSummaryParts = [
+        result.reviewMessage || "Document reviewed.",
+        result.parser ? `Parser: ${result.parser}` : null,
+        result.party_names?.length ? `Parties: ${result.party_names.join(", ")}` : null,
+        result.effective_date ? `Effective date: ${result.effective_date}` : null,
+        result.obligation_hints?.length ? `Obligations: ${result.obligation_hints.join("; ")}` : null,
+        `Confidence: ${(result.confidence * 100).toFixed(0)}%`,
+      ].filter(Boolean);
+
       setData((prev) => ({
         ...prev,
+        reference_no: result.reference_no || prev.reference_no,
         title: result.title || prev.title,
         description: result.description || prev.description,
         start_date: result.start_date || prev.start_date,
         end_date: result.end_date || prev.end_date,
         governing_law: result.governing_law || prev.governing_law,
+        termination_clause: result.termination_clause || prev.termination_clause,
+        ip_terms: result.ip_terms || prev.ip_terms,
+        renewal_terms: result.renewal_terms || prev.renewal_terms,
+        binding_metadata: {
+          ...prev.binding_metadata,
+          ...(result.binding_metadata || {}),
+        },
       }));
+
+      setExtractionSummary(structuredSummaryParts.join(" • "));
+
+      if (!result.isLikelyMou) {
+        setError(result.reviewMessage || "Please verify this document is an MOU before continuing.");
+      } else if (result.confidence < 0.6) {
+        setError("The extracted structure looks weak. Please review the draft carefully before continuing.");
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to extract document",
@@ -335,6 +362,13 @@ export default function MouWizard() {
                     </div>
                   )}
                 </div>
+
+                {extractionSummary && (
+                  <div class="rounded-xl border border-primary/20 bg-primary/10 p-4 text-sm text-foreground">
+                    <p class="font-semibold text-primary">Extraction review</p>
+                    <p class="mt-2 text-sm text-muted-foreground">{extractionSummary}</p>
+                  </div>
+                )}
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div class="space-y-2">

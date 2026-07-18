@@ -1,6 +1,32 @@
 // islands/MOUExecution.tsx
 import { useState } from "preact/hooks";
 
+type MOUExecutionParty = {
+  party_id?: number | string;
+  name?: string;
+  role?: string;
+};
+
+export function buildExecutionPartyOptions(
+  parties?: MOUExecutionParty[] | null,
+) {
+  const normalized = (parties ?? [])
+    .filter((party) => party?.name?.trim())
+    .map((party) => ({
+      party_id: typeof party.party_id === "number"
+        ? party.party_id
+        : Number(party.party_id ?? 0),
+      name: String(party.name).trim(),
+      role: String(party.role || "Participant").trim(),
+    }));
+
+  if (normalized.length > 0) {
+    return normalized;
+  }
+
+  return [{ party_id: 0, name: "Counterparty Representative", role: "Participant" }];
+}
+
 type PqcSeal = {
   algorithm: string;
   signature: string;
@@ -34,6 +60,7 @@ type MOUExecutionProps = {
     termination_clause: string;
   };
   initialAuditLogs: AuditLog[];
+  parties?: MOUExecutionParty[];
 };
 
 export default function MOUExecution({
@@ -43,6 +70,7 @@ export default function MOUExecution({
   bindingMetadata,
   clauses,
   initialAuditLogs,
+  parties = [],
 }: MOUExecutionProps) {
   const [status, setStatus] = useState(initialStatus);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
@@ -50,6 +78,9 @@ export default function MOUExecution({
     {},
   );
   const [signerName, setSignerName] = useState("");
+  const [selectedPartyId, setSelectedPartyId] = useState<number | null>(
+    buildExecutionPartyOptions(parties)[0]?.party_id || null,
+  );
   const [signingField, setSigningField] = useState<string | null>(null);
   const [isSealing, setIsSealing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +93,9 @@ export default function MOUExecution({
     )
     .map(([key]) => key);
 
+  const partyOptions = buildExecutionPartyOptions(parties);
+  const activeParty = partyOptions.find((party) => party.party_id === selectedPartyId)
+    ?? partyOptions[0];
   const allSigned = bindingFields.every((field) => signedClauses[field]);
 
   const openSigningModal = (field: string) => {
@@ -76,9 +110,10 @@ export default function MOUExecution({
       return;
     }
     if (signingField) {
+      const signoffLabel = `${activeParty?.name || "Counterparty Representative"} • ${signerName.trim()}`;
       setSignedClauses((prev) => ({
         ...prev,
-        [signingField]: signerName,
+        [signingField]: signoffLabel,
       }));
       setSigningField(null);
       setError(null);
@@ -165,6 +200,22 @@ export default function MOUExecution({
             </div>
           )}
 
+          <div class="p-4 border border-border/40 bg-black/20">
+            <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Attached signatories
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {partyOptions.map((party) => (
+                <span
+                  key={`${party.party_id}-${party.name}`}
+                  class={`text-xs border px-3 py-1 ${selectedPartyId === party.party_id ? "border-foreground bg-foreground text-background" : "border-border/40 text-muted-foreground"}`}
+                >
+                  {party.name} · {party.role}
+                </span>
+              ))}
+            </div>
+          </div>
+
           {bindingFields.length === 0
             ? (
               <div class="p-6 border-2 border-dashed border-border text-center">
@@ -235,7 +286,21 @@ export default function MOUExecution({
                 on the specific terms contained within the{" "}
                 <strong>{getFieldLabel(signingField)}</strong> section.
               </p>
-              <div class="flex gap-4">
+              <div class="flex flex-col md:flex-row gap-4">
+                <select
+                  value={selectedPartyId ?? 0}
+                  onChange={(e) => {
+                    const target = e.currentTarget as HTMLSelectElement;
+                    setSelectedPartyId(Number(target.value));
+                  }}
+                  class="px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
+                >
+                  {partyOptions.map((party) => (
+                    <option value={party.party_id}>
+                      {party.name} ({party.role})
+                    </option>
+                  ))}
+                </select>
                 <input
                   type="text"
                   placeholder="Your Full Name"

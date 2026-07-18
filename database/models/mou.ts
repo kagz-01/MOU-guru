@@ -30,6 +30,8 @@ export type MOU = {
   blockchain_tx_hash?: string;
   is_finalized: boolean;
   finalized_at?: Date;
+  signed_state?: Record<string, unknown>;
+  version_no?: number;
 };
 
 export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
@@ -142,6 +144,8 @@ export async function updateMOU(
       "blockchain_tx_hash",
       "is_finalized",
       "finalized_at",
+      "signed_state",
+      "version_no",
     ];
 
   for (const field of updateableFields) {
@@ -166,14 +170,16 @@ export async function updateMOU(
 export async function finalizeMOU(
   mouId: string,
   pqcHash: string,
+  signedState?: Record<string, unknown>,
 ): Promise<MOU> {
   const rows = await queryObject<MOU>(
     `UPDATE mous
      SET is_finalized = true, finalized_at = CURRENT_TIMESTAMP,
-         pqc_hash = $2, updated_at = CURRENT_TIMESTAMP
+         pqc_hash = $2, signed_state = $3, version_no = COALESCE(version_no, 0) + 1,
+         updated_at = CURRENT_TIMESTAMP
      WHERE mou_id = $1
      RETURNING *`,
-    [mouId, pqcHash],
+    [mouId, pqcHash, signedState ?? null],
   );
   return rows[0]!;
 }
