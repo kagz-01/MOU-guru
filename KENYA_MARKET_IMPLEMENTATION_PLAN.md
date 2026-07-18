@@ -1,0 +1,431 @@
+# Kenya Market Implementation Plan
+
+## Purpose
+
+This document defines the full, phase-by-phase implementation plan for expanding MOU-Guru into a broad Kenya-focused platform. It covers product scope, technical architecture, feature delivery, and rollout details for community groups, agribusiness, SMEs, universities, government, NGOs, and institutional partnerships.
+
+## Vision
+
+Build MOU-Guru as a Kenya-native agreement execution platform with:
+- party-aware MOU lifecycle management
+- mobile-first signing and identity verification
+- local payment and delivery channels
+- legal trust signals and audit compliance
+- support for diverse Kenyan institutions and sectors
+
+## Phase 0: Discovery and Foundation
+
+### Goals
+- define target user segments and use cases
+- audit existing repo capabilities
+- prepare schema and service scaffolding
+
+### Deliverables
+- `KENYA_MARKET_FLOW.md` updated with broad Kenyan scope
+- `KENYA_MARKET_IMPLEMENTATION_PLAN.md` with full phase plan
+- architecture diagram draft and feature backlog
+
+### Tasks
+1. Identify primary Kenyan use cases:
+   - Chamas / savings groups
+   - Agribusiness cooperatives / supply-chain partnerships
+   - SMEs, freelancers, and corporate partnerships
+   - Government agencies and public institutions
+   - Universities and research collaborations
+   - NGOs, membership bodies, and professional associations
+2. Review existing platform capabilities:
+   - tenant isolation and RBAC
+   - MOU execution routes, signing, finalize flow
+   - Daraja M-PESA integration
+   - Africa's Talking notification flow
+   - legal content and audit sealing
+3. Define success metrics for the new angle:
+   - registration completeness
+   - party verification rate
+   - MOU completion time
+   - payment conversion
+   - user adoption across sectors
+4. Map required product changes:
+   - identity verification service
+   - mobile delivery (WhatsApp/SMS)
+   - pay-per-document billing
+   - compliance metadata (E-CSP, stamp, KRA)
+   - institutional workflows for government/education
+
+## Phase 1: Core Kenyan MOU Execution
+
+### Goals
+- fully finalize the party-aware MOU signing flow
+- support binding clause enforcement and refresh state
+- deliver audit-proof finalization
+
+### Deliverables
+- stable `sign`, `refresh`, and `finalize` API flow
+- UI support in `MOUExecution` island
+- reliable signature merge and pending party tracking
+
+### Tasks
+1. Harden signing route:
+   - ensure transactional `FOR UPDATE` merge on `signed_state`
+   - validate party ownership and binding clause selection
+   - record signature metadata and timestamp
+2. Add refresh route:
+   - return MOU state, parties, signatures, current user party ID
+   - support UI polling after sign actions
+3. Strengthen finalization route:
+   - require complete binding clause signatures from all parties
+   - enforce optional verification preconditions later
+   - store immutable audit hash and seal proof
+4. Build UI flow:
+   - `backend/islands/MOUExecution.tsx` mobile-friendly signing steps
+   - show binding clause readiness and pending party list
+   - implement finalize button only when eligible
+5. Add smoke tests:
+   - `scripts/smoke_sign_finalize.ts` validate sign -> refresh -> finalize
+   - cover two-party and multi-party cases
+6. Document core flow:
+   - update `USER-FLOW.md` with party-aware execution
+   - add process notes for finalization requirements
+
+## Phase 2: Kenyan Identity and Trust Layer
+
+### Goals
+- add identity verification to signing workflows
+- make signatures legally stronger and more defensible
+
+### Deliverables
+- identity service module
+- verification routes and UI state
+- verification metadata on parties and signatures
+
+### Tasks
+1. Implement identity service:
+   - `backend/services/identity.ts`
+   - support verification methods: phone OTP, national ID, registry match
+   - expose generic `verifyPartyIdentity` and `checkPartyVerified`
+   
+### Phase 2 — Identity API Spec (Implementation Flow)
+
+We will implement a pluggable identity service and a small set of API routes to support progressive verification levels. The goal is to allow rapid OTP-based verification for mobile-first users while allowing later integration with paid/commercial or government identity providers.
+
+Core concepts
+- `verification_record`: persistent verification event for a `party_id` with `status` (pending, verified, failed), `method` (otp, document, provider), `provider` and `metadata`.
+- adapters: `identity` service supports multiple adapters (OTP, document OCR, third-party providers) via `backend/services/identity.ts`.
+
+API endpoints (Phase 2 MVP)
+- `POST /api/mou/{id}/verify-party` — start verification for a party
+   - payload: `{ party_id, method: "otp" | "document" | "provider", adapter?: string, payload: { phone?, national_id?, document_url? } }`
+   - response: `{ verification_id, status: "pending", provider }`
+
+- `POST /api/identity/verify` — submit OTP or provider token to complete verification
+   - payload: `{ verification_id, adapter, token | provider_response }`
+   - response: updated verification record
+
+- `GET /api/identity/status/{verification_id}` — check status
+   - response: `{ verification_id, party_id, status, metadata }`
+
+Integration rules
+- On `sign` and `finalize`, the server will consult `party.verification_status`. If the tenant config requires verification for binding clause signing, the route will reject with `400` and `missing_verification` details until `verified`.
+- Verification metadata (provider, verification_id, verified_at) will be written to audit logs and included in `signed_state` entries when signatures are created.
+
+Data & legal
+- Collect explicit consent in the verification flow via an opt-in checkbox recorded in `verification_record.metadata.consent`.
+- Store only verification metadata and avoid storing raw documents unless necessary; if storing documents, encrypt them and record retention policies per Data Protection Act.
+
+Implementation notes
+- Start with a `mock_otp` adapter (already registered) that can be swapped for Africa's Talking or Twilio.
+- Create DB-backed storage for `verification_records` in Phase 2 iteration 2; initial implementation will use the in-memory store and be covered by integration tests.
+- Add `mou_parties.verification_status` and `mou_parties.verification_provider` columns via migrations in the next sprint.
+
+2. Add verification route:
+   - `POST /api/mou/[id]/verify-party`
+   - accept party ID, phone/ID data, OTP or provider token
+   - update `mou_parties.verification_status`
+3. Extend party data model:
+   - add `verification_status`, `verified_at`, `verification_source`
+   - capture `national_id`, `organization_type`, `sector`
+4. Wire verification into signing flow:
+   - optionally require verification before clause sign-off
+   - surface verification badges in UI
+   - include verification metadata in audit records
+5. Define fallback trust model:
+   - soft verification for early MVP
+   - audited manual verification states for institutional users
+6. Create verification UX:
+   - party identity confirmation step before signing
+   - OTP input or provider-based verification prompt
+   - clear status display on party roster
+
+## Phase 3: Mobile Delivery and Invitation Channels
+
+### Goals
+- support mobile-first document delivery via WhatsApp and SMS
+- make MOU invitations easy for Kenyan mobile users
+
+### Deliverables
+- invitation service module
+- WhatsApp/SMS invite routes and templates
+- secure party-specific links
+
+### Tasks
+1. Build delivery service:
+   - `backend/services/delivery.ts`
+   - support WhatsApp Business API integration
+   - support Africa's Talking SMS fallback
+   - optionally support email notifications
+2. Add invite route:
+   - `POST /api/mou/[id]/invite`
+   - accept party IDs, channel preferences, message template
+   - generate secure one-time link or token
+3. Generate secure links:
+   - create party-linked invite tokens
+   - link to `backend/routes/mou/[id].tsx` with party context
+   - optionally auto-select party in UI
+4. Create invite templates:
+   - WhatsApp short message with action button
+   - SMS fallback message with link and verification prompt
+   - email content for institutional users
+5. Extend notifications:
+   - reuse `backend/services/notifications.ts`
+   - add WhatsApp channel support in app config
+   - record delivery events in logs and audit trail
+6. Support re-invite and escalation:
+   - allow tenants to resend invites
+   - surface pending signers and invite status
+   - add reminder workflows for slow signers
+
+## Phase 4: Local Payments and Monetization
+
+### Goals
+- add Kenya-specific billing for pay-per-document and premium features
+- integrate Daraja for mobile payments
+
+### Deliverables
+- payment route and transaction model
+- pay-per-MOU flow in product
+- gating for premium templates and finalization
+
+### Tasks
+1. Add billing transaction model:
+   - `backend/models/mpesa_transaction.ts`
+   - track `amount`, `status`, `reference`, `mou_id`, `party_id`
+2. Add payment route:
+   - `POST /api/mou/[id]/pay`
+   - accept payment type, amount, and payer details
+   - initiate Daraja STK Push or invoice flow
+3. Extend callback handling:
+   - reuse `backend/routes/api/billing/mpesa-callback.ts`
+   - mark transactions complete and update MOU/payment status
+   - unlock finalization or document download after settlement
+4. Add pay-per-document gating:
+   - allow tenants to choose pay-per-MOU for confirmation
+   - optionally require payment before sign or finalize
+   - support premium template checkout and upgrades
+5. Add UI and tenant settings:
+   - display payment status in MOU workflow
+   - show price details for premium features
+   - add tenant billing dashboard for Kenyan monetization
+6. Support public-sector budgets:
+   - allow institutional invoicing by request
+   - add manual approval workflow for government/university use cases
+
+## Phase 5: Compliance and e-Stamp Capability
+
+### Goals
+- prepare the platform for Kenyan compliance and trust artifacts
+- record stamp and regulatory metadata
+
+### Deliverables
+- stamp service module
+- e-stamp / KRA metadata model
+- compliance badges and finalization conditions
+
+### Tasks
+1. Create stamp service:
+   - `backend/services/stamp.ts`
+   - record `stamp_reference`, `stamp_status`, `stamp_date`
+   - support optional KRA duty metadata and external proofs
+2. Add stamp route:
+   - `POST /api/mou/[id]/stamp`
+   - support manual stamp registration or automated API if available
+3. Extend MOU model:
+   - add `stamp_status`, `stamp_reference`, `stamp_requirements`
+   - preserve `compliance_notes`, `governing_law`, `jurisdiction`
+4. Add finalization checks:
+   - require e-stamp metadata when configured
+   - optionally require KRA stamp duty or institutional clearance
+5. Surface compliance trust signals:
+   - display `E-Stamp ready`, `government-ready`, `verified partnership`
+   - show `Governing law: Kenya` and local legal metadata
+6. Document compliance path:
+   - explain when Kenyan entities need stamp duty
+   - map platform capabilities to local regulation readiness
+
+## Phase 6: Institutional and Public-Sector UX
+
+### Goals
+- adapt the platform for government, universities, and organizations
+- support formal MOU approval and governance workflows
+
+### Deliverables
+- institutional party roles and approval stages
+- multi-approver workflow and document review
+- public sector adoption docs and templates
+
+### Tasks
+1. Define new party roles:
+   - `signer`, `approver`, `witness`, `reviewer`
+   - support department-level parties and institutional delegates
+2. Add approval stages:
+   - `draft`, `review`, `pending signatures`, `approved`, `finalized`
+   - support review comments and version notes
+3. Implement multi-approver workflow:
+   - allow sequential or parallel review gates
+   - require institutional sign-off for government/university use
+4. Add templates for institutions:
+   - MOUs between ministries, agencies, universities, and partners
+   - research collaboration and grant agreement templates
+   - service-level and partnership agreement templates
+5. Support document distribution:
+   - bulk delivery to multiple departments
+   - role-based access for nested organizations
+   - audit trail for approvers and reviewers
+6. Add public-sector onboarding notes:
+   - explain platform value for government / education
+   - highlight traceability, audit, and local compliance
+
+## Phase 7: Monitoring, Reporting, and Growth
+
+### Goals
+- measure adoption, manage risk, and support expansion
+- provide analytics for Kenyan tenants
+
+### Deliverables
+- reporting dashboard and audit query support
+- party status monitoring and reminder automation
+- sector-level growth tracking
+
+### Tasks
+1. Build monitoring dashboards:
+   - counts for active MOUs, pending signatures, finalization rates
+   - sector breakdown by Chamas/agri/SMEs/institutions
+   - payment and verification conversion metrics
+2. Add audit and compliance reporting:
+   - export sign-off trail and verification events
+   - surface suspicious or incomplete flows
+   - create government/institution-ready summaries
+3. Implement reminder automation:
+   - email/SMS reminders for pending signers
+   - re-invite workflows on overdue MOUs
+   - escalation paths for institutional approvals
+4. Track product-led growth:
+   - usage by tenant type
+   - adoption of premium and pay-per-document features
+   - feedback capture from Kenyan pilots
+5. Stabilize operations:
+   - add logs for API failures and payment issues
+   - monitor Daraja/SMS delivery health
+   - maintain audit-grade data retention
+
+## Phase 8: Scale and Ecosystem Integration
+
+### Goals
+- expand beyond MVP into adjacent local services
+- support deeper Kenya-specific integrations and partnerships
+
+### Deliverables
+- WhatsApp Business full integration
+- local identity provider connectors
+- partner ecosystem for legal, payment, and compliance
+
+### Tasks
+1. Complete WhatsApp integration:
+   - use Business API or third-party gateway
+   - support rich message templates and attachment preview
+   - add two-way conversational status updates
+2. Add identity provider connectors:
+   - IPRS / Maisha Namba API
+   - KRA PIN/business registration lookup
+   - mobile wallet / SIM-linked identity proofs
+3. Build partner integrations:
+   - legal services for certified signing and contract review
+   - stamp duty / registry providers
+   - institutional connectors for universities and agencies
+4. Add document generation features:
+   - PDF export and secure download links
+   - branded institutional MOU cover pages
+   - archive and search for finalized agreements
+5. Support offline/field adoption:
+   - low-bandwidth mobile UI improvements
+   - SMS-only signature status updates
+   - offline data capture for community field agents
+
+## Implementation principles
+
+- Keep the core MOU execution engine tenant-aware and party-aware.
+- Focus on mobile-first, Kenyan user journeys first.
+- Build trust through identity verification, payment proofs, and audit sealing.
+- Make the platform flexible enough for diverse institutional use.
+- Instrument every flow for analytics and operational visibility.
+
+## Priority feature mapping
+
+### Immediate must-haves
+- stable signing/finalize flow
+- refresh endpoint and UI readiness
+- party verification metadata
+- WhatsApp/SMS invite support
+- Daraja pay-per-document
+
+### High-value local differentiators
+- national ID / registry verification
+- E-CSP / stamp metadata
+- institutional approval workflows
+- compliance trust badges
+- bulk invite and reminder automation
+
+### Strategic platform extensions
+- full WhatsApp Business integration
+- partner legal/compliance connectors
+- offline mobile UX
+- public sector dashboard and reporting
+
+## Rollout timeline suggestion
+
+1. Weeks 1-2: Phase 0 and Phase 1 core stability
+2. Weeks 3-4: Phase 2 identity layer and Phase 3 delivery channels
+3. Weeks 5-6: Phase 4 payment flows and Phase 5 compliance metadata
+4. Weeks 7-8: Phase 6 institutional UX and Phase 7 reporting
+5. Weeks 9-10: Phase 8 ecosystem integration and pilot scaling
+
+## Notes for implementation
+
+- Start with the strongest existing assets: Daraja, Africa's Talking, tenant/MOU models.
+- Keep security and audit logging central to every route.
+- Prefer configurable workflows: not every tenant needs payment or stamp duty.
+- Use feature flags or config flags for early pilot customers.
+- Validate each phase with simple Kenyan pilot scenarios.
+
+## Appendix: example flow for a public-sector MOU
+
+1. Create MOU with government ministry and university as parties.
+2. Capture party contact, phone, institution, and verification data.
+3. Invite parties via WhatsApp and email.
+4. Verify identities with OTP or institutional credentials.
+5. Party reviewers approve and sign binding clauses.
+6. Record payment or approval clearance if required.
+7. Finalize the MOU with audit and compliance metadata.
+8. Deliver the finalized agreement to all stakeholders.
+9. Monitor completion and generate a compliance report.
+
+## Appendix: example flow for a cane farmer cooperative
+
+1. Create MOU between cooperative, buyer, and logistics provider.
+2. Capture party contacts with Kenyan phone numbers.
+3. Send WhatsApp invitations to each signer.
+4. Use OTP verification for mobile-first trust.
+5. Sign binding harvest, delivery, and payment clauses.
+6. Optionally collect pay-per-document fee via M-PESA.
+7. Finalize and anchor the audit record.
+8. Send the completed agreement link and receipt.
+9. Use reminder automation for delayed signers.
