@@ -46,6 +46,18 @@ export const handler: Handlers = {
       const signerName = String(body?.signer_name || "").trim();
       const clause = String(body?.clause || "").trim();
 
+      // Validate the clause being signed is a recognized MOU field
+      const allowedClauseFields = [
+        "description",
+        "governing_law",
+        "ip_terms",
+        "renewal_terms",
+        "termination_clause",
+      ];
+      if (!allowedClauseFields.includes(clause)) {
+        return new Response(JSON.stringify({ message: `Unknown clause field: ${clause}` }), { status: 400 });
+      }
+
       if (!partyId || !signerName || !clause) {
         return new Response(JSON.stringify({ message: "party_id, signer_name, and clause are required" }), { status: 400 });
       }
