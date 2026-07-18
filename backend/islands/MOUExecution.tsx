@@ -1,6 +1,5 @@
 // islands/MOUExecution.tsx
 import { useMemo, useState } from "preact/hooks";
-import type { AuditLog as DbAuditLog } from "../../database/models/audit_log.ts";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -36,7 +35,21 @@ type PqcSeal = {
   previous_hash: string | null;
 };
 
-type AuditLog = DbAuditLog;
+type AuditLog = {
+  audit_id: string;
+  mou_id: string | null;
+  user_id: string;
+  action: string;
+  entity_type: string | null;
+  entity_id: string | null;
+  old_values: Record<string, unknown> | null;
+  new_values: Record<string, unknown> | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  created_at: Date;
+  payload_hash?: string | null;
+  previous_hash?: string | null;
+};
 
 type MOUExecutionProps = {
   mouId: string;
@@ -399,6 +412,13 @@ export default function MOUExecution({
           if (Array.isArray(data?.audit_logs)) {
             setAuditLogs(data.audit_logs.concat(auditLogs));
           }
+          // Use server-provided pending parties and readiness if available
+          if (Array.isArray(data?.pending_parties)) {
+            setPendingFinalizeParties(data.pending_parties);
+          }
+          if (typeof data?.ready_to_finalize === "boolean") {
+            if (data.ready_to_finalize) setPendingFinalizeParties([]);
+          }
         } else {
           // fallback to full reload
           setTimeout(() => globalThis.location.reload(), 1000);
@@ -580,9 +600,7 @@ export default function MOUExecution({
                       </div>
 
                       <div>
-                        {activePartySignedClauses.has(
-                          partySignatureKey(activeParty.party_id, field),
-                        ) ? (
+                        {activePartySignedClauses.has(field) ? (
                           <div class="flex flex-col gap-2">
                             <span class="text-xs font-black uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-3 py-2 border border-emerald-500/20 inline-flex items-center gap-2">
                               {activeParty.name} has already signed this clause
