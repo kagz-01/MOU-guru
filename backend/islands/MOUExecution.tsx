@@ -317,6 +317,11 @@ export default function MOUExecution({
     }
   };
 
+  const getPartyVerificationStatus = (partyId: number | string) => {
+    const p = parties.find((pp: any) => String(pp.party_id) === String(partyId));
+    return (p as any)?.verification_status ?? "unverified";
+  };
+
   const executeSignClause = async () => {
     if (!selectedPartyId) {
       setError("Please select a party before signing.");

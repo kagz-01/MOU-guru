@@ -81,7 +81,8 @@ export const MockOTPAdapter: IdentityAdapter = {
     if (!rec) throw new Error("Not found");
     const expected = rec.metadata?.otp as string | undefined;
     const ok = payload?.otp === expected;
-    rec.metadata = { ...(rec.metadata || {}), attempts: (rec.metadata?.attempts || 0) + 1 };
+    const attempts = typeof (rec.metadata?.attempts) === "number" ? (rec.metadata!.attempts as number) + 1 : 1;
+    rec.metadata = { ...(rec.metadata || {}), attempts };
     rec.status = ok ? "verified" : "failed";
     rec.updated_at = nowISO();
     records.set(recordId, rec);
