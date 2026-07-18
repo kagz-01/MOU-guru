@@ -175,6 +175,19 @@ export const handler: Handlers = {
         };
       }).filter((entry) => entry.missing_clauses.length > 0);
 
+      // Optional enforcement: ensure parties are verified when tenant requires it.
+      try {
+        const unverified = parties.filter((p) => {
+          const status = (p as any)?.verification_status;
+          return status && status !== "verified";
+        }).map((p) => ({ party_id: p.party_id, name: p.name, verification_status: (p as any).verification_status }));
+        if (unverified.length > 0) {
+          return new Response(JSON.stringify({ message: "Cannot finalize while parties remain unverified", unverified }), { status: 400 });
+        }
+      } catch (e) {
+        // ignore if verification_status not present on rows
+      }
+
       if (missingSignatures.length > 0) {
         return new Response(JSON.stringify({
           message: "Cannot finalize before all designated parties sign every binding clause.",

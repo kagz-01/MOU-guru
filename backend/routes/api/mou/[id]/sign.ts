@@ -68,6 +68,18 @@ export const handler: Handlers = {
         return new Response(JSON.stringify({ message: "Party is not assigned to this MOU" }), { status: 403 });
       }
 
+      // Optional: require verification before signing if tenant config requires it.
+      // For now, read a lightweight flag from mou_parties.verification_status if it's present.
+      try {
+        const partyStatusRow = parties.find((p) => String(p.party_id) === String(partyId));
+        const verificationStatus = (partyStatusRow as any)?.verification_status;
+        if (verificationStatus && verificationStatus !== "verified") {
+          return new Response(JSON.stringify({ message: "Party must be verified before signing", verification_status: verificationStatus }), { status: 400 });
+        }
+      } catch (e) {
+        // ignore if not available
+      }
+
       const contact = user.email ? await getContactByEmail(user.email) : null;
       if (!contact) {
         return new Response(

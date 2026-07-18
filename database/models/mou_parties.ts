@@ -35,6 +35,38 @@ export async function getPartiesByMOU(mouId: string | number) {
   }
 }
 
+    export async function getPartiesByMOUWithVerification(mouId: string | number) {
+      const conn = await getConnection();
+      try {
+        const result = await conn.queryObject(
+          `
+          SELECT mp.mou_id, mp.party_id, mp.role, p.name, p.address, p.type, mp.verification_status, mp.verification_updated_at
+          FROM mou_parties mp
+          JOIN parties p ON mp.party_id = p.party_id
+          WHERE mp.mou_id = $1
+          ORDER BY p.name ASC
+          `,
+          [mouId],
+        );
+        return result.rows as (MOUPartyDetail & { verification_status?: string; verification_updated_at?: string })[];
+      } finally {
+        conn.release();
+      }
+    }
+
+export async function setPartyVerificationStatus(mouId: string | number, partyId: number, status: string) {
+  const conn = await getConnection();
+  try {
+    await conn.queryObject(
+      `UPDATE mou_parties SET verification_status = $1, verification_updated_at = CURRENT_TIMESTAMP WHERE mou_id = $2 AND party_id = $3`,
+      [status, mouId, partyId],
+    );
+    return true;
+  } finally {
+    conn.release();
+  }
+}
+
 export async function addPartyToMOU(
   mouId: number,
   partyId: number,

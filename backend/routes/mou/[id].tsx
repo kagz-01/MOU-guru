@@ -43,8 +43,9 @@ export const handler: Handlers<MOUViewData | null, { user?: { email?: string; te
     const obligations = await getObligationsByMOU(id);
     const stats = await getCompletionStats(id);
     const parties = await getPartiesByMOU(id);
-    const contact = ctx.state.user?.email
-      ? await getContactByEmail(ctx.state.user.email)
+    const stateUser = ctx.state as { user?: { email?: string; tenant_id?: string; role?: string } };
+    const contact = stateUser.user?.email
+      ? await getContactByEmail(stateUser.user.email)
       : null;
     const currentUserPartyId = contact?.party_id;
     const auditLogs = await getAuditTrailForRecord(id, "mou");
