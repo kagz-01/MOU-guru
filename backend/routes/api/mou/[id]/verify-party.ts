@@ -22,7 +22,12 @@ export const handler: Handlers = {
       const party = parties.find(p => String(p.party_id) === String(partyId));
       if (!party) return new Response(JSON.stringify({ message: "Party not assigned to this MOU" }), { status: 404 });
 
-      const rec = await identity.initiateVerification("mock_otp", party.party_id, { phone: body?.phone });
+      const rec = await identity.initiateVerification("mock_otp", party.party_id, {
+        phone: body?.phone,
+        mou_id: id,
+        party_id: party.party_id,
+        method,
+      });
       return new Response(JSON.stringify({ message: "Verification started", verification_id: rec.id }), { status: 201 });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

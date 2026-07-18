@@ -47,7 +47,18 @@ technologies** and **Generative AI**.
   Tailwind CSS v4.
 - **Notifications:** Resend (Email), Africa's Talking (SMS).
 
-## 📂 Project Architecture
+## � Identity Verification Phase
+
+- Added party-aware verification flows for MOU execution: `verify-party`, OTP
+  delivery, and `identity/verify` endpoints.
+- Persist verification status on `mou_parties` and expose it through the MOU
+  refresh API so UI components can display party trust state.
+- Enforced identity checks in signing and finalization workflows when a party
+  has an active verification status.
+- Added integration test coverage for the complete verify -> sign -> finalize
+  path.
+
+## �📂 Project Architecture
 
 - `/backend`: Fresh routes, AI services, Blockchain Relayer, and Cron Scheduler.
 - `/frontend`: Preact Islands (Interactive UI components), Layouts.
