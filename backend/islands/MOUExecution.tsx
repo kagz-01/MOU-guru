@@ -288,6 +288,35 @@ export default function MOUExecution({
     setError(null);
   };
 
+  // Verification actions
+  const initiateVerification = async (partyId: number | string) => {
+    try {
+      const res = await fetch(`/api/mou/${mouId}/verify-party`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ party_id: partyId, method: "otp" }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || "Failed to start verification");
+      return body.verification_id;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return null;
+    }
+  };
+
+  const checkVerificationStatus = async (verificationId: string) => {
+    try {
+      const res = await fetch(`/api/identity/status/${verificationId}`);
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || "Failed to check verification status");
+      return body.status;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return null;
+    }
+  };
+
   const executeSignClause = async () => {
     if (!selectedPartyId) {
       setError("Please select a party before signing.");
