@@ -1,6 +1,7 @@
 // scripts/smoke_sign_finalize.ts
 import { setMockConnectionOverride } from "../database/connection.ts";
 import * as signRoute from "../backend/routes/api/mou/[id]/sign.ts";
+import * as refreshRoute from "../backend/routes/api/mou/[id]/refresh.ts";
 import * as finalizeRoute from "../backend/routes/api/mou/[id]/finalize.ts";
 import { createJWT } from "../utils/auth.ts";
 
@@ -9,8 +10,16 @@ const DEMO_MOU_ID = "mou-1";
 let currentSignedState: any = { parties: [] };
 
 setMockConnectionOverride(async (query: any, ...args: any[]) => {
-  const text = typeof query === "string" ? query : query?.text ?? "";
-  // console.log("Mock SQL:", text, args);
+  let text = "";
+  let params: any[] = [];
+  if (typeof query === "string") {
+    text = query;
+    params = args[0] ?? [];
+  } else if (query && typeof query === "object") {
+    text = query.text ?? "";
+    params = query.args ?? [];
+  }
+  // console.log("Mock SQL:", text, params);
 
   // Return MOU row for getAccessibleMOUById
   if (text.includes("FROM mous m") && text.includes("mou_id = $1")) {
@@ -28,7 +37,7 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
         ip_terms: "Standard",
         renewal_terms: "None",
         termination_clause: "Standard",
-        tenant_id: args[1] || "tenant-1",
+        tenant_id: params[1] || "tenant-1",
         owning_department_id: "dept-1",
         created_by: "system",
         created_at: new Date(),
@@ -38,6 +47,7 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
         signed_state: currentSignedState,
       }],
     };
+
   }
 
   if (text.includes("FROM mou_parties")) {
@@ -50,7 +60,14 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
   }
 
   if (text.includes("FROM contacts")) {
-    return { rows: [{ contact_id: 10, party_id: 1, fullname: "Demo User", position: null, email: "demo@example.com", phone: null }] };
+    const email = params[0];
+    if (email === "demo@example.com") {
+      return { rows: [{ contact_id: 10, party_id: 1, fullname: "Demo User", position: null, email: "demo@example.com", phone: null }] };
+    }
+    if (email === "other@example.com") {
+      return { rows: [{ contact_id: 20, party_id: 2, fullname: "Other User", position: null, email: "other@example.com", phone: null }] };
+    }
+    return { rows: [] };
   }
 
   if (text.includes("SELECT signed_state FROM mous WHERE mou_id")) {
@@ -59,7 +76,8 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
 
   if (text.startsWith("UPDATE mous") && text.includes("signed_state")) {
     // args: [signedState, mouId]
-    const signedStateArg = args[0];
+    const signedStateArg = params[0];
+    console.log("DEBUG update signed_state args:", signedStateArg);
     currentSignedState = signedStateArg;
     return { rows: [{ ...currentSignedState, mou_id: DEMO_MOU_ID }] };
   }
@@ -106,7 +124,7 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
   return { rows: [] };
 });
 
-async function run() {
+export async function run() {
   // Create a demo user and token
   const demoUser = {
     user_id: "demo-user",
@@ -119,40 +137,49 @@ async function run() {
     updated_at: new Date(),
   } as any;
 
-  const token = await createJWT(demoUser as any);
-  console.log("Token created.");
-
-  // Simulate signing clause 'description' by party 1
-  const signReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/sign`, {
-    method: "POST",
-    headers: { "content-type": "application/json", cookie: `auth_token=${token}` },
-    body: JSON.stringify({ party_id: 1, signer_name: "Demo User", clause: "description" }),
-  });
+  const token1 = await createJWT(demoUser as any);
+  const demoUser2 = {
+    user_id: "demo-user-2",
+    email: "other@example.com",
+    full_name: "Other User",
+    role: "signatory",
+    tenant_id: "tenant-1",
+    is_active: true,
+    created_at: new Date(),
+    updated_at: new Date(),
+  } as any;
+  const token2 = await createJWT(demoUser2 as any);
+  console.log("Tokens created for two signing parties.");
 
   const signCtx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
-  const signRes = await signRoute.handler.POST?.(signReq, signCtx);
-  console.log("Sign response status:", signRes?.status);
-  const signBody = signRes ? await signRes.text() : "no response";
-  console.log("Sign response body:", signBody);
 
-  // Simulate signing clause 'ip_terms' by party 2
-  const signReq2 = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/sign`, {
-    method: "POST",
-    headers: { "content-type": "application/json", cookie: `auth_token=${token}` },
-    body: JSON.stringify({ party_id: 2, signer_name: "Other User", clause: "ip_terms" }),
-  });
-  // For party 2, mockContact should return party_id 2; adjust mock to return contact for email? Simpler: call sign as same demo user but party_id 2; contact check enforces contact.party_id === partyId - our getContactByEmail returns party_id 1, so sign for party 2 will be rejected. To avoid, call finalize with currentSignedState containing both signatures.
+  const signRequests = [
+    { token: token1, party_id: 1, signer_name: "Demo User", clause: "description" },
+    { token: token1, party_id: 1, signer_name: "Demo User", clause: "ip_terms" },
+    { token: token2, party_id: 2, signer_name: "Other User", clause: "description" },
+    { token: token2, party_id: 2, signer_name: "Other User", clause: "ip_terms" },
+  ];
 
-  // For simplicity, perform another sign for party 1 for ip_terms
-  const signReq3 = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/sign`, {
-    method: "POST",
-    headers: { "content-type": "application/json", cookie: `auth_token=${token}` },
-    body: JSON.stringify({ party_id: 1, signer_name: "Demo User", clause: "ip_terms" }),
+  for (const { token, party_id, signer_name, clause } of signRequests) {
+    const signReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/sign`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: `auth_token=${token}` },
+      body: JSON.stringify({ party_id, signer_name, clause }),
+    });
+    const signRes = await signRoute.handler.POST?.(signReq, signCtx);
+    console.log(`Sign ${party_id}:${clause} status:`, signRes?.status);
+    console.log("Sign response body:", signRes ? await signRes.text() : "no response");
+  }
+
+  // Fetch refreshed MOU state and party mapping before finalization
+  const refreshReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/refresh`, {
+    method: "GET",
+    headers: { cookie: `auth_token=${token1}` },
   });
-  const signRes3 = await signRoute.handler.POST?.(signReq3, signCtx);
-  console.log("Sign response 3 status:", signRes3?.status);
-  const signBody3 = signRes3 ? await signRes3.text() : "no response";
-  console.log("Sign response 3 body:", signBody3);
+  const refreshRes = await refreshRoute.handler.GET?.(refreshReq, signCtx as any);
+  const refreshBody = refreshRes ? await refreshRes.text() : "no response";
+  console.log("Refresh status:", refreshRes?.status);
+  console.log("Refresh body:", refreshBody);
 
   // Now finalize
   // Build signatories from currentSignedState
@@ -160,7 +187,7 @@ async function run() {
 
   const finalizeReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/finalize`, {
     method: "POST",
-    headers: { "content-type": "application/json", cookie: `auth_token=${token}` },
+    headers: { "content-type": "application/json", cookie: `auth_token=${token1}` },
     body: JSON.stringify({ signed_state: { signatories } }),
   });
   const finalizeCtx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
@@ -170,7 +197,9 @@ async function run() {
   console.log("Finalize body:", finalizeBody);
 }
 
-run().catch((err) => {
-  console.error("Smoke test error:", err);
-  Deno.exit(1);
-});
+if (import.meta.main) {
+  run().catch((err) => {
+    console.error("Smoke test error:", err);
+    Deno.exit(1);
+  });
+}
