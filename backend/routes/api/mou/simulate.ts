@@ -4,7 +4,7 @@ import { Handlers } from "$fresh/server.ts";
 import { getAccessibleMOUById, type MOU } from "../../../../database/models/mou.ts";
 import * as disputeModel from "../../../../database/models/dispute.ts";
 import { getObligationsByMOU } from "../../../../database/models/obligation.ts";
-import { verifyJWT } from "../../../../utils/auth.ts";
+import { verifyJWT, type JWTPayload } from "../../../../utils/auth.ts";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
@@ -25,8 +25,7 @@ export const handler: Handlers = {
         );
       }
 
-      // deno-lint-ignore no-explicit-any
-      const user = await verifyJWT(token) as any;
+      const user = await verifyJWT(token) as JWTPayload | null;
       if (!user) {
         return new Response(
           JSON.stringify({ error: true, message: "Invalid session" }),
@@ -128,9 +127,17 @@ export const handler: Handlers = {
 
       // 5. Store simulation in database
       console.log("💾 Storing simulation results...");
+      const createdBy = user.user_id || user.sub;
+      if (!createdBy) {
+        return new Response(
+          JSON.stringify({ error: true, message: "Invalid authenticated user" }),
+          { status: 401, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
       const simulation = await disputeModel.createDisputeSimulation({
         mou_id,
-        created_by: user.user_id,
+        created_by: createdBy,
         scenario_title,
         scenario_description,
         breach_party_id,

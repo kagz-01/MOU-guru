@@ -96,36 +96,67 @@ export const handler: Handlers = {
       const incomingSignatures = (body?.signed_state?.signatories ?? []) as SignatureEntry[];
       const signatureMap = new Map<string, MOUSignedState["parties"][number]>();
 
+      const makeSignatureKey = (partyId: string, clause?: string) =>
+        `${partyId}:${clause ?? ""}`;
+
       for (const partySignature of currentState?.parties ?? []) {
-        signatureMap.set(String(partySignature.party_id), partySignature);
+        signatureMap.set(
+          makeSignatureKey(String(partySignature.party_id), partySignature.clause),
+          partySignature,
+        );
       }
 
       for (const entry of incomingSignatures) {
         const partyId = String(entry.party_id || entry.party?.party_id || "");
         if (!partyId) continue;
-        signatureMap.set(partyId, {
-          party_id: partyId,
-          name: String(entry.party?.name || entry.name || "Unknown"),
-          role: String(entry.party?.role || entry.role || "Participant"),
-          signer_name: String(entry.signer || entry.signer_name || "Unknown"),
-          signed_at: new Date().toISOString(),
-          status: "Signed",
-          clause: String(entry.clause || entry.field || ""),
-          signature_metadata: {
-            source: "finalize",
+        const clause = String(entry.clause || entry.field || "");
+        signatureMap.set(
+          makeSignatureKey(partyId, clause),
+          {
+            party_id: partyId,
+            name: String(entry.party?.name || entry.name || "Unknown"),
+            role: String(entry.party?.role || entry.role || "Participant"),
+            signer_name: String(entry.signer || entry.signer_name || "Unknown"),
+            signed_at: new Date().toISOString(),
+            status: "Signed",
+            clause,
+            signature_metadata: {
+              source: "finalize",
+            },
           },
-        });
+        );
       }
 
       const signedPartyList = Array.from(signatureMap.values());
-      const missingSignatures = parties.filter((party) =>
-        !signedPartyList.some((signature) => String(signature.party_id) === String(party.party_id) && signature.status === "Signed"),
-      );
+
+      const requiredBindingClauses = Object.entries(mou.binding_metadata || {})
+        .filter(([, required]) => required === true)
+        .map(([clause]) => clause);
+
+      const signaturesByParty = new Map<string, Set<string>>();
+      for (const signature of signedPartyList) {
+        const partyKey = String(signature.party_id);
+        const clauseName = String(signature.clause || "");
+        const clauses = signaturesByParty.get(partyKey) ?? new Set<string>();
+        if (clauseName) clauses.add(clauseName);
+        signaturesByParty.set(partyKey, clauses);
+      }
+
+      const missingSignatures = parties.map((party) => {
+        const clauseSet = signaturesByParty.get(String(party.party_id)) ?? new Set<string>();
+        const missingClauses = requiredBindingClauses.filter((clause) => !clauseSet.has(clause));
+        return {
+          party_id: party.party_id,
+          name: party.name,
+          role: party.role,
+          missing_clauses: missingClauses,
+        };
+      }).filter((entry) => entry.missing_clauses.length > 0);
 
       if (missingSignatures.length > 0) {
         return new Response(JSON.stringify({
-          message: "Cannot finalize before all designated parties sign.",
-          pending_parties: missingSignatures.map((party) => ({ party_id: party.party_id, name: party.name, role: party.role })),
+          message: "Cannot finalize before all designated parties sign every binding clause.",
+          pending_parties: missingSignatures,
         }), {
           status: 400,
           headers: { "Content-Type": "application/json" },
@@ -139,6 +170,17 @@ export const handler: Handlers = {
         finalized_at: new Date().toISOString(),
         binding_metadata: mou.binding_metadata || {},
       };
+
+      const partySignatureAudit = signedPartyList.map((signature) => ({
+        party_id: signature.party_id,
+        party_name: signature.name,
+        party_role: signature.role,
+        signer_name: signature.signer_name,
+        clause: signature.clause ?? null,
+        signed_at: signature.signed_at,
+        status: signature.status,
+        signature_metadata: signature.signature_metadata ?? null,
+      }));
 
       // 4. Generate the post-quantum cryptographic audit hash and log it
       const payloadHash = await createImmutableAuditHash(
@@ -179,6 +221,7 @@ export const handler: Handlers = {
           blockchain_tx_hash: blockchainTxHash,
           signed_state: signedState,
           audit_entry: finalEntry,
+          party_signature_audit: partySignatureAudit,
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );

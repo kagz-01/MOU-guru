@@ -1,12 +1,13 @@
 import { Handlers } from "$fresh/server.ts";
 import {
   getAccessibleMOUById,
-  updateMOU,
   type MOUSignedState,
   type MOUPartySignature,
 } from "../../../../../database/models/mou.ts";
 import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
+import { getContactByEmail } from "../../../../../database/models/contact.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
+import { beginTransaction, commit, rollback } from "../../../../../database/connection.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -24,6 +25,7 @@ export const handler: Handlers = {
         user_id: string;
         role: string;
         tenant_id?: string;
+        email?: string;
       };
 
       if (!user?.user_id) {
@@ -54,38 +56,88 @@ export const handler: Handlers = {
         return new Response(JSON.stringify({ message: "Party is not assigned to this MOU" }), { status: 403 });
       }
 
-      const existingState = mou.signed_state as MOUSignedState | undefined;
-      const existingParties = Array.isArray(existingState?.parties)
-        ? existingState.parties as MOUPartySignature[]
-        : [];
+      const contact = user.email ? await getContactByEmail(user.email) : null;
+      if (!contact) {
+        return new Response(
+          JSON.stringify({
+            message:
+              "Authenticated user must be linked to a party contact to sign this MOU.",
+          }),
+          { status: 403, headers: { "Content-Type": "application/json" } },
+        );
+      }
 
-      const updatedParties = existingParties.filter((entry) =>
-        String(entry.party_id) !== String(partyId)
-      );
+      const assignedParty = parties.find((p) => String(p.party_id) === String(contact.party_id));
+      if (!assignedParty) {
+        return new Response(
+          JSON.stringify({
+            message:
+              "Authenticated user is not assigned to any party for this MOU.",
+          }),
+          { status: 403, headers: { "Content-Type": "application/json" } },
+        );
+      }
 
-      updatedParties.push({
-        party_id: String(partyId),
-        name: party.name,
-        role: party.role,
-        signer_name: signerName,
-        signed_at: new Date().toISOString(),
-        status: "Signed",
-        clause,
-      });
+      if (String(contact.party_id) !== String(partyId)) {
+        return new Response(
+          JSON.stringify({
+            message:
+              "Authenticated user can only sign on behalf of their assigned party.",
+          }),
+          { status: 403, headers: { "Content-Type": "application/json" } },
+        );
+      }
 
-      const signedState: MOUSignedState = {
-        ...existingState,
-        parties: updatedParties,
-      };
+      const conn = await beginTransaction();
+      try {
+        const freshMouRows = await conn.queryObject(
+          { text: `SELECT signed_state FROM mous WHERE mou_id = $1 FOR UPDATE`, args: [mou.mou_id] },
+        );
+        const latestState = freshMouRows.rows[0]?.signed_state as MOUSignedState | undefined;
+        const latestParties = Array.isArray(latestState?.parties)
+          ? latestState.parties as MOUPartySignature[]
+          : [];
 
-      await updateMOU(String(mou.mou_id), {
-        signed_state: signedState,
-      });
+        const mergedParties = latestParties.filter((entry) =>
+          !(String(entry.party_id) === String(partyId) && entry.clause === clause)
+        );
 
-      return new Response(JSON.stringify({ message: "Signature recorded", signed_state: signedState }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
+        mergedParties.push({
+          party_id: String(assignedParty.party_id),
+          name: assignedParty.name,
+          role: assignedParty.role,
+          signer_name: signerName,
+          signed_at: new Date().toISOString(),
+          status: "Signed",
+          clause,
+          signature_metadata: {
+            signed_by_user_id: user.user_id,
+            signed_by_user_role: user.role,
+            signed_by_user_email: user.email,
+            signed_via: "mou-sign-endpoint",
+            contact_id: contact.contact_id,
+          },
+        });
+
+        const signedState: MOUSignedState = {
+          ...latestState,
+          parties: mergedParties,
+        };
+
+        await conn.queryObject({
+          text: `UPDATE mous SET signed_state = $1, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $2`,
+          args: [signedState, mou.mou_id],
+        });
+        await commit(conn);
+
+        return new Response(JSON.stringify({ message: "Signature recorded", signed_state: signedState }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (err) {
+        await rollback(conn);
+        throw err;
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to record signature";
       return new Response(JSON.stringify({ message }), { status: 500 });

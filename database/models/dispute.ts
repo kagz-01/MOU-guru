@@ -49,7 +49,7 @@ export async function createDisputeSimulation(
         simulation.estimated_impact_text ?? null,
         simulation.estimated_impact_financial ?? null,
       ],
-    }) as { rows: DisputeSimulation[] };
+    });
     return result.rows[0]!;
   } finally {
     conn.release();
@@ -68,8 +68,8 @@ export async function getDisputeSimulationsByMOU(
       ORDER BY created_at DESC
     `,
       args: [mouId],
-    }) as { rows: DisputeSimulation[] };
-    return result.rows;
+    });
+    return result.rows as DisputeSimulation[];
   } finally {
     conn.release();
   }
@@ -86,8 +86,8 @@ export async function getDisputeSimulationById(
       WHERE simulation_id = $1
     `,
       args: [simulationId],
-    }) as { rows: DisputeSimulation[] };
-    return result.rows[0] || null;
+    });
+    return (result.rows as DisputeSimulation[])[0] || null;
   } finally {
     conn.release();
   }
@@ -135,8 +135,8 @@ export async function updateDisputeSimulation(
       RETURNING *
     `;
 
-    const result = await conn.queryObject({ text: sql, args: params }) as { rows: DisputeSimulation[] };
-    return result.rows[0]!;
+    const result = await conn.queryObject({ text: sql, args: params });
+    return (result.rows as DisputeSimulation[])[0]!;
   } finally {
     conn.release();
   }
@@ -152,8 +152,8 @@ export async function getHighRiskSimulations(): Promise<DisputeSimulation[]> {
       ORDER BY created_at DESC
     `,
       args: [],
-    }) as { rows: DisputeSimulation[] };
-    return result.rows;
+    });
+    return result.rows as DisputeSimulation[];
   } finally {
     conn.release();
   }

@@ -23,6 +23,19 @@ export async function getContactsByParty(partyId: number) {
   }
 }
 
+export async function getContactByEmail(email: string) {
+  const conn = await getConnection();
+  try {
+    const result = await conn.queryObject(
+      `SELECT * FROM contacts WHERE LOWER(email) = LOWER($1) LIMIT 1`,
+      [email],
+    );
+    return result.rows[0] || null;
+  } finally {
+    conn.release();
+  }
+}
+
 export async function createContact(contact: Omit<Contact, "contact_id">) {
   const conn = await getConnection();
   try {

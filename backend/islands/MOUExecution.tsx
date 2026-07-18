@@ -1,5 +1,6 @@
 // islands/MOUExecution.tsx
-import { useState } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
+import type { AuditLog as DbAuditLog } from "../../database/models/audit_log.ts";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -35,17 +36,7 @@ type PqcSeal = {
   previous_hash: string | null;
 };
 
-type AuditLog = {
-  audit_id: number;
-  table_name: string;
-  record_id: number;
-  action: string;
-  changed_at: string | Date;
-  changed_by: number | null;
-  diff: { pqc_seal?: PqcSeal; [key: string]: unknown } | null;
-  payload_hash?: string | null;
-  previous_hash?: string | null;
-};
+type AuditLog = DbAuditLog;
 
 type MOUExecutionProps = {
   mouId: string;
@@ -61,6 +52,7 @@ type MOUExecutionProps = {
   };
   initialAuditLogs: AuditLog[];
   parties?: MOUExecutionParty[];
+  currentUserPartyId?: number | string;
   initialSignedState?: {
     parties?: Array<{
       party_id: number | string;
@@ -82,27 +74,30 @@ export default function MOUExecution({
   clauses,
   initialAuditLogs,
   parties = [],
+  currentUserPartyId,
   initialSignedState,
 }: MOUExecutionProps) {
   const [status, setStatus] = useState(initialStatus);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
-  const [signedClauses, setSignedClauses] = useState<Record<string, string>>(
-    (initialSignedState?.parties ?? []).reduce((acc, party) => {
-      if (party.clause) {
-        acc[party.clause] = `${party.name} • ${party.signer_name}`;
-      }
-      return acc;
-    }, {} as Record<string, string>),
-  );
   const [signerName, setSignerName] = useState("");
+  const partyOptions = buildExecutionPartyOptions(parties);
+  const hasBoundParty = currentUserPartyId !== undefined && currentUserPartyId !== null;
   const [selectedPartyId, setSelectedPartyId] = useState<number | null>(
-    buildExecutionPartyOptions(parties)[0]?.party_id || null,
+    partyOptions.find((party) => String(party.party_id) === String(currentUserPartyId))?.party_id
+      ?? partyOptions[0]?.party_id
+      ?? null,
   );
   const [signingField, setSigningField] = useState<string | null>(null);
   const [isSigning, setIsSigning] = useState(false);
   const [isSealing, setIsSealing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [pendingFinalizeParties, setPendingFinalizeParties] = useState<Array<{
+    party_id: number | string;
+    name: string;
+    role: string;
+    missing_clauses?: string[];
+  }>>([]);
   const [signedParties, setSignedParties] = useState<
     Array<{
       party_id: number | string;
@@ -112,6 +107,7 @@ export default function MOUExecution({
       name: string;
       status: string;
       clause?: string;
+      signature_metadata?: Record<string, unknown> | null;
     }>
   >(initialSignedState?.parties ?? []);
 
@@ -122,10 +118,156 @@ export default function MOUExecution({
     )
     .map(([key]) => key);
 
-  const partyOptions = buildExecutionPartyOptions(parties);
-  const activeParty = partyOptions.find((party) => party.party_id === selectedPartyId)
+  const totalBindingClauses = bindingFields.length;
+
+  const partySignatureSummary = useMemo(() => {
+    const summary = new Map<string, {
+      party: MOUExecutionParty;
+      signedClauses: number;
+      completionPercent: number;
+      latestStatus: string;
+      signedAt: string | null;
+    }>();
+
+    for (const party of partyOptions) {
+      summary.set(String(party.party_id), {
+        party,
+        signedClauses: 0,
+        completionPercent: totalBindingClauses > 0 ? 0 : 100,
+        latestStatus: totalBindingClauses > 0 ? "Pending" : "Signed",
+        signedAt: null,
+      });
+    }
+
+    for (const entry of signedParties) {
+      const key = String(entry.party_id);
+      const existing = summary.get(key) ?? {
+        party: { party_id: entry.party_id, name: entry.name, role: entry.role },
+        signedClauses: 0,
+        completionPercent: 0,
+        latestStatus: "Pending",
+        signedAt: null,
+      };
+      existing.signedClauses += entry.clause ? 1 : 0;
+      existing.signedAt = entry.signed_at || existing.signedAt;
+      existing.completionPercent = totalBindingClauses > 0
+        ? Math.min(100, Math.round((existing.signedClauses / totalBindingClauses) * 100))
+        : 100;
+      existing.latestStatus = existing.completionPercent === 100 ? "Signed" : "Pending";
+      summary.set(key, existing);
+    }
+
+    return summary;
+  }, [partyOptions, signedParties, totalBindingClauses]);
+
+  const partySignatureHistory = useMemo(() => {
+    const history = new Map<string, {
+      party: MOUExecutionParty;
+      signatures: Array<{
+        clause: string;
+        signer_name: string;
+        signed_at: string;
+        status: string;
+        signature_metadata?: Record<string, unknown> | null;
+      }>;
+    }>();
+
+    for (const party of partyOptions) {
+      history.set(String(party.party_id), {
+        party,
+        signatures: [],
+      });
+    }
+
+    for (const entry of signedParties) {
+      const partyId = String(entry.party_id);
+      const existing = history.get(partyId);
+      const clause = entry.clause ?? "Unknown Clause";
+      const record = {
+        clause,
+        signer_name: entry.signer_name,
+        signed_at: entry.signed_at,
+        status: entry.status,
+        signature_metadata: entry.signature_metadata ?? null,
+      };
+      if (existing) {
+        existing.signatures.push(record);
+      } else {
+        history.set(partyId, {
+          party: { party_id: entry.party_id, name: entry.name, role: entry.role },
+          signatures: [record],
+        });
+      }
+    }
+
+    for (const entry of history.values()) {
+      entry.signatures.sort((a, b) =>
+        new Date(b.signed_at).getTime() - new Date(a.signed_at).getTime(),
+      );
+    }
+
+    return history;
+  }, [partyOptions, signedParties]);
+
+  const pendingParties = partyOptions.filter((party) => {
+    const entry = partySignatureSummary.get(String(party.party_id));
+    return !entry || entry.completionPercent < 100;
+  });
+
+  const activeParty = partyOptions.find((party) => String(party.party_id) === String(selectedPartyId))
     ?? partyOptions[0];
-  const allSigned = bindingFields.every((field) => signedClauses[field]);
+
+  const partySignatureKey = (partyId: number | string, clause: string) =>
+    `${String(partyId)}:${clause}`;
+
+  const activePartySummary = partySignatureSummary.get(String(activeParty.party_id));
+
+  const activePartySignedClauses = useMemo(() => {
+    const set = new Set<string>();
+    for (const entry of signedParties) {
+      if (String(entry.party_id) === String(activeParty.party_id) && entry.clause) {
+        set.add(entry.clause);
+      }
+    }
+    return set;
+  }, [signedParties, activeParty.party_id]);
+
+  const currentPartyMissingClauses = bindingFields.filter(
+    (field) => !activePartySignedClauses.has(field),
+  );
+
+  const allSigned = Array.from(partySignatureSummary.values()).every((entry) =>
+    entry.completionPercent === 100,
+  );
+
+  const pendingFinalizePartiesLive = partyOptions.map((party) => {
+    const signedSet = new Set(
+      signedParties
+        .filter((entry) => String(entry.party_id) === String(party.party_id))
+        .map((entry) => entry.clause ?? ""),
+    );
+    const missing_clauses = bindingFields.filter((clause) => !signedSet.has(clause));
+    return {
+      party_id: party.party_id,
+      name: party.name,
+      role: party.role,
+      missing_clauses,
+    };
+  }).filter((entry) => entry.missing_clauses.length > 0);
+
+  const pendingFinalizePartiesToShow = pendingFinalizeParties.length > 0
+    ? pendingFinalizeParties
+    : pendingFinalizePartiesLive;
+
+  const readyToFinalize = bindingFields.length === 0 || allSigned;
+  const readinessMessage = readyToFinalize
+    ? bindingFields.length === 0
+      ? "This MOU has no designated binding clauses, so finalization can proceed immediately."
+      : "All parties have signed every binding clause. Ready for cryptographic sealing."
+    : `Finalization pending: ${pendingFinalizePartiesToShow.length} assigned party${pendingFinalizePartiesToShow.length === 1 ? "" : "ies"} still need${pendingFinalizePartiesToShow.length === 1 ? "s" : ""} to complete their binding clause signatures.`;
+
+  const clauseSignatures = (field: string) =>
+    signedParties.filter((entry) => entry.clause === field);
 
   const openSigningModal = (field: string) => {
     setSigningField(field);
@@ -147,6 +289,10 @@ export default function MOUExecution({
       return;
     }
 
+    const signingPartyId = hasBoundParty
+      ? currentUserPartyId
+      : selectedPartyId;
+
     setIsSigning(true);
     setError(null);
     setSuccess(null);
@@ -156,24 +302,21 @@ export default function MOUExecution({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          party_id: selectedPartyId,
+          party_id: signingPartyId,
           signer_name: signerName.trim(),
           clause: signingField,
         }),
       });
 
+      const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.message || "Failed to record party signature");
+        throw new Error(result.message || "Failed to record party signature");
       }
 
-      const signoffLabel = `${activeParty?.name || "Counterparty Representative"} • ${signerName.trim()}`;
-      setSignedClauses((prev) => ({
-        ...prev,
-        [signingField]: signoffLabel,
-      }));
-      setSignedParties((prev) => {
-        const normalizedPartyId = selectedPartyId ?? 0;
+      if (Array.isArray(result.signed_state?.parties)) {
+        setSignedParties(result.signed_state.parties);
+      } else {
+        const normalizedPartyId = signingPartyId ?? 0;
         const updatedEntry = {
           party_id: normalizedPartyId,
           name: activeParty?.name || "Counterparty Representative",
@@ -183,19 +326,22 @@ export default function MOUExecution({
           status: "Signed",
           clause: signingField,
         };
-        return [
+        setSignedParties((prev) => [
           ...prev.filter((entry) => !(
             String(entry.party_id) === String(normalizedPartyId)
             && entry.clause === signingField
           )),
           updatedEntry,
-        ];
-      });
+        ]);
+      }
+
+      setPendingFinalizeParties([]);
       setSigningField(null);
       setError(null);
       setSuccess("Party signature recorded successfully.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to record party signature");
+      const errMessage = err instanceof Error ? err.message : "Failed to record party signature";
+      setError(errMessage);
     } finally {
       setIsSigning(false);
     }
@@ -205,6 +351,7 @@ export default function MOUExecution({
     setIsSealing(true);
     setError(null);
     setSuccess(null);
+    setPendingFinalizeParties([]);
     try {
       const signatories = signedParties.map((entry) => ({
         party_id: entry.party_id,
@@ -223,12 +370,14 @@ export default function MOUExecution({
         body: JSON.stringify({ signed_state: { signatories } }),
       });
 
+      const result = await response.json();
       if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.message || "Failed to finalize MOU");
+        if (Array.isArray(result.pending_parties)) {
+          setPendingFinalizeParties(result.pending_parties);
+        }
+        throw new Error(result.message || "Failed to finalize MOU");
       }
 
-      const result = await response.json();
       setStatus(result.status);
       setSuccess(
         "Protocol cryptographically sealed using ML-DSA-65 signature chain!",
@@ -239,10 +388,24 @@ export default function MOUExecution({
         setAuditLogs((prev) => [result.audit_entry, ...prev]);
       }
 
-      // Auto reload after 2s to reflect changes in layout
-      setTimeout(() => {
-        globalThis.location.reload();
-      }, 2000);
+      // Try lightweight refresh first: fetch latest signed_state and audit logs
+      try {
+        const resp = await fetch(`/api/mou/${mouId}/refresh`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data?.mou?.signed_state?.parties) {
+            setSignedParties(data.mou.signed_state.parties);
+          }
+          if (Array.isArray(data?.audit_logs)) {
+            setAuditLogs(data.audit_logs.concat(auditLogs));
+          }
+        } else {
+          // fallback to full reload
+          setTimeout(() => globalThis.location.reload(), 1000);
+        }
+      } catch (_) {
+        setTimeout(() => globalThis.location.reload(), 1000);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to generate seal");
     } finally {
@@ -295,18 +458,58 @@ export default function MOUExecution({
 
           <div class="p-4 border border-border/40 bg-black/20">
             <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Attached signatories
+              Assigned party sign-off status
             </p>
-            <div class="mt-3 flex flex-wrap gap-2">
-              {partyOptions.map((party) => (
-                <span
-                  key={`${party.party_id}-${party.name}`}
-                  class={`text-xs border px-3 py-1 ${selectedPartyId === party.party_id ? "border-foreground bg-foreground text-background" : "border-border/40 text-muted-foreground"}`}
-                >
-                  {party.name} · {party.role}
-                </span>
-              ))}
+            <div class="mt-3 grid gap-2 sm:grid-cols-2">
+              {Array.from(partySignatureSummary.values()).map((summary) => {
+                const { party, signedClauses, latestStatus } = summary;
+                const isSigned = latestStatus === "Signed";
+                const completionPercent = totalBindingClauses
+                  ? Math.round((signedClauses / totalBindingClauses) * 100)
+                  : 0;
+                return (
+                  <div
+                    key={`${party.party_id}-${party.name}`}
+                    class={`flex flex-col gap-3 rounded-2xl border px-3 py-3 ${isSigned ? "border-emerald-500 bg-emerald-500/10" : "border-amber-500/20 bg-amber-500/5"}`}
+                  >
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                          {party.name}
+                        </p>
+                        <p class="text-[11px] text-foreground truncate">
+                          {party.role}
+                        </p>
+                      </div>
+                      <span class={`text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-full ${isSigned ? "bg-emerald-500 text-background" : "bg-amber-500 text-foreground"}`}>
+                        {isSigned ? "Signed" : "Pending"}
+                      </span>
+                    </div>
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-3">
+                        <span class="text-[10px] uppercase tracking-widest text-muted-foreground">
+                          Clauses signed
+                        </span>
+                        <span class="text-[11px] font-semibold text-foreground">
+                          {signedClauses}/{totalBindingClauses}
+                        </span>
+                      </div>
+                      <div class="h-2 rounded-full bg-border/50 overflow-hidden">
+                        <div class={`h-full rounded-full ${completionPercent === 100 ? "bg-emerald-500" : "bg-amber-500"}`} style={{ width: `${completionPercent}%` }} />
+                      </div>
+                      <p class="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        {completionPercent}% complete
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+            {pendingParties.length > 0 && (
+              <p class="mt-3 text-[10px] uppercase tracking-widest text-muted-foreground">
+                Pending: {pendingParties.length} party{pendingParties.length === 1 ? "" : "ies"} still need{pendingParties.length === 1 ? "s" : ""} to complete all binding clauses.
+              </p>
+            )}
           </div>
 
           {bindingFields.length === 0
@@ -320,8 +523,41 @@ export default function MOUExecution({
             )
             : (
               <div class="space-y-4">
+                <section class="rounded-2xl border border-border/20 bg-background/70 p-4">
+                  <h4 class="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">
+                    Party Signature Audit History
+                  </h4>
+                  <div class="grid gap-4 md:grid-cols-2">
+                    {Array.from(partySignatureHistory.values()).map((entry) => (
+                      <div key={String(entry.party.party_id)} class="rounded-2xl border border-border/30 bg-black/10 p-4">
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                          <div>
+                            <p class="font-semibold">{entry.party.name}</p>
+                            <p class="text-[11px] text-muted-foreground">{entry.party.role}</p>
+                          </div>
+                          <span class="text-[10px] uppercase tracking-widest px-2 py-1 rounded-full bg-foreground text-background">
+                            {entry.signatures.length} signatures
+                          </span>
+                        </div>
+                        {entry.signatures.length === 0 ? (
+                          <p class="text-xs text-muted-foreground">No clause signatures captured yet.</p>
+                        ) : (
+                          <ul class="space-y-3 text-xs">
+                            {entry.signatures.map((signature) => (
+                              <li key={`${String(entry.party.party_id)}-${signature.clause}`} class="rounded-xl border border-border/20 bg-background/80 p-3">
+                                <p class="font-semibold">{getFieldLabel(signature.clause)}</p>
+                                <p class="text-[11px] text-muted-foreground">Signed by {signature.signer_name} on {new Date(signature.signed_at).toLocaleString()}</p>
+                                <p class="text-[11px] uppercase tracking-widest mt-2 text-foreground">{signature.status}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
                 {bindingFields.map((field) => {
-                  const isSigned = signedClauses[field];
+                  const isSigned = activePartySignedClauses.has(field);
                   return (
                     <div
                       key={field}
@@ -344,23 +580,31 @@ export default function MOUExecution({
                       </div>
 
                       <div>
-                        {isSigned
-                          ? (
-                            <div class="flex items-center gap-3">
-                              <span class="text-xs font-black uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-3 py-2 border border-emerald-500/20">
-                                Signed by: {isSigned} ✅
-                              </span>
-                            </div>
-                          )
-                          : (
-                            <button
-                              type="button"
-                              onClick={() => openSigningModal(field)}
-                              class="btn text-xs px-6 py-3 border-rose-500 bg-rose-600 hover:bg-rose-700 text-white"
-                            >
-                              Execute Consent
-                            </button>
-                          )}
+                        {activePartySignedClauses.has(
+                          partySignatureKey(activeParty.party_id, field),
+                        ) ? (
+                          <div class="flex flex-col gap-2">
+                            <span class="text-xs font-black uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-3 py-2 border border-emerald-500/20 inline-flex items-center gap-2">
+                              {activeParty.name} has already signed this clause
+                            </span>
+                            <p class="text-[11px] text-muted-foreground">
+                              {clauseSignatures(field).length} party signature(s) recorded.
+                            </p>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openSigningModal(field)}
+                            class="btn text-xs px-6 py-3 border-rose-500 bg-rose-600 hover:bg-rose-700 text-white"
+                          >
+                            Execute Consent
+                          </button>
+                        )}
+                        {clauseSignatures(field).length > 0 && (
+                          <p class="text-[11px] text-muted-foreground mt-2">
+                            Signed by {clauseSignatures(field).length} party(ies) so far.
+                          </p>
+                        )}
                       </div>
                     </div>
                   );
@@ -380,20 +624,28 @@ export default function MOUExecution({
                 <strong>{getFieldLabel(signingField)}</strong> section.
               </p>
               <div class="flex flex-col md:flex-row gap-4">
-                <select
-                  value={selectedPartyId ?? 0}
-                  onChange={(e) => {
-                    const target = e.currentTarget as HTMLSelectElement;
-                    setSelectedPartyId(Number(target.value));
-                  }}
-                  class="px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
-                >
-                  {partyOptions.map((party) => (
-                    <option value={party.party_id}>
-                      {party.name} ({party.role})
-                    </option>
-                  ))}
-                </select>
+                      <div class="flex flex-col gap-2">
+                  <select
+                    value={selectedPartyId ?? 0}
+                    onChange={(e) => {
+                      const target = e.currentTarget as HTMLSelectElement;
+                      setSelectedPartyId(Number(target.value));
+                    }}
+                    disabled={hasBoundParty}
+                    class="px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif disabled:opacity-50"
+                  >
+                    {partyOptions.map((party) => (
+                      <option value={party.party_id}>
+                        {party.name} ({party.role})
+                      </option>
+                    ))}
+                  </select>
+                  {hasBoundParty && (
+                    <p class="text-[11px] text-muted-foreground">
+                      You are signing on behalf of your assigned party.
+                    </p>
+                  )}
+                </div>
                 <input
                   type="text"
                   placeholder="Your Full Name"
@@ -425,32 +677,74 @@ export default function MOUExecution({
           <div class="pt-6 border-t-2 border-border flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <p class="text-sm font-bold uppercase tracking-widest">
-                Verification Checklist: {Object.keys(signedClauses).length} /
-                {" "}
-                {bindingFields.length} Signed
+                Execution Readiness
+              </p>
+              <p class="text-xs font-semibold text-foreground mt-1">
+                {activePartySummary
+                  ? `${activePartySummary.signedClauses}/${totalBindingClauses} binding clauses signed by ${activePartySummary.party.name}.`
+                  : "No signature progress recorded for the selected party yet."}
               </p>
               <p class="text-xs text-muted-foreground mt-1">
-                {!allSigned
-                  ? "Authorize all binding clauses above to enable cryptographic sealing."
-                  : "All binding parameters verified. Ready for blockchain-like PQC signing."}
+                {readinessMessage}
               </p>
             </div>
 
             <button
               type="button"
               onClick={executeFinalSealing}
-              disabled={!allSigned || isSealing}
+              disabled={!readyToFinalize || isSealing}
               class={`btn text-sm px-10 py-5 ${
-                !allSigned || isSealing
-                  ? "opacity-50 pointer-events-none"
+                !readyToFinalize || isSealing
+                  ? "opacity-50 pointer-events-none cursor-not-allowed"
                   : "bg-foreground text-background border-foreground shadow-[6px_6px_0px_0px_currentColor]"
               }`}
+              title={!readyToFinalize
+                ? "Complete all binding clause signatures before finalization can proceed."
+                : "Finalize the MOU and create a cryptographic audit seal."
+              }
             >
               {isSealing
                 ? "Generating Seal..."
+                : bindingFields.length === 0
+                ? "Finalize Agreement"
                 : "🔒 Cryptographic Finalization"}
             </button>
           </div>
+          {pendingFinalizePartiesToShow.length > 0 && (
+            <div class="mt-4 rounded-3xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
+              <p class="font-semibold uppercase tracking-widest text-amber-500 mb-2">
+                Finalization blocked by pending parties
+              </p>
+              <p class="text-xs text-muted-foreground mb-3">
+                The following assigned parties still require clause signatures before finalization can complete.
+              </p>
+              <ul class="space-y-4">
+                {pendingFinalizePartiesToShow.map((party) => (
+                  <li key={`${party.party_id}-${party.name}`} class="rounded-2xl border border-amber-500/20 bg-white/5 p-3">
+                    <div class="flex items-center justify-between gap-3">
+                      <div>
+                        <p class="font-semibold">{party.name}</p>
+                        <p class="text-[11px] text-muted-foreground">{party.role}</p>
+                      </div>
+                      <span class="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full bg-amber-500 text-background">
+                        Pending
+                      </span>
+                    </div>
+                    {party.missing_clauses?.length ? (
+                      <div class="mt-3 text-[11px] text-muted-foreground">
+                        <p class="font-semibold uppercase tracking-widest mb-1">Missing clauses</p>
+                        <ul class="list-disc list-inside space-y-1">
+                          {party.missing_clauses.map((clause) => (
+                            <li key={`${party.party_id}-${clause}`}>{getFieldLabel(clause)}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 
@@ -475,7 +769,7 @@ export default function MOUExecution({
           : (
             <div class="space-y-6">
               {auditLogs.map((log) => {
-                const pqcSeal = log.diff?.pqc_seal;
+                const pqcSeal = log.new_values?.seal as PqcSeal | undefined;
                 const hasPqc = Boolean(pqcSeal);
                 return (
                   <div
@@ -499,7 +793,7 @@ export default function MOUExecution({
                         </span>
                         <span class="text-xs font-mono font-bold text-muted-foreground">
                           TX //{" "}
-                          {new Date(String(log.changed_at)).toLocaleString()}
+                          {new Date(String(log.created_at)).toLocaleString()}
                         </span>
                       </div>
 
