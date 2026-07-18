@@ -25,5 +25,9 @@ jobs:
       - name: Run linter
         run: deno lint
 
-      - name: Run Smoke Integration Tests
-        run: deno test --allow-net --allow-read --allow-env tests/integration/test_refresh_finalize.ts
+      - name: Run integration tests
+        run: |
+          deno test --allow-net --allow-read --allow-env tests/integration/test_refresh_finalize.ts
+          deno test --allow-net --allow-read --allow-env tests/integration
+      - name: Run all tests
+        run: deno test --allow-net --allow-read --allow-env
