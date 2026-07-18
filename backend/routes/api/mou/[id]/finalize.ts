@@ -11,6 +11,7 @@ import {
   getAuditTrailForRecord,
 } from "../../../../../database/models/audit_log.ts";
 import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
+import { getContactByEmail } from "../../../../../database/models/contact.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 import { submitMouHashToBlockchain } from "../../../../services/blockchain.ts";
 
@@ -63,9 +64,30 @@ export const handler: Handlers = {
         });
       }
 
+      // Prevent double-finalization and return existing sealed state (idempotent)
+      if (mou.is_finalized) {
+        return new Response(JSON.stringify({
+          message: "MOU already finalized",
+          status: "Active",
+          signed_state: mou.signed_state ?? null,
+          pqc_hash: mou.pqc_hash ?? null,
+          blockchain_tx_hash: mou.blockchain_tx_hash ?? null,
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+
+      // Authorization: require the user to be part of the tenant or an assigned party
+      const contact = user?.user_id && (await getContactByEmail((user as unknown as { email?: string }).email ?? ""));
+      const userPartyId = contact?.party_id ?? null;
+      const isTenantAdmin = Boolean(user.tenant_id && user.tenant_id === mou.tenant_id);
+      const parties = await getPartiesByMOU(mouId);
+      const isAssignedParty = parties.some((p) => String(p.party_id) === String(userPartyId));
+
+      if (!isTenantAdmin && !isAssignedParty) {
+        return new Response(JSON.stringify({ message: "User not authorized to finalize this MOU" }), { status: 403 });
+      }
+
       const body = await req.json().catch(() => ({}));
 
-      const parties = await getPartiesByMOU(mouId);
       const payload = {
         mou_id: mou.mou_id,
         reference_no: mou.reference_no,
