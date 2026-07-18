@@ -30,11 +30,49 @@ export const handler: Handlers = {
       const contact = user?.email ? await getContactByEmail(user.email) : null;
       const currentUserPartyId = contact?.party_id ?? null;
 
+      // Derive binding clause info and readiness state
+      const bindingFields = Object.entries(mou.binding_metadata || {})
+        .filter(([, required]) => required === true)
+        .map(([field]) => field);
+
+      const totalBindingClauses = bindingFields.length;
+
+      const signedParties = (mou.signed_state?.parties ?? []) as Array<{
+        party_id?: string | number;
+        clause?: string;
+      }>;
+
+      const signaturesByParty = new Map<string, Set<string>>();
+      for (const signature of signedParties) {
+        const partyKey = String(signature.party_id ?? "");
+        const clauseName = String(signature.clause ?? "");
+        const set = signaturesByParty.get(partyKey) ?? new Set<string>();
+        if (clauseName) set.add(clauseName);
+        signaturesByParty.set(partyKey, set);
+      }
+
+      const pending_parties = parties.map((party) => {
+        const clauseSet = signaturesByParty.get(String(party.party_id)) ?? new Set<string>();
+        const missing_clauses = bindingFields.filter((clause) => !clauseSet.has(clause));
+        return {
+          party_id: party.party_id,
+          name: party.name,
+          role: party.role,
+          missing_clauses,
+        };
+      }).filter((p) => p.missing_clauses.length > 0);
+
+      const ready_to_finalize = bindingFields.length === 0 || pending_parties.length === 0;
+
       return new Response(JSON.stringify({
         mou,
         parties,
         audit_logs: auditLogs,
         current_user_party_id: currentUserPartyId,
+        binding_fields: bindingFields,
+        total_binding_clauses: totalBindingClauses,
+        pending_parties,
+        ready_to_finalize,
       }), { status: 200, headers: { "Content-Type": "application/json" } });
     } catch (err) {
       return new Response(JSON.stringify({ message: err instanceof Error ? err.message : "Failed to refresh mou" }), { status: 500 });
