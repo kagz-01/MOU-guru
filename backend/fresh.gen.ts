@@ -25,6 +25,7 @@ import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
 import * as $api_mou_id_experience from "./routes/api/mou/[id]/experience.ts";
 import * as $api_mou_id_experience_sse from "./routes/api/mou/[id]/experience_sse.ts";
 import * as $api_mou_id_finalize from "./routes/api/mou/[id]/finalize.ts";
+import * as $api_mou_id_invite from "./routes/api/mou/[id]/invite.ts";
 import * as $api_mou_id_participants from "./routes/api/mou/[id]/participants.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
 import * as $api_mou_id_refresh from "./routes/api/mou/[id]/refresh.ts";
@@ -114,6 +115,7 @@ const manifest = {
     "./routes/api/mou/[id]/experience.ts": $api_mou_id_experience,
     "./routes/api/mou/[id]/experience_sse.ts": $api_mou_id_experience_sse,
     "./routes/api/mou/[id]/finalize.ts": $api_mou_id_finalize,
+    "./routes/api/mou/[id]/invite.ts": $api_mou_id_invite,
     "./routes/api/mou/[id]/participants.ts": $api_mou_id_participants,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,
     "./routes/api/mou/[id]/refresh.ts": $api_mou_id_refresh,

@@ -143,6 +143,15 @@ export default function MOUExecution({
       ]),
     ),
   );
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [inviteChannel, setInviteChannel] = useState<"whatsapp" | "sms" | "email">("whatsapp");
+  const [invitePartyId, setInvitePartyId] = useState<number | string>(
+    partyOptions[0]?.party_id ?? 0,
+  );
+  const [inviteRecipient, setInviteRecipient] = useState("");
+  const [inviteMessage, setInviteMessage] = useState<string | null>(null);
+  const [inviteStatusText, setInviteStatusText] = useState<string | null>(null);
+  const [isSendingInvite, setIsSendingInvite] = useState(false);
   const [signedParties, setSignedParties] = useState<
     Array<{
       party_id: number | string;
@@ -450,6 +459,46 @@ export default function MOUExecution({
     }
   };
 
+  const openInviteModal = () => {
+    setInvitePartyId(partyOptions[0]?.party_id ?? 0);
+    setInviteChannel("whatsapp");
+    setInviteRecipient("");
+    setInviteMessage(null);
+    setInviteStatusText(null);
+    setInviteModalOpen(true);
+  };
+
+  const sendInvite = async () => {
+    if (!invitePartyId) {
+      setInviteStatusText("Please select a party to invite.");
+      return;
+    }
+    setIsSendingInvite(true);
+    setInviteStatusText(null);
+    try {
+      const res = await fetch(`/api/mou/${mouId}/invite`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          party_id: invitePartyId,
+          channel: inviteChannel,
+          recipient: inviteRecipient || undefined,
+          message: inviteMessage || undefined,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body?.message || "Failed to send invite.");
+      }
+      setInviteStatusText("Invite sent successfully.");
+      setInviteModalOpen(false);
+    } catch (err) {
+      setInviteStatusText(err instanceof Error ? err.message : "Failed to send invite.");
+    } finally {
+      setIsSendingInvite(false);
+    }
+  };
+
   const executeSignClause = async () => {
     if (!selectedPartyId) {
       setError("Please select a party before signing.");
@@ -619,13 +668,22 @@ export default function MOUExecution({
       {/* 1. Split Signing Interface */}
       {status !== "Active" && status !== "Expired" && (
         <section class="border-4 border-foreground bg-background p-8 shadow-[8px_8px_0px_0px_currentColor] space-y-6">
-          <div class="border-b-2 border-foreground pb-4">
-            <h3 class="text-3xl font-black font-serif uppercase tracking-tight">
-              Split Sign-Off Console
-            </h3>
-            <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground mt-1">
-              Verify and execute consent on individual binding clauses.
-            </p>
+          <div class="border-b-2 border-foreground pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h3 class="text-3xl font-black font-serif uppercase tracking-tight">
+                Split Sign-Off Console
+              </h3>
+              <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground mt-1">
+                Verify and execute consent on individual binding clauses.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openInviteModal}
+              class="btn text-xs px-6 py-3 border-primary bg-primary text-background"
+            >
+              Send Invite
+            </button>
           </div>
 
           {error && (
@@ -947,6 +1005,96 @@ export default function MOUExecution({
                     class="btn-outline text-xs px-4 py-3"
                   >
                     Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {inviteModalOpen && (
+            <div class="p-6 border-4 border-primary bg-background shadow-[6px_6px_0px_0px_currentColor] space-y-4 animate-slide-up">
+              <h4 class="font-black font-serif text-xl uppercase">
+                Send Party Invitation
+              </h4>
+              <p class="text-xs text-muted-foreground leading-relaxed">
+                Send a WhatsApp, SMS, or email invite so this party can open the
+                MOU page and start signing.
+              </p>
+              <div class="space-y-4">
+                <div>
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                    Recipient Party
+                  </label>
+                  <select
+                    class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
+                    value={invitePartyId}
+                    onChange={(e) => setInvitePartyId(Number(e.currentTarget.value))}
+                  >
+                    {partyOptions.map((party) => (
+                      <option value={party.party_id}>
+                        {party.name} ({party.role})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                    Channel
+                  </label>
+                  <select
+                    class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
+                    value={inviteChannel}
+                    onChange={(e) => setInviteChannel(e.currentTarget.value as any)}
+                  >
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="sms">SMS</option>
+                    <option value="email">Email</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                    Recipient Phone or Email
+                  </label>
+                  <input
+                    type="text"
+                    value={inviteRecipient}
+                    onInput={(e) => setInviteRecipient((e.target as HTMLInputElement).value)}
+                    placeholder="Leave blank to use party default contact"
+                    class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
+                  />
+                </div>
+                <div>
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                    Message (optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={inviteMessage ?? ""}
+                    onInput={(e) => setInviteMessage((e.target as HTMLTextAreaElement).value)}
+                    class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
+                    placeholder="Optional custom invite message"
+                  />
+                </div>
+                {inviteStatusText && (
+                  <div class="text-sm text-foreground/80">
+                    {inviteStatusText}
+                  </div>
+                )}
+                <div class="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={sendInvite}
+                    class="btn text-xs px-6 py-3 border-primary bg-primary text-background"
+                    disabled={isSendingInvite}
+                  >
+                    {isSendingInvite ? "Sending invite..." : "Send Invite"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInviteModalOpen(false)}
+                    class="btn-outline text-xs px-4 py-3"
+                  >
+                    Close
                   </button>
                 </div>
               </div>
