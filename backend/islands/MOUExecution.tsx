@@ -61,6 +61,17 @@ type MOUExecutionProps = {
   };
   initialAuditLogs: AuditLog[];
   parties?: MOUExecutionParty[];
+  initialSignedState?: {
+    parties?: Array<{
+      party_id: number | string;
+      name: string;
+      role: string;
+      signer_name: string;
+      signed_at: string;
+      status: string;
+      clause?: string;
+    }>;
+  };
 };
 
 export default function MOUExecution({
@@ -71,20 +82,38 @@ export default function MOUExecution({
   clauses,
   initialAuditLogs,
   parties = [],
+  initialSignedState,
 }: MOUExecutionProps) {
   const [status, setStatus] = useState(initialStatus);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
   const [signedClauses, setSignedClauses] = useState<Record<string, string>>(
-    {},
+    (initialSignedState?.parties ?? []).reduce((acc, party) => {
+      if (party.clause) {
+        acc[party.clause] = `${party.name} • ${party.signer_name}`;
+      }
+      return acc;
+    }, {} as Record<string, string>),
   );
   const [signerName, setSignerName] = useState("");
   const [selectedPartyId, setSelectedPartyId] = useState<number | null>(
     buildExecutionPartyOptions(parties)[0]?.party_id || null,
   );
   const [signingField, setSigningField] = useState<string | null>(null);
+  const [isSigning, setIsSigning] = useState(false);
   const [isSealing, setIsSealing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [signedParties, setSignedParties] = useState<
+    Array<{
+      party_id: number | string;
+      signer_name: string;
+      signed_at: string;
+      role: string;
+      name: string;
+      status: string;
+      clause?: string;
+    }>
+  >(initialSignedState?.parties ?? []);
 
   // Identify which clauses are binding and have text
   const bindingFields = Object.entries(bindingMetadata)
@@ -104,19 +133,71 @@ export default function MOUExecution({
     setError(null);
   };
 
-  const executeSignClause = () => {
+  const executeSignClause = async () => {
+    if (!selectedPartyId) {
+      setError("Please select a party before signing.");
+      return;
+    }
     if (!signerName.trim()) {
       setError("Please enter your name to authenticate signature.");
       return;
     }
-    if (signingField) {
+    if (!signingField) {
+      setError("No clause selected for signature.");
+      return;
+    }
+
+    setIsSigning(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const response = await fetch(`/api/mou/${mouId}/sign`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          party_id: selectedPartyId,
+          signer_name: signerName.trim(),
+          clause: signingField,
+        }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.message || "Failed to record party signature");
+      }
+
       const signoffLabel = `${activeParty?.name || "Counterparty Representative"} • ${signerName.trim()}`;
       setSignedClauses((prev) => ({
         ...prev,
         [signingField]: signoffLabel,
       }));
+      setSignedParties((prev) => {
+        const normalizedPartyId = selectedPartyId ?? 0;
+        const updatedEntry = {
+          party_id: normalizedPartyId,
+          name: activeParty?.name || "Counterparty Representative",
+          role: activeParty?.role || "Participant",
+          signer_name: signerName.trim(),
+          signed_at: new Date().toISOString(),
+          status: "Signed",
+          clause: signingField,
+        };
+        return [
+          ...prev.filter((entry) => !(
+            String(entry.party_id) === String(normalizedPartyId)
+            && entry.clause === signingField
+          )),
+          updatedEntry,
+        ];
+      });
       setSigningField(null);
       setError(null);
+      setSuccess("Party signature recorded successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to record party signature");
+    } finally {
+      setIsSigning(false);
     }
   };
 
@@ -125,9 +206,21 @@ export default function MOUExecution({
     setError(null);
     setSuccess(null);
     try {
+      const signatories = signedParties.map((entry) => ({
+        party_id: entry.party_id,
+        party: {
+          party_id: entry.party_id,
+          name: entry.name,
+          role: entry.role,
+        },
+        signer_name: entry.signer_name,
+        clause: entry.clause,
+        signed_at: entry.signed_at,
+      }));
       const response = await fetch(`/api/mou/${mouId}/finalize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ signed_state: { signatories } }),
       });
 
       if (!response.ok) {
@@ -313,8 +406,9 @@ export default function MOUExecution({
                   type="button"
                   onClick={executeSignClause}
                   class="btn text-xs px-6"
+                  disabled={isSigning}
                 >
-                  Verify Seal
+                  {isSigning ? "Recording signature..." : "Verify Seal"}
                 </button>
                 <button
                   type="button"

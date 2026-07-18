@@ -1,6 +1,6 @@
 // routes/mou/[id]/parties.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
-import { getMOUById, MOU } from "../../../../database/models/mou.ts";
+import { getAccessibleMOUById, MOU } from "../../../../database/models/mou.ts";
 import AppLayout from "../../../components/AppLayout.tsx";
 import MouPageTabs from "../../../components/MouPageTabs.tsx";
 import PartyManager from "../../../islands/PartyManager.tsx";
@@ -8,7 +8,13 @@ import PartyManager from "../../../islands/PartyManager.tsx";
 export const handler: Handlers<MOU | null> = {
   async GET(_, ctx) {
     const { id } = ctx.params;
-    const mou = await getMOUById(id);
+    const user = ctx.state.user as { tenant_id?: string } | undefined;
+    const tenantId = user?.tenant_id;
+
+    const mou = tenantId
+      ? await getAccessibleMOUById(id, tenantId)
+      : null;
+
     if (!mou) return ctx.renderNotFound();
     return ctx.render(mou);
   },

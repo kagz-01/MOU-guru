@@ -1,5 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import { getMOUById, MOU } from "../../../database/models/mou.ts";
+import { getAccessibleMOUById, getMOUById, MOU } from "../../../database/models/mou.ts";
 import {
   getCompletionStats,
   getObligationsByMOU,
@@ -27,7 +27,11 @@ type MOUViewData = {
 export const handler: Handlers<MOUViewData | null> = {
   async GET(_, ctx) {
     const { id } = ctx.params;
-    const mou = await getMOUById(id);
+    const user = ctx.state.user as { tenant_id?: string } | undefined;
+    const tenantId = user?.tenant_id;
+    const mou = tenantId
+      ? await getAccessibleMOUById(id, tenantId)
+      : await getMOUById(id);
     if (!mou) {
       return ctx.renderNotFound();
     }
@@ -413,6 +417,7 @@ export default function MOUOperativeDossier(
               }}
               initialAuditLogs={[]}
               parties={parties}
+              initialSignedState={mou.signed_state}
             />
 
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
@@ -433,6 +438,14 @@ export default function MOUOperativeDossier(
                 <p><span class="font-semibold">Version:</span> {mou.version_no ?? 1}</p>
                 <p><span class="font-semibold">Signed state:</span> {mou.signed_state ? "Captured" : "Not yet recorded"}</p>
                 <p><span class="font-semibold">Finalized:</span> {mou.is_finalized ? "Yes" : "No"}</p>
+                {mou.signed_state?.parties?.length ? (
+                  <div class="mt-3 text-xs text-muted-foreground space-y-1">
+                    <p class="font-semibold">Party signatures:</p>
+                    {mou.signed_state.parties.map((signature) => (
+                      <p key={`${signature.party_id}-${signature.signed_at}`}>• {signature.name} ({signature.role}) signed by {signature.signer_name} at {new Date(signature.signed_at).toLocaleString()}</p>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </section>
 

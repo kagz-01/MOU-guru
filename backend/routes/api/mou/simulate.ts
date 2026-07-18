@@ -1,7 +1,7 @@
 // routes/api/mou/simulate.ts
 // Phase 3: What-If Dispute Simulation & Legal Risk Analysis
 import { Handlers } from "$fresh/server.ts";
-import { getMOUById } from "../../../../database/models/mou.ts";
+import { getAccessibleMOUById, type MOU } from "../../../../database/models/mou.ts";
 import * as disputeModel from "../../../../database/models/dispute.ts";
 import { getObligationsByMOU } from "../../../../database/models/obligation.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
@@ -56,7 +56,14 @@ export const handler: Handlers = {
 
       // 3. Fetch MOU and obligations for context
       console.log(`📋 Loading MOU context for simulation: ${mou_id}`);
-      const mou = await getMOUById(mou_id);
+      if (!user.tenant_id) {
+        return new Response(
+          JSON.stringify({ error: true, message: "Tenant context required" }),
+          { status: 403, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      const mou = await getAccessibleMOUById(mou_id, user.tenant_id);
       if (!mou) {
         return new Response(
           JSON.stringify({ error: true, message: "MOU not found" }),
@@ -174,7 +181,7 @@ interface DisputeAnalysis {
 }
 
 async function simulateDisputeWithGemini(
-  mou: Awaited<ReturnType<typeof getMOUById>>,
+  mou: MOU,
   obligations: Awaited<ReturnType<typeof getObligationsByMOU>>,
   scenario_title: string,
   scenario_description: string,
@@ -249,7 +256,7 @@ Return ONLY valid JSON with no markdown formatting or backticks.
 }
 
 async function simulateDisputeWithOllama(
-  mou: Awaited<ReturnType<typeof getMOUById>>,
+  mou: MOU,
   obligations: Awaited<ReturnType<typeof getObligationsByMOU>>,
   scenario_title: string,
   scenario_description: string,
@@ -325,7 +332,7 @@ Return ONLY valid JSON with no markdown formatting or backticks.
 }
 
 function simulateDisputeLocally(
-  mou: Awaited<ReturnType<typeof getMOUById>>,
+  mou: MOU,
   obligations: Awaited<ReturnType<typeof getObligationsByMOU>>,
   scenario_title: string,
   scenario_description: string,

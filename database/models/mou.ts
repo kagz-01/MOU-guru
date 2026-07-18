@@ -1,6 +1,24 @@
 // db/models/mou.ts
 import { queryObject } from "../connection.ts";
 
+export type MOUPartySignature = {
+  party_id: number | string;
+  name: string;
+  role: string;
+  signer_name: string;
+  signed_at: string;
+  status: "Signed" | "Rejected" | "Pending";
+  clause?: string;
+  signature_metadata?: Record<string, unknown>;
+};
+
+export type MOUSignedState = {
+  parties: MOUPartySignature[];
+  finalized_by?: string;
+  finalized_at?: string;
+  binding_metadata?: Record<string, unknown>;
+};
+
 export type MOU = {
   mou_id: string;
   reference_no: string;
@@ -30,13 +48,26 @@ export type MOU = {
   blockchain_tx_hash?: string;
   is_finalized: boolean;
   finalized_at?: Date;
-  signed_state?: Record<string, unknown>;
+  signed_state?: MOUSignedState;
   version_no?: number;
 };
 
 export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
   return await queryObject<MOU>(
     `SELECT * FROM mous WHERE tenant_id = $1 ORDER BY created_at DESC`,
+    [tenantId],
+  );
+}
+
+export async function getAccessibleMOUsForTenant(tenantId: string): Promise<MOU[]> {
+  return await queryObject<MOU>(
+    `SELECT DISTINCT m.*
+     FROM mous m
+     LEFT JOIN mou_parties mp ON mp.mou_id = m.mou_id
+     LEFT JOIN parties p ON p.party_id = mp.party_id
+     WHERE m.tenant_id = $1
+        OR (p.tenant_id = $1 AND p.party_id IS NOT NULL)
+     ORDER BY m.created_at DESC`,
     [tenantId],
   );
 }
@@ -54,6 +85,26 @@ export async function getMOUById(
   }
 
   const rows = await queryObject<MOU>(sql, params);
+  return rows[0] ?? null;
+}
+
+export async function getAccessibleMOUById(
+  id: string,
+  tenantId: string,
+): Promise<MOU | null> {
+  const rows = await queryObject<MOU>(
+    `SELECT DISTINCT m.*
+     FROM mous m
+     LEFT JOIN mou_parties mp ON mp.mou_id = m.mou_id
+     LEFT JOIN parties p ON p.party_id = mp.party_id
+     WHERE m.mou_id = $1
+       AND (
+         m.tenant_id = $2
+         OR (p.tenant_id = $2 AND p.party_id IS NOT NULL)
+       )
+     LIMIT 1`,
+    [id, tenantId],
+  );
   return rows[0] ?? null;
 }
 

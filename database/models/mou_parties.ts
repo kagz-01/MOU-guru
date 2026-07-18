@@ -43,7 +43,9 @@ export async function addPartyToMOU(
   const conn = await getConnection();
   try {
     await conn.queryObject(
-      "INSERT INTO mou_parties (mou_id, party_id, role) VALUES ($1, $2, $3)",
+      `INSERT INTO mou_parties (mou_id, party_id, role)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (mou_id, party_id) DO UPDATE SET role = EXCLUDED.role`,
       [mouId, partyId, role],
     );
     return true;

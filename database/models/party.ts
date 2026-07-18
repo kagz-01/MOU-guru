@@ -70,16 +70,25 @@ export async function getPartiesByTenant(tenantId: string) {
   }
 }
 
-export async function createParty(party: Omit<Party, "party_id">) {
+export async function createParty(party: Omit<Party, "party_id"> & { tenant_id?: string }) {
   const conn = await getConnection();
   try {
+    const existing = await conn.queryObject(
+      `SELECT party_id FROM parties WHERE LOWER(name) = LOWER($1) AND (tenant_id IS NULL OR tenant_id = $2) LIMIT 1`,
+      [party.name, party.tenant_id ?? null],
+    );
+
+    if (existing.rows[0]) {
+      return existing.rows[0].party_id as number;
+    }
+
     const result = await conn.queryObject(
       `
-      INSERT INTO parties (name, address, type) 
-      VALUES ($1, $2, $3)
+      INSERT INTO parties (name, address, type, tenant_id) 
+      VALUES ($1, $2, $3, $4)
       RETURNING party_id
     `,
-      [party.name, party.address, party.type],
+      [party.name, party.address, party.type, party.tenant_id ?? null],
     );
     return result.rows[0].party_id;
   } finally {

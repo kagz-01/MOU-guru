@@ -27,8 +27,8 @@ export async function createDisputeSimulation(
 ): Promise<DisputeSimulation> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
-      `
+    const result = await conn.queryObject({
+      text: `
       INSERT INTO dispute_simulations (
         mou_id, created_by, scenario_title, scenario_description,
         breach_party_id, breach_scenario, ai_analysis, legal_risk_level,
@@ -36,7 +36,20 @@ export async function createDisputeSimulation(
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
       RETURNING *
     `,
-    );
+      args: [
+        simulation.mou_id,
+        simulation.created_by,
+        simulation.scenario_title,
+        simulation.scenario_description,
+        simulation.breach_party_id ?? null,
+        simulation.breach_scenario ?? null,
+        simulation.ai_analysis ?? null,
+        simulation.legal_risk_level ?? null,
+        simulation.recommended_remedies ?? null,
+        simulation.estimated_impact_text ?? null,
+        simulation.estimated_impact_financial ?? null,
+      ],
+    }) as { rows: DisputeSimulation[] };
     return result.rows[0]!;
   } finally {
     conn.release();
@@ -48,13 +61,14 @@ export async function getDisputeSimulationsByMOU(
 ): Promise<DisputeSimulation[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
-      `
+    const result = await conn.queryObject({
+      text: `
       SELECT * FROM dispute_simulations
       WHERE mou_id = $1
       ORDER BY created_at DESC
     `,
-    );
+      args: [mouId],
+    }) as { rows: DisputeSimulation[] };
     return result.rows;
   } finally {
     conn.release();
@@ -66,12 +80,13 @@ export async function getDisputeSimulationById(
 ): Promise<DisputeSimulation | null> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
-      `
+    const result = await conn.queryObject({
+      text: `
       SELECT * FROM dispute_simulations
       WHERE simulation_id = $1
     `,
-    );
+      args: [simulationId],
+    }) as { rows: DisputeSimulation[] };
     return result.rows[0] || null;
   } finally {
     conn.release();
@@ -120,7 +135,7 @@ export async function updateDisputeSimulation(
       RETURNING *
     `;
 
-    const result = await conn.queryObject<DisputeSimulation>(sql, ...params);
+    const result = await conn.queryObject({ text: sql, args: params }) as { rows: DisputeSimulation[] };
     return result.rows[0]!;
   } finally {
     conn.release();
@@ -130,13 +145,14 @@ export async function updateDisputeSimulation(
 export async function getHighRiskSimulations(): Promise<DisputeSimulation[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
-      `
+    const result = await conn.queryObject({
+      text: `
       SELECT * FROM dispute_simulations
       WHERE legal_risk_level IN ('high', 'critical')
       ORDER BY created_at DESC
     `,
-    );
+      args: [],
+    }) as { rows: DisputeSimulation[] };
     return result.rows;
   } finally {
     conn.release();

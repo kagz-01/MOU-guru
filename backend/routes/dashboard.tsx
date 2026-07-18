@@ -9,7 +9,7 @@ import {
   getRecentSimulations,
   getTenantStats,
 } from "../../database/models/engine_views.ts";
-import { getAllMOUs, MOU } from "../../database/models/mou.ts";
+import { getAccessibleMOUsForTenant, MOU } from "../../database/models/mou.ts";
 
 type DashboardData = {
   stats: DashboardStats | null;
@@ -37,7 +37,7 @@ export const handler: Handlers<DashboardData> = {
 
     // 2. Fetch data using the models
     const stats = await getTenantStats(user.tenant_id);
-    const mous = await getAllMOUs(user.tenant_id);
+    const mous = await getAccessibleMOUsForTenant(user.tenant_id);
     const recentSimulations = await getRecentSimulations(user.tenant_id, 3);
 
     return ctx.render({

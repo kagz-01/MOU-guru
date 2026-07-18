@@ -1,6 +1,6 @@
 import { Handlers } from "$fresh/server.ts";
 import { createAmendment } from "../../../../../database/models/amendment.ts";
-import { getMOUById, updateMOU } from "../../../../../database/models/mou.ts";
+import { getAccessibleMOUById, updateMOU } from "../../../../../database/models/mou.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 
 export const handler: Handlers = {
@@ -11,13 +11,19 @@ export const handler: Handlers = {
       const token = tokenMatch ? tokenMatch[1] : null;
       if (!token) return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
 
-      const user = await verifyJWT(token) as unknown as { user_id: number };
+      const user = await verifyJWT(token) as unknown as {
+        user_id: number;
+        tenant_id?: string;
+      };
       if (!user?.user_id) return new Response(JSON.stringify({ message: "Forbidden" }), { status: 403 });
 
       const { id } = ctx.params;
       const body = await req.json();
-      const mou = await getMOUById(id);
-      if (!mou) return new Response(JSON.stringify({ message: "MOU not found" }), { status: 404 });
+      if (!user.tenant_id) {
+        return new Response(JSON.stringify({ message: "Tenant context required" }), { status: 403 });
+      }
+      const mou = await getAccessibleMOUById(id, user.tenant_id);
+      if (!mou) return new Response(JSON.stringify({ message: "MOU not found or access denied" }), { status: 404 });
 
       const nextVersion = (mou.version_no ?? 0) + 1;
       const amendmentNo = nextVersion;

@@ -27,13 +27,14 @@ export async function getObligationsByMOU(
 ): Promise<Obligation[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
-      `
+    const result = await conn.queryObject({
+      text: `
       SELECT * FROM obligations
       WHERE mou_id = $1
       ORDER BY due_date ASC
     `,
-    );
+      args: [mouId],
+    }) as { rows: Obligation[] };
     return result.rows;
   } finally {
     conn.release();

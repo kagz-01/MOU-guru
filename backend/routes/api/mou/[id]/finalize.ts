@@ -2,13 +2,15 @@
 import { Handlers } from "$fresh/server.ts";
 import {
   finalizeMOU,
-  getMOUById,
+  getAccessibleMOUById,
   updateMOU,
+  type MOUSignedState,
 } from "../../../../../database/models/mou.ts";
 import {
   createImmutableAuditHash,
   getAuditTrailForRecord,
 } from "../../../../../database/models/audit_log.ts";
+import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 import { submitMouHashToBlockchain } from "../../../../services/blockchain.ts";
 
@@ -32,6 +34,7 @@ export const handler: Handlers = {
       const user = await verifyJWT(token) as unknown as {
         user_id: number;
         role: string;
+        tenant_id?: string;
       };
       if (!user) {
         return new Response(JSON.stringify({ message: "Invalid session" }), {
@@ -46,15 +49,23 @@ export const handler: Handlers = {
         );
       }
 
-      // 2. Fetch current MOU
-      const mou = await getMOUById(mouId);
+      // 2. Fetch current MOU with participant-aware access
+      if (!user.tenant_id) {
+        return new Response(JSON.stringify({ message: "Tenant context required" }), {
+          status: 403,
+        });
+      }
+
+      const mou = await getAccessibleMOUById(mouId, user.tenant_id);
       if (!mou) {
-        return new Response(JSON.stringify({ message: "MOU not found" }), {
+        return new Response(JSON.stringify({ message: "MOU not found or access denied" }), {
           status: 404,
         });
       }
 
-      // 3. Compile the exact payload for the cryptographic hash
+      const body = await req.json().catch(() => ({}));
+
+      const parties = await getPartiesByMOU(mouId);
       const payload = {
         mou_id: mou.mou_id,
         reference_no: mou.reference_no,
@@ -70,10 +81,62 @@ export const handler: Handlers = {
         binding_metadata: mou.binding_metadata || {},
       };
 
-      const signedState = {
+      const currentState = mou.signed_state as MOUSignedState | undefined;
+      type SignatureEntry = {
+        party_id?: string;
+        party?: { party_id?: string; name?: string; role?: string };
+        name?: string;
+        role?: string;
+        signer?: string;
+        signer_name?: string;
+        clause?: string;
+        field?: string;
+      };
+
+      const incomingSignatures = (body?.signed_state?.signatories ?? []) as SignatureEntry[];
+      const signatureMap = new Map<string, MOUSignedState["parties"][number]>();
+
+      for (const partySignature of currentState?.parties ?? []) {
+        signatureMap.set(String(partySignature.party_id), partySignature);
+      }
+
+      for (const entry of incomingSignatures) {
+        const partyId = String(entry.party_id || entry.party?.party_id || "");
+        if (!partyId) continue;
+        signatureMap.set(partyId, {
+          party_id: partyId,
+          name: String(entry.party?.name || entry.name || "Unknown"),
+          role: String(entry.party?.role || entry.role || "Participant"),
+          signer_name: String(entry.signer || entry.signer_name || "Unknown"),
+          signed_at: new Date().toISOString(),
+          status: "Signed",
+          clause: String(entry.clause || entry.field || ""),
+          signature_metadata: {
+            source: "finalize",
+          },
+        });
+      }
+
+      const signedPartyList = Array.from(signatureMap.values());
+      const missingSignatures = parties.filter((party) =>
+        !signedPartyList.some((signature) => String(signature.party_id) === String(party.party_id) && signature.status === "Signed"),
+      );
+
+      if (missingSignatures.length > 0) {
+        return new Response(JSON.stringify({
+          message: "Cannot finalize before all designated parties sign.",
+          pending_parties: missingSignatures.map((party) => ({ party_id: party.party_id, name: party.name, role: party.role })),
+        }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      const signedState: MOUSignedState = {
+        ...currentState,
+        parties: signedPartyList,
         finalized_by: String(user.user_id),
         finalized_at: new Date().toISOString(),
-        signatories: (mou.signed_state as Record<string, unknown> | undefined)?.signatories ?? [],
         binding_metadata: mou.binding_metadata || {},
       };
 

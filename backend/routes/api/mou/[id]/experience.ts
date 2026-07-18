@@ -1,5 +1,5 @@
 import { Handlers } from "$fresh/server.ts";
-import { getMOUById } from "../../../../../database/models/mou.ts";
+import { getAccessibleMOUById, getMOUById } from "../../../../../database/models/mou.ts";
 import { getObligationsByMOU } from "../../../../../database/models/obligation.ts";
 import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { queryObject } from "../../../../../database/connection.ts";
@@ -10,7 +10,10 @@ import { generateExperienceProfile } from "../../../../engine/experience.ts";
 export const handler: Handlers = {
   async GET(req, ctx) {
     const { id } = ctx.params;
-    const mou = await getMOUById(id);
+    const user = ctx.state.user as { tenant_id?: string } | undefined;
+    const mou = user?.tenant_id
+      ? await getAccessibleMOUById(id, user.tenant_id)
+      : await getMOUById(id);
     if (!mou) {
       return new Response(JSON.stringify({ error: "MOU not found" }), {
         status: 404,
