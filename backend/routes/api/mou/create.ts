@@ -3,6 +3,8 @@
 import { type HandlerContext, type Handlers } from "$fresh/server.ts";
 import { createMOU } from "../../../../database/models/mou.ts";
 import { createAuditLog } from "../../../../database/models/audit_log.ts";
+import { createParty } from "../../../../database/models/party.ts";
+import { addPartyToMOU } from "../../../../database/models/mou_parties.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
 import { analyzeMOU } from "../../../services/hybrid-ai.ts";
 
@@ -56,13 +58,36 @@ export const handler: Handlers = {
         ip_terms: data.ip_terms || "",
         renewal_terms: data.renewal_terms || "",
         termination_clause: data.termination_clause || "",
+        tenant_id: user.tenant_id || user.department_id || "default",
         owning_department_id: data.owning_department_id || user.department_id,
         created_by: user.user_id,
       });
 
       console.log(`✅ MOU created: ${mou.mou_id}`);
 
-      // 4. Phase 3: Hybrid AI analysis with a local-first parser
+      // 4. Attach extracted parties to the MOU when provided
+      const extractedPartyNames = Array.isArray(data.party_names)
+        ? data.party_names.filter((name: unknown) => typeof name === "string" && name.trim())
+        : [];
+
+      if (extractedPartyNames.length > 0) {
+        try {
+          for (const [index, partyName] of extractedPartyNames.entries()) {
+            const trimmedName = String(partyName).trim();
+            const partyId = await createParty({
+              name: trimmedName,
+              address: null,
+              type: "organization",
+            });
+            await addPartyToMOU(Number(mou.mou_id), partyId, index === 0 ? "Party A" : "Party B");
+          }
+          console.log(`✅ Attached ${extractedPartyNames.length} extracted parties to MOU ${mou.mou_id}`);
+        } catch (partyErr) {
+          console.error("Failed to attach extracted parties to MOU:", partyErr);
+        }
+      }
+
+      // 5. Phase 3: Hybrid AI analysis with a local-first parser
       let analysisResult = null;
       if (data.auto_extract_obligations !== false) {
         console.log("📋 Running hybrid AI analysis for MOU content...");
@@ -99,6 +124,7 @@ export const handler: Handlers = {
             riskScore: analysisResult?.riskScore ?? null,
             flaggedRisks: analysisResult?.flaggedRisks ?? [],
             obligationDrafts: analysisResult?.obligationDrafts ?? [],
+            party_names: extractedPartyNames,
           },
           ip_address: req.headers.get("x-forwarded-for"),
           user_agent: req.headers.get("user-agent"),

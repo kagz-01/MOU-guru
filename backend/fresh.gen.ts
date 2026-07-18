@@ -18,12 +18,14 @@ import * as $api_credibility_tenant from "./routes/api/credibility/tenant.ts";
 import * as $api_engine_action from "./routes/api/engine/action.ts";
 import * as $api_health from "./routes/api/health.ts";
 import * as $api_legal_search from "./routes/api/legal/search.ts";
+import * as $api_mou_id_amend from "./routes/api/mou/[id]/amend.ts";
 import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
 import * as $api_mou_id_experience from "./routes/api/mou/[id]/experience.ts";
 import * as $api_mou_id_experience_sse from "./routes/api/mou/[id]/experience_sse.ts";
 import * as $api_mou_id_finalize from "./routes/api/mou/[id]/finalize.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
 import * as $api_mou_id_verify_chain from "./routes/api/mou/[id]/verify-chain.ts";
+import * as $api_mou_id_versions from "./routes/api/mou/[id]/versions.ts";
 import * as $api_mou_analyze from "./routes/api/mou/analyze.ts";
 import * as $api_mou_create from "./routes/api/mou/create.ts";
 import * as $api_mou_extract from "./routes/api/mou/extract.ts";
@@ -99,12 +101,14 @@ const manifest = {
     "./routes/api/engine/action.ts": $api_engine_action,
     "./routes/api/health.ts": $api_health,
     "./routes/api/legal/search.ts": $api_legal_search,
+    "./routes/api/mou/[id]/amend.ts": $api_mou_id_amend,
     "./routes/api/mou/[id]/comments.ts": $api_mou_id_comments,
     "./routes/api/mou/[id]/experience.ts": $api_mou_id_experience,
     "./routes/api/mou/[id]/experience_sse.ts": $api_mou_id_experience_sse,
     "./routes/api/mou/[id]/finalize.ts": $api_mou_id_finalize,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,
     "./routes/api/mou/[id]/verify-chain.ts": $api_mou_id_verify_chain,
+    "./routes/api/mou/[id]/versions.ts": $api_mou_id_versions,
     "./routes/api/mou/analyze.ts": $api_mou_analyze,
     "./routes/api/mou/create.ts": $api_mou_create,
     "./routes/api/mou/extract.ts": $api_mou_extract,

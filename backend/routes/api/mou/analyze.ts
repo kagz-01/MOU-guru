@@ -13,14 +13,9 @@ export const handler: Handlers = {
       const data = await req.json();
       const { mou_id, party_id } = data;
 
-      if (!mou_id || !party_id) {
-        return new Response(
-          JSON.stringify({
-            error: true,
-            message: "mou_id and party_id are required",
-          }),
-          { status: 400, headers: { "Content-Type": "application/json" } },
-        );
+      const shouldPersist = Boolean(mou_id || party_id);
+      if (!shouldPersist) {
+        console.log("🧪 Running local compliance analysis without persistence for draft review");
       }
 
       // 1. Extract obligations (Phase 3 primary feature)
@@ -54,56 +49,52 @@ export const handler: Handlers = {
         } else if (OLLAMA_URL) {
           analysis = await analyzeWithOllama(data);
         } else {
-          analysis = analyzeLocally(data);
+          analysis = buildLocalComplianceAnalysis(data);
         }
       } catch (err) {
         console.error("Risk analysis failed:", err);
-        analysis = {
-          riskScore: 0,
-          flaggedRisks: [],
-          suggestions: {},
-        };
+        analysis = buildLocalComplianceAnalysis(data);
       }
 
       // 3. Store obligations in database atomically using a transactional batch
-      console.log(
-        `💾 Attempting to store ${obligations.length} obligations in database (transactional batch)...`,
-      );
-
-      // Validate and map obligations to DB shape
-      const obligationsToInsert = obligations.map((o) => ({
-        mou_id,
-        responsible_party_id: o.responsible_party_id || party_id,
-        title: String(o.title || "Untitled").trim(),
-        description: String(o.description || "").trim(),
-        obligation_type: o.type || null,
-        due_date: new Date(o.due_date),
-        due_date_type: o.due_date_type || (o.due_date ? "fixed" : "relative"),
-        recurring_pattern: (o.recurring_pattern as
-          | "monthly"
-          | "quarterly"
-          | "annually") || null,
-        status: "Pending",
-        extracted_by_ai: true,
-        ai_confidence_score: Number.isFinite(o.confidence_score)
-          ? o.confidence_score
-          : 0.0,
-        reminder_days_before: o.reminder_days_before ?? 7,
-      }));
-
-      // Basic validation: ensure required fields
-      const invalid = obligationsToInsert.filter((o) => !o.title || !o.description || Number.isNaN(o.due_date.getTime()));
       let storedObligations: obligationModel.Obligation[] = [];
-      if (invalid.length > 0) {
-        console.error("Aborting batch insert: some obligations failed validation", {
-          invalidCount: invalid.length,
-          sampleInvalid: invalid.slice(0, 3),
-        });
-      } else {
-        try {
-          storedObligations = await obligationModel.createObligationsBatch(obligationsToInsert as unknown as Omit<obligationModel.Obligation, 'obligation_id' | 'created_at' | 'updated_at'>[]);
-        } catch (batchErr) {
-          console.error("Transactional batch insert failed:", batchErr);
+      if (shouldPersist) {
+        console.log(
+          `💾 Attempting to store ${obligations.length} obligations in database (transactional batch)...`,
+        );
+
+        const obligationsToInsert = obligations.map((o) => ({
+          mou_id,
+          responsible_party_id: o.responsible_party_id || party_id,
+          title: String(o.title || "Untitled").trim(),
+          description: String(o.description || "").trim(),
+          obligation_type: o.type || null,
+          due_date: new Date(o.due_date),
+          due_date_type: o.due_date_type || (o.due_date ? "fixed" : "relative"),
+          recurring_pattern: (o.recurring_pattern as
+            | "monthly"
+            | "quarterly"
+            | "annually") || null,
+          status: "Pending",
+          extracted_by_ai: true,
+          ai_confidence_score: Number.isFinite(o.confidence_score)
+            ? o.confidence_score
+            : 0.0,
+          reminder_days_before: o.reminder_days_before ?? 7,
+        }));
+
+        const invalid = obligationsToInsert.filter((o) => !o.title || !o.description || Number.isNaN(o.due_date.getTime()));
+        if (invalid.length > 0) {
+          console.error("Aborting batch insert: some obligations failed validation", {
+            invalidCount: invalid.length,
+            sampleInvalid: invalid.slice(0, 3),
+          });
+        } else {
+          try {
+            storedObligations = await obligationModel.createObligationsBatch(obligationsToInsert as unknown as Omit<obligationModel.Obligation, 'obligation_id' | 'created_at' | 'updated_at'>[]);
+          } catch (batchErr) {
+            console.error("Transactional batch insert failed:", batchErr);
+          }
         }
       }
 
@@ -112,6 +103,9 @@ export const handler: Handlers = {
           success: true,
           obligations_extracted: obligations.length,
           obligations: storedObligations,
+          riskScore: analysis.riskScore,
+          flaggedRisks: analysis.flaggedRisks,
+          suggestions: analysis.suggestions,
           analysis: {
             riskScore: analysis.riskScore,
             flaggedRisks: analysis.flaggedRisks,
@@ -143,6 +137,131 @@ interface MouAnalysisInput {
   binding_metadata?: Record<string, boolean>;
   mou_id?: string;
   party_id?: string;
+}
+
+export function buildLocalComplianceAnalysis(data: MouAnalysisInput) {
+  const flaggedRisks: FlaggedRisk[] = [];
+  const suggestions: Record<string, string> = {};
+  let score = 10;
+
+  const checkBindingWords = (text: string | undefined, fieldName: string) => {
+    if (!text) return;
+    const words = [
+      "shall",
+      "must",
+      "agree to",
+      "guarantee",
+      "indemnify",
+      "liability",
+      "breach",
+      "payment",
+      "exclusivity",
+    ];
+    const found = words.filter((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
+    const isBinding = data.binding_metadata?.[fieldName] === true;
+
+    if (found.length > 0 && !isBinding) {
+      score += found.length * 10;
+      flaggedRisks.push({
+        field: fieldName,
+        severity: found.length > 2 ? "HIGH" : "MEDIUM",
+        message: `Section contains contract-like verbs: ${found.map((w) => `"${w}"`).join(", ")}. This may unintentionally make this non-binding section legally enforceable.`,
+        option: `Mark this section as BINDING, or rewrite using intent-based words like "intend to" or "plan to" instead of "${found[0]}".`,
+      });
+    }
+  };
+
+  const checkVagueness = (text: string | undefined, fieldName: string) => {
+    if (!text) return;
+    const vagueWords = [
+      "as soon as possible",
+      "promptly",
+      "reasonable",
+      "mutually agreeable",
+      "to be determined",
+      "tbd",
+    ];
+    const found = vagueWords.filter((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
+    if (found.length > 0) {
+      score += found.length * 5;
+      flaggedRisks.push({
+        field: fieldName,
+        severity: "LOW",
+        message: `Section contains vague language: ${found.map((w) => `"${w}"`).join(", ")}. This can lead to disputes.`,
+        option: "Replace vague terms with specific metrics, dates, or defined processes.",
+      });
+    }
+  };
+
+  const checkUnilateral = (text: string | undefined, fieldName: string) => {
+    if (!text) return;
+    const unilateralWords = ["reserves the right", "sole discretion", "unilaterally"];
+    const found = unilateralWords.filter((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
+    if (found.length > 0) {
+      score += 15;
+      flaggedRisks.push({
+        field: fieldName,
+        severity: "MEDIUM",
+        message: `Section contains unilateral language: ${found.map((w) => `"${w}"`).join(", ")}.`,
+        option: "Ensure unilateral rights are balanced or explicitly agreed upon.",
+      });
+    }
+  };
+
+  checkBindingWords(data.description, "description");
+  checkBindingWords(data.ip_terms, "ip_terms");
+  checkBindingWords(data.renewal_terms, "renewal_terms");
+  checkBindingWords(data.termination_clause, "termination_clause");
+  checkVagueness(data.description, "description");
+  checkVagueness(data.ip_terms, "ip_terms");
+  checkVagueness(data.renewal_terms, "renewal_terms");
+  checkVagueness(data.termination_clause, "termination_clause");
+  checkUnilateral(data.description, "description");
+  checkUnilateral(data.ip_terms, "ip_terms");
+  checkUnilateral(data.renewal_terms, "renewal_terms");
+  checkUnilateral(data.termination_clause, "termination_clause");
+
+  if (data.governing_law && !data.binding_metadata?.governing_law) {
+    score += 15;
+    flaggedRisks.push({
+      field: "governing_law",
+      severity: "MEDIUM",
+      message: "Governing law is defined but not flagged as binding. Governing law sections should usually be binding.",
+      option: "Toggle 'Governing Law' to BINDING in the parameters.",
+    });
+  } else if (!data.governing_law) {
+    score += 20;
+    flaggedRisks.push({
+      field: "governing_law",
+      severity: "HIGH",
+      message: "No governing law or jurisdiction is defined.",
+      option: "Define the governing law and jurisdiction to resolve potential disputes.",
+    });
+  }
+
+  if (!data.termination_clause) {
+    score += 20;
+    flaggedRisks.push({
+      field: "termination_clause",
+      severity: "HIGH",
+      message: "No termination clause is defined.",
+      option: "Add a termination clause to define how parties can exit the agreement.",
+    });
+  }
+
+  score = Math.min(score, 100);
+
+  suggestions.description = data.description && !data.binding_metadata?.description
+    ? "Consider adding: 'The parties agree that this section represents a statement of mutual intent and is non-binding.'"
+    : "The strategic overview looks clear. Keep it concise and aligned with the intended non-binding posture.";
+  suggestions.ip_terms = data.ip_terms && !data.binding_metadata?.ip_terms
+    ? "Rewrite as: 'The parties intend to establish a mutually agreeable IP allocation policy...' rather than using mandatory verbs."
+    : "IP terms are not yet defined. Add a short clause describing ownership and handling expectations.";
+  suggestions.governing_law = data.governing_law && !data.binding_metadata?.governing_law
+    ? "Toggle to BINDING so that dispute resolution terms are legally enforceable."
+    : "Specify a governing law or jurisdiction so the protocol can be enforced consistently.";
+
+  return { riskScore: score, flaggedRisks, suggestions };
 }
 
 interface ExtractedObligation {
