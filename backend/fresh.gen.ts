@@ -19,6 +19,7 @@ import * as $api_engine_action from "./routes/api/engine/action.ts";
 import * as $api_health from "./routes/api/health.ts";
 import * as $api_identity_status_id_ from "./routes/api/identity/status/[id].ts";
 import * as $api_identity_verify from "./routes/api/identity/verify.ts";
+import * as $api_invites_token_ from "./routes/api/invites/[token].ts";
 import * as $api_legal_search from "./routes/api/legal/search.ts";
 import * as $api_mou_id_amend from "./routes/api/mou/[id]/amend.ts";
 import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
@@ -28,6 +29,7 @@ import * as $api_mou_id_finalize from "./routes/api/mou/[id]/finalize.ts";
 import * as $api_mou_id_invite from "./routes/api/mou/[id]/invite.ts";
 import * as $api_mou_id_participants from "./routes/api/mou/[id]/participants.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
+import * as $api_mou_id_pay from "./routes/api/mou/[id]/pay.ts";
 import * as $api_mou_id_refresh from "./routes/api/mou/[id]/refresh.ts";
 import * as $api_mou_id_sign from "./routes/api/mou/[id]/sign.ts";
 import * as $api_mou_id_verify_chain from "./routes/api/mou/[id]/verify-chain.ts";
@@ -41,6 +43,7 @@ import * as $api_notifications_index from "./routes/api/notifications/index.ts";
 import * as $api_parties from "./routes/api/parties.ts";
 import * as $api_reports_generate from "./routes/api/reports/generate.ts";
 import * as $api_search_index from "./routes/api/search/index.ts";
+import * as $api_settings_billing from "./routes/api/settings/billing.ts";
 import * as $api_synthesis_index from "./routes/api/synthesis/index.ts";
 import * as $contact from "./routes/contact.tsx";
 import * as $dashboard from "./routes/dashboard.tsx";
@@ -109,6 +112,7 @@ const manifest = {
     "./routes/api/health.ts": $api_health,
     "./routes/api/identity/status/[id].ts": $api_identity_status_id_,
     "./routes/api/identity/verify.ts": $api_identity_verify,
+    "./routes/api/invites/[token].ts": $api_invites_token_,
     "./routes/api/legal/search.ts": $api_legal_search,
     "./routes/api/mou/[id]/amend.ts": $api_mou_id_amend,
     "./routes/api/mou/[id]/comments.ts": $api_mou_id_comments,
@@ -118,6 +122,7 @@ const manifest = {
     "./routes/api/mou/[id]/invite.ts": $api_mou_id_invite,
     "./routes/api/mou/[id]/participants.ts": $api_mou_id_participants,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,
+    "./routes/api/mou/[id]/pay.ts": $api_mou_id_pay,
     "./routes/api/mou/[id]/refresh.ts": $api_mou_id_refresh,
     "./routes/api/mou/[id]/sign.ts": $api_mou_id_sign,
     "./routes/api/mou/[id]/verify-chain.ts": $api_mou_id_verify_chain,
@@ -131,6 +136,7 @@ const manifest = {
     "./routes/api/parties.ts": $api_parties,
     "./routes/api/reports/generate.ts": $api_reports_generate,
     "./routes/api/search/index.ts": $api_search_index,
+    "./routes/api/settings/billing.ts": $api_settings_billing,
     "./routes/api/synthesis/index.ts": $api_synthesis_index,
     "./routes/contact.tsx": $contact,
     "./routes/dashboard.tsx": $dashboard,

@@ -52,6 +52,39 @@ sequenceDiagram
    - Adds the `billing_transactions` table to track every attempt, failure, and
      receipt.
 
+## Pay-Per-Document Billing (Phase 4)
+
+Beyond subscription tier upgrades, MOU-Guru now supports **per-MOU payment gating** for pay-per-document workflows:
+
+- **Tenant Billing Model:** `POST /api/settings/billing` allows tenants to set `billing_model` to `pay_per_document` or `subscription`.
+- **Payment Route:** `POST /api/mou/[id]/pay` initiates a per-MOU payment via Daraja STK Push (199 KES for document finalization).
+- **Finalization Gating:** `POST /api/mou/[id]/finalize` enforces payment completion before sealing if the tenant has `pay_per_document` enabled.
+- **Payment Status Card:** The MOU detail page shows the latest payment status, receipt, and timestamp.
+- **Execution UI Modal:** Payment modal in the MOU execution island allows users to initiate payment on-demand.
+
+### Payment Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant Daraja
+    participant Database
+
+    User->>Frontend: Click "Pay Now" in MOU execution
+    Frontend->>Backend: POST /api/mou/[id]/pay (party_id, amount, phone)
+    Backend->>Daraja: Initiate STK Push (199 KES)
+    Daraja-->>Backend: CheckoutRequestID
+    Backend->>Database: INSERT mou_payments (Pending)
+    Backend-->>Frontend: 201 OK (Check Phone)
+    Daraja->>User: M-Pesa PIN Prompt
+    User->>Daraja: Enters PIN
+    Daraja->>Backend: POST /api/billing/mpesa-callback
+    Backend->>Database: UPDATE mou_payments (Completed)
+    Backend->>Frontend: Payment status refreshes
+```
+
 ## Going Live
 
 To transition from the Sandbox to Production:

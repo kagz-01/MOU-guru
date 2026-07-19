@@ -1,5 +1,9 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../database/connection.ts";
+import {
+  markPaymentComplete,
+  markPaymentFailed,
+} from "../../../../database/models/mpesa_payment.ts";
 
 export const handler: Handlers = {
   async POST(req) {
@@ -29,6 +33,19 @@ export const handler: Handlers = {
           mpesaReceiptNumber = receiptItem.Value;
         }
 
+        // 1. Update MOU payment if it exists
+        const mouPayment = await markPaymentComplete(
+          checkoutId,
+          mpesaReceiptNumber,
+          resultDesc,
+        );
+        if (mouPayment) {
+          console.log(
+            `[Payment] MOU ${mouPayment.mou_id} payment completed: ${mouPayment.amount} KES via ${mpesaReceiptNumber}`,
+          );
+        }
+
+        // 2. Update subscription billing if it exists (existing logic)
         const status = "Completed";
 
         const txRes = await queryObject<
@@ -58,6 +75,9 @@ export const handler: Handlers = {
           );
         }
       } else {
+        // Payment failed - update both MOU payment and subscription billing
+        await markPaymentFailed(checkoutId, resultDesc);
+
         await queryObject(
           `
           UPDATE billing_transactions 
@@ -66,7 +86,7 @@ export const handler: Handlers = {
         `,
           [resultDesc, checkoutId],
         );
-        console.log(`[Billing] Payment failed: ${resultDesc}`);
+        console.log(`[Payment] Transaction failed: ${resultDesc}`);
       }
 
       return new Response(

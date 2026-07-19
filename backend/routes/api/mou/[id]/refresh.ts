@@ -4,6 +4,7 @@ import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { getAuditTrailForRecord } from "../../../../../database/models/audit_log.ts";
 import { getContactByEmail } from "../../../../../database/models/contact.ts";
 import { findInvitesByMou } from "../../../../../database/models/invite_tokens.ts";
+import { getLatestPaymentForMou } from "../../../../../database/models/mpesa_payment.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 
 export const handler: Handlers = {
@@ -66,6 +67,7 @@ export const handler: Handlers = {
       const ready_to_finalize = bindingFields.length === 0 || pending_parties.length === 0;
 
       const invites = await findInvitesByMou(id);
+      const latestPayment = await getLatestPaymentForMou(id);
 
       return new Response(JSON.stringify({
         mou,
@@ -77,6 +79,7 @@ export const handler: Handlers = {
         pending_parties,
         ready_to_finalize,
         pending_invites: invites,
+        latest_payment: latestPayment,
       }), { status: 200, headers: { "Content-Type": "application/json" } });
     } catch (err) {
       return new Response(JSON.stringify({ message: err instanceof Error ? err.message : "Failed to refresh mou" }), { status: 500 });

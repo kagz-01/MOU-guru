@@ -1,8 +1,9 @@
 import { useState } from "preact/hooks";
 
 export default function DarajaBillingIsland(
-  { currentTier, tenantId }: { currentTier: string; tenantId: string },
+  { currentTier, currentBillingModel, tenantId }: { currentTier: string; currentBillingModel?: string; tenantId: string },
 ) {
+  const [billingModel, setBillingModel] = useState(currentBillingModel || "free");
   const [loading, setLoading] = useState(false);
   const [phone, setPhone] = useState("");
   const [selectedTier, setSelectedTier] = useState("pro");
@@ -144,6 +145,64 @@ export default function DarajaBillingIsland(
             </li>
           </ul>
         </div>
+      </div>
+
+      <div class="mt-8 border-t-2 border-border pt-8">
+        <p class="text-sm uppercase tracking-widest text-muted-foreground mb-3">
+          Billing model
+        </p>
+        <div class="flex flex-wrap gap-4 mb-6">
+          {[
+            { value: "free", label: "Free" },
+            { value: "pay_per_document", label: "Pay Per Document" },
+            { value: "subscription", label: "Subscription" },
+          ].map((model) => (
+            <button
+              type="button"
+              class={`px-5 py-3 border-2 uppercase tracking-widest font-black text-xs transition-all ${billingModel === model.value ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:border-foreground"}`}
+              onClick={() => setBillingModel(model.value)}
+            >
+              {model.label}
+            </button>
+          ))}
+        </div>
+        <div class="mb-8 text-sm text-muted-foreground">
+          {billingModel === "pay_per_document"
+            ? "Charge a small fee per MOU finalization and download."
+            : billingModel === "subscription"
+            ? "Charge a monthly subscription instead of pay-per-document."
+            : "Free access with limited upgrades and pay-per-document options."
+          }
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            setLoading(true);
+            setMessage(null);
+            try {
+              const res = await fetch("/api/settings/billing", {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ billing_model: billingModel }),
+              });
+              const data = await res.json();
+              if (res.ok && data.success) {
+                setMessage({ text: "Billing settings updated.", type: "success" });
+              } else {
+                setMessage({ text: data.error || "Failed to update billing settings.", type: "error" });
+              }
+            } catch (err) {
+              setMessage({ text: "Failed to connect to billing settings.", type: "error" });
+            } finally {
+              setLoading(false);
+            }
+          }}
+          class="bg-foreground text-background px-8 py-4 uppercase tracking-widest font-black text-xs border-2 border-foreground hover:bg-transparent hover:text-foreground transition-all"
+          disabled={loading}
+        >
+          {loading ? "Saving..." : "Save Billing Model"}
+        </button>
       </div>
 
       {currentTier !== selectedTier && (

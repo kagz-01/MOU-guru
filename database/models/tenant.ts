@@ -7,6 +7,7 @@ export type Tenant = {
   name: string;
   domain?: string;
   subscription_tier: "free" | "pro" | "enterprise";
+  billing_model: "free" | "pay_per_document" | "subscription";
   is_active: boolean;
   registration_number?: string;
   tax_id?: string;
@@ -45,8 +46,9 @@ export async function createTenant(
   try {
     const result = await conn.queryObject(
       `
-      INSERT INTO tenants (name, domain, subscription_tier, is_active)
-      VALUES ($1, $2, 'free', true)
+      INSERT INTO tenants (
+        name, domain, subscription_tier, billing_model, is_active
+      ) VALUES ($1, $2, 'free', 'free', true)
       RETURNING *
     `,
       [name, domain],
@@ -131,6 +133,10 @@ export async function updateTenant(
     if (updates.logo_url !== undefined) {
       updateFields.push(`logo_url = $${paramIndex++}`);
       params.push(updates.logo_url);
+    }
+    if (updates.billing_model !== undefined) {
+      updateFields.push(`billing_model = $${paramIndex++}`);
+      params.push(updates.billing_model);
     }
 
     if (updateFields.length === 0) {

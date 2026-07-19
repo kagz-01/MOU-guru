@@ -83,7 +83,29 @@ type MOUExecutionProps = {
       clause?: string;
     }>;
   };
+  latestPayment?: {
+    payment_id: string;
+    status: string;
+    amount: number;
+    created_at: string | Date;
+    mpesa_receipt_number?: string | null;
+  } | null;
+  paymentStatus?: {
+    isPaid: boolean;
+    requiresPayment: boolean;
+    payment?: unknown;
+  };
 };
+
+type MOUExecutionPayment = MOUExecutionProps["latestPayment"];
+
+function initialStateLatestPayment(latestPayment?: MOUExecutionPayment) {
+  return latestPayment ?? null;
+}
+
+function initialStatePaymentStatus(paymentStatus?: MOUExecutionProps["paymentStatus"]) {
+  return paymentStatus ?? { isPaid: true, requiresPayment: false };
+}
 
 export default function MOUExecution({
   mouId,
@@ -95,19 +117,23 @@ export default function MOUExecution({
   parties = [],
   currentUserPartyId,
   initialSignedState,
+  latestPayment: initialLatestPayment,
+  paymentStatus: initialPaymentStatus,
 }: MOUExecutionProps) {
   const [status, setStatus] = useState(initialStatus);
+  const [latestPayment, setLatestPayment] = useState(initialStateLatestPayment(initialLatestPayment));
+  const [paymentStatus, setPaymentStatus] = useState(initialStatePaymentStatus(initialPaymentStatus));
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
   const [signerName, setSignerName] = useState("");
   const partyOptions = buildExecutionPartyOptions(parties);
   const hasBoundParty = currentUserPartyId !== undefined &&
     currentUserPartyId !== null;
-  const [selectedPartyId, setSelectedPartyId] = useState<number | null>(
+  const [selectedPartyId, setSelectedPartyId] = useState<number>(
     partyOptions.find((party) =>
       String(party.party_id) === String(currentUserPartyId)
     )?.party_id ??
       partyOptions[0]?.party_id ??
-      null,
+      0,
   );
   const [signingField, setSigningField] = useState<string | null>(null);
   const [isSigning, setIsSigning] = useState(false);
@@ -152,6 +178,13 @@ export default function MOUExecution({
   const [inviteMessage, setInviteMessage] = useState<string | null>(null);
   const [inviteStatusText, setInviteStatusText] = useState<string | null>(null);
   const [isSendingInvite, setIsSendingInvite] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentPhoneNumber, setPaymentPhoneNumber] = useState("");
+  const [paymentAmount, setPaymentAmount] = useState(199); // Default finalize amount
+  const [paymentType, setPaymentType] = useState<"pay_per_document" | "premium_feature">("pay_per_document");
+  const [paymentStatusText, setPaymentStatusText] = useState<string | null>(null);
+  const [isSendingPayment, setIsSendingPayment] = useState(false);
+  const [paymentCheckoutId, setPaymentCheckoutId] = useState<string | null>(null);
   const [signedParties, setSignedParties] = useState<
     Array<{
       party_id: number | string;
@@ -332,6 +365,10 @@ export default function MOUExecution({
     : pendingFinalizePartiesLive;
 
   const readyToFinalize = bindingFields.length === 0 || allSigned;
+  const paymentBlocked = Boolean(
+    paymentStatus?.requiresPayment && !paymentStatus?.isPaid,
+  );
+
   const readinessMessage = readyToFinalize
     ? bindingFields.length === 0
       ? "This MOU has no designated binding clauses, so finalization can proceed immediately."
@@ -496,6 +533,58 @@ export default function MOUExecution({
       setInviteStatusText(err instanceof Error ? err.message : "Failed to send invite.");
     } finally {
       setIsSendingInvite(false);
+    }
+  };
+
+  const openPaymentModal = () => {
+    setPaymentPhoneNumber("");
+    setPaymentAmount(199);
+    setPaymentType("pay_per_document");
+    setPaymentStatusText(null);
+    setPaymentCheckoutId(null);
+    setPaymentModalOpen(true);
+  };
+
+  const sendPayment = async () => {
+    if (!selectedPartyId) {
+      setPaymentStatusText("Please select a party for payment.");
+      return;
+    }
+    if (!paymentPhoneNumber.trim()) {
+      setPaymentStatusText("Please enter a valid phone number.");
+      return;
+    }
+    if (paymentAmount <= 0) {
+      setPaymentStatusText("Amount must be greater than 0.");
+      return;
+    }
+    setIsSendingPayment(true);
+    setPaymentStatusText(null);
+    try {
+      const res = await fetch(`/api/mou/${mouId}/pay`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          party_id: selectedPartyId,
+          phone_number: paymentPhoneNumber,
+          amount: paymentAmount,
+          payment_type: paymentType,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body?.error || "Failed to initiate payment.");
+      }
+      setPaymentCheckoutId(body.checkout_request_id);
+      setPaymentStatusText(`Payment initiated! Check your phone for M-Pesa prompt. Ref: ${body.checkout_request_id?.substring(0, 8)}...`);
+      // Keep modal open to show status
+    } catch (err) {
+      setPaymentStatusText(err instanceof Error ? err.message : "Failed to initiate payment.");
+    } finally {
+      setIsSendingPayment(false);
     }
   };
 
@@ -683,6 +772,13 @@ export default function MOUExecution({
               class="btn text-xs px-6 py-3 border-primary bg-primary text-background"
             >
               Send Invite
+            </button>
+            <button
+              type="button"
+              onClick={openPaymentModal}
+              class="btn text-xs px-6 py-3 border-amber-600 bg-amber-600 text-background"
+            >
+              💳 Pay Now
             </button>
           </div>
 
@@ -1101,6 +1197,96 @@ export default function MOUExecution({
             </div>
           )}
 
+          {paymentModalOpen && (
+            <div class="p-6 border-4 border-amber-600 bg-background shadow-[6px_6px_0px_0px_currentColor] space-y-4 animate-slide-up">
+              <h4 class="font-black font-serif text-xl uppercase">
+                💳 MOU Payment
+              </h4>
+              <p class="text-xs text-muted-foreground leading-relaxed">
+                Pay the document fee to unlock finalization and download options.
+                Amount in Kenyan Shillings (KES).
+              </p>
+              <div class="space-y-4">
+                <div>
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                    Payment For
+                  </label>
+                  <select
+                    class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
+                    value={selectedPartyId}
+                    onChange={(e) => setSelectedPartyId(Number(e.currentTarget.value))}
+                  >
+                    {partyOptions.map((party) => (
+                      <option value={party.party_id}>
+                        {party.name} ({party.role})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                    Payment Type
+                  </label>
+                  <select
+                    class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
+                    value={paymentType}
+                    onChange={(e) => setPaymentType(e.currentTarget.value as any)}
+                  >
+                    <option value="pay_per_document">Pay-Per-Document (199 KES)</option>
+                    <option value="premium_feature">Premium Feature (499 KES)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                    Amount (KES)
+                  </label>
+                  <input
+                    type="number"
+                    value={paymentAmount}
+                    onInput={(e) => setPaymentAmount(Number((e.target as HTMLInputElement).value))}
+                    class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
+                    min="1"
+                    step="1"
+                  />
+                </div>
+                <div>
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                    M-Pesa Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={paymentPhoneNumber}
+                    onInput={(e) => setPaymentPhoneNumber((e.target as HTMLInputElement).value)}
+                    placeholder="254712345678 or +254712345678"
+                    class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
+                  />
+                </div>
+                {paymentStatusText && (
+                  <div class="text-sm text-amber-500 font-semibold">
+                    {paymentStatusText}
+                  </div>
+                )}
+                <div class="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={sendPayment}
+                    class="btn text-xs px-6 py-3 border-amber-600 bg-amber-600 text-background"
+                    disabled={isSendingPayment || !!paymentCheckoutId}
+                  >
+                    {isSendingPayment ? "Processing..." : paymentCheckoutId ? "✓ Payment Initiated" : "Initiate M-Pesa Payment"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentModalOpen(false)}
+                    class="btn-outline text-xs px-4 py-3"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Final Seal execution console */}
           <div class="pt-6 border-t-2 border-border flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
@@ -1115,19 +1301,26 @@ export default function MOUExecution({
               <p class="text-xs text-muted-foreground mt-1">
                 {readinessMessage}
               </p>
+              {paymentBlocked && (
+                <div class="mt-3 rounded-2xl border border-rose-500/20 bg-rose-500/5 p-3 text-xs text-rose-500">
+                  Payment is required before finalizing this MOU. Please complete the M-Pesa transaction using the Pay Now button.
+                </div>
+              )}
             </div>
 
             <button
               type="button"
               onClick={executeFinalSealing}
-              disabled={!readyToFinalize || isSealing}
+              disabled={!readyToFinalize || paymentBlocked || isSealing}
               class={`btn text-sm px-10 py-5 ${
-                !readyToFinalize || isSealing
+                !readyToFinalize || paymentBlocked || isSealing
                   ? "opacity-50 pointer-events-none cursor-not-allowed"
                   : "bg-foreground text-background border-foreground shadow-[6px_6px_0px_0px_currentColor]"
               }`}
               title={!readyToFinalize
                 ? "Complete all binding clause signatures before finalization can proceed."
+                : paymentBlocked
+                ? "Payment is required before finalization can proceed."
                 : "Finalize the MOU and create a cryptographic audit seal."}
             >
               {isSealing

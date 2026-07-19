@@ -7,6 +7,7 @@ interface BillingData {
   user: { name: string; role: string; tenant_id?: string } | undefined;
   tenantId: string;
   currentTier: string;
+  currentBillingModel: string;
 }
 
 export const handler: Handlers<BillingData> = {
@@ -30,22 +31,25 @@ export const handler: Handlers<BillingData> = {
           },
           tenantId: "00000000-0000-0000-0000-000000000000",
           currentTier: "free",
+          currentBillingModel: "free",
         });
       }
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
 
     try {
-      const res = await queryObject<{ subscription_tier: string }>(
-        "SELECT subscription_tier FROM tenants WHERE tenant_id = $1",
+      const res = await queryObject<{ subscription_tier: string; billing_model: string }>(
+        "SELECT subscription_tier, billing_model FROM tenants WHERE tenant_id = $1",
         [user.tenant_id],
       );
       const tier = res[0]?.subscription_tier || "free";
+      const billingModel = res[0]?.billing_model || "free";
 
       return ctx.render({
         user,
         tenantId: user.tenant_id,
         currentTier: tier,
+        currentBillingModel: billingModel,
       });
     } catch (e) {
       console.error(e);
@@ -53,13 +57,14 @@ export const handler: Handlers<BillingData> = {
         user,
         tenantId: user.tenant_id,
         currentTier: "free",
+        currentBillingModel: "free",
       });
     }
   },
 };
 
 export default function BillingPage({ data }: PageProps<BillingData>) {
-  const { user, tenantId, currentTier } = data;
+  const { user, tenantId, currentTier, currentBillingModel } = data;
 
   return (
     <AppLayout user={user} active="settings">
@@ -82,6 +87,10 @@ export default function BillingPage({ data }: PageProps<BillingData>) {
               <span class="h-2 w-2 rounded-full bg-primary" />
               Active Subscription: {currentTier}
             </div>
+            <div class="inline-flex items-center gap-3 border-2 border-amber-600 px-4 py-2 text-[10px] font-black uppercase tracking-[0.35em] text-amber-600 mb-8">
+              <span class="h-2 w-2 rounded-full bg-amber-600" />
+              Billing Model: {currentBillingModel}
+            </div>
 
             <p class="text-lg font-bold uppercase tracking-widest text-muted-foreground mb-12">
               {currentTier === "free"
@@ -92,6 +101,7 @@ export default function BillingPage({ data }: PageProps<BillingData>) {
             <DarajaBillingIsland
               currentTier={currentTier}
               tenantId={tenantId}
+              currentBillingModel={currentBillingModel}
             />
           </div>
         </div>

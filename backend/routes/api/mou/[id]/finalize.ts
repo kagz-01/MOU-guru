@@ -14,6 +14,7 @@ import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { getContactByEmail } from "../../../../../database/models/contact.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 import { submitMouHashToBlockchain } from "../../../../services/blockchain.ts";
+import { checkMouPaymentStatus } from "../../../../../database/models/mpesa_payment.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -174,6 +175,23 @@ export const handler: Handlers = {
           missing_clauses: missingClauses,
         };
       }).filter((entry) => entry.missing_clauses.length > 0);
+
+      // Enforce pay-per-document payment if tenant billing requires it.
+      try {
+        const paymentStatus = await checkMouPaymentStatus(mouId, user.tenant_id);
+        if (paymentStatus.requiresPayment && !paymentStatus.isPaid) {
+          return new Response(JSON.stringify({
+            message: "Payment is required before finalizing this MOU.",
+            payment_required: true,
+            requires_payment: paymentStatus.requiresPayment,
+          }), {
+            status: 402,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      } catch (payError) {
+        console.warn("Payment gate check failed:", payError);
+      }
 
       // Optional enforcement: ensure parties are verified when tenant requires it.
       try {

@@ -35,6 +35,7 @@ technologies** and **Generative AI**.
 - **Runtime Experience Orchestration:** AI-generated MOU experience profiles are
   now persisted in the database and published live via SSE so the dashboard
   reflects runtime state rather than a one-time snapshot.
+- **Daraja M-PESA Pay-Per-Document Billing:** Integrated STK Push for Kenyan mobile payments with pay-per-document and premium feature gating.
 
 ## 🛠 Tech Stack
 

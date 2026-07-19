@@ -35,6 +35,15 @@ export async function initiateStkPush(
   amount: number,
   accountReference: string,
 ) {
+  if (Deno.env.get("MOCK_DB") === "true") {
+    return {
+      CheckoutRequestID: `MOCK_CHECKOUT_${crypto.randomUUID().toString().slice(0, 12)}`,
+      ResponseCode: "0",
+      ResponseDescription: "Success. Fake sandbox response.",
+      MerchantRequestID: `MOCK_MERCHANT_${crypto.randomUUID().toString().slice(0, 12)}`,
+    };
+  }
+
   const token = await getAccessToken();
 
   // Daraja expects timestamp in YYYYMMDDHHmmss format
