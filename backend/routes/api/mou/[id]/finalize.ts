@@ -15,6 +15,7 @@ import { getContactByEmail } from "../../../../../database/models/contact.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 import { submitMouHashToBlockchain } from "../../../../services/blockchain.ts";
 import { checkMouPaymentStatus } from "../../../../../database/models/mpesa_payment.ts";
+import { getStampByMou } from "../../../../../database/models/stamp.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -191,6 +192,26 @@ export const handler: Handlers = {
         }
       } catch (payError) {
         console.warn("Payment gate check failed:", payError);
+      }
+
+      // Enforce stamp requirement if configured on MOU
+      try {
+        const stampStatus = mou.stamp_status as string | undefined;
+        if (stampStatus === "required") {
+          const stamp = await getStampByMou(mouId);
+          if (!stamp || stamp.stamp_status !== "verified") {
+            return new Response(JSON.stringify({
+              message: "E-stamp verification is required before finalizing this MOU.",
+              stamp_required: true,
+              stamp_status: stamp?.stamp_status || "pending",
+            }), {
+              status: 402,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+        }
+      } catch (stampError) {
+        console.warn("Stamp gate check failed:", stampError);
       }
 
       // Optional enforcement: ensure parties are verified when tenant requires it.

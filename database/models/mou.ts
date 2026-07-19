@@ -50,6 +50,11 @@ export type MOU = {
   finalized_at?: Date;
   signed_state?: MOUSignedState;
   version_no?: number;
+  stamp_status?: string;
+  stamp_reference?: string;
+  stamp_requirements?: string;
+  jurisdiction?: string;
+  compliance_notes?: string;
 };
 
 export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
