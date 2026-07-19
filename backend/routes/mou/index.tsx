@@ -1,14 +1,17 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
 import MouTableIsland from "../../islands/MouTableIsland.tsx";
-import { getAccessibleMOUsForTenant, MOU } from "../../../database/models/mou.ts";
+import {
+  getAccessibleMOUsForTenant,
+  MOU,
+} from "../../../database/models/mou.ts";
 
 type AgreementsData = {
   mous: MOU[];
 };
 
 export const handler: Handlers<AgreementsData> = {
-  async GET(req, ctx) {
+  async GET(_req, ctx) {
     // @ts-ignore: Deno Fresh ctx.state typing does not expose custom fields
     const user = ctx.state.user as {
       id: string;

@@ -5,7 +5,8 @@ import { compare, hash } from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
 
 // This should be set as an environment variable in production
 const JWT_SECRET = Deno.env.get("JWT_SECRET") || "your-secret-key";
-const DEFAULT_LOGIN_PASSWORD = Deno.env.get("DEFAULT_LOGIN_PASSWORD") || "password123";
+const DEFAULT_LOGIN_PASSWORD = Deno.env.get("DEFAULT_LOGIN_PASSWORD") ||
+  "password123";
 
 export async function hashPassword(password: string): Promise<string> {
   return await hash(password);
@@ -69,7 +70,7 @@ export async function verifyJWT(token: string): Promise<JWTPayload | null> {
       sub,
       user_id: sub,
     };
-  } catch (err) {
+  } catch (_) {
     console.error("JWT verification failed:", err);
     return null;
   }

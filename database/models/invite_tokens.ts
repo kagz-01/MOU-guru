@@ -1,4 +1,4 @@
-import { queryObject, execute } from "../connection.ts";
+import { execute, queryObject } from "../connection.ts";
 
 export type InviteChannel = "whatsapp" | "sms" | "email";
 
@@ -53,7 +53,7 @@ export async function createInviteRecord(
         record.updated_at,
       ],
     );
-  } catch (_err) {
+  } catch (_) {
     // DB may not be available in mock mode; fall back to memory
   }
 
@@ -72,7 +72,7 @@ export async function getInviteByToken(token: string) {
       [token],
     );
     if (rows.length > 0) return rows[0];
-  } catch (_err) {
+  } catch (_) {
     // fallback
   }
   return invites.get(token) ?? null;
@@ -99,7 +99,7 @@ export async function markInviteStatus(
        WHERE token = $4`,
       [updated.status, updated.delivery_id, updated.updated_at, token],
     );
-  } catch (_err) {
+  } catch (_) {
     // ignore DB fallback
   }
 
@@ -118,8 +118,10 @@ export async function findInvitesByMou(mouId: string) {
       [mouId],
     );
     return rows;
-  } catch (_err) {
+  } catch (_) {
     // fallback
   }
-  return Array.from(invites.values()).filter((invite) => invite.mou_id === mouId);
+  return Array.from(invites.values()).filter((invite) =>
+    invite.mou_id === mouId
+  );
 }

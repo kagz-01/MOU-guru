@@ -82,7 +82,7 @@ Provide your brief in the following JSON format, citing any applicable laws in y
       let brief: StrategicBrief;
       try {
         brief = await askGeminiJSON<StrategicBrief>(prompt, fallback);
-      } catch (e) {
+      } catch (_) {
         log.error(
           `Failed to generate brief for tenant ${tenant.tenant_id}:`,
           e,

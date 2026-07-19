@@ -1,6 +1,6 @@
 import {
   assertEquals,
-  assertStringIncludes,
+  assertStringIncludes as _assertStringIncludes,
 } from "https://deno.land/std@0.216.0/assert/mod.ts";
 
 Deno.env.set("MOCK_DB", "true");
@@ -23,13 +23,14 @@ Deno.test({
           tenant_id: "tenant-1",
         },
       },
-      render: (data: unknown) => new Response(JSON.stringify(data), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      }),
-    } as any;
+      render: (data: unknown) =>
+        new Response(JSON.stringify(data), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    } as unknown;
 
-    const response = await (handler as any).GET(req, ctx);
+    const response = await (handler as unknown).GET(req, ctx);
     assertEquals(response.status, 200);
 
     const payload = await response.json();

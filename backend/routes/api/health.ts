@@ -29,7 +29,7 @@ async function checkDatabase(): Promise<HealthCheck> {
     const { queryObject } = await import("../../../database/connection.ts");
     await queryObject("SELECT 1");
     return { status: "ok", latency_ms: Date.now() - start };
-  } catch (e) {
+  } catch (_) {
     return {
       status: "down",
       latency_ms: Date.now() - start,
@@ -58,7 +58,7 @@ async function checkLegalKB(): Promise<HealthCheck> {
       latency_ms: Date.now() - start,
       message: `${count} statutes loaded`,
     };
-  } catch (_e) {
+  } catch (_) {
     return {
       status: "down",
       latency_ms: Date.now() - start,

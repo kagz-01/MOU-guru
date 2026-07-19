@@ -5,7 +5,7 @@
  * Used for Kenyan regulatory compliance and institutional trust signals.
  */
 
-import { queryObject, execute } from "../connection.ts";
+import { queryObject } from "../connection.ts";
 
 export interface MOUStamp {
   stamp_id: string;
@@ -59,7 +59,7 @@ export async function createStampRecord(
     );
 
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     // Fallback for mock DB
     console.warn("⚠️ Using Mock Database Connection for stamp record");
     return {
@@ -89,7 +89,7 @@ export async function getStampByMou(mouId: string): Promise<MOUStamp | null> {
       [mouId],
     );
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     return null;
   }
 }
@@ -128,7 +128,7 @@ export async function registerStamp(
       ],
     );
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     return null;
   }
 }
@@ -154,7 +154,7 @@ export async function verifyStamp(
       [JSON.stringify(metadata || {}), stampId],
     );
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     return null;
   }
 }
@@ -180,7 +180,7 @@ export async function markStampFailed(
       [failureReason, stampId],
     );
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     return null;
   }
 }
@@ -198,7 +198,7 @@ export async function hasVerifiedStamp(mouId: string): Promise<boolean> {
       [mouId],
     );
     return result.length > 0 && result[0].count > 0;
-  } catch (_e) {
+  } catch (_) {
     return false;
   }
 }
@@ -212,7 +212,7 @@ export async function getStampsByMou(mouId: string): Promise<MOUStamp[]> {
       `SELECT * FROM mou_stamps WHERE mou_id = $1 ORDER BY created_at DESC`,
       [mouId],
     );
-  } catch (_e) {
+  } catch (_) {
     return [];
   }
 }

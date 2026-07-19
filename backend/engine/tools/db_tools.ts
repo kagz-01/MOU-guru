@@ -85,7 +85,7 @@ export async function saveDraftAmendment(
   title: string,
   description: string,
   proposed_by: string, // System/Agent ID
-  changes_json: any,
+  changes_json: Record<string, unknown>,
 ): Promise<void> {
   const sql = `
     INSERT INTO amendments (
@@ -133,7 +133,9 @@ export async function createNotification(
  * Fetches Active MOUs that have no obligations tracked.
  * Used by the Obligation Miner Agent.
  */
-export async function getMOUsWithNoObligations(): Promise<any[]> {
+export async function getMOUsWithNoObligations(): Promise<
+  Record<string, unknown>[]
+> {
   const sql = `
     SELECT m.mou_id, m.title, m.description, m.ip_terms, m.renewal_terms, m.termination_clause, m.start_date, m.end_date, m.tenant_id, m.owning_department_id
     FROM mous m
@@ -149,7 +151,7 @@ export async function getMOUsWithNoObligations(): Promise<any[]> {
  */
 export async function getTenantPortfolioSummary(
   tenantId: string,
-): Promise<any> {
+): Promise<Record<string, unknown>> {
   const sql = `
     SELECT 
       COUNT(*) as total_mous,

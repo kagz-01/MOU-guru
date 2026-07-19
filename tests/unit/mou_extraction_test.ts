@@ -1,5 +1,11 @@
-import { assert, assertEquals } from "https://deno.land/std@0.216.0/assert/mod.ts";
-import { deriveExtractionPayload, extractTextWithParser } from "../../backend/routes/api/mou/extract.ts";
+import {
+  assert,
+  assertEquals,
+} from "https://deno.land/std@0.216.0/assert/mod.ts";
+import {
+  deriveExtractionPayload,
+  extractTextWithParser,
+} from "../../backend/routes/api/mou/extract.ts";
 import { buildLocalComplianceAnalysis } from "../../backend/routes/api/mou/analyze.ts";
 
 Deno.test({
@@ -11,7 +17,10 @@ Deno.test({
     );
 
     assertEquals(payload.isLikelyMou, true);
-    assertEquals(payload.title.includes("Partnership") || payload.title.includes("MOU"), true);
+    assertEquals(
+      payload.title.includes("Partnership") || payload.title.includes("MOU"),
+      true,
+    );
     assertEquals(payload.governing_law, "Kenya");
     assert(payload.confidence >= 0.6);
   },
@@ -26,7 +35,10 @@ Deno.test({
     );
 
     assertEquals(payload.isLikelyMou, false);
-    assert(payload.reviewMessage.includes("check") || payload.reviewMessage.includes("MOU"));
+    assert(
+      payload.reviewMessage.includes("check") ||
+        payload.reviewMessage.includes("MOU"),
+    );
   },
 });
 
@@ -58,7 +70,10 @@ Deno.test({
         structured: {
           party_names: ["Acme Ltd", "Bright Labs"],
           effective_date: "2025-02-10",
-          obligation_hints: ["provide quarterly reports", "comply with local laws"],
+          obligation_hints: [
+            "provide quarterly reports",
+            "comply with local laws",
+          ],
         },
       },
     );
@@ -99,7 +114,8 @@ Deno.test({
   fn: () => {
     const result = buildLocalComplianceAnalysis({
       title: "Strategic Partnership MOU",
-      description: "The parties shall comply with all applicable laws and provide quarterly reports.",
+      description:
+        "The parties shall comply with all applicable laws and provide quarterly reports.",
       governing_law: "Kenya",
       ip_terms: "",
       renewal_terms: "",
@@ -120,11 +136,16 @@ Deno.test({
 });
 
 Deno.test({
-  name: "extractTextWithParser returns text for lightweight parser-backed extraction",
+  name:
+    "extractTextWithParser returns text for lightweight parser-backed extraction",
   async fn() {
-    const file = new File(["Memorandum of Understanding between the parties"], "sample.txt", {
-      type: "text/plain",
-    });
+    const file = new File(
+      ["Memorandum of Understanding between the parties"],
+      "sample.txt",
+      {
+        type: "text/plain",
+      },
+    );
 
     const text = await extractTextWithParser(file);
 

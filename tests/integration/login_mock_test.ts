@@ -18,13 +18,14 @@ Deno.test({
     });
 
     const ctx = {
-      render: (data: unknown) => new Response(JSON.stringify(data), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      }),
-    } as any;
+      render: (data: unknown) =>
+        new Response(JSON.stringify(data), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    } as unknown;
 
-    const response = await (handler as any).POST(req, ctx);
+    const response = await (handler as unknown).POST(req, ctx);
     assertEquals(response.status, 303);
     assertEquals(response.headers.get("location"), "/dashboard");
     assertEquals(

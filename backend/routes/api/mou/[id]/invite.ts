@@ -15,7 +15,9 @@ function generateToken() {
 }
 
 function buildInviteLink(mouId: string, token: string) {
-  return `${Deno.env.get("APP_BASE_URL") || "http://localhost:8000"}/mou/${mouId}?invite_token=${token}`;
+  return `${
+    Deno.env.get("APP_BASE_URL") || "http://localhost:8000"
+  }/mou/${mouId}?invite_token=${token}`;
 }
 
 function buildMessage(channel: InviteChannel, link: string) {
@@ -35,7 +37,9 @@ export const handler: Handlers = {
       const cookies = req.headers.get("cookie") || "";
       const token = cookies.match(/auth_token=([^;]+)/)?.[1] ?? null;
       if (!token) {
-        return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
+        return new Response(JSON.stringify({ message: "Unauthorized" }), {
+          status: 401,
+        });
       }
 
       const user = await verifyJWT(token) as unknown as {
@@ -45,33 +49,52 @@ export const handler: Handlers = {
         email?: string;
       };
       if (!user?.tenant_id) {
-        return new Response(JSON.stringify({ message: "Tenant context required" }), { status: 403 });
+        return new Response(
+          JSON.stringify({ message: "Tenant context required" }),
+          { status: 403 },
+        );
       }
 
       const mou = await getAccessibleMOUById(id, user.tenant_id);
       if (!mou) {
-        return new Response(JSON.stringify({ message: "MOU not found or access denied" }), { status: 404 });
+        return new Response(
+          JSON.stringify({ message: "MOU not found or access denied" }),
+          { status: 404 },
+        );
       }
 
       const body = await req.json().catch(() => ({}));
       const partyId = Number(body?.party_id);
       const channel = String(body?.channel || "whatsapp") as InviteChannel;
       if (!partyId) {
-        return new Response(JSON.stringify({ message: "party_id is required" }), { status: 400 });
+        return new Response(
+          JSON.stringify({ message: "party_id is required" }),
+          { status: 400 },
+        );
       }
       if (!allowedChannels.includes(channel)) {
-        return new Response(JSON.stringify({ message: "Invalid channel" }), { status: 400 });
+        return new Response(JSON.stringify({ message: "Invalid channel" }), {
+          status: 400,
+        });
       }
 
       const parties = await getPartiesByMOU(id);
       const party = parties.find((p) => Number(p.party_id) === partyId);
       if (!party) {
-        return new Response(JSON.stringify({ message: "Party not assigned to this MOU" }), { status: 404 });
+        return new Response(
+          JSON.stringify({ message: "Party not assigned to this MOU" }),
+          { status: 404 },
+        );
       }
 
-      const contacts = await getContactsByParty(partyId);
+      const contacts = await getContactsByParty(String(partyId));
       if (!contacts || contacts.length === 0) {
-        return new Response(JSON.stringify({ message: "No contact details found for the selected party" }), { status: 404 });
+        return new Response(
+          JSON.stringify({
+            message: "No contact details found for the selected party",
+          }),
+          { status: 404 },
+        );
       }
       const contact = contacts[0];
 
@@ -86,22 +109,38 @@ export const handler: Handlers = {
       }
 
       if (!recipient) {
-        return new Response(JSON.stringify({ message: `Recipient phone/email not available for ${channel}` }), { status: 400 });
+        return new Response(
+          JSON.stringify({
+            message: `Recipient phone/email not available for ${channel}`,
+          }),
+          { status: 400 },
+        );
       }
 
       const tokenValue = generateToken();
       const link = buildInviteLink(id, tokenValue);
       const message = String(body?.message || buildMessage(channel, link));
 
-      let deliveryResult: { success: boolean; id: string | null } = { success: false, id: null };
+      let deliveryResult: { success: boolean; id: string | null } = {
+        success: false,
+        id: null,
+      };
       if (channel === "whatsapp") {
-        const result = await delivery.MockDeliveryAdapter.sendWhatsApp(recipient, message);
+        const result = await delivery.MockDeliveryAdapter.sendWhatsApp(
+          recipient,
+          message,
+        );
         deliveryResult = { success: result.success, id: result.id ?? null };
       } else if (channel === "sms") {
-        const result = await delivery.MockDeliveryAdapter.sendPhoneSMS(recipient, message);
+        const result = await delivery.MockDeliveryAdapter.sendPhoneSMS(
+          recipient,
+          message,
+        );
         deliveryResult = { success: result.success, id: result.id ?? null };
       } else {
-        const htmlBody = `<!DOCTYPE html><html><body><p>${message.replace(/\n/g, "<br />")}</p><p><a href=\"${link}\">Open invitation</a></p></body></html>`;
+        const htmlBody = `<!DOCTYPE html><html><body><p>${
+          message.replace(/\n/g, "<br />")
+        }</p><p><a href=\"${link}\">Open invitation</a></p></body></html>`;
         const emailSent = await sendEmail(
           recipient,
           `MOU-Guru invitation for ${mou.reference_no}`,
@@ -121,7 +160,8 @@ export const handler: Handlers = {
         status: deliveryResult.success ? "sent" : "failed",
         delivery_id: deliveryResult.id,
         message,
-        expires_at: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
+        expires_at: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7)
+          .toISOString(),
       });
 
       return new Response(
@@ -136,8 +176,10 @@ export const handler: Handlers = {
           headers: { "Content-Type": "application/json" },
         },
       );
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to send invite";
+    } catch (_) {
+      const message = err instanceof Error
+        ? err.message
+        : "Failed to send invite";
       return new Response(JSON.stringify({ message }), {
         status: 500,
         headers: { "Content-Type": "application/json" },

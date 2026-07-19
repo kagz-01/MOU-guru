@@ -19,15 +19,15 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
   let approvalStatus = "Pending";
   let mouFinalized = false;
 
-  setMockConnectionOverride(async (query: unknown, ...args: unknown[]) => {
+  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
     const text = typeof query === "string"
       ? query
-      : (query as any).text ?? "";
+      : (query as unknown).text ?? "";
     const rawParams = typeof query === "object" && query !== null
-      ? (query as any).args ?? args
+      ? (query as unknown).args ?? args
       : args;
     const params = Array.isArray(rawParams) && rawParams.length === 1 &&
-      Array.isArray(rawParams[0])
+        Array.isArray(rawParams[0])
       ? rawParams[0]
       : rawParams;
 
@@ -141,9 +141,9 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any);
+  } as unknown);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const blockedFinalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,
@@ -163,7 +163,9 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
   );
 
   assertEquals(blockedFinalizeRes?.status, 400);
-  const blockedBody = blockedFinalizeRes ? await blockedFinalizeRes.json() : null;
+  const blockedBody = blockedFinalizeRes
+    ? await blockedFinalizeRes.json()
+    : null;
   assertStringIncludes(
     blockedBody?.message ?? "",
     "institutional approvers and reviewers have approved",
@@ -179,7 +181,10 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
         "content-type": "application/json",
         cookie: `auth_token=${token}`,
       },
-      body: JSON.stringify({ party_id: DEMO_PARTY_ID, approval_status: "Approved" }),
+      body: JSON.stringify({
+        party_id: DEMO_PARTY_ID,
+        approval_status: "Approved",
+      }),
     },
   );
 
@@ -204,7 +209,9 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
   );
 
   assertEquals(successFinalizeRes?.status, 200);
-  const successBody = successFinalizeRes ? await successFinalizeRes.json() : null;
+  const successBody = successFinalizeRes
+    ? await successFinalizeRes.json()
+    : null;
   assertEquals(successBody?.status, "Active");
   assertExists(successBody?.pqc_hash);
   assertEquals(successBody?.blockchain_tx_hash?.startsWith("0x"), true);
@@ -219,15 +226,15 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
   let approvalStatus = "Pending";
   let mouFinalized = false;
 
-  setMockConnectionOverride(async (query: unknown, ...args: unknown[]) => {
+  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
     const text = typeof query === "string"
       ? query
-      : (query as any).text ?? "";
+      : (query as unknown).text ?? "";
     const rawParams = typeof query === "object" && query !== null
-      ? (query as any).args ?? args
+      ? (query as unknown).args ?? args
       : args;
     const params = Array.isArray(rawParams) && rawParams.length === 1 &&
-      Array.isArray(rawParams[0])
+        Array.isArray(rawParams[0])
       ? rawParams[0]
       : rawParams;
 
@@ -341,9 +348,9 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any);
+  } as unknown);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const rejectReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/approve-party`,
@@ -353,7 +360,10 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
         "content-type": "application/json",
         cookie: `auth_token=${token}`,
       },
-      body: JSON.stringify({ party_id: DEMO_PARTY_ID, approval_status: "Rejected" }),
+      body: JSON.stringify({
+        party_id: DEMO_PARTY_ID,
+        approval_status: "Rejected",
+      }),
     },
   );
 
@@ -379,7 +389,10 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
     finalizeBody?.message ?? "",
     "institutional approvers and reviewers have approved",
   );
-  assertEquals(finalizeBody?.pending_approvals?.[0]?.approval_status, "Rejected");
+  assertEquals(
+    finalizeBody?.pending_approvals?.[0]?.approval_status,
+    "Rejected",
+  );
 });
 
 Deno.test("MOU finalize succeeds when only reviewer approval roles are pending", async () => {
@@ -391,15 +404,15 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
   let approvalStatus = "Pending";
   let mouFinalized = false;
 
-  setMockConnectionOverride(async (query: unknown, ...args: unknown[]) => {
+  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
     const text = typeof query === "string"
       ? query
-      : (query as any).text ?? "";
+      : (query as unknown).text ?? "";
     const rawParams = typeof query === "object" && query !== null
-      ? (query as any).args ?? args
+      ? (query as unknown).args ?? args
       : args;
     const params = Array.isArray(rawParams) && rawParams.length === 1 &&
-      Array.isArray(rawParams[0])
+        Array.isArray(rawParams[0])
       ? rawParams[0]
       : rawParams;
 
@@ -513,9 +526,9 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any);
+  } as unknown);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const blockedFinalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,
@@ -534,7 +547,9 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
     ctx,
   );
   assertEquals(blockedFinalizeRes?.status, 400);
-  const blockedBody = blockedFinalizeRes ? await blockedFinalizeRes.json() : null;
+  const blockedBody = blockedFinalizeRes
+    ? await blockedFinalizeRes.json()
+    : null;
   assertStringIncludes(
     blockedBody?.message ?? "",
     "institutional approvers and reviewers have approved",
@@ -550,7 +565,10 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
         "content-type": "application/json",
         cookie: `auth_token=${token}`,
       },
-      body: JSON.stringify({ party_id: DEMO_PARTY_ID, approval_status: "Approved" }),
+      body: JSON.stringify({
+        party_id: DEMO_PARTY_ID,
+        approval_status: "Approved",
+      }),
     },
   );
 
@@ -575,7 +593,9 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
   );
 
   assertEquals(successFinalizeRes?.status, 200);
-  const successBody = successFinalizeRes ? await successFinalizeRes.json() : null;
+  const successBody = successFinalizeRes
+    ? await successFinalizeRes.json()
+    : null;
   assertEquals(successBody?.status, "Active");
   assertExists(successBody?.pqc_hash);
   assertEquals(successBody?.blockchain_tx_hash?.startsWith("0x"), true);
@@ -589,15 +609,15 @@ Deno.test("MOU finalize succeeds when only participant approval roles are pendin
 
   let mouFinalized = false;
 
-  setMockConnectionOverride(async (query: unknown, ...args: unknown[]) => {
+  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
     const text = typeof query === "string"
       ? query
-      : (query as any).text ?? "";
+      : (query as unknown).text ?? "";
     const rawParams = typeof query === "object" && query !== null
-      ? (query as any).args ?? args
+      ? (query as unknown).args ?? args
       : args;
-    const params = Array.isArray(rawParams) && rawParams.length === 1 &&
-      Array.isArray(rawParams[0])
+    const _params = Array.isArray(rawParams) && rawParams.length === 1 &&
+        Array.isArray(rawParams[0])
       ? rawParams[0]
       : rawParams;
 
@@ -706,9 +726,9 @@ Deno.test("MOU finalize succeeds when only participant approval roles are pendin
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any);
+  } as unknown);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const finalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,

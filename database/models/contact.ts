@@ -2,15 +2,15 @@
 import { getConnection } from "../connection.ts";
 
 export type Contact = {
-  contact_id: number;
-  party_id: number;
+  contact_id: string;
+  party_id: string;
   fullname: string;
   position: string | null;
   email: string | null;
   phone: string | null;
 };
 
-export async function getContactsByParty(partyId: number) {
+export async function getContactsByParty(partyId: string) {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
@@ -18,6 +18,19 @@ export async function getContactsByParty(partyId: number) {
       [partyId],
     );
     return result.rows;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function getPrimaryContactByParty(partyId: string) {
+  const conn = await getConnection();
+  try {
+    const result = await conn.queryObject(
+      `SELECT * FROM contacts WHERE party_id = $1 ORDER BY is_primary DESC NULLS LAST LIMIT 1`,
+      [partyId],
+    );
+    return result.rows[0] || null;
   } finally {
     conn.release();
   }

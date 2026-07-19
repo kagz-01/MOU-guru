@@ -11,10 +11,13 @@ export const handler: Handlers = {
       !validateTenantId(tenantId) ||
       !validatePath(filename)
     ) {
-      return new Response(JSON.stringify({ error: "Invalid tenant or filename" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ error: "Invalid tenant or filename" }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
 
     const reportPath = `${tenantReportsDir(tenantId)}/${filename}`;
@@ -40,7 +43,7 @@ export const handler: Handlers = {
           "Content-Disposition": `attachment; filename="${filename}"`,
         },
       });
-    } catch (error) {
+    } catch (_) {
       console.error("Report download failed:", error);
       return new Response(JSON.stringify({ error: "Report not found" }), {
         status: 404,

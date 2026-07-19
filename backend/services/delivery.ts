@@ -3,8 +3,14 @@
 
 export interface DeliveryAdapter {
   name: string;
-  sendPhoneSMS(phone: string, message: string): Promise<{ success: boolean; id?: string }>;
-  sendWhatsApp(phone: string, message: string): Promise<{ success: boolean; id?: string }>;
+  sendPhoneSMS(
+    phone: string,
+    message: string,
+  ): Promise<{ success: boolean; id?: string }>;
+  sendWhatsApp(
+    phone: string,
+    message: string,
+  ): Promise<{ success: boolean; id?: string }>;
 }
 
 const adapters = new Map<string, DeliveryAdapter>();
@@ -13,21 +19,33 @@ export function registerDeliveryAdapter(adapter: DeliveryAdapter) {
   adapters.set(adapter.name, adapter);
 }
 
-export function listDeliveryAdapters() { return Array.from(adapters.keys()); }
+export function listDeliveryAdapters() {
+  return Array.from(adapters.keys());
+}
 
 // Mock adapter
 export const MockDeliveryAdapter: DeliveryAdapter = {
   name: "mock_delivery",
-  async sendPhoneSMS(phone, message) {
+  sendPhoneSMS(phone, message) {
     console.log("[MockDelivery] SMS to", phone, message);
-    return { success: true, id: `sms-${Math.random().toString(36).slice(2,8)}` };
+    return {
+      success: true,
+      id: `sms-${Math.random().toString(36).slice(2, 8)}`,
+    };
   },
-  async sendWhatsApp(phone, message) {
+  sendWhatsApp(phone, message) {
     console.log("[MockDelivery] WhatsApp to", phone, message);
-    return { success: true, id: `wa-${Math.random().toString(36).slice(2,8)}` };
+    return {
+      success: true,
+      id: `wa-${Math.random().toString(36).slice(2, 8)}`,
+    };
   },
 };
 
 registerDeliveryAdapter(MockDeliveryAdapter);
 
-export default { registerDeliveryAdapter, listDeliveryAdapters, MockDeliveryAdapter };
+export default {
+  registerDeliveryAdapter,
+  listDeliveryAdapters,
+  MockDeliveryAdapter,
+};

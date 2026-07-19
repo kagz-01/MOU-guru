@@ -11,9 +11,7 @@ export const handler: Handlers<MOU | null> = {
     const user = ctx.state.user as { tenant_id?: string } | undefined;
     const tenantId = user?.tenant_id;
 
-    const mou = tenantId
-      ? await getAccessibleMOUById(id, tenantId)
-      : null;
+    const mou = tenantId ? await getAccessibleMOUById(id, tenantId) : null;
 
     if (!mou) return ctx.renderNotFound();
     return ctx.render(mou);

@@ -72,8 +72,7 @@ export const getConnection = async () => {
         return Promise.resolve({ rows: [] });
       },
       release: () => {},
-      // deno-lint-ignore no-explicit-any
-    } as any;
+    } as unknown;
   }
   return await getPool().connect();
 };

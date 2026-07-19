@@ -1,10 +1,13 @@
 // routes/api/mou/simulate.ts
 // Phase 3: What-If Dispute Simulation & Legal Risk Analysis
 import { Handlers } from "$fresh/server.ts";
-import { getAccessibleMOUById, type MOU } from "../../../../database/models/mou.ts";
+import {
+  getAccessibleMOUById,
+  type MOU,
+} from "../../../../database/models/mou.ts";
 import * as disputeModel from "../../../../database/models/dispute.ts";
 import { getObligationsByMOU } from "../../../../database/models/obligation.ts";
-import { verifyJWT, type JWTPayload } from "../../../../utils/auth.ts";
+import { type JWTPayload, verifyJWT } from "../../../../utils/auth.ts";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
@@ -115,7 +118,7 @@ export const handler: Handlers = {
             scenario_description,
           );
         }
-      } catch (err) {
+      } catch (_) {
         console.error("  Dispute analysis failed:", err);
         analysis = simulateDisputeLocally(
           mou,
@@ -130,7 +133,10 @@ export const handler: Handlers = {
       const createdBy = user.user_id || user.sub;
       if (!createdBy) {
         return new Response(
-          JSON.stringify({ error: true, message: "Invalid authenticated user" }),
+          JSON.stringify({
+            error: true,
+            message: "Invalid authenticated user",
+          }),
           { status: 401, headers: { "Content-Type": "application/json" } },
         );
       }
@@ -162,7 +168,7 @@ export const handler: Handlers = {
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
-    } catch (error) {
+    } catch (_) {
       console.error("❌ Simulation failed:", error);
       return new Response(
         JSON.stringify({
@@ -347,7 +353,7 @@ function simulateDisputeLocally(
   // Rule-based fallback analysis
   let riskLevel: "low" | "medium" | "high" | "critical" = "medium";
   const lowerDesc = scenario_description.toLowerCase();
-  const lowerTitle = scenario_title.toLowerCase();
+  const _lowerTitle = scenario_title.toLowerCase();
 
   // Risk scoring
   if (
@@ -376,7 +382,7 @@ function simulateDisputeLocally(
   const hasGoverningLaw = !!mou.governing_law;
   const numObligations = obligations.length;
 
-  let remedies = [];
+  const remedies = [];
   if (hasTerminationClause) {
     remedies.push(
       "Invoke termination clause for material breach if applicable",

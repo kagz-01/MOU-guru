@@ -7,17 +7,17 @@ import { createJWT } from "../utils/auth.ts";
 
 // Minimal demo data
 const DEMO_MOU_ID = "mou-1";
-let currentSignedState: any = { parties: [] };
+let currentSignedState: Record<string, unknown> = { parties: [] };
 
-setMockConnectionOverride(async (query: any, ...args: any[]) => {
+setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
   let text = "";
-  let params: any[] = [];
+  let params: unknown[] = [];
   if (typeof query === "string") {
     text = query;
-    params = args[0] ?? [];
+    params = (args[0] ?? []) as unknown[];
   } else if (query && typeof query === "object") {
-    text = query.text ?? "";
-    params = query.args ?? [];
+    text = (query as Record<string, unknown>).text ?? "";
+    params = ((query as Record<string, unknown>).args ?? []) as unknown[];
   }
   // console.log("Mock SQL:", text, params);
 
@@ -47,14 +47,27 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
         signed_state: currentSignedState,
       }],
     };
-
   }
 
   if (text.includes("FROM mou_parties")) {
     return {
       rows: [
-        { mou_id: DEMO_MOU_ID, party_id: 1, role: "Owner", name: "Org A", address: null, type: null },
-        { mou_id: DEMO_MOU_ID, party_id: 2, role: "Counterparty", name: "Org B", address: null, type: null },
+        {
+          mou_id: DEMO_MOU_ID,
+          party_id: 1,
+          role: "Owner",
+          name: "Org A",
+          address: null,
+          type: null,
+        },
+        {
+          mou_id: DEMO_MOU_ID,
+          party_id: 2,
+          role: "Counterparty",
+          name: "Org B",
+          address: null,
+          type: null,
+        },
       ],
     };
   }
@@ -62,10 +75,28 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
   if (text.includes("FROM contacts")) {
     const email = params[0];
     if (email === "demo@example.com") {
-      return { rows: [{ contact_id: 10, party_id: 1, fullname: "Demo User", position: null, email: "demo@example.com", phone: null }] };
+      return {
+        rows: [{
+          contact_id: 10,
+          party_id: 1,
+          fullname: "Demo User",
+          position: null,
+          email: "demo@example.com",
+          phone: null,
+        }],
+      };
     }
     if (email === "other@example.com") {
-      return { rows: [{ contact_id: 20, party_id: 2, fullname: "Other User", position: null, email: "other@example.com", phone: null }] };
+      return {
+        rows: [{
+          contact_id: 20,
+          party_id: 2,
+          fullname: "Other User",
+          position: null,
+          email: "other@example.com",
+          phone: null,
+        }],
+      };
     }
     return { rows: [] };
   }
@@ -87,7 +118,14 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
     const pqcHash = args[1];
     const signedStateArg = args[2];
     currentSignedState = signedStateArg || currentSignedState;
-    return { rows: [{ mou_id: DEMO_MOU_ID, is_finalized: true, pqc_hash: pqcHash, signed_state: currentSignedState }] };
+    return {
+      rows: [{
+        mou_id: DEMO_MOU_ID,
+        is_finalized: true,
+        pqc_hash: pqcHash,
+        signed_state: currentSignedState,
+      }],
+    };
   }
 
   if (text.includes("SELECT payload_hash")) {
@@ -109,7 +147,13 @@ setMockConnectionOverride(async (query: any, ...args: any[]) => {
           entity_type: "mou",
           entity_id: DEMO_MOU_ID,
           old_values: null,
-          new_values: { seal: { algorithm: "SHA-256", payload_hash: "deadbeef", sealed_at: new Date().toISOString() } },
+          new_values: {
+            seal: {
+              algorithm: "SHA-256",
+              payload_hash: "deadbeef",
+              sealed_at: new Date().toISOString(),
+            },
+          },
           ip_address: null,
           user_agent: null,
           created_at: new Date(),
@@ -135,9 +179,9 @@ export async function run() {
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any;
+  } as unknown;
 
-  const token1 = await createJWT(demoUser as any);
+  const token1 = await createJWT(demoUser as unknown);
   const demoUser2 = {
     user_id: "demo-user-2",
     email: "other@example.com",
@@ -147,51 +191,103 @@ export async function run() {
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any;
-  const token2 = await createJWT(demoUser2 as any);
+  } as unknown;
+  const token2 = await createJWT(demoUser2 as unknown);
   console.log("Tokens created for two signing parties.");
 
-  const signCtx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const signCtx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const signRequests = [
-    { token: token1, party_id: 1, signer_name: "Demo User", clause: "description" },
-    { token: token1, party_id: 1, signer_name: "Demo User", clause: "ip_terms" },
-    { token: token2, party_id: 2, signer_name: "Other User", clause: "description" },
-    { token: token2, party_id: 2, signer_name: "Other User", clause: "ip_terms" },
+    {
+      token: token1,
+      party_id: 1,
+      signer_name: "Demo User",
+      clause: "description",
+    },
+    {
+      token: token1,
+      party_id: 1,
+      signer_name: "Demo User",
+      clause: "ip_terms",
+    },
+    {
+      token: token2,
+      party_id: 2,
+      signer_name: "Other User",
+      clause: "description",
+    },
+    {
+      token: token2,
+      party_id: 2,
+      signer_name: "Other User",
+      clause: "ip_terms",
+    },
   ];
 
   for (const { token, party_id, signer_name, clause } of signRequests) {
-    const signReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/sign`, {
-      method: "POST",
-      headers: { "content-type": "application/json", cookie: `auth_token=${token}` },
-      body: JSON.stringify({ party_id, signer_name, clause }),
-    });
+    const signReq = new Request(
+      `http://localhost/api/mou/${DEMO_MOU_ID}/sign`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: `auth_token=${token}`,
+        },
+        body: JSON.stringify({ party_id, signer_name, clause }),
+      },
+    );
     const signRes = await signRoute.handler.POST?.(signReq, signCtx);
     console.log(`Sign ${party_id}:${clause} status:`, signRes?.status);
-    console.log("Sign response body:", signRes ? await signRes.text() : "no response");
+    console.log(
+      "Sign response body:",
+      signRes ? await signRes.text() : "no response",
+    );
   }
 
   // Fetch refreshed MOU state and party mapping before finalization
-  const refreshReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/refresh`, {
-    method: "GET",
-    headers: { cookie: `auth_token=${token1}` },
-  });
-  const refreshRes = await refreshRoute.handler.GET?.(refreshReq, signCtx as any);
+  const refreshReq = new Request(
+    `http://localhost/api/mou/${DEMO_MOU_ID}/refresh`,
+    {
+      method: "GET",
+      headers: { cookie: `auth_token=${token1}` },
+    },
+  );
+  const refreshRes = await refreshRoute.handler.GET?.(
+    refreshReq,
+    signCtx as unknown,
+  );
   const refreshBody = refreshRes ? await refreshRes.text() : "no response";
   console.log("Refresh status:", refreshRes?.status);
   console.log("Refresh body:", refreshBody);
 
   // Now finalize
   // Build signatories from currentSignedState
-  const signatories = (currentSignedState?.parties ?? []).map((p: any) => ({ party_id: p.party_id, party: { party_id: p.party_id, name: p.name, role: p.role }, signer_name: p.signer_name, clause: p.clause, signed_at: p.signed_at }));
+  const signatories = (currentSignedState?.parties ?? []).map((
+    p: Record<string, unknown>,
+  ) => ({
+    party_id: p.party_id,
+    party: { party_id: p.party_id, name: p.name, role: p.role },
+    signer_name: p.signer_name,
+    clause: p.clause,
+    signed_at: p.signed_at,
+  }));
 
-  const finalizeReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/finalize`, {
-    method: "POST",
-    headers: { "content-type": "application/json", cookie: `auth_token=${token1}` },
-    body: JSON.stringify({ signed_state: { signatories } }),
-  });
-  const finalizeCtx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
-  const finalizeRes = await finalizeRoute.handler.POST?.(finalizeReq, finalizeCtx);
+  const finalizeReq = new Request(
+    `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: `auth_token=${token1}`,
+      },
+      body: JSON.stringify({ signed_state: { signatories } }),
+    },
+  );
+  const finalizeCtx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
+  const finalizeRes = await finalizeRoute.handler.POST?.(
+    finalizeReq,
+    finalizeCtx,
+  );
   console.log("Finalize status:", finalizeRes?.status);
   const finalizeBody = finalizeRes ? await finalizeRes.text() : "no response";
   console.log("Finalize body:", finalizeBody);

@@ -55,7 +55,9 @@ export default function MouWizard() {
   const [flaggedRisks, setFlaggedRisks] = useState<FlaggedRisk[]>([]);
   const [suggestions, setSuggestions] = useState<Record<string, string>>({});
   const [isExtracting, setIsExtracting] = useState(false);
-  const [extractionSummary, setExtractionSummary] = useState<string | null>(null);
+  const [extractionSummary, setExtractionSummary] = useState<string | null>(
+    null,
+  );
 
   const totalSteps = 3;
 
@@ -120,7 +122,7 @@ export default function MouWizard() {
       setRiskScore(result.riskScore);
       setFlaggedRisks(result.flaggedRisks || []);
       setSuggestions(result.suggestions || {});
-    } catch (err) {
+    } catch (_) {
       setError(err instanceof Error ? err.message : "Failed to run AI Audit");
     } finally {
       setIsAnalyzing(false);
@@ -169,9 +171,15 @@ export default function MouWizard() {
       const structuredSummaryParts = [
         result.reviewMessage || "Document reviewed.",
         result.parser ? `Parser: ${result.parser}` : null,
-        result.party_names?.length ? `Parties: ${result.party_names.join(", ")}` : null,
-        result.effective_date ? `Effective date: ${result.effective_date}` : null,
-        result.obligation_hints?.length ? `Obligations: ${result.obligation_hints.join("; ")}` : null,
+        result.party_names?.length
+          ? `Parties: ${result.party_names.join(", ")}`
+          : null,
+        result.effective_date
+          ? `Effective date: ${result.effective_date}`
+          : null,
+        result.obligation_hints?.length
+          ? `Obligations: ${result.obligation_hints.join("; ")}`
+          : null,
         `Confidence: ${(result.confidence * 100).toFixed(0)}%`,
       ].filter(Boolean);
 
@@ -183,7 +191,8 @@ export default function MouWizard() {
         start_date: result.start_date || prev.start_date,
         end_date: result.end_date || prev.end_date,
         governing_law: result.governing_law || prev.governing_law,
-        termination_clause: result.termination_clause || prev.termination_clause,
+        termination_clause: result.termination_clause ||
+          prev.termination_clause,
         ip_terms: result.ip_terms || prev.ip_terms,
         renewal_terms: result.renewal_terms || prev.renewal_terms,
         binding_metadata: {
@@ -195,11 +204,16 @@ export default function MouWizard() {
       setExtractionSummary(structuredSummaryParts.join(" • "));
 
       if (!result.isLikelyMou) {
-        setError(result.reviewMessage || "Please verify this document is an MOU before continuing.");
+        setError(
+          result.reviewMessage ||
+            "Please verify this document is an MOU before continuing.",
+        );
       } else if (result.confidence < 0.6) {
-        setError("The extracted structure looks weak. Please review the draft carefully before continuing.");
+        setError(
+          "The extracted structure looks weak. Please review the draft carefully before continuing.",
+        );
       }
-    } catch (err) {
+    } catch (_) {
       setError(
         err instanceof Error ? err.message : "Failed to extract document",
       );
@@ -232,7 +246,7 @@ export default function MouWizard() {
 
       const result = await response.json();
       globalThis.location.href = `/mou/${result.mou_id}`;
-    } catch (err) {
+    } catch (_) {
       setError(
         err instanceof Error ? err.message : "Failed to create protocol",
       );
@@ -333,8 +347,8 @@ export default function MouWizard() {
                         AI Auto-Extraction Engine
                       </h4>
                       <p class="text-xs text-muted-foreground mt-1">
-                        Upload any document format to auto-populate
-                        parameters, including PDF, Word, ODT, RTF, and more.
+                        Upload any document format to auto-populate parameters,
+                        including PDF, Word, ODT, RTF, and more.
                       </p>
                     </div>
                   </div>
@@ -366,7 +380,9 @@ export default function MouWizard() {
                 {extractionSummary && (
                   <div class="rounded-xl border border-primary/20 bg-primary/10 p-4 text-sm text-foreground">
                     <p class="font-semibold text-primary">Extraction review</p>
-                    <p class="mt-2 text-sm text-muted-foreground">{extractionSummary}</p>
+                    <p class="mt-2 text-sm text-muted-foreground">
+                      {extractionSummary}
+                    </p>
                   </div>
                 )}
 
@@ -473,7 +489,8 @@ export default function MouWizard() {
                       </label>
                       <button
                         type="button"
-                        onClick={() => handleBindingToggle("governing_law")}
+                        onClick={() =>
+                          handleBindingToggle("governing_law")}
                         class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                           data.binding_metadata.governing_law
                             ? "bg-rose-500/10 text-rose-400 border-rose-500/30"

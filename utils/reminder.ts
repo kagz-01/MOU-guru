@@ -9,7 +9,7 @@ export async function createMOUExpiryReminders() {
     const result = await conn.queryObject<{ mou_id: number; end_date: Date }>`
       SELECT m.mou_id, m.end_date
       FROM mous m
-      LEFT JOIN reminders r ON m.mou_id = r.mou_id AND r.kind = 'Expiry'
+      LEFT JOIN reminders r ON m.mou_id = r.mou_id AND r.reminder_type = 'Expiry'
       WHERE m.status IN ('Active', 'Pending Approval')
       AND m.end_date BETWEEN now() AND now() + INTERVAL '30 days'
       AND r.reminder_id IS NULL

@@ -11,7 +11,7 @@ Deno.test({
     const conn = await import("../../database/connection.ts");
 
     let insertCount = 0;
-    conn.setMockConnectionOverride(async (query: unknown) => {
+    conn.setMockConnectionOverride((query: unknown) => {
       const text = String((query as { text?: string }).text ?? "");
       if (!text.includes("INSERT INTO obligations")) {
         return { rows: [], rowCount: 0 };

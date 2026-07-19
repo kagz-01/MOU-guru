@@ -19,7 +19,7 @@ export const handler: Handlers = {
       return new Response(JSON.stringify(comments), {
         headers: { "Content-Type": "application/json" },
       });
-    } catch (err) {
+    } catch (_) {
       console.error("Failed to fetch comments", err);
       return new Response(JSON.stringify([]), {
         headers: { "Content-Type": "application/json" },
@@ -48,7 +48,7 @@ export const handler: Handlers = {
       return new Response(JSON.stringify({ success: true }), {
         headers: { "Content-Type": "application/json" },
       });
-    } catch (err) {
+    } catch (_) {
       console.error("Failed to post comment", err);
       return new Response("Internal Error", { status: 500 });
     }

@@ -4,7 +4,7 @@ import { execute } from "../../../../database/connection.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
-    // @ts-ignore
+    // @ts-ignore: Fresh ctx state typing is incomplete for our custom request data
     const user = ctx.state.user as { id: string } | undefined;
     if (!user) {
       return new Response("Unauthorized", { status: 401 });
@@ -29,7 +29,7 @@ export const handler: Handlers = {
       }
 
       return new Response("Invalid action", { status: 400 });
-    } catch (error) {
+    } catch (_) {
       console.error("Action error:", error);
       return new Response("Internal Server Error", { status: 500 });
     }

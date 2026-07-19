@@ -103,7 +103,9 @@ function initialStateLatestPayment(latestPayment?: MOUExecutionPayment) {
   return latestPayment ?? null;
 }
 
-function initialStatePaymentStatus(paymentStatus?: MOUExecutionProps["paymentStatus"]) {
+function initialStatePaymentStatus(
+  paymentStatus?: MOUExecutionProps["paymentStatus"],
+) {
   return paymentStatus ?? { isPaid: true, requiresPayment: false };
 }
 
@@ -121,8 +123,12 @@ export default function MOUExecution({
   paymentStatus: initialPaymentStatus,
 }: MOUExecutionProps) {
   const [status, setStatus] = useState(initialStatus);
-  const [latestPayment, setLatestPayment] = useState(initialStateLatestPayment(initialLatestPayment));
-  const [paymentStatus, setPaymentStatus] = useState(initialStatePaymentStatus(initialPaymentStatus));
+  const [_latestPayment, _setLatestPayment] = useState(
+    initialStateLatestPayment(initialLatestPayment),
+  );
+  const [paymentStatus, _setPaymentStatus] = useState(
+    initialStatePaymentStatus(initialPaymentStatus),
+  );
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
   const [signerName, setSignerName] = useState("");
   const partyOptions = buildExecutionPartyOptions(parties);
@@ -165,12 +171,17 @@ export default function MOUExecution({
         party,
       ) => [
         String(party.party_id),
-        String((party as any).verification_status || "unverified"),
+        String(
+          (party as unknown as { verification_status?: string })
+            .verification_status || "unverified",
+        ),
       ]),
     ),
   );
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  const [inviteChannel, setInviteChannel] = useState<"whatsapp" | "sms" | "email">("whatsapp");
+  const [inviteChannel, setInviteChannel] = useState<
+    "whatsapp" | "sms" | "email"
+  >("whatsapp");
   const [invitePartyId, setInvitePartyId] = useState<number | string>(
     partyOptions[0]?.party_id ?? 0,
   );
@@ -181,10 +192,16 @@ export default function MOUExecution({
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentPhoneNumber, setPaymentPhoneNumber] = useState("");
   const [paymentAmount, setPaymentAmount] = useState(199); // Default finalize amount
-  const [paymentType, setPaymentType] = useState<"pay_per_document" | "premium_feature">("pay_per_document");
-  const [paymentStatusText, setPaymentStatusText] = useState<string | null>(null);
+  const [paymentType, setPaymentType] = useState<
+    "pay_per_document" | "premium_feature"
+  >("pay_per_document");
+  const [paymentStatusText, setPaymentStatusText] = useState<string | null>(
+    null,
+  );
   const [isSendingPayment, setIsSendingPayment] = useState(false);
-  const [paymentCheckoutId, setPaymentCheckoutId] = useState<string | null>(null);
+  const [paymentCheckoutId, setPaymentCheckoutId] = useState<string | null>(
+    null,
+  );
   const [signedParties, setSignedParties] = useState<
     Array<{
       party_id: number | string;
@@ -316,7 +333,7 @@ export default function MOUExecution({
     ) ??
       partyOptions[0];
 
-  const partySignatureKey = (partyId: number | string, clause: string) =>
+  const _partySignatureKey = (partyId: number | string, clause: string) =>
     `${String(partyId)}:${clause}`;
 
   const activePartySummary = partySignatureSummary.get(
@@ -335,7 +352,7 @@ export default function MOUExecution({
     return set;
   }, [signedParties, activeParty.party_id]);
 
-  const currentPartyMissingClauses = bindingFields.filter(
+  const _currentPartyMissingClauses = bindingFields.filter(
     (field) => !activePartySignedClauses.has(field),
   );
 
@@ -396,7 +413,10 @@ export default function MOUExecution({
         if (Array.isArray(body?.parties)) {
           setPartyVerificationStatuses(Object.fromEntries(
             body.parties.map((
-              party: any,
+              party: {
+                party_id?: number | string;
+                verification_status?: string;
+              },
             ) => [
               String(party.party_id),
               String(party.verification_status || "unverified"),
@@ -412,7 +432,7 @@ export default function MOUExecution({
     }
   };
 
-  const openVerificationModal = async (partyId: number | string) => {
+  const _openVerificationModal = async (partyId: number | string) => {
     setVerificationMessage(null);
     setError(null);
     setVerificationPartyId(partyId);
@@ -442,7 +462,7 @@ export default function MOUExecution({
     }
   };
 
-  const checkVerificationStatus = async (verificationId: string) => {
+  const _checkVerificationStatus = async (verificationId: string) => {
     try {
       const res = await fetch(`/api/identity/status/${verificationId}`);
       const body = await res.json().catch(() => ({}));
@@ -456,7 +476,7 @@ export default function MOUExecution({
     }
   };
 
-  const getPartyVerificationStatus = (partyId: number | string) => {
+  const _getPartyVerificationStatus = (partyId: number | string) => {
     return partyVerificationStatuses[String(partyId)] ?? "unverified";
   };
 
@@ -530,7 +550,9 @@ export default function MOUExecution({
       setInviteStatusText("Invite sent successfully.");
       setInviteModalOpen(false);
     } catch (err) {
-      setInviteStatusText(err instanceof Error ? err.message : "Failed to send invite.");
+      setInviteStatusText(
+        err instanceof Error ? err.message : "Failed to send invite.",
+      );
     } finally {
       setIsSendingInvite(false);
     }
@@ -579,10 +601,16 @@ export default function MOUExecution({
         throw new Error(body?.error || "Failed to initiate payment.");
       }
       setPaymentCheckoutId(body.checkout_request_id);
-      setPaymentStatusText(`Payment initiated! Check your phone for M-Pesa prompt. Ref: ${body.checkout_request_id?.substring(0, 8)}...`);
+      setPaymentStatusText(
+        `Payment initiated! Check your phone for M-Pesa prompt. Ref: ${
+          body.checkout_request_id?.substring(0, 8)
+        }...`,
+      );
       // Keep modal open to show status
     } catch (err) {
-      setPaymentStatusText(err instanceof Error ? err.message : "Failed to initiate payment.");
+      setPaymentStatusText(
+        err instanceof Error ? err.message : "Failed to initiate payment.",
+      );
     } finally {
       setIsSendingPayment(false);
     }
@@ -1124,7 +1152,8 @@ export default function MOUExecution({
                   <select
                     class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
                     value={invitePartyId}
-                    onChange={(e) => setInvitePartyId(Number(e.currentTarget.value))}
+                    onChange={(e) =>
+                      setInvitePartyId(Number(e.currentTarget.value))}
                   >
                     {partyOptions.map((party) => (
                       <option value={party.party_id}>
@@ -1140,7 +1169,10 @@ export default function MOUExecution({
                   <select
                     class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
                     value={inviteChannel}
-                    onChange={(e) => setInviteChannel(e.currentTarget.value as any)}
+                    onChange={(e) =>
+                      setInviteChannel(
+                        e.currentTarget.value as "whatsapp" | "sms" | "email",
+                      )}
                   >
                     <option value="whatsapp">WhatsApp</option>
                     <option value="sms">SMS</option>
@@ -1154,7 +1186,8 @@ export default function MOUExecution({
                   <input
                     type="text"
                     value={inviteRecipient}
-                    onInput={(e) => setInviteRecipient((e.target as HTMLInputElement).value)}
+                    onInput={(e) =>
+                      setInviteRecipient((e.target as HTMLInputElement).value)}
                     placeholder="Leave blank to use party default contact"
                     class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
                   />
@@ -1166,7 +1199,8 @@ export default function MOUExecution({
                   <textarea
                     rows={3}
                     value={inviteMessage ?? ""}
-                    onInput={(e) => setInviteMessage((e.target as HTMLTextAreaElement).value)}
+                    onInput={(e) =>
+                      setInviteMessage((e.target as HTMLTextAreaElement).value)}
                     class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
                     placeholder="Optional custom invite message"
                   />
@@ -1203,8 +1237,8 @@ export default function MOUExecution({
                 💳 MOU Payment
               </h4>
               <p class="text-xs text-muted-foreground leading-relaxed">
-                Pay the document fee to unlock finalization and download options.
-                Amount in Kenyan Shillings (KES).
+                Pay the document fee to unlock finalization and download
+                options. Amount in Kenyan Shillings (KES).
               </p>
               <div class="space-y-4">
                 <div>
@@ -1214,7 +1248,8 @@ export default function MOUExecution({
                   <select
                     class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
                     value={selectedPartyId}
-                    onChange={(e) => setSelectedPartyId(Number(e.currentTarget.value))}
+                    onChange={(e) =>
+                      setSelectedPartyId(Number(e.currentTarget.value))}
                   >
                     {partyOptions.map((party) => (
                       <option value={party.party_id}>
@@ -1230,10 +1265,19 @@ export default function MOUExecution({
                   <select
                     class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
                     value={paymentType}
-                    onChange={(e) => setPaymentType(e.currentTarget.value as any)}
+                    onChange={(e) =>
+                      setPaymentType(
+                        e.currentTarget.value as
+                          | "pay_per_document"
+                          | "premium_feature",
+                      )}
                   >
-                    <option value="pay_per_document">Pay-Per-Document (199 KES)</option>
-                    <option value="premium_feature">Premium Feature (499 KES)</option>
+                    <option value="pay_per_document">
+                      Pay-Per-Document (199 KES)
+                    </option>
+                    <option value="premium_feature">
+                      Premium Feature (499 KES)
+                    </option>
                   </select>
                 </div>
                 <div>
@@ -1243,7 +1287,10 @@ export default function MOUExecution({
                   <input
                     type="number"
                     value={paymentAmount}
-                    onInput={(e) => setPaymentAmount(Number((e.target as HTMLInputElement).value))}
+                    onInput={(e) =>
+                      setPaymentAmount(
+                        Number((e.target as HTMLInputElement).value),
+                      )}
                     class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
                     min="1"
                     step="1"
@@ -1256,7 +1303,10 @@ export default function MOUExecution({
                   <input
                     type="tel"
                     value={paymentPhoneNumber}
-                    onInput={(e) => setPaymentPhoneNumber((e.target as HTMLInputElement).value)}
+                    onInput={(e) =>
+                      setPaymentPhoneNumber(
+                        (e.target as HTMLInputElement).value,
+                      )}
                     placeholder="254712345678 or +254712345678"
                     class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
                   />
@@ -1273,7 +1323,11 @@ export default function MOUExecution({
                     class="btn text-xs px-6 py-3 border-amber-600 bg-amber-600 text-background"
                     disabled={isSendingPayment || !!paymentCheckoutId}
                   >
-                    {isSendingPayment ? "Processing..." : paymentCheckoutId ? "✓ Payment Initiated" : "Initiate M-Pesa Payment"}
+                    {isSendingPayment
+                      ? "Processing..."
+                      : paymentCheckoutId
+                      ? "✓ Payment Initiated"
+                      : "Initiate M-Pesa Payment"}
                   </button>
                   <button
                     type="button"
@@ -1303,7 +1357,8 @@ export default function MOUExecution({
               </p>
               {paymentBlocked && (
                 <div class="mt-3 rounded-2xl border border-rose-500/20 bg-rose-500/5 p-3 text-xs text-rose-500">
-                  Payment is required before finalizing this MOU. Please complete the M-Pesa transaction using the Pay Now button.
+                  Payment is required before finalizing this MOU. Please
+                  complete the M-Pesa transaction using the Pay Now button.
                 </div>
               )}
             </div>

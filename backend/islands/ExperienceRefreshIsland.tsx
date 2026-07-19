@@ -19,9 +19,10 @@ function syncLayoutExperience(experience: ExperienceProfile) {
   const focus = document.getElementById("experience-banner-focus");
 
   if (title) {
-    title.textContent = experience.mood === "urgent" || experience.tone === "risk-aware"
-      ? "Action signal"
-      : "Operational outlook";
+    title.textContent =
+      experience.mood === "urgent" || experience.tone === "risk-aware"
+        ? "Action signal"
+        : "Operational outlook";
   }
   if (message) {
     message.textContent = experience.message;
@@ -74,12 +75,14 @@ export default function ExperienceRefreshIsland(props: {
       const res = await fetch(`/api/mou/${props.mouId}/experience?force=true`);
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData?.error || "Failed to refresh experience profile");
+        throw new Error(
+          errorData?.error || "Failed to refresh experience profile",
+        );
       }
       const updated = await res.json() as ExperienceProfile;
       setExperience(updated);
       props.onRefresh?.(updated);
-    } catch (err) {
+    } catch (_) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
@@ -144,10 +147,15 @@ export default function ExperienceRefreshIsland(props: {
               key={tile.title}
               href={tile.target}
               class={`group flex flex-col gap-3 rounded-3xl border p-4 transition duration-300 ${urgencyStyle}`}
-              style={{ borderColor: "var(--card-border)", backgroundColor: "var(--surface)" }}
+              style={{
+                borderColor: "var(--card-border)",
+                backgroundColor: "var(--surface)",
+              }}
             >
               <div class="flex items-center justify-between gap-3">
-                <p class="text-sm font-semibold text-foreground">{tile.title}</p>
+                <p class="text-sm font-semibold text-foreground">
+                  {tile.title}
+                </p>
                 <span class="rounded-full bg-[var(--accent)]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.28em] text-[var(--accent)]">
                   {tile.actionLabel}
                 </span>

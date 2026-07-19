@@ -92,25 +92,36 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
           </div>
 
           <div class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
               <StatCard
                 title="Active agreements"
                 value={stats?.active_mous || 0}
                 color="text-primary"
               />
               <StatCard
-                title="Expiring soon"
-                value={stats?.expiring_soon || 0}
+                title="Pending signatures"
+                value={stats?.pending_signatures || 0}
                 color="text-accent"
               />
               <StatCard
-                title="Drafts"
-                value={stats?.draft_mous || 0}
+                title="Pending approvals"
+                value={stats?.pending_approvals || 0}
                 color="text-emerald-400"
               />
               <StatCard
-                title="Total agreements"
-                value={stats?.total_mous || 0}
+                title="Reminder queue"
+                value={stats?.pending_reminders || 0}
+                color="text-sky-400"
+              />
+              <StatCard
+                title="Overdue obligations"
+                value={stats?.overdue_obligations || 0}
+                color="text-rose-400"
+              />
+              <StatCard
+                title="Finalization rate"
+                value={stats?.finalization_rate || 0}
+                suffix="%"
                 color="text-foreground"
               />
             </div>
@@ -355,14 +366,22 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
 }
 
 function StatCard(
-  { title, value, color }: { title: string; value: number; color: string },
+  { title, value, color, suffix }: {
+    title: string;
+    value: number;
+    color: string;
+    suffix?: string;
+  },
 ) {
   return (
     <div class="glass-card p-6 border-l-4 border-transparent hover:border-primary/50 transition-colors cursor-default">
       <h3 class="text-muted-foreground text-xs font-bold tracking-widest uppercase mb-3">
         {title}
       </h3>
-      <div class={`text-5xl font-serif font-black ${color}`}>{value}</div>
+      <div class={`text-5xl font-serif font-black ${color}`}>
+        {value}
+        {suffix ? <span class="text-2xl align-super">{suffix}</span> : null}
+      </div>
     </div>
   );
 }

@@ -1,4 +1,7 @@
-import { assertEquals, assertExists } from "https://deno.land/std@0.201.0/testing/asserts.ts";
+import {
+  assertEquals,
+  assertExists,
+} from "https://deno.land/std@0.201.0/testing/asserts.ts";
 import { setMockConnectionOverride } from "../../database/connection.ts";
 import { createJWT } from "../../utils/auth.ts";
 import * as inviteRoute from "../../backend/routes/api/mou/[id]/invite.ts";
@@ -7,14 +10,32 @@ Deno.env.set("MOCK_DB", "true");
 
 Deno.test("invite flow creates and sends a party invite", async () => {
   const DEMO_MOU_ID = "mou-1";
-  const parties = [{ mou_id: DEMO_MOU_ID, party_id: 1, role: "Owner", name: "Org A", address: null, type: null }];
-  const contactsByParty: Record<number, any> = {
-    1: [{ contact_id: 10, party_id: 1, fullname: "Demo User", position: null, email: "demo@example.com", phone: "+254712345678" }],
+  const parties = [{
+    mou_id: DEMO_MOU_ID,
+    party_id: 1,
+    role: "Owner",
+    name: "Org A",
+    address: null,
+    type: null,
+  }];
+  const contactsByParty: Record<number, Record<string, unknown>> = {
+    1: [{
+      contact_id: 10,
+      party_id: 1,
+      fullname: "Demo User",
+      position: null,
+      email: "demo@example.com",
+      phone: "+254712345678",
+    }],
   };
 
-  setMockConnectionOverride(async (query: unknown, ...args: unknown[]) => {
-    const text = typeof query === "string" ? query : (query as any).text ?? "";
-    const params = typeof query === "object" && query !== null ? (query as any).args ?? args : args;
+  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
+    const text = typeof query === "string"
+      ? query
+      : (query as unknown).text ?? "";
+    const params = typeof query === "object" && query !== null
+      ? (query as unknown).args ?? args
+      : args;
 
     if (text.includes("FROM mou_parties")) {
       return { rows: parties };
@@ -65,10 +86,10 @@ Deno.test("invite flow creates and sends a party invite", async () => {
     full_name: "Demo User",
     role: "admin",
     tenant_id: "tenant-1",
-  } as any;
+  } as unknown;
 
   const token = await createJWT(demoUser);
-  const ctx = { params: { id: DEMO_MOU_ID } } as any;
+  const ctx = { params: { id: DEMO_MOU_ID } } as unknown;
 
   const req = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/invite`, {
     method: "POST",

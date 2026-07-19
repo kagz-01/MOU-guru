@@ -11,18 +11,19 @@ export default function PuterAIDemo() {
     setLoading(true);
     setResponse("");
     try {
-      // @ts-ignore - puter is loaded globally via CDN
+      // @ts-ignore: Puter.js is injected globally at runtime via CDN
       if (typeof puter === "undefined") {
         setResponse("Error: Puter.js failed to load.");
         setLoading(false);
         return;
       }
 
-      // @ts-ignore
+      // @ts-ignore: The global Puter.js runtime is not typed in this repo
       const result = await puter.ai.chat(prompt, { model: "gpt-4o-mini" });
       setResponse(result?.message?.content || result?.text || String(result));
-    } catch (err: any) {
-      setResponse(`Error: ${err.message || String(err)}`);
+    } catch (_) {
+      const message = err instanceof Error ? err.message : String(err);
+      setResponse(`Error: ${message}`);
     } finally {
       setLoading(false);
     }
@@ -47,6 +48,7 @@ export default function PuterAIDemo() {
         />
 
         <button
+          type="button"
           onClick={handleAnalyze}
           disabled={loading}
           class="btn px-8 py-4 w-full md:w-auto uppercase tracking-wider font-bold"

@@ -1,5 +1,8 @@
 import { Handlers } from "$fresh/server.ts";
-import { getAccessibleMOUById, getMOUById } from "../../../../../database/models/mou.ts";
+import {
+  getAccessibleMOUById,
+  getMOUById,
+} from "../../../../../database/models/mou.ts";
 import { getObligationsByMOU } from "../../../../../database/models/obligation.ts";
 import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { queryObject } from "../../../../../database/connection.ts";

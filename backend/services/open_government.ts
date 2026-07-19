@@ -24,7 +24,7 @@ async function fetchJson<T>(url: string): Promise<T | null> {
     }
 
     return await response.json() as T;
-  } catch (_error) {
+  } catch (_) {
     return null;
   } finally {
     clearTimeout(timeoutId);

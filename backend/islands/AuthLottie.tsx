@@ -31,13 +31,13 @@ export default function AuthLottie(
     }).catch(() => setAvailable(false));
 
     // Load lottie-player web component if not already present
-    if (!(window as any).LottiePlayerLoaded) {
+    if (!(window as unknown).LottiePlayerLoaded) {
       const s = document.createElement("script");
       s.src =
         "https://unpkg.com/@lottiefiles/lottie-player@1.5.7/dist/lottie-player.js";
       s.async = true;
       s.onload = () => {
-        (window as any).LottiePlayerLoaded = true;
+        (window as unknown).LottiePlayerLoaded = true;
         setPlayerLoaded(true);
       };
       s.onerror = () => setPlayerLoaded(false);

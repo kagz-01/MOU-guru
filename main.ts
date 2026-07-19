@@ -26,7 +26,7 @@ async function checkDBReadiness(): Promise<boolean> {
     await queryObject("SELECT 1 FROM mous LIMIT 1");
     await queryObject("SELECT 1 FROM legal_statutes LIMIT 1");
     return true;
-  } catch (e) {
+  } catch (_) {
     const msg = e instanceof Error ? e.message : String(e);
     log.warn(
       "DB readiness check failed",
@@ -91,7 +91,7 @@ const shutdown = async () => {
   }
   try {
     await closePool();
-  } catch (error) {
+  } catch (_) {
     log.error("Failed to close DB pool during shutdown", error);
   }
   Deno.exit(0);

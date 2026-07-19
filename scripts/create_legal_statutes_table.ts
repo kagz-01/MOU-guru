@@ -70,9 +70,9 @@ $do$;
 (async () => {
   try {
     await execute(sql);
-    console.log('✅ legal_statutes table and triggers ensured');
-  } catch (e) {
-    console.error('❌ Failed to ensure legal_statutes table:', e);
+    console.log("✅ legal_statutes table and triggers ensured");
+  } catch (_) {
+    console.error("❌ Failed to ensure legal_statutes table:", e);
     Deno.exit(1);
   }
 })();

@@ -25,30 +25,32 @@ export const handler: Handlers = {
 
       // If verified, attempt to mark the related party record as verified
       try {
-        const mouId = (updated as any).mou_id as string | undefined;
-        const partyId = (updated as any).party_id as number | undefined;
+        const updatedRecord = updated as { mou_id?: string; party_id?: number };
+        const mouId = updatedRecord.mou_id;
+        const partyId = updatedRecord.party_id;
         if (mouId && partyId) {
           await setPartyVerificationStatus(
             mouId,
             Number(partyId),
-            (updated as any).status,
+            (updated as unknown as { status?: string }).status,
           );
         }
-      } catch (e) {
+      } catch (_e) {
         // non-fatal
-        console.warn("Failed to update party verification status", e);
+        console.warn("Failed to update party verification status", _e);
       }
 
       return new Response(
         JSON.stringify({
           message: "Verification updated",
-          status: (updated as any).status,
+          status: (updated as unknown as { status?: string }).status,
         }),
         { status: 200 },
       );
     } catch (err) {
       console.error("verify endpoint error", err);
-      const msg = (err as any)?.message ?? String(err);
+      const msg = (err as unknown as { message?: string })?.message ??
+        String(err);
       return new Response(JSON.stringify({ message: msg }), { status: 500 });
     }
   },

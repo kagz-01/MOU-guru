@@ -19,7 +19,7 @@ export default function InviteForm() {
         alert(data.message);
         globalThis.location.reload();
       }
-    } catch (err) {
+    } catch (_) {
       alert("An error occurred");
     } finally {
       setLoading(false);

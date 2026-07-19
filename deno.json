@@ -1,7 +1,7 @@
 {
   "lock": false,
   "tasks": {
-    "check": "deno fmt --check && deno lint && deno check main.ts dev.ts fresh.config.ts tailwind.config.ts cron.ts backend/**/*.ts backend/**/*.tsx frontend/**/*.ts frontend/**/*.tsx database/**/*.ts utils/**/*.ts automation/**/*.ts",
+    "check": "deno fmt --check && deno lint && deno check main.ts dev.ts backend/fresh.config.ts backend/tailwind.config.ts backend/**/*.ts backend/**/*.tsx frontend/**/*.ts frontend/**/*.tsx database/**/*.ts utils/**/*.ts automation/**/*.ts",
     "cli": "echo \"import '\\$fresh/src/dev/cli.ts'\" | deno run --unstable -A -",
     "manifest": "deno task cli manifest \"$(pwd)\"",
     "css": "npx tailwindcss -i backend/static/main.css -o backend/static/styles.css --config backend/tailwind.config.ts",

@@ -8,7 +8,7 @@ export const handler: Handlers = {
     try {
       const parties = await getAllParties();
       return new Response(JSON.stringify(parties), { status: 200 });
-    } catch (err) {
+    } catch (_) {
       const msg = err instanceof Error ? err.message : String(err);
       return new Response(JSON.stringify({ error: msg }), {
         status: 500,
@@ -48,7 +48,7 @@ export const handler: Handlers = {
         }),
         { status: 201 },
       );
-    } catch (err) {
+    } catch (_) {
       const msg = err instanceof Error ? err.message : String(err);
       return new Response(JSON.stringify({ error: msg }), {
         status: 500,

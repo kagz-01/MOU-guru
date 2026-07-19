@@ -5,7 +5,7 @@
  * Used for pay-per-document billing and premium feature gating.
  */
 
-import { queryObject, execute } from "../connection.ts";
+import { queryObject } from "../connection.ts";
 
 export interface MOUPayment {
   payment_id: string;
@@ -66,7 +66,7 @@ export async function createPaymentRecord(
     );
 
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     // Fallback for mock DB or test mode
     console.warn("⚠️ Using Mock Database Connection for payment record");
     return {
@@ -79,7 +79,7 @@ export async function createPaymentRecord(
       checkout_request_id: checkoutRequestId,
       mpesa_receipt_number: null,
       status: "Pending",
-      payment_type: paymentType as any,
+      payment_type: paymentType as unknown,
       metadata: metadata || {},
       result_desc: null,
       created_at: now,
@@ -100,7 +100,7 @@ export async function getPaymentByCheckoutId(
       [checkoutRequestId],
     );
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     return null;
   }
 }
@@ -128,7 +128,7 @@ export async function markPaymentComplete(
       [mpesaReceiptNumber, resultDesc, checkoutRequestId],
     );
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     return null;
   }
 }
@@ -154,7 +154,7 @@ export async function markPaymentFailed(
       [resultDesc, checkoutRequestId],
     );
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     return null;
   }
 }
@@ -168,7 +168,7 @@ export async function findPaymentsByMou(mouId: string): Promise<MOUPayment[]> {
       `SELECT * FROM mou_payments WHERE mou_id = $1 ORDER BY created_at DESC`,
       [mouId],
     );
-  } catch (_e) {
+  } catch (_) {
     return [];
   }
 }
@@ -189,7 +189,7 @@ export async function getLatestPaymentForMou(
       [mouId],
     );
     return result.length > 0 ? result[0] : null;
-  } catch (_e) {
+  } catch (_) {
     return null;
   }
 }
@@ -200,7 +200,9 @@ export async function getLatestPaymentForMou(
 export async function checkMouPaymentStatus(
   mouId: string,
   tenantId: string,
-): Promise<{ isPaid: boolean; payment?: MOUPayment; requiresPayment: boolean }> {
+): Promise<
+  { isPaid: boolean; payment?: MOUPayment; requiresPayment: boolean }
+> {
   // Check if tenant has pay-per-document enabled
   try {
     const tenantSettings = await queryObject<{ billing_model: string }>(
@@ -222,7 +224,7 @@ export async function checkMouPaymentStatus(
       payment: payment || undefined,
       requiresPayment: true,
     };
-  } catch (_e) {
+  } catch (_) {
     // Default to no payment required for mock DB
     return { isPaid: true, requiresPayment: false };
   }

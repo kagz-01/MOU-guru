@@ -1,34 +1,34 @@
-import { execute } from '../database/connection.ts';
+import { execute } from "../database/connection.ts";
 
 async function runSqlFile(path: string) {
   try {
     const sql = await Deno.readTextFile(path);
     console.log(`Applying ${path}...`);
     const statements = sql
-      .split(';')
+      .split(";")
       .map((s) => s.trim())
-      .filter((s) => s.length > 0 && !s.startsWith('--'));
+      .filter((s) => s.length > 0 && !s.startsWith("--"));
     for (const stmt of statements) {
       if (stmt.length > 5) {
         try {
           await execute(stmt);
-        } catch (e) {
+        } catch (_) {
           console.warn(`Statement failed (continuing): ${e.message || e}`);
         }
       }
     }
     console.log(`Applied ${path}`);
-  } catch (e) {
+  } catch (_) {
     console.error(`Failed to apply ${path}:`, e);
     throw e;
   }
 }
 
 async function main() {
-  const migrationsDir = './database/migrations';
+  const migrationsDir = "./database/migrations";
   const migrations: string[] = [];
   for await (const dirEntry of Deno.readDir(migrationsDir)) {
-    if (dirEntry.isFile && dirEntry.name.endsWith('.sql')) {
+    if (dirEntry.isFile && dirEntry.name.endsWith(".sql")) {
       migrations.push(dirEntry.name);
     }
   }

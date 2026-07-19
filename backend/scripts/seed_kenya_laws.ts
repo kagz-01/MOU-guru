@@ -501,7 +501,7 @@ async function seedKenyaLaws() {
       );
       console.log(`  ✅ Seeded: ${statute.section_title}`);
       inserted++;
-    } catch (err) {
+    } catch (_) {
       console.warn(
         `  ⚠️  Skipped (already exists or error): ${statute.section_title} — ${err}`,
       );

@@ -35,7 +35,7 @@ export async function runEngineCycle() {
     for (const agent of agents) {
       try {
         await agent.execute();
-      } catch (agentError) {
+      } catch (_) {
         log.error(`Agent ${agent.name} encountered an error:`, agentError);
         // Continue with other agents even if one fails
       }
@@ -43,7 +43,7 @@ export async function runEngineCycle() {
 
     await publishPersistedExperienceStates();
     log.info("All agent tasks completed successfully.");
-  } catch (error) {
+  } catch (_) {
     log.error("Engine encountered a fatal error:", error);
   } finally {
     const endTime = performance.now();

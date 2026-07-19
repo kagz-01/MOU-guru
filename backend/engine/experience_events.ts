@@ -1,7 +1,10 @@
 const encoder = new TextEncoder();
 
 type ExperienceStreamController = ReadableStreamDefaultController<Uint8Array>;
-const experienceSubscribers = new Map<string, Set<ExperienceStreamController>>();
+const experienceSubscribers = new Map<
+  string,
+  Set<ExperienceStreamController>
+>();
 
 function getSubscriberSet(mouId: string) {
   let set = experienceSubscribers.get(mouId);
@@ -36,7 +39,9 @@ export function createExperienceEventStream(
 
       if (initialPayload) {
         controller.enqueue(
-          encoder.encode(formatSSE(JSON.stringify(initialPayload), "experience:update")),
+          encoder.encode(
+            formatSSE(JSON.stringify(initialPayload), "experience:update"),
+          ),
         );
       }
     },

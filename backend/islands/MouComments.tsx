@@ -26,7 +26,7 @@ export default function MouComments(
       if (res.ok) {
         setComments(await res.json());
       }
-    } catch (e) {
+    } catch (_) {
       console.error(e);
     } finally {
       setIsLoading(false);
@@ -55,7 +55,7 @@ export default function MouComments(
         setNewText("");
         fetchComments();
       }
-    } catch (e) {
+    } catch (_) {
       console.error(e);
     }
   };

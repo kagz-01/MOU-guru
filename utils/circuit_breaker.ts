@@ -24,7 +24,7 @@ export async function withRetry<T>(
   while (attempt < maxRetries) {
     try {
       return await operation();
-    } catch (e) {
+    } catch (_) {
       attempt++;
       const errorMessage = e instanceof Error ? e.message : String(e);
       log.warn(

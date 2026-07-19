@@ -1,6 +1,6 @@
 import {
   assertEquals,
-  assertStringIncludes,
+  assertStringIncludes as _assertStringIncludes,
 } from "https://deno.land/std@0.216.0/assert/mod.ts";
 
 // Set environment variables for the smoke test
@@ -16,10 +16,10 @@ Deno.test({
 
     // Create a mock request
     const req = new Request("http://localhost:8000/api/health");
-    const ctx = {} as any; // Mock context
+    const ctx = {} as unknown; // Mock context
 
     // Call the handler
-    const response = await (handler as any).GET(req, ctx);
+    const response = await (handler as unknown).GET(req, ctx);
 
     // Verify response
     assertEquals(response.status, 200);
@@ -59,7 +59,7 @@ Deno.test({
     let errorThrown = false;
     try {
       await agent.execute();
-    } catch (e) {
+    } catch (_) {
       console.error(e);
       errorThrown = true;
     }

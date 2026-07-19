@@ -4,7 +4,10 @@
  * Tests the complete M-PESA payment initiation and callback handling flow.
  */
 
-import { assertEquals, assertExists } from "https://deno.land/std@0.201.0/testing/asserts.ts";
+import {
+  assertEquals,
+  assertExists,
+} from "https://deno.land/std@0.201.0/testing/asserts.ts";
 import { setMockConnectionOverride } from "../../database/connection.ts";
 import { createJWT } from "../../utils/auth.ts";
 import * as paymentRoute from "../../backend/routes/api/mou/[id]/pay.ts";
@@ -28,8 +31,10 @@ Deno.test("payment flow initiates M-Pesa STK Push and records transaction", asyn
     updated_at: new Date(),
   });
 
-  setMockConnectionOverride(async (query: unknown) => {
-    const text = typeof query === "string" ? query : (query as any).text ?? "";
+  setMockConnectionOverride((query: unknown) => {
+    const text = typeof query === "string"
+      ? query
+      : (query as unknown).text ?? "";
 
     if (text.includes("FROM mous") && text.includes("WHERE")) {
       return {
@@ -84,17 +89,20 @@ Deno.test("payment flow initiates M-Pesa STK Push and records transaction", asyn
   };
 
   // Create mock request
-  const mockReq = new Request(`http://localhost:8000/api/mou/${DEMO_MOU_ID}/pay`, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "application/json",
+  const mockReq = new Request(
+    `http://localhost:8000/api/mou/${DEMO_MOU_ID}/pay`,
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(paymentPayload),
     },
-    body: JSON.stringify(paymentPayload),
-  });
+  );
 
   // Call payment handler
-  const response = await (paymentRoute.handler as any).POST(mockReq, {
+  const response = await (paymentRoute.handler as unknown).POST(mockReq, {
     params: { id: DEMO_MOU_ID },
   });
 
@@ -117,19 +125,22 @@ Deno.test("payment flow initiates M-Pesa STK Push and records transaction", asyn
 Deno.test("payment route rejects unauthorized requests", async () => {
   const DEMO_MOU_ID = "mou-payment-unauth";
 
-  const mockReq = new Request(`http://localhost:8000/api/mou/${DEMO_MOU_ID}/pay`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
+  const mockReq = new Request(
+    `http://localhost:8000/api/mou/${DEMO_MOU_ID}/pay`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        party_id: 1,
+        amount: 199,
+        phone_number: "+254712345678",
+      }),
     },
-    body: JSON.stringify({
-      party_id: 1,
-      amount: 199,
-      phone_number: "+254712345678",
-    }),
-  });
+  );
 
-  const response = await (paymentRoute.handler as any).POST(mockReq);
+  const response = await (paymentRoute.handler as unknown).POST(mockReq);
   assertEquals(response.status, 401);
 
   const responseBody = await response.json();
@@ -153,8 +164,10 @@ Deno.test("payment route validates required fields", async () => {
     updated_at: new Date(),
   });
 
-  setMockConnectionOverride(async (query: unknown) => {
-    const text = typeof query === "string" ? query : (query as any).text ?? "";
+  setMockConnectionOverride((query: unknown) => {
+    const text = typeof query === "string"
+      ? query
+      : (query as unknown).text ?? "";
 
     if (text.includes("FROM mous")) {
       return {
@@ -171,20 +184,23 @@ Deno.test("payment route validates required fields", async () => {
   });
 
   // Missing amount
-  const mockReq = new Request(`http://localhost:8000/api/mou/${DEMO_MOU_ID}/pay`, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "application/json",
+  const mockReq = new Request(
+    `http://localhost:8000/api/mou/${DEMO_MOU_ID}/pay`,
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        party_id: 1,
+        phone_number: "+254712345678",
+        // amount missing
+      }),
     },
-    body: JSON.stringify({
-      party_id: 1,
-      phone_number: "+254712345678",
-      // amount missing
-    }),
-  });
+  );
 
-  const response = await (paymentRoute.handler as any).POST(mockReq, {
+  const response = await (paymentRoute.handler as unknown).POST(mockReq, {
     params: { id: DEMO_MOU_ID },
   });
   assertEquals(response.status, 400);

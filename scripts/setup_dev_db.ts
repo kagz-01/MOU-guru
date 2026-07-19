@@ -11,7 +11,7 @@ async function main() {
     console.log(
       `\n🎉 Database setup complete! Applied ${result.appliedFiles.length} files.`,
     );
-  } catch (_e) {
+  } catch (_) {
     console.error(
       "\n❌ Setup failed. Ensure your DATABASE_URL is correct and CockroachDB/Postgres is running.",
     );

@@ -479,14 +479,53 @@ CREATE TABLE IF NOT EXISTS experience_states (
 -- Per-tenant MOU stats for dashboard queries
 CREATE OR REPLACE VIEW tenant_mou_stats AS
 SELECT
-  tenant_id,
+  m.tenant_id,
   COUNT(*) as total_mous,
-  COUNT(*) FILTER (WHERE status = 'Active') as active_mous,
-  COUNT(*) FILTER (WHERE status = 'Expired') as expired_mous,
-  COUNT(*) FILTER (WHERE end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days') as expiring_soon,
-  COUNT(*) FILTER (WHERE status = 'Draft') as draft_mous
-FROM mous
-GROUP BY tenant_id;
+  COUNT(*) FILTER (WHERE m.status = 'Active') as active_mous,
+  COUNT(*) FILTER (WHERE m.status = 'Expired') as expired_mous,
+  COUNT(*) FILTER (WHERE m.end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days') as expiring_soon,
+  COUNT(*) FILTER (WHERE m.status = 'Draft') as draft_mous,
+  COUNT(*) FILTER (
+    WHERE m.signed_state IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(m.signed_state->'parties') AS party
+        WHERE party->>'status' != 'Signed'
+      )
+  ) as pending_signatures,
+  COUNT(*) FILTER (
+    WHERE EXISTS (
+      SELECT 1 FROM mou_parties mp
+      WHERE mp.mou_id = m.mou_id
+        AND mp.approval_role IN ('Approver', 'Reviewer')
+        AND mp.approval_status != 'Approved'
+    )
+  ) as pending_approvals,
+  COALESCE(
+    (SELECT COUNT(*)
+     FROM reminders r
+     JOIN obligations o ON o.obligation_id = r.obligation_id
+     WHERE r.status = 'Scheduled'
+       AND o.mou_id = m.mou_id
+    ), 0
+  ) as pending_reminders,
+  COALESCE(
+    (SELECT COUNT(*)
+     FROM obligations o
+     WHERE o.mou_id = m.mou_id
+       AND o.status IN ('Pending', 'In Progress')
+       AND o.due_date < CURRENT_DATE
+    ), 0
+  ) as overdue_obligations,
+  CASE
+    WHEN COUNT(*) FILTER (WHERE m.status != 'Draft') = 0 THEN 0
+    ELSE ROUND(
+      COUNT(*) FILTER (WHERE m.is_finalized = true) * 100.0
+      / NULLIF(COUNT(*) FILTER (WHERE m.status != 'Draft'), 0),
+      2
+    )
+  END as finalization_rate
+FROM mous m
+GROUP BY m.tenant_id;
 
 -- ============================================================================
 -- BILLING & SUBSCRIPTIONS (migration 008)

@@ -38,7 +38,9 @@ export async function checkPaymentGate(
     if (status.requiresPayment && !status.isPaid) {
       return {
         allowed: false,
-        reason: `Payment of ${getOperationPrice(operation)} KES is required to ${operation} this MOU.`,
+        reason: `Payment of ${
+          getOperationPrice(operation)
+        } KES is required to ${operation} this MOU.`,
         paymentRequired: true,
         isPaid: false,
       };
@@ -50,7 +52,7 @@ export async function checkPaymentGate(
       paymentRequired: true,
       isPaid: true,
     };
-  } catch (_e) {
+  } catch (_) {
     // Default to allowing on error (fail open)
     return {
       allowed: true,
@@ -84,7 +86,7 @@ export async function isTenantPayPerDoc(tenantId: string): Promise<boolean> {
       [tenantId],
     );
     return result.length > 0 && result[0].billing_model === "pay_per_document";
-  } catch (_e) {
+  } catch (_) {
     return false;
   }
 }
@@ -102,10 +104,12 @@ export async function getTenantBillingConfig(tenantId: string) {
       `SELECT tenant_id, billing_model, subscription_tier FROM tenants WHERE tenant_id = $1`,
       [tenantId],
     );
-    return result.length > 0
-      ? result[0]
-      : { tenant_id: tenantId, billing_model: "free", subscription_tier: "community" };
-  } catch (_e) {
+    return result.length > 0 ? result[0] : {
+      tenant_id: tenantId,
+      billing_model: "free",
+      subscription_tier: "community",
+    };
+  } catch (_) {
     return {
       tenant_id: tenantId,
       billing_model: "free",
@@ -124,7 +128,10 @@ export async function operationRequiresPayment(
   const config = await getTenantBillingConfig(tenantId);
 
   // If tenant has premium subscription, no payment required per-document
-  if (config.subscription_tier === "premium" || config.subscription_tier === "enterprise") {
+  if (
+    config.subscription_tier === "premium" ||
+    config.subscription_tier === "enterprise"
+  ) {
     return false;
   }
 

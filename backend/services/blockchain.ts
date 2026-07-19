@@ -86,7 +86,7 @@ export async function submitMouHashToBlockchain(
     log.info(`  View: https://amoy.polygonscan.com/tx/${tx.hash}`);
 
     return tx.hash;
-  } catch (error) {
+  } catch (_) {
     const msg = error instanceof Error ? error.message : String(error);
 
     // Graceful degrade — if the MOU was already anchored, return the revert message as info

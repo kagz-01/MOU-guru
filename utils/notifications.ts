@@ -37,7 +37,7 @@ export async function sendReminderNotification(
         console.error(`Unknown reminder type: ${reminder.reminder_type}`);
         return false;
     }
-  } catch (error) {
+  } catch (_) {
     console.error("Error sending notification:", error);
     return false;
   }
@@ -73,7 +73,7 @@ function sendEmailReminder(
     // TODO: Integrate with actual SMTP service
     // For now, just log and return success
     return Promise.resolve(true);
-  } catch (error) {
+  } catch (_) {
     console.error("  Error sending email:", error);
     return Promise.resolve(false);
   }
@@ -143,7 +143,7 @@ async function sendSlackReminder(
       console.error("  Slack API error:", await response.text());
       return false;
     }
-  } catch (error) {
+  } catch (_) {
     console.error("  Error sending Slack notification:", error);
     return false;
   }
@@ -177,10 +177,20 @@ function createGoogleCalendarReminder(
     const formatDate = (date: Date) =>
       date.toISOString().replace(/-|:|\.\d+Z$/g, "") + "Z";
 
-    const details = `Reminder for MOU ${mou.reference_no} - ${mou.title}.\n\nObligation: ${obligation.title}\nDue: ${new Date(obligation.due_date).toLocaleString()}\n\n${obligation.description}`;
-    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${encodeURIComponent(formatDate(start))}/${encodeURIComponent(formatDate(end))}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(mou.reference_no)}&trp=true`;
+    const details =
+      `Reminder for MOU ${mou.reference_no} - ${mou.title}.\n\nObligation: ${obligation.title}\nDue: ${
+        new Date(obligation.due_date).toLocaleString()
+      }\n\n${obligation.description}`;
+    const url =
+      `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${
+        encodeURIComponent(title)
+      }&dates=${encodeURIComponent(formatDate(start))}/${
+        encodeURIComponent(formatDate(end))
+      }&details=${encodeURIComponent(details)}&location=${
+        encodeURIComponent(mou.reference_no)
+      }&trp=true`;
 
-    const subject = `Add to Google Calendar: ${obligation.title}`;
+    const _subject = `Add to Google Calendar: ${obligation.title}`;
     const body = buildGoogleCalendarEmail(obligation, mou, url);
 
     console.log(`  📅 Google Calendar reminder link: ${url}`);
@@ -188,7 +198,7 @@ function createGoogleCalendarReminder(
 
     // If SMTP were available, this is where we'd send the email with the calendar link.
     return Promise.resolve(true);
-  } catch (error) {
+  } catch (_) {
     console.error("Error creating Google Calendar reminder:", error);
     return Promise.resolve(false);
   }
@@ -211,7 +221,9 @@ function buildGoogleCalendarEmail(
     <p style="margin-bottom:14px;">The following obligation is due soon and a calendar reminder has been prepared for you.</p>
     <p style="margin:0 0 12px;"><strong>MOU:</strong> ${mou.reference_no} — ${mou.title}</p>
     <p style="margin:0 0 12px;"><strong>Obligation:</strong> ${obligation.title}</p>
-    <p style="margin:0 0 20px;"><strong>Due date:</strong> ${new Date(obligation.due_date).toLocaleString()}</p>
+    <p style="margin:0 0 20px;"><strong>Due date:</strong> ${
+    new Date(obligation.due_date).toLocaleString()
+  }</p>
     <p style="margin-bottom:22px;">Click the button below to add the reminder to your Google Calendar:</p>
     <a href="${calendarLink}" style="display:inline-block;padding:14px 22px;background:#2563eb;color:#fff;text-decoration:none;border-radius:999px;font-weight:700;">Add to Google Calendar</a>
     <p style="margin-top:24px;color:#64748b;font-size:13px;">If the button does not work, copy and paste this link into your browser:</p>

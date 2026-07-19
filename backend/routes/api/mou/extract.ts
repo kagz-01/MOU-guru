@@ -1,6 +1,6 @@
 import { Handlers } from "$fresh/server.ts";
 import { Buffer } from "node:buffer";
-import unzipper from "npm:unzipper";
+import unzipper from "npm:unzipper@^0.11.0";
 
 type ExtractedMouPayload = {
   reference_no: string;
@@ -41,7 +41,10 @@ async function readExtractableText(file: File): Promise<string> {
   const name = (file.name || "").toLowerCase();
   const type = (file.type || "").toLowerCase();
 
-  if (name.endsWith(".txt") || name.endsWith(".md") || name.endsWith(".csv") || name.endsWith(".json") || type.startsWith("text/")) {
+  if (
+    name.endsWith(".txt") || name.endsWith(".md") || name.endsWith(".csv") ||
+    name.endsWith(".json") || type.startsWith("text/")
+  ) {
     return await file.text();
   }
 
@@ -53,7 +56,9 @@ async function readExtractableText(file: File): Promise<string> {
     try {
       const buffer = Buffer.from(await file.arrayBuffer());
       const zip = await unzipper.Open.buffer(buffer);
-      const documentXml = zip.files.find((entry: { path: string }) => entry.path === "word/document.xml");
+      const documentXml = zip.files.find((entry: { path: string }) =>
+        entry.path === "word/document.xml"
+      );
       if (documentXml) {
         const xml = await documentXml.async("string");
         return xml
@@ -61,7 +66,7 @@ async function readExtractableText(file: File): Promise<string> {
           .replace(/\s+/g, " ")
           .trim();
       }
-    } catch (error) {
+    } catch (_) {
       console.warn("DOCX text extraction failed", error);
     }
   }
@@ -69,10 +74,11 @@ async function readExtractableText(file: File): Promise<string> {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     return new TextDecoder("utf-8", { fatal: false }).decode(bytes)
+      // deno-lint-ignore no-control-regex
       .replace(/\u0000/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-  } catch (_error) {
+  } catch (_) {
     return "";
   }
 }
@@ -111,11 +117,14 @@ async function tryRunPythonParser(file: File): Promise<ParserResult | null> {
     return {
       text: content,
       parser: parsed?.metadata?.parser || "python-lightweight-parser",
-      confidence: parsed?.metadata?.content_length && parsed.metadata.content_length > 80 ? 0.9 : 0.78,
+      confidence:
+        parsed?.metadata?.content_length && parsed.metadata.content_length > 80
+          ? 0.9
+          : 0.78,
       source: file.name,
       structured: parsed?.structured || undefined,
     };
-  } catch (_error) {
+  } catch (_) {
     return null;
   }
 }
@@ -123,7 +132,9 @@ async function tryRunPythonParser(file: File): Promise<ParserResult | null> {
 export async function extractTextWithParser(file: File): Promise<string> {
   const pythonResult = await tryRunPythonParser(file);
   if (pythonResult) {
-    console.log(`Parser path engaged for ${file.name} via ${pythonResult.parser}`);
+    console.log(
+      `Parser path engaged for ${file.name} via ${pythonResult.parser}`,
+    );
     return pythonResult.text;
   }
 
@@ -142,7 +153,9 @@ export async function extractTextWithParser(file: File): Promise<string> {
   };
 
   if (parserResult.text.length > 0) {
-    console.log(`Parser path engaged for ${file.name} via ${parserResult.parser}`);
+    console.log(
+      `Parser path engaged for ${file.name} via ${parserResult.parser}`,
+    );
   }
 
   return parserResult.text;
@@ -151,7 +164,15 @@ export async function extractTextWithParser(file: File): Promise<string> {
 export function deriveExtractionPayload(
   filename: string,
   text: string,
-  parserMeta?: { parser?: string; confidence?: number; structured?: { party_names?: string[]; effective_date?: string; obligation_hints?: string[] } },
+  parserMeta?: {
+    parser?: string;
+    confidence?: number;
+    structured?: {
+      party_names?: string[];
+      effective_date?: string;
+      obligation_hints?: string[];
+    };
+  },
 ): ExtractedMouPayload {
   const normalizedName = (filename || "").toLowerCase();
   const normalizedText = (text || "").toLowerCase();
@@ -166,10 +187,17 @@ export function deriveExtractionPayload(
     "scope",
     "parties",
   ];
-  const signalHits = mouSignals.filter((signal) => normalizedText.includes(signal));
-  const fileLooksLikeDoc = /\.(pdf|doc|docx|odt|rtf|txt|md)$/i.test(normalizedName);
+  const signalHits = mouSignals.filter((signal) =>
+    normalizedText.includes(signal)
+  );
+  const fileLooksLikeDoc = /\.(pdf|doc|docx|odt|rtf|txt|md)$/i.test(
+    normalizedName,
+  );
   const likelyMou = signalHits.length >= 2 && fileLooksLikeDoc;
-  const confidence = Math.min(0.99, 0.45 + signalHits.length * 0.1 + (fileLooksLikeDoc ? 0.1 : 0));
+  const confidence = Math.min(
+    0.99,
+    0.45 + signalHits.length * 0.1 + (fileLooksLikeDoc ? 0.1 : 0),
+  );
 
   const title = likelyMou
     ? "Strategic Partnership MOU (Extracted)"
@@ -187,25 +215,36 @@ export function deriveExtractionPayload(
 
   let terminationClause = "";
   if (normalizedText.includes("termination")) {
-    terminationClause = "termination terms will be defined to cover exit conditions, notice periods, and wrap-up responsibilities in a mutual written agreement.";
+    terminationClause =
+      "termination terms will be defined to cover exit conditions, notice periods, and wrap-up responsibilities in a mutual written agreement.";
   }
 
   let ipTerms = "";
-  if (normalizedText.includes("intellectual property") || normalizedText.includes(" ip ") || normalizedText.includes("ip")) {
-    ipTerms = "the parties intend to clarify ownership, licensing, and handling of intellectual property arising from the collaboration.";
+  if (
+    normalizedText.includes("intellectual property") ||
+    normalizedText.includes(" ip ") || normalizedText.includes("ip")
+  ) {
+    ipTerms =
+      "the parties intend to clarify ownership, licensing, and handling of intellectual property arising from the collaboration.";
   }
 
   let renewalTerms = "";
   if (normalizedText.includes("renew")) {
-    renewalTerms = "the parties intend to confirm whether the arrangement renews automatically or requires mutual written agreement.";
+    renewalTerms =
+      "the parties intend to confirm whether the arrangement renews automatically or requires mutual written agreement.";
   }
 
-  const startDate = parserMeta?.structured?.effective_date || /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(text)?.[0] || new Date().toISOString().split("T")[0];
+  const startDate = parserMeta?.structured?.effective_date ||
+    /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(text)?.[0] ||
+    new Date().toISOString().split("T")[0];
   const yearsMatch = /\b(\d+)\s+years?\b/.exec(normalizedText);
   const years = yearsMatch ? Number(yearsMatch[1]) : 1;
-  const endDate = new Date(Date.now() + years * 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+  const endDate =
+    new Date(Date.now() + years * 365 * 24 * 60 * 60 * 1000).toISOString()
+      .split("T")[0];
   const partyNames = parserMeta?.structured?.party_names?.filter(Boolean) || [];
-  const obligationHints = parserMeta?.structured?.obligation_hints?.filter(Boolean) || [];
+  const obligationHints =
+    parserMeta?.structured?.obligation_hints?.filter(Boolean) || [];
 
   return {
     reference_no: referenceNo,
@@ -227,10 +266,15 @@ export function deriveExtractionPayload(
       renewal_terms: Boolean(renewalTerms),
       termination_clause: Boolean(terminationClause),
     },
-    confidence: Math.min(0.99, confidence + (parserMeta?.confidence ? parserMeta.confidence * 0.05 : 0)),
+    confidence: Math.min(
+      0.99,
+      confidence + (parserMeta?.confidence ? parserMeta.confidence * 0.05 : 0),
+    ),
     isLikelyMou: likelyMou,
     reviewMessage: likelyMou
-      ? `The document looks like it may contain an MOU. Extracted with ${parserMeta?.parser || "local heuristics"}.`
+      ? `The document looks like it may contain an MOU. Extracted with ${
+        parserMeta?.parser || "local heuristics"
+      }.`
       : DEFAULT_REVIEW,
     parser: parserMeta?.parser || "lightweight-text-parser",
   };
@@ -250,13 +294,16 @@ export const handler: Handlers = {
       }
 
       console.log(
-        `Processing file: ${file.name} (${file.type || "unknown MIME type"}, ${file.size} bytes)`,
+        `Processing file: ${file.name} (${
+          file.type || "unknown MIME type"
+        }, ${file.size} bytes)`,
       );
 
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       const parserResult = await tryRunPythonParser(file);
-      const extractedText = parserResult?.text || await extractTextWithParser(file);
+      const extractedText = parserResult?.text ||
+        await extractTextWithParser(file);
       const text = [
         file.name,
         file.type || "",
@@ -264,14 +311,15 @@ export const handler: Handlers = {
       ].join(" ");
       const payload = deriveExtractionPayload(file.name, text, {
         parser: parserResult?.parser || "python-lightweight-parser",
-        confidence: parserResult?.confidence ?? (extractedText.length > 80 ? 0.9 : 0.78),
+        confidence: parserResult?.confidence ??
+          (extractedText.length > 80 ? 0.9 : 0.78),
         structured: parserResult?.structured,
       });
 
       return new Response(JSON.stringify(payload), {
         headers: { "Content-Type": "application/json" },
       });
-    } catch (error) {
+    } catch (_) {
       console.error("Extraction error:", error);
       return new Response(JSON.stringify({ error: "Extraction failed" }), {
         status: 500,

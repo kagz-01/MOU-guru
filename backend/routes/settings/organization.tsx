@@ -1,7 +1,11 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
 import { requirePermission } from "../../../utils/guards.ts";
-import { getTenantById, updateTenant, Tenant } from "../../../database/models/tenant.ts";
+import {
+  getTenantById,
+  Tenant,
+  updateTenant,
+} from "../../../database/models/tenant.ts";
 import {
   buildTenantCredibilitySummary,
   CredibilityEvidence,
@@ -47,13 +51,15 @@ export const handler: Handlers<OrganizationData> = {
     if (forbidden) return forbidden;
 
     const form = await req.formData();
-    
+
     try {
       const updates = {
         name: form.get("name")?.toString() || undefined,
-        registration_number: form.get("registration_number")?.toString() || undefined,
+        registration_number: form.get("registration_number")?.toString() ||
+          undefined,
         tax_id: form.get("tax_id")?.toString() || undefined,
-        contact_person_name: form.get("contact_person_name")?.toString() || undefined,
+        contact_person_name: form.get("contact_person_name")?.toString() ||
+          undefined,
         contact_email: form.get("contact_email")?.toString() || undefined,
         contact_phone: form.get("contact_phone")?.toString() || undefined,
         physical_address: form.get("physical_address")?.toString() || undefined,
@@ -70,13 +76,17 @@ export const handler: Handlers<OrganizationData> = {
         credibility,
         success: true,
       });
-    } catch (error) {
+    } catch (_) {
       const tenant = await getTenantById(userState.tenant_id);
-      const credibility = tenant ? await buildTenantCredibilitySummary(tenant) : undefined;
+      const credibility = tenant
+        ? await buildTenantCredibilitySummary(tenant)
+        : undefined;
       return ctx.render({
         tenant: tenant || ({} as Tenant),
         credibility,
-        error: error instanceof Error ? error.message : "Failed to update organization profile",
+        error: error instanceof Error
+          ? error.message
+          : "Failed to update organization profile",
       });
     }
   },
@@ -92,12 +102,15 @@ export default function OrganizationSettings(
       <div class="max-w-4xl mx-auto p-6">
         <h1 class="text-3xl font-bold mb-2">Organization Profile</h1>
         <p class="text-gray-600 mb-6">
-          Manage your organization's professional details and contact information.
+          Manage your organization's professional details and contact
+          information.
         </p>
 
         {success && (
           <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <p class="text-green-800 font-medium">✓ Profile updated successfully</p>
+            <p class="text-green-800 font-medium">
+              ✓ Profile updated successfully
+            </p>
           </div>
         )}
 
@@ -112,7 +125,9 @@ export default function OrganizationSettings(
             <div class="flex items-center justify-between gap-4 mb-4">
               <div>
                 <h2 class="text-xl font-semibold">Credibility Summary</h2>
-                <p class="text-sm text-slate-600">External validation and tenant trust score.</p>
+                <p class="text-sm text-slate-600">
+                  External validation and tenant trust score.
+                </p>
               </div>
               <div class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
                 {credibility.score}%
@@ -120,7 +135,10 @@ export default function OrganizationSettings(
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
               {credibility.evidence.map((item: CredibilityEvidence) => (
-                <div class="rounded-xl border border-slate-200 bg-white p-4" key={item.title}>
+                <div
+                  class="rounded-xl border border-slate-200 bg-white p-4"
+                  key={item.title}
+                >
                   <div class="flex items-center justify-between gap-2 mb-2">
                     <p class="font-semibold text-slate-900">{item.title}</p>
                     <span
@@ -136,7 +154,9 @@ export default function OrganizationSettings(
                     </span>
                   </div>
                   <p class="text-sm text-slate-600">{item.detail}</p>
-                  <p class="mt-3 text-xs uppercase tracking-[0.24em] text-slate-400">Source: {item.source}</p>
+                  <p class="mt-3 text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Source: {item.source}
+                  </p>
                 </div>
               ))}
             </div>
@@ -156,7 +176,10 @@ export default function OrganizationSettings(
         <form method="POST" class="space-y-8 bg-white rounded-lg shadow p-8">
           {/* Organization Legal Name */}
           <div>
-            <label htmlFor="name" class="block text-sm font-semibold text-gray-700 mb-2">
+            <label
+              htmlFor="name"
+              class="block text-sm font-semibold text-gray-700 mb-2"
+            >
               Organization Name
             </label>
             <input
@@ -196,7 +219,10 @@ export default function OrganizationSettings(
             </div>
 
             <div>
-              <label htmlFor="tax_id" class="block text-sm font-semibold text-gray-700 mb-2">
+              <label
+                htmlFor="tax_id"
+                class="block text-sm font-semibold text-gray-700 mb-2"
+              >
                 KRA PIN (Tax ID)
               </label>
               <input
@@ -272,7 +298,9 @@ export default function OrganizationSettings(
 
           {/* Organization Details Section */}
           <div class="space-y-4">
-            <h2 class="text-lg font-semibold text-gray-800">Organization Details</h2>
+            <h2 class="text-lg font-semibold text-gray-800">
+              Organization Details
+            </h2>
 
             <div>
               <label
@@ -293,7 +321,10 @@ export default function OrganizationSettings(
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="industry" class="block text-sm font-semibold text-gray-700 mb-2">
+                <label
+                  htmlFor="industry"
+                  class="block text-sm font-semibold text-gray-700 mb-2"
+                >
                   Industry/Sector
                 </label>
                 <select

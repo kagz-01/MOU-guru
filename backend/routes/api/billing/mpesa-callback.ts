@@ -99,7 +99,7 @@ export const handler: Handlers = {
           headers: { "Content-Type": "application/json" },
         },
       );
-    } catch (e) {
+    } catch (_) {
       console.error("[M-Pesa Webhook Error]:", e);
       return new Response("Server error", { status: 500 });
     }

@@ -2,9 +2,9 @@
 // Unified notification dispatcher — Email (Resend), SMS (Africa's Talking), In-App (CockroachDB)
 
 import { execute } from "../../database/connection.ts";
-import type { Obligation } from "../../database/models/obligation.ts";
-import type { MOU } from "../../database/models/mou.ts";
-import type { Reminder } from "../../database/models/reminder.ts";
+import type { Obligation as _Obligation } from "../../database/models/obligation.ts";
+import type { MOU as _MOU } from "../../database/models/mou.ts";
+import type { Reminder as _Reminder } from "../../database/models/reminder.ts";
 import { createLogger } from "../../utils/logger.ts";
 import { withRetry } from "../../utils/circuit_breaker.ts";
 
@@ -114,7 +114,7 @@ export async function sendEmail(
       const err = await response.text();
       throw new Error(`Resend API error (${response.status}): ${err}`);
     }, { serviceName: "Email", maxRetries: 3, fallback: false });
-  } catch (err) {
+  } catch (_) {
     log.error("Email network error:", err);
     return false;
   }
@@ -171,7 +171,7 @@ export async function sendSMS(
 
       throw new Error(`Africa's Talking error: ${JSON.stringify(json)}`);
     }, { serviceName: "SMS", maxRetries: 3, fallback: false });
-  } catch (err) {
+  } catch (_) {
     log.error("SMS network error:", err);
     return false;
   }
@@ -197,7 +197,7 @@ export async function createInAppNotification(
     );
     log.info(`Notification stored for user ${payload.userId}`);
     return true;
-  } catch (err) {
+  } catch (_) {
     log.error("Failed to store in-app notification:", err);
     return false;
   }
@@ -242,11 +242,15 @@ function buildEmailBody(payload: NotificationPayload): string {
       <p style="font-size:16px;color:#334155;line-height:1.7;margin:0 0 24px;">
         ${payload.body}
       </p>
-      ${payload.entityId ? `
+      ${
+    payload.entityId
+      ? `
       <a href="https://mou-guru.co.ke/mou/${payload.entityId}"
          style="display:inline-block;background:${urgencyColor};color:#ffffff;font-family:Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;padding:14px 28px;">
         View Agreement →
-      </a>` : ""}
+      </a>`
+      : ""
+  }
     </div>
     <div style="padding:20px 40px;background:#f8fafc;border-top:1px solid #e2e8f0;">
       <p style="font-size:11px;color:#94a3b8;margin:0;font-family:Arial,sans-serif;">

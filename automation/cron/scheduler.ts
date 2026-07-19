@@ -2,6 +2,7 @@
 // Phase 3: Autonomous Obligation & Reminder Scheduler
 import * as obligationModel from "../../database/models/obligation.ts";
 import * as reminderModel from "../../database/models/reminder.ts";
+import * as contactModel from "../../database/models/contact.ts";
 import * as mouModel from "../../database/models/mou.ts";
 import { sendReminderNotification } from "../../utils/notifications.ts";
 import { runEngineCycle } from "../../backend/engine/orchestrator.ts";
@@ -60,7 +61,7 @@ async function runCronTasks() {
     await runEngineCycle();
 
     log.info("All cron tasks completed successfully");
-  } catch (error) {
+  } catch (_) {
     log.error("Error in cron tasks:", error);
   }
 
@@ -89,15 +90,21 @@ async function createUpcomingObligationReminders() {
       );
 
       if (!hasScheduledReminder) {
-        // Get contact for the responsible party
-        // For now, we'll create a generic reminder
-        // In a real app, you'd fetch the contact from the party
+        const recipientContact = await contactModel.getPrimaryContactByParty(
+          obligation.responsible_party_id,
+        );
+        if (!recipientContact) {
+          log.warn(
+            `Skipping reminder for ${obligation.title}: no primary contact found for responsible party ${obligation.responsible_party_id}`,
+          );
+          continue;
+        }
+
         const scheduledFor = new Date(obligation.due_date);
         scheduledFor.setDate(
           scheduledFor.getDate() - (obligation.reminder_days_before || 7),
         );
 
-        // Only create if scheduled date is in the future
         const reminderType = ENABLE_GOOGLE_CALENDAR_REMINDERS
           ? "google_calendar"
           : "email";
@@ -107,7 +114,7 @@ async function createUpcomingObligationReminders() {
             await reminderModel.createReminder({
               obligation_id: obligation.obligation_id,
               mou_id: obligation.mou_id,
-              recipient_contact_id: "00000000-0000-0000-0000-000000000000", // Placeholder - would get real contact
+              recipient_contact_id: recipientContact.contact_id,
               reminder_type: reminderType,
               scheduled_for: scheduledFor,
               message_template: "obligation_reminder",
@@ -117,8 +124,10 @@ async function createUpcomingObligationReminders() {
               status: "Scheduled",
               retry_count: 0,
             });
-            log.info(`Created ${reminderType} reminder for obligation: ${obligation.title}`);
-          } catch (err) {
+            log.info(
+              `Created ${reminderType} reminder for obligation: ${obligation.title}`,
+            );
+          } catch (_) {
             log.error(
               `Failed to create reminder for ${obligation.title}:`,
               err,
@@ -127,7 +136,7 @@ async function createUpcomingObligationReminders() {
         }
       }
     }
-  } catch (error) {
+  } catch (_) {
     log.error("Error creating upcoming obligation reminders:", error);
   }
 }
@@ -177,11 +186,11 @@ async function sendScheduledReminders() {
           );
           log.warn(`Failed to send reminder for: ${obligation.title}`);
         }
-      } catch (err) {
+      } catch (_) {
         log.error(`Error sending reminder:`, err);
       }
     }
-  } catch (error) {
+  } catch (_) {
     log.error("Error in sendScheduledReminders:", error);
   }
 }
@@ -221,11 +230,11 @@ async function retryFailedReminders() {
           await reminderModel.retryFailedReminder(reminder.reminder_id);
           log.warn(`Retrying next cycle for: ${obligation.title}`);
         }
-      } catch (err) {
+      } catch (_) {
         log.error(`Error retrying reminder:`, err);
       }
     }
-  } catch (error) {
+  } catch (_) {
     log.error("Error in retryFailedReminders:", error);
   }
 }
@@ -247,7 +256,7 @@ async function checkOverdueObligations() {
             "Automatically marked as overdue by system",
           );
           log.info(`Marked overdue: ${obligation.title}`);
-        } catch (err) {
+        } catch (_) {
           log.error(
             `Error updating obligation ${obligation.obligation_id}:`,
             err,
@@ -255,7 +264,7 @@ async function checkOverdueObligations() {
         }
       }
     }
-  } catch (error) {
+  } catch (_) {
     log.error("Error checking overdue obligations:", error);
   }
 }

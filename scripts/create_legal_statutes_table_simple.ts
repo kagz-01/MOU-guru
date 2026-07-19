@@ -25,9 +25,9 @@ CREATE INDEX IF NOT EXISTS idx_legal_statutes_fts ON legal_statutes USING GIN (s
 (async () => {
   try {
     await execute(sql);
-    console.log('✅ legal_statutes table (simple) ensured');
-  } catch (e) {
-    console.error('❌ Failed to ensure legal_statutes table (simple):', e);
+    console.log("✅ legal_statutes table (simple) ensured");
+  } catch (_) {
+    console.error("❌ Failed to ensure legal_statutes table (simple):", e);
     Deno.exit(1);
   }
 })();

@@ -11,13 +11,15 @@ export interface StampProvider {
     reference: string,
     mouData: Record<string, unknown>,
   ): Promise<{ success: boolean; stampId?: string; error?: string }>;
-  verifyStamp(stampId: string): Promise<{ verified: boolean; metadata?: Record<string, unknown> }>;
+  verifyStamp(
+    stampId: string,
+  ): Promise<{ verified: boolean; metadata?: Record<string, unknown> }>;
 }
 
 // Mock KRA stamp provider for sandbox/testing
 export const MockKRAStampProvider: StampProvider = {
   name: "mock_kra",
-  async registerStamp(reference: string, mouData: Record<string, unknown>) {
+  registerStamp(reference: string, mouData: Record<string, unknown>) {
     console.log(`[Mock KRA Stamp] Registering stamp: ${reference}`);
     console.log(`[Mock KRA Stamp] MOU Data:`, mouData);
     return {
@@ -25,7 +27,7 @@ export const MockKRAStampProvider: StampProvider = {
       stampId: `KRA-${reference}-${Date.now()}`,
     };
   },
-  async verifyStamp(stampId: string) {
+  verifyStamp(stampId: string) {
     console.log(`[Mock KRA Stamp] Verifying stamp: ${stampId}`);
     return {
       verified: true,
@@ -41,7 +43,7 @@ export const MockKRAStampProvider: StampProvider = {
 // Placeholder for real KRA integration (future)
 export const KRAStampProvider: StampProvider = {
   name: "kra_live",
-  async registerStamp(reference: string, mouData: Record<string, unknown>) {
+  registerStamp(reference: string, mouData: Record<string, unknown>) {
     // TODO: Implement real KRA API integration
     // Would call KRA e-stamp API with credentials
     console.warn(
@@ -49,7 +51,7 @@ export const KRAStampProvider: StampProvider = {
     );
     return MockKRAStampProvider.registerStamp(reference, mouData);
   },
-  async verifyStamp(stampId: string) {
+  verifyStamp(stampId: string) {
     // TODO: Implement real KRA verification
     console.warn(
       "[KRA Live Stamp] Real KRA verification not yet implemented. Using mock.",

@@ -28,7 +28,9 @@ export async function saveExperienceState(
   );
 }
 
-export async function getAllPersistedExperienceStates(): Promise<ExperienceStateRow[]> {
+export async function getAllPersistedExperienceStates(): Promise<
+  ExperienceStateRow[]
+> {
   return await queryObject<ExperienceStateRow>(
     `SELECT mou_id, profile_json, last_updated FROM experience_states`,
   );

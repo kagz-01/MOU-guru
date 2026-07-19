@@ -11,12 +11,19 @@ async function run() {
     if (mod && typeof mod.main === "function") {
       console.log("Invoking existing smoke main()...");
       await mod.main();
-      console.log("Existing smoke script finished — running refresh checks via mock output logs.");
-      console.log("Manual verification: ensure 'Refresh body' log contains 'pending_parties' and 'ready_to_finalize'.");
+      console.log(
+        "Existing smoke script finished — running refresh checks via mock output logs.",
+      );
+      console.log(
+        "Manual verification: ensure 'Refresh body' log contains 'pending_parties' and 'ready_to_finalize'.",
+      );
       return;
     }
-  } catch (e) {
-    console.log("Could not reuse smoke_sign_finalize.ts — falling back to simple mock check.", e.message);
+  } catch (_) {
+    console.log(
+      "Could not reuse smoke_sign_finalize.ts — falling back to simple mock check.",
+      e.message,
+    );
   }
 
   // Minimal check: fetch the API endpoint (requires backend running locally)
@@ -25,21 +32,35 @@ async function run() {
   const url = `${base}/api/mou/${mouId}/refresh`;
   console.log("Fetching:", url);
   try {
-    const res = await fetch(url, { method: "GET", headers: { Accept: "application/json" } });
+    const res = await fetch(url, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
     const body = await res.json();
     console.log("Refresh response status:", res.status);
     console.log("Refresh keys:", Object.keys(body));
     if (body && body.mou) {
-      const keys = body.mou;
-      if (body.mou.binding_fields && typeof body.mou.ready_to_finalize !== "undefined") {
-        console.log("Observed binding_fields and ready_to_finalize in response.");
+      const _keys = body.mou;
+      if (
+        body.mou.binding_fields &&
+        typeof body.mou.ready_to_finalize !== "undefined"
+      ) {
+        console.log(
+          "Observed binding_fields and ready_to_finalize in response.",
+        );
       } else {
-        console.warn("Response is missing new readiness fields. Body keys:", Object.keys(body.mou));
+        console.warn(
+          "Response is missing new readiness fields. Body keys:",
+          Object.keys(body.mou),
+        );
       }
     } else {
-      console.warn("Unexpected refresh body shape; full body:\n", JSON.stringify(body, null, 2));
+      console.warn(
+        "Unexpected refresh body shape; full body:\n",
+        JSON.stringify(body, null, 2),
+      );
     }
-  } catch (err) {
+  } catch (_) {
     console.error("Error fetching refresh endpoint:", err.message);
   }
 }

@@ -28,12 +28,23 @@ export async function getAmendmentsByMOU(mouId: string | number) {
   }
 }
 
-export async function createAmendment(a: Omit<Amendment, "amendment_id" | "created_at" | "updated_at">) {
+export async function createAmendment(
+  a: Omit<Amendment, "amendment_id" | "created_at" | "updated_at">,
+) {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
       `INSERT INTO amendments (mou_id, amendment_no, title, description, effective_date, proposed_by, status, changes_json) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING amendment_id`,
-      [a.mou_id, a.amendment_no, a.title ?? null, a.description, a.effective_date, a.proposed_by, a.status, a.changes_json ?? null],
+      [
+        a.mou_id,
+        a.amendment_no,
+        a.title ?? null,
+        a.description,
+        a.effective_date,
+        a.proposed_by,
+        a.status,
+        a.changes_json ?? null,
+      ],
     );
     return result.rows[0].amendment_id;
   } finally {

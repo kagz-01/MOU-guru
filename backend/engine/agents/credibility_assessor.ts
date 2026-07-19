@@ -137,7 +137,7 @@ ${partnerIssues.map((line: string) => `- ${line}`).join("\n")}
         log.info(
           `Dispatched partner credibility alert for tenant ${tenant.name}`,
         );
-      } catch (error) {
+      } catch (_) {
         log.error(
           `Credibility assessment failed for tenant ${tenant.tenant_id}:`,
           error,

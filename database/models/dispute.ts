@@ -160,7 +160,7 @@ export async function getHighRiskSimulations(): Promise<DisputeSimulation[]> {
 }
 
 export async function deleteDisputeSimulation(
-  simulationId: string,
+  _simulationId: string,
 ): Promise<void> {
   const conn = await getConnection();
   try {

@@ -7,6 +7,11 @@ export interface DashboardStats {
   expired_mous: number;
   expiring_soon: number;
   draft_mous: number;
+  pending_signatures: number;
+  pending_approvals: number;
+  pending_reminders: number;
+  overdue_obligations: number;
+  finalization_rate: number;
 }
 
 export interface Notification {
@@ -30,7 +35,7 @@ export interface ProposedAmendment {
   title: string;
   description: string;
   status: string;
-  changes_json: any;
+  changes_json: Record<string, unknown>;
   created_at: string;
 }
 

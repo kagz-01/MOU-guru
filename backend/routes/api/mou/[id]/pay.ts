@@ -61,9 +61,12 @@ export const handler: Handlers = {
 
       const tenantId = decoded.tenant_id;
       if (!tenantId) {
-        return new Response(JSON.stringify({ error: "Tenant context missing" }), {
-          status: 403,
-        });
+        return new Response(
+          JSON.stringify({ error: "Tenant context missing" }),
+          {
+            status: 403,
+          },
+        );
       }
 
       const mouId = ctx?.params?.id || (() => {
@@ -110,7 +113,9 @@ export const handler: Handlers = {
 
       // 5. Verify party exists in this MOU
       const parties = await getPartiesByMOU(mouId);
-      const party = parties.find((p: any) => p.party_id === party_id);
+      const party = parties.find((p: { party_id?: number | string }) =>
+        p.party_id === party_id
+      );
       if (!party) {
         return new Response(
           JSON.stringify({ error: "Party not found in this MOU" }),
@@ -162,11 +167,12 @@ export const handler: Handlers = {
         JSON.stringify({
           success: true,
           checkout_request_id: payment.checkout_request_id,
-          message: `Payment initiated. Please check your phone for M-Pesa PIN prompt.`,
+          message:
+            `Payment initiated. Please check your phone for M-Pesa PIN prompt.`,
         }),
         { status: 201 },
       );
-    } catch (e) {
+    } catch (_) {
       console.error("[Payment Route Error]:", e);
       return new Response(
         JSON.stringify({ error: "Internal server error" }),

@@ -19,14 +19,19 @@ export function validateLLMConfig(): { ok: boolean; message: string } {
         "No LLM configured — set GEMINI_API_KEY or OLLAMA_URL for AI features.",
     };
   }
-  const active = GEMINI_API_KEY ? `gemini:${GEMINI_MODEL}` : `ollama:${OLLAMA_MODEL}`;
+  const active = GEMINI_API_KEY
+    ? `gemini:${GEMINI_MODEL}`
+    : `ollama:${OLLAMA_MODEL}`;
   return {
     ok: true,
     message: `LLM configured: ${active}`,
   };
 }
 
-async function askOllamaJSON<T>(prompt: string, fallbackResponse: T): Promise<T> {
+async function askOllamaJSON<T>(
+  prompt: string,
+  fallbackResponse: T,
+): Promise<T> {
   if (!OLLAMA_URL) {
     return fallbackResponse;
   }
@@ -35,23 +40,32 @@ async function askOllamaJSON<T>(prompt: string, fallbackResponse: T): Promise<T>
     const resp = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: OLLAMA_MODEL, prompt, stream: false, format: "json" }),
+      body: JSON.stringify({
+        model: OLLAMA_MODEL,
+        prompt,
+        stream: false,
+        format: "json",
+      }),
     });
     if (!resp.ok) {
       console.warn(`[Engine LLM] Ollama API returned status ${resp.status}`);
       return fallbackResponse;
     }
     const json = await resp.json();
-    const raw = json.response || json[0]?.response || '';
-    const clean = String(raw).replace(/```json/g, "").replace(/```/g, "").trim();
+    const raw = json.response || json[0]?.response || "";
+    const clean = String(raw).replace(/```json/g, "").replace(/```/g, "")
+      .trim();
     try {
       return JSON.parse(clean) as T;
-    } catch (e) {
-      console.warn('[Engine LLM] Ollama returned non-JSON or unparsable output, falling back', e);
+    } catch (_) {
+      console.warn(
+        "[Engine LLM] Ollama returned non-JSON or unparsable output, falling back",
+        e,
+      );
       return fallbackResponse;
     }
-  } catch (e) {
-    console.warn('[Engine LLM] Ollama call failed, using fallback', e);
+  } catch (_) {
+    console.warn("[Engine LLM] Ollama call failed, using fallback", e);
     return fallbackResponse;
   }
 }
@@ -66,7 +80,9 @@ export async function askGeminiJSON<T>(
   fallbackResponse: T,
 ): Promise<T> {
   if (!GEMINI_API_KEY) {
-    console.warn("[Engine LLM] No GEMINI_API_KEY — falling back to Ollama or default.");
+    console.warn(
+      "[Engine LLM] No GEMINI_API_KEY — falling back to Ollama or default.",
+    );
     return await askOllamaJSON(prompt, fallbackResponse);
   }
 
@@ -125,7 +141,7 @@ export async function askGeminiJSON<T>(
       const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "")
         .trim();
       return JSON.parse(cleanText) as T;
-    } catch (error) {
+    } catch (_) {
       console.warn(
         `[Engine LLM] Network/parse error (attempt ${attempt}/${MAX_RETRIES}):`,
         error instanceof Error ? error.message : error,
@@ -136,6 +152,8 @@ export async function askGeminiJSON<T>(
     }
   }
 
-  console.warn("[Engine LLM] All retries exhausted. Falling back to Ollama or default response.");
+  console.warn(
+    "[Engine LLM] All retries exhausted. Falling back to Ollama or default response.",
+  );
   return await askOllamaJSON(prompt, fallbackResponse);
 }

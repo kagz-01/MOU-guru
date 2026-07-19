@@ -11,13 +11,27 @@ type MouPageTabsProps = {
 
 const tabs = [
   { label: "Overview", href: (id: string) => `/mou/${id}`, id: "Overview" },
-  { label: "Parties", href: (id: string) => `/mou/${id}/parties`, id: "Parties" },
-  { label: "Milestones", href: (id: string) => `/mou/${id}/milestones`, id: "Milestones" },
-  { label: "Documents", href: (id: string) => `/mou/${id}/attachments`, id: "Documents" },
+  {
+    label: "Parties",
+    href: (id: string) => `/mou/${id}/parties`,
+    id: "Parties",
+  },
+  {
+    label: "Milestones",
+    href: (id: string) => `/mou/${id}/milestones`,
+    id: "Milestones",
+  },
+  {
+    label: "Documents",
+    href: (id: string) => `/mou/${id}/attachments`,
+    id: "Documents",
+  },
   { label: "Edit", href: (id: string) => `/mou/${id}/edit`, id: "Edit" },
 ];
 
-export default function MouPageTabs({ mouId, active, counts }: MouPageTabsProps) {
+export default function MouPageTabs(
+  { mouId, active, counts }: MouPageTabsProps,
+) {
   return (
     <div class="mb-6 flex flex-wrap gap-3">
       {tabs.map((tab) => {

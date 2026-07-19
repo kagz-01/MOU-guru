@@ -41,7 +41,7 @@ Deno.test({
     ];
 
     let currentSignedState = { parties: [] };
-    const contactByEmail: Record<string, any> = {
+    const contactByEmail: Record<string, unknown> = {
       "demo@example.com": {
         contact_id: 10,
         party_id: 1,
@@ -60,12 +60,12 @@ Deno.test({
       },
     };
 
-    setMockConnectionOverride(async (query: unknown, ...args: unknown[]) => {
+    setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
       const text = typeof query === "string"
         ? query
-        : (query as any).text ?? "";
+        : (query as unknown).text ?? "";
       const params = typeof query === "object" && query !== null
-        ? (query as any).args ?? args
+        ? (query as unknown).args ?? args
         : args;
 
       if (text.includes("FROM mou_parties")) {
@@ -129,16 +129,27 @@ Deno.test({
       }
 
       if (text.startsWith("UPDATE mous SET signed_state")) {
-        currentSignedState = params[0] as any;
+        currentSignedState = params[0] as unknown;
         return { rows: [], rowCount: 1 };
       }
 
       if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-        currentSignedState = params[2] as any;
-        return { rows: [{ mou_id: DEMO_MOU_ID, is_finalized: true, pqc_hash: params[1], signed_state: currentSignedState }], rowCount: 1 };
+        currentSignedState = params[2] as unknown;
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            pqc_hash: params[1],
+            signed_state: currentSignedState,
+          }],
+          rowCount: 1,
+        };
       }
 
-      if (text.includes("SELECT payload_hash") || text.includes("INSERT INTO audit_logs")) {
+      if (
+        text.includes("SELECT payload_hash") ||
+        text.includes("INSERT INTO audit_logs")
+      ) {
         return { rows: [] };
       }
 
@@ -154,9 +165,9 @@ Deno.test({
       is_active: true,
       created_at: new Date(),
       updated_at: new Date(),
-    } as any;
+    } as unknown;
     const token = await createJWT(demoUser);
-    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
     const verifyReq = new Request(
       `http://localhost/api/mou/${DEMO_MOU_ID}/verify-party`,
@@ -202,7 +213,10 @@ Deno.test({
         otp: "123456",
       }),
     });
-    const otpRes = await identityVerifyRoute.handler.POST?.(otpReq, {} as any);
+    const otpRes = await identityVerifyRoute.handler.POST?.(
+      otpReq,
+      {} as unknown,
+    );
     assertEquals(otpRes?.status, 200);
     const otpBody = otpRes ? await otpRes.json() : null;
     assertEquals(otpBody?.status, "verified");

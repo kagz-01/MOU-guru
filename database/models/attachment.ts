@@ -65,10 +65,10 @@ export async function createAttachment(
     );
     await conn.queryObject("COMMIT");
     return (insert.rows[0] as { attachment_id: number }).attachment_id;
-  } catch (e) {
+  } catch (_) {
     try {
       await conn.queryObject("ROLLBACK");
-    } catch (_e) {
+    } catch (_) {
       // ignore rollback error
     }
     throw e;

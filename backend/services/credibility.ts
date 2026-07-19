@@ -224,9 +224,9 @@ function isIndustrySupported(industry?: string): boolean {
   return supportedIndustries.some((entry) => normalized.includes(entry));
 }
 
-export async function buildTenantCredibilitySummary(
+export function buildTenantCredibilitySummary(
   tenant: Tenant,
-): Promise<CredibilitySummary> {
+): CredibilitySummary {
   return buildEntityCredibilitySummary({
     name: tenant.name,
     description: tenant.description,
@@ -236,13 +236,13 @@ export async function buildTenantCredibilitySummary(
   });
 }
 
-export async function buildPartnerCredibilitySummary(
+export function buildPartnerCredibilitySummary(
   party: {
     name: string;
     address?: string | null;
     type?: string | null;
   },
-): Promise<CredibilitySummary> {
+): CredibilitySummary {
   return buildEntityCredibilitySummary({
     name: party.name,
     description: undefined,

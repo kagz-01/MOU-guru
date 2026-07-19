@@ -75,7 +75,7 @@ export const handler: Handlers = {
           headers: { "Content-Type": "application/json" },
         },
       );
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("[Billing API Error]:", e);
       return new Response(
         JSON.stringify({

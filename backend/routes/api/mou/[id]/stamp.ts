@@ -24,16 +24,19 @@
 
 import { Handlers } from "$fresh/server.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
-import { getAccessibleMOUById, updateMOU } from "../../../../../database/models/mou.ts";
+import {
+  getAccessibleMOUById,
+  updateMOU,
+} from "../../../../../database/models/mou.ts";
 import {
   createStampRecord,
-  registerStamp,
   getStampByMou,
+  registerStamp,
 } from "../../../../../database/models/stamp.ts";
 import {
-  getStampProvider,
-  generateComplianceMetadata,
   formatStampReference,
+  generateComplianceMetadata,
+  getStampProvider,
 } from "../../../../services/stamp.ts";
 
 export const handler: Handlers = {
@@ -180,11 +183,14 @@ export const handler: Handlers = {
       await updateMOU(mouId, {
         stamp_status: "registered",
         stamp_reference: formatStampReference(stamp_reference),
-        compliance_notes: compliance_notes || `Stamp registered: ${stamp_reference}`,
+        compliance_notes: compliance_notes ||
+          `Stamp registered: ${stamp_reference}`,
       });
 
       console.log(
-        `[Stamp] Registered for MOU ${mouId}: ${stamp_reference} (${kra_duty_amount || 0} KES duty)`,
+        `[Stamp] Registered for MOU ${mouId}: ${stamp_reference} (${
+          kra_duty_amount || 0
+        } KES duty)`,
       );
 
       return new Response(
@@ -196,7 +202,7 @@ export const handler: Handlers = {
         }),
         { status: 201, headers: { "Content-Type": "application/json" } },
       );
-    } catch (e) {
+    } catch (_) {
       console.error("[Stamp Route Error]:", e);
       return new Response(
         JSON.stringify({ error: "Internal server error" }),

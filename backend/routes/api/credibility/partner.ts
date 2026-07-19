@@ -65,7 +65,7 @@ export const handler: Handlers = {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
-    } catch (err) {
+    } catch (_) {
       console.error("[Partner Credibility API]", err);
       return new Response(
         JSON.stringify({

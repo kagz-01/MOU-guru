@@ -1,7 +1,13 @@
-import { assert, assertEquals } from "https://deno.land/std@0.216.0/assert/mod.ts";
+import {
+  assert,
+  assertEquals,
+} from "https://deno.land/std@0.216.0/assert/mod.ts";
 import { setMockConnectionOverride } from "../../database/connection.ts";
 import { createParty } from "../../database/models/party.ts";
-import { getAccessibleMOUsForTenant, getAccessibleMOUById } from "../../database/models/mou.ts";
+import {
+  getAccessibleMOUById,
+  getAccessibleMOUsForTenant,
+} from "../../database/models/mou.ts";
 
 Deno.test({
   name: "createParty persists tenant membership for shared MOUs",
@@ -9,7 +15,7 @@ Deno.test({
     let capturedSql = "";
     let capturedArgs: unknown[] = [];
 
-    setMockConnectionOverride(async (query, ...args) => {
+    setMockConnectionOverride((query, ...args) => {
       if (typeof query === "object" && query !== null && "text" in query) {
         capturedSql = String(query.text);
         capturedArgs = (query as { args?: unknown[] }).args ?? [];
@@ -38,7 +44,9 @@ Deno.test({
 
     assertEquals(partyId, 42);
     assert(capturedSql.includes("tenant_id"));
-    const argList = Array.isArray(capturedArgs[0]) ? capturedArgs[0] : capturedArgs;
+    const argList = Array.isArray(capturedArgs[0])
+      ? capturedArgs[0]
+      : capturedArgs;
     assertEquals(argList.includes("tenant-123"), true);
   },
 });
@@ -47,7 +55,7 @@ Deno.test({
   name: "getAccessibleMOUsForTenant includes participant-linked agreements",
   async fn() {
     let capturedSql = "";
-    setMockConnectionOverride(async (query) => {
+    setMockConnectionOverride((query) => {
       if (typeof query === "object" && query !== null && "text" in query) {
         capturedSql = String((query as { text: string }).text);
       } else {
@@ -74,9 +82,10 @@ Deno.test({
 });
 
 Deno.test({
-  name: "getAccessibleMOUById returns a shared agreement for participant tenants",
+  name:
+    "getAccessibleMOUById returns a shared agreement for participant tenants",
   async fn() {
-    setMockConnectionOverride(async (query) => {
+    setMockConnectionOverride((query) => {
       const sql = typeof query === "object" && query !== null && "text" in query
         ? String((query as { text: string }).text)
         : String(query);

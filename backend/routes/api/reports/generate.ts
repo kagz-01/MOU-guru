@@ -1,6 +1,10 @@
 // routes/api/reports/generate.ts
 import { Handlers } from "$fresh/server.ts";
-import { saveMOUReport, REPORT_FORMATS, reportDownloadPath } from "../../../../utils/reports.ts";
+import {
+  REPORT_FORMATS,
+  reportDownloadPath,
+  saveMOUReport,
+} from "../../../../utils/reports.ts";
 import { forbidGuestWrites } from "../../../../utils/guards.ts";
 
 type UserState = {
@@ -20,12 +24,15 @@ export const handler: Handlers<unknown, UserState> = {
 
     const tenantId = ctx.state.user?.tenant_id;
     if (!tenantId) {
-      return new Response(JSON.stringify({
-        error: "Tenant context is required to generate reports",
-      }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          error: "Tenant context is required to generate reports",
+        }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
 
     try {
@@ -38,13 +45,16 @@ export const handler: Handlers<unknown, UserState> = {
         | "html";
 
       if (!REPORT_FORMATS.includes(requestedFormat)) {
-        return new Response(JSON.stringify({
-          error: `Unsupported report format: ${requestedFormat}`,
-          supportedFormats: REPORT_FORMATS,
-        }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            error: `Unsupported report format: ${requestedFormat}`,
+            supportedFormats: REPORT_FORMATS,
+          }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const { filename } = await saveMOUReport({
@@ -53,15 +63,18 @@ export const handler: Handlers<unknown, UserState> = {
       });
 
       const downloadUrl = reportDownloadPath(tenantId, filename);
-      return new Response(JSON.stringify({
-        path: downloadUrl,
-        filename,
-        format: requestedFormat,
-      }), {
-        status: 201,
-        headers: { "Content-Type": "application/json" },
-      });
-    } catch (e) {
+      return new Response(
+        JSON.stringify({
+          path: downloadUrl,
+          filename,
+          format: requestedFormat,
+        }),
+        {
+          status: 201,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    } catch (_) {
       console.error("report generation failed", e);
       return new Response(JSON.stringify({ error: String(e) }), {
         status: 500,

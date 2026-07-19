@@ -22,12 +22,15 @@
 - `JWT_SECRET` (set to a strong random value)
 - `GEMINI_API_KEY` or `OLLAMA_URL` for AI features
 - `ALLOW_DEV_ENDPOINTS=true` only for local debugging
-- Optional integrations: `RESEND_API_KEY`, `AFRICAS_TALKING_API_KEY`, `RELAYER_PRIVATE_KEY`, `POLYGON_RPC_URL`, `MOU_REGISTRY_ADDRESS`, `SLACK_WEBHOOK_URL`
+- Optional integrations: `RESEND_API_KEY`, `AFRICAS_TALKING_API_KEY`,
+  `RELAYER_PRIVATE_KEY`, `POLYGON_RPC_URL`, `MOU_REGISTRY_ADDRESS`,
+  `SLACK_WEBHOOK_URL`
 
 ## 3. AI configuration notes
 
 - Gemini is preferred when `GEMINI_API_KEY` is configured.
-- Ollama is used as a fallback when `OLLAMA_URL` is configured and Gemini is unavailable.
+- Ollama is used as a fallback when `OLLAMA_URL` is configured and Gemini is
+  unavailable.
 - The app will continue in local-rule-based mode if no AI backend is configured.
 
 ## 4. Health and troubleshooting

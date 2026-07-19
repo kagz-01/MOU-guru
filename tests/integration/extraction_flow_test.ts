@@ -26,7 +26,7 @@ Deno.test({
     );
     const insertedRows: unknown[][] = [];
 
-    setMockConnectionOverride(async (query: unknown) => {
+    setMockConnectionOverride((query: unknown) => {
       const text = String((query as { text?: string }).text ?? "");
       if (
         text.includes("BEGIN") || text.includes("COMMIT") ||

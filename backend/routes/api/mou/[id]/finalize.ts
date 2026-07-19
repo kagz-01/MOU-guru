@@ -3,8 +3,8 @@ import { Handlers } from "$fresh/server.ts";
 import {
   finalizeMOU,
   getAccessibleMOUById,
-  updateMOU,
   type MOUSignedState,
+  updateMOU,
 } from "../../../../../database/models/mou.ts";
 import {
   createImmutableAuditHash,
@@ -16,6 +16,15 @@ import { verifyJWT } from "../../../../../utils/auth.ts";
 import { submitMouHashToBlockchain } from "../../../../services/blockchain.ts";
 import { checkMouPaymentStatus } from "../../../../../database/models/mpesa_payment.ts";
 import { getStampByMou } from "../../../../../database/models/stamp.ts";
+
+type PartyRow = {
+  party_id?: number | string;
+  name?: string;
+  verification_status?: string;
+  approval_role?: string;
+  approval_status?: string;
+  role?: string;
+};
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -54,38 +63,59 @@ export const handler: Handlers = {
 
       // 2. Fetch current MOU with participant-aware access
       if (!user.tenant_id) {
-        return new Response(JSON.stringify({ message: "Tenant context required" }), {
-          status: 403,
-        });
+        return new Response(
+          JSON.stringify({ message: "Tenant context required" }),
+          {
+            status: 403,
+          },
+        );
       }
 
       const mou = await getAccessibleMOUById(mouId, user.tenant_id);
       if (!mou) {
-        return new Response(JSON.stringify({ message: "MOU not found or access denied" }), {
-          status: 404,
-        });
+        return new Response(
+          JSON.stringify({ message: "MOU not found or access denied" }),
+          {
+            status: 404,
+          },
+        );
       }
 
       // Prevent double-finalization and return existing sealed state (idempotent)
       if (mou.is_finalized) {
-        return new Response(JSON.stringify({
-          message: "MOU already finalized",
-          status: "Active",
-          signed_state: mou.signed_state ?? null,
-          pqc_hash: mou.pqc_hash ?? null,
-          blockchain_tx_hash: mou.blockchain_tx_hash ?? null,
-        }), { status: 200, headers: { "Content-Type": "application/json" } });
+        return new Response(
+          JSON.stringify({
+            message: "MOU already finalized",
+            status: "Active",
+            signed_state: mou.signed_state ?? null,
+            pqc_hash: mou.pqc_hash ?? null,
+            blockchain_tx_hash: mou.blockchain_tx_hash ?? null,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
       }
 
       // Authorization: require the user to be part of the tenant or an assigned party
-      const contact = user?.user_id && (await getContactByEmail((user as unknown as { email?: string }).email ?? ""));
+      const contact = user?.user_id &&
+        (await getContactByEmail(
+          (user as unknown as { email?: string }).email ?? "",
+        ));
       const userPartyId = contact?.party_id ?? null;
-      const isTenantAdmin = Boolean(user.tenant_id && user.tenant_id === mou.tenant_id);
+      const isTenantAdmin = Boolean(
+        user.tenant_id && user.tenant_id === mou.tenant_id,
+      );
       const parties = await getPartiesByMOU(mouId);
-      const isAssignedParty = parties.some((p) => String(p.party_id) === String(userPartyId));
+      const isAssignedParty = parties.some((p) =>
+        String(p.party_id) === String(userPartyId)
+      );
 
       if (!isTenantAdmin && !isAssignedParty) {
-        return new Response(JSON.stringify({ message: "User not authorized to finalize this MOU" }), { status: 403 });
+        return new Response(
+          JSON.stringify({
+            message: "User not authorized to finalize this MOU",
+          }),
+          { status: 403 },
+        );
       }
 
       const body = await req.json().catch(() => ({}));
@@ -117,7 +147,8 @@ export const handler: Handlers = {
         field?: string;
       };
 
-      const incomingSignatures = (body?.signed_state?.signatories ?? []) as SignatureEntry[];
+      const incomingSignatures =
+        (body?.signed_state?.signatories ?? []) as SignatureEntry[];
       const signatureMap = new Map<string, MOUSignedState["parties"][number]>();
 
       const makeSignatureKey = (partyId: string, clause?: string) =>
@@ -125,7 +156,10 @@ export const handler: Handlers = {
 
       for (const partySignature of currentState?.parties ?? []) {
         signatureMap.set(
-          makeSignatureKey(String(partySignature.party_id), partySignature.clause),
+          makeSignatureKey(
+            String(partySignature.party_id),
+            partySignature.clause,
+          ),
           partySignature,
         );
       }
@@ -167,8 +201,11 @@ export const handler: Handlers = {
       }
 
       const missingSignatures = parties.map((party) => {
-        const clauseSet = signaturesByParty.get(String(party.party_id)) ?? new Set<string>();
-        const missingClauses = requiredBindingClauses.filter((clause) => !clauseSet.has(clause));
+        const clauseSet = signaturesByParty.get(String(party.party_id)) ??
+          new Set<string>();
+        const missingClauses = requiredBindingClauses.filter((clause) =>
+          !clauseSet.has(clause)
+        );
         return {
           party_id: party.party_id,
           name: party.name,
@@ -179,16 +216,22 @@ export const handler: Handlers = {
 
       // Enforce pay-per-document payment if tenant billing requires it.
       try {
-        const paymentStatus = await checkMouPaymentStatus(mouId, user.tenant_id);
+        const paymentStatus = await checkMouPaymentStatus(
+          mouId,
+          user.tenant_id,
+        );
         if (paymentStatus.requiresPayment && !paymentStatus.isPaid) {
-          return new Response(JSON.stringify({
-            message: "Payment is required before finalizing this MOU.",
-            payment_required: true,
-            requires_payment: paymentStatus.requiresPayment,
-          }), {
-            status: 402,
-            headers: { "Content-Type": "application/json" },
-          });
+          return new Response(
+            JSON.stringify({
+              message: "Payment is required before finalizing this MOU.",
+              payment_required: true,
+              requires_payment: paymentStatus.requiresPayment,
+            }),
+            {
+              status: 402,
+              headers: { "Content-Type": "application/json" },
+            },
+          );
         }
       } catch (payError) {
         console.warn("Payment gate check failed:", payError);
@@ -200,14 +243,18 @@ export const handler: Handlers = {
         if (stampStatus === "required") {
           const stamp = await getStampByMou(mouId);
           if (!stamp || stamp.stamp_status !== "verified") {
-            return new Response(JSON.stringify({
-              message: "E-stamp verification is required before finalizing this MOU.",
-              stamp_required: true,
-              stamp_status: stamp?.stamp_status || "pending",
-            }), {
-              status: 402,
-              headers: { "Content-Type": "application/json" },
-            });
+            return new Response(
+              JSON.stringify({
+                message:
+                  "E-stamp verification is required before finalizing this MOU.",
+                stamp_required: true,
+                stamp_status: stamp?.stamp_status || "pending",
+              }),
+              {
+                status: 402,
+                headers: { "Content-Type": "application/json" },
+              },
+            );
           }
         }
       } catch (stampError) {
@@ -217,51 +264,70 @@ export const handler: Handlers = {
       // Optional enforcement: ensure parties are verified when tenant requires it.
       try {
         const unverified = parties.filter((p) => {
-          const status = (p as any)?.verification_status;
+          const status = (p as PartyRow)?.verification_status;
           return status && status !== "verified";
-        }).map((p) => ({ party_id: p.party_id, name: p.name, verification_status: (p as any).verification_status }));
+        }).map((p) => ({
+          party_id: p.party_id,
+          name: p.name,
+          verification_status: (p as PartyRow).verification_status,
+        }));
         if (unverified.length > 0) {
-          return new Response(JSON.stringify({ message: "Cannot finalize while parties remain unverified", unverified }), { status: 400 });
+          return new Response(
+            JSON.stringify({
+              message: "Cannot finalize while parties remain unverified",
+              unverified,
+            }),
+            { status: 400 },
+          );
         }
-      } catch (e) {
+      } catch (_e) {
         // ignore if verification_status not present on rows
       }
 
       // Institutional approval gating: require Approver/Reviewer parties to approve before finalize.
       try {
         const pendingApprovals = parties.filter((p) => {
-          const approvalRole = (p as any)?.approval_role;
-          const approvalStatus = (p as any)?.approval_status;
-          return approvalRole && ["Approver", "Reviewer"].includes(approvalRole)
-            && approvalStatus !== "Approved";
+          const approvalRole = (p as PartyRow)?.approval_role;
+          const approvalStatus = (p as PartyRow)?.approval_status;
+          return approvalRole &&
+            ["Approver", "Reviewer"].includes(approvalRole) &&
+            approvalStatus !== "Approved";
         }).map((p) => ({
           party_id: p.party_id,
           name: p.name,
-          approval_role: (p as any)?.approval_role,
-          approval_status: (p as any)?.approval_status || "Pending",
+          approval_role: (p as PartyRow)?.approval_role,
+          approval_status: (p as PartyRow)?.approval_status || "Pending",
         }));
 
         if (pendingApprovals.length > 0) {
-          return new Response(JSON.stringify({
-            message: "Cannot finalize until all institutional approvers and reviewers have approved.",
-            pending_approvals: pendingApprovals,
-          }), {
-            status: 400,
-            headers: { "Content-Type": "application/json" },
-          });
+          return new Response(
+            JSON.stringify({
+              message:
+                "Cannot finalize until all institutional approvers and reviewers have approved.",
+              pending_approvals: pendingApprovals,
+            }),
+            {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            },
+          );
         }
-      } catch (e) {
+      } catch (_e) {
         // ignore if approval fields not available on rows
       }
 
       if (missingSignatures.length > 0) {
-        return new Response(JSON.stringify({
-          message: "Cannot finalize before all designated parties sign every binding clause.",
-          pending_parties: missingSignatures,
-        }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            message:
+              "Cannot finalize before all designated parties sign every binding clause.",
+            pending_parties: missingSignatures,
+          }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const signedState: MOUSignedState = {

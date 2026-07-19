@@ -64,7 +64,9 @@ export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
   );
 }
 
-export async function getAccessibleMOUsForTenant(tenantId: string): Promise<MOU[]> {
+export async function getAccessibleMOUsForTenant(
+  tenantId: string,
+): Promise<MOU[]> {
   return await queryObject<MOU>(
     `SELECT DISTINCT m.*
      FROM mous m

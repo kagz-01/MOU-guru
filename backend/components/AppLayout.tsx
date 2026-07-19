@@ -135,18 +135,20 @@ export default function AppLayout(
   const palette = experience
     ? experience.palette
     : getExperienceTheme("neutral");
-  const headerMessage = experience?.message ?? "Steady workflow, no urgent action required.";
-  const headerFocus = experience?.workflowFocus ?? "Maintain protocol coverage and stay aligned with existing obligations.";
+  const headerMessage = experience?.message ??
+    "Steady workflow, no urgent action required.";
+  const headerFocus = experience?.workflowFocus ??
+    "Maintain protocol coverage and stay aligned with existing obligations.";
   const pageStyle = {
     background: palette.background,
     color: palette.text,
-    ["--accent" as any]: palette.accent,
-    ["--surface" as any]: palette.surface,
-    ["--text-muted" as any]: palette.muted,
-    ["--card-border" as any]: palette.border,
-    ["--primary" as any]: palette.primary,
-    ["--background" as any]: palette.background,
-  } as any;
+    ["--accent" as unknown]: palette.accent,
+    ["--surface" as unknown]: palette.surface,
+    ["--text-muted" as unknown]: palette.muted,
+    ["--card-border" as unknown]: palette.border,
+    ["--primary" as unknown]: palette.primary,
+    ["--background" as unknown]: palette.background,
+  } as unknown;
 
   return (
     <div
@@ -196,19 +198,31 @@ export default function AppLayout(
         </div>
 
         {experience && (
-          <div class="mt-6 rounded-[1.75rem] border p-6 shadow-[0_20px_60px_-35px_rgba(15,23,42,0.85)]"
-            style={{ borderColor: "var(--accent)", background: "rgba(255,255,255,0.05)" }}>
+          <div
+            class="mt-6 rounded-[1.75rem] border p-6 shadow-[0_20px_60px_-35px_rgba(15,23,42,0.85)]"
+            style={{
+              borderColor: "var(--accent)",
+              background: "rgba(255,255,255,0.05)",
+            }}
+          >
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)] mb-2">
                   Experience directive
                 </p>
-                <h2 id="experience-banner-title" class="text-xl font-bold text-foreground mb-2">
-                  {experience.mood === "urgent" || experience.tone === "risk-aware"
+                <h2
+                  id="experience-banner-title"
+                  class="text-xl font-bold text-foreground mb-2"
+                >
+                  {experience.mood === "urgent" ||
+                      experience.tone === "risk-aware"
                     ? "Action signal"
                     : "Operational outlook"}
                 </h2>
-                <p id="experience-banner-message" class="text-sm text-[var(--text-muted)] max-w-3xl">
+                <p
+                  id="experience-banner-message"
+                  class="text-sm text-[var(--text-muted)] max-w-3xl"
+                >
                   {headerMessage}
                 </p>
               </div>
@@ -216,7 +230,12 @@ export default function AppLayout(
                 <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)] mb-2">
                   Workflow focus
                 </p>
-                <p id="experience-banner-focus" class="font-semibold text-foreground">{headerFocus}</p>
+                <p
+                  id="experience-banner-focus"
+                  class="font-semibold text-foreground"
+                >
+                  {headerFocus}
+                </p>
               </div>
             </div>
           </div>

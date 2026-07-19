@@ -7,7 +7,9 @@ const FORMATS: ReportFormat[] = ["json", "csv", "md", "txt", "html"];
 export default function ReportGeneratorIsland() {
   const [format, setFormat] = useState<ReportFormat>("json");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ path: string; filename: string; format: string } | null>(null);
+  const [result, setResult] = useState<
+    { path: string; filename: string; format: string } | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
 
   const generateReport = async () => {
@@ -15,15 +17,18 @@ export default function ReportGeneratorIsland() {
     setError(null);
     setResult(null);
     try {
-      const response = await fetch(`/api/reports/generate?format=${encodeURIComponent(format)}`, {
-        method: "POST",
-      });
+      const response = await fetch(
+        `/api/reports/generate?format=${encodeURIComponent(format)}`,
+        {
+          method: "POST",
+        },
+      );
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data?.error || "Failed to generate report");
       }
       setResult(data);
-    } catch (err) {
+    } catch (_) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
@@ -49,7 +54,8 @@ export default function ReportGeneratorIsland() {
             Select format
             <select
               value={format}
-              onChange={(event) => setFormat(event.currentTarget.value as ReportFormat)}
+              onChange={(event) =>
+                setFormat(event.currentTarget.value as ReportFormat)}
               class="mt-2 w-full rounded-3xl border border-border/50 bg-background/80 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary"
             >
               {FORMATS.map((option) => (
@@ -79,7 +85,9 @@ export default function ReportGeneratorIsland() {
         {result && (
           <div class="rounded-3xl border border-accent/20 bg-accent/5 p-4 text-sm text-foreground">
             <p class="font-semibold">Report ready:</p>
-            <p class="mt-2 text-sm text-muted-foreground">Format: {result.format.toUpperCase()}</p>
+            <p class="mt-2 text-sm text-muted-foreground">
+              Format: {result.format.toUpperCase()}
+            </p>
             <a
               href={result.path}
               class="mt-3 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 py-2 text-sm font-semibold text-accent transition hover:bg-accent/20"

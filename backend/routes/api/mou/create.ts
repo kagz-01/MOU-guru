@@ -24,8 +24,7 @@ export const handler: Handlers = {
         });
       }
 
-      // deno-lint-ignore no-explicit-any
-      const user = await verifyJWT(token) as any;
+      const user = await verifyJWT(token) as unknown;
       if (!user) {
         return new Response(JSON.stringify({ message: "Invalid session" }), {
           status: 401,
@@ -67,7 +66,9 @@ export const handler: Handlers = {
 
       // 4. Attach extracted parties to the MOU when provided
       const extractedPartyNames = Array.isArray(data.party_names)
-        ? data.party_names.filter((name: unknown) => typeof name === "string" && name.trim())
+        ? data.party_names.filter((name: unknown) =>
+          typeof name === "string" && name.trim()
+        )
         : [];
 
       if (extractedPartyNames.length > 0) {
@@ -79,10 +80,16 @@ export const handler: Handlers = {
               address: null,
               type: "organization",
             });
-            await addPartyToMOU(Number(mou.mou_id), partyId, index === 0 ? "Party A" : "Party B");
+            await addPartyToMOU(
+              Number(mou.mou_id),
+              partyId,
+              index === 0 ? "Party A" : "Party B",
+            );
           }
-          console.log(`✅ Attached ${extractedPartyNames.length} extracted parties to MOU ${mou.mou_id}`);
-        } catch (partyErr) {
+          console.log(
+            `✅ Attached ${extractedPartyNames.length} extracted parties to MOU ${mou.mou_id}`,
+          );
+        } catch (_) {
           console.error("Failed to attach extracted parties to MOU:", partyErr);
         }
       }
@@ -104,7 +111,7 @@ export const handler: Handlers = {
           console.log(
             `✅ Hybrid analysis complete via ${analysisResult.provider}; drafts=${analysisResult.obligationDrafts.length}`,
           );
-        } catch (analyzeErr) {
+        } catch (_) {
           console.error("Failed to analyze MOU, continuing:", analyzeErr);
         }
       }
@@ -131,7 +138,7 @@ export const handler: Handlers = {
           payload_hash: null,
           previous_hash: null,
         });
-      } catch (auditErr) {
+      } catch (_) {
         console.error("Failed to write audit log for MOU creation:", auditErr);
       }
 
@@ -149,7 +156,7 @@ export const handler: Handlers = {
         }),
         { status: 201, headers: { "Content-Type": "application/json" } },
       );
-    } catch (error) {
+    } catch (_) {
       console.error("Error creating MOU:", error);
       const errMessage = error instanceof Error
         ? error.message

@@ -1,13 +1,17 @@
 import { Handlers } from "$fresh/server.ts";
 import {
   getAccessibleMOUById,
-  type MOUSignedState,
   type MOUPartySignature,
+  type MOUSignedState,
 } from "../../../../../database/models/mou.ts";
 import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { getContactByEmail } from "../../../../../database/models/contact.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
-import { beginTransaction, commit, rollback } from "../../../../../database/connection.ts";
+import {
+  beginTransaction,
+  commit,
+  rollback,
+} from "../../../../../database/connection.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -18,7 +22,9 @@ export const handler: Handlers = {
       const token = tokenMatch ? tokenMatch[1] : null;
 
       if (!token) {
-        return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
+        return new Response(JSON.stringify({ message: "Unauthorized" }), {
+          status: 401,
+        });
       }
 
       const user = await verifyJWT(token) as unknown as {
@@ -29,16 +35,24 @@ export const handler: Handlers = {
       };
 
       if (!user?.user_id) {
-        return new Response(JSON.stringify({ message: "Invalid session" }), { status: 401 });
+        return new Response(JSON.stringify({ message: "Invalid session" }), {
+          status: 401,
+        });
       }
 
       if (!user.tenant_id) {
-        return new Response(JSON.stringify({ message: "Tenant context required" }), { status: 403 });
+        return new Response(
+          JSON.stringify({ message: "Tenant context required" }),
+          { status: 403 },
+        );
       }
 
       const mou = await getAccessibleMOUById(id, user.tenant_id);
       if (!mou) {
-        return new Response(JSON.stringify({ message: "MOU not found or access denied" }), { status: 404 });
+        return new Response(
+          JSON.stringify({ message: "MOU not found or access denied" }),
+          { status: 404 },
+        );
       }
 
       const body = await req.json();
@@ -55,28 +69,48 @@ export const handler: Handlers = {
         "termination_clause",
       ];
       if (!allowedClauseFields.includes(clause)) {
-        return new Response(JSON.stringify({ message: `Unknown clause field: ${clause}` }), { status: 400 });
+        return new Response(
+          JSON.stringify({ message: `Unknown clause field: ${clause}` }),
+          { status: 400 },
+        );
       }
 
       if (!partyId || !signerName || !clause) {
-        return new Response(JSON.stringify({ message: "party_id, signer_name, and clause are required" }), { status: 400 });
+        return new Response(
+          JSON.stringify({
+            message: "party_id, signer_name, and clause are required",
+          }),
+          { status: 400 },
+        );
       }
 
       const parties = await getPartiesByMOU(id);
       const party = parties.find((p) => String(p.party_id) === String(partyId));
       if (!party) {
-        return new Response(JSON.stringify({ message: "Party is not assigned to this MOU" }), { status: 403 });
+        return new Response(
+          JSON.stringify({ message: "Party is not assigned to this MOU" }),
+          { status: 403 },
+        );
       }
 
       // Optional: require verification before signing if tenant config requires it.
       // For now, read a lightweight flag from mou_parties.verification_status if it's present.
       try {
-        const partyStatusRow = parties.find((p) => String(p.party_id) === String(partyId));
-        const verificationStatus = (partyStatusRow as any)?.verification_status;
+        const partyStatusRow = parties.find((p) =>
+          String(p.party_id) === String(partyId)
+        );
+        const verificationStatus = (partyStatusRow as unknown)
+          ?.verification_status;
         if (verificationStatus && verificationStatus !== "verified") {
-          return new Response(JSON.stringify({ message: "Party must be verified before signing", verification_status: verificationStatus }), { status: 400 });
+          return new Response(
+            JSON.stringify({
+              message: "Party must be verified before signing",
+              verification_status: verificationStatus,
+            }),
+            { status: 400 },
+          );
         }
-      } catch (e) {
+      } catch (_) {
         // ignore if not available
       }
 
@@ -91,7 +125,9 @@ export const handler: Handlers = {
         );
       }
 
-      const assignedParty = parties.find((p) => String(p.party_id) === String(contact.party_id));
+      const assignedParty = parties.find((p) =>
+        String(p.party_id) === String(contact.party_id)
+      );
       if (!assignedParty) {
         return new Response(
           JSON.stringify({
@@ -115,15 +151,21 @@ export const handler: Handlers = {
       const conn = await beginTransaction();
       try {
         const freshMouRows = await conn.queryObject(
-          { text: `SELECT signed_state FROM mous WHERE mou_id = $1 FOR UPDATE`, args: [mou.mou_id] },
+          {
+            text: `SELECT signed_state FROM mous WHERE mou_id = $1 FOR UPDATE`,
+            args: [mou.mou_id],
+          },
         );
-        const latestState = freshMouRows.rows[0]?.signed_state as MOUSignedState | undefined;
+        const latestState = freshMouRows.rows[0]?.signed_state as
+          | MOUSignedState
+          | undefined;
         const latestParties = Array.isArray(latestState?.parties)
           ? latestState.parties as MOUPartySignature[]
           : [];
 
         const mergedParties = latestParties.filter((entry) =>
-          !(String(entry.party_id) === String(partyId) && entry.clause === clause)
+          !(String(entry.party_id) === String(partyId) &&
+            entry.clause === clause)
         );
 
         mergedParties.push({
@@ -149,21 +191,30 @@ export const handler: Handlers = {
         };
 
         await conn.queryObject({
-          text: `UPDATE mous SET signed_state = $1, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $2`,
+          text:
+            `UPDATE mous SET signed_state = $1, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $2`,
           args: [signedState, mou.mou_id],
         });
         await commit(conn);
 
-        return new Response(JSON.stringify({ message: "Signature recorded", signed_state: signedState }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      } catch (err) {
+        return new Response(
+          JSON.stringify({
+            message: "Signature recorded",
+            signed_state: signedState,
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
+      } catch (_) {
         await rollback(conn);
         throw err;
       }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to record signature";
+    } catch (_) {
+      const message = error instanceof Error
+        ? error.message
+        : "Failed to record signature";
       return new Response(JSON.stringify({ message }), { status: 500 });
     }
   },

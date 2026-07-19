@@ -9,7 +9,7 @@ Deno.test({
     Deno.env.set("OLLAMA_URL", "http://127.0.0.1:11434");
 
     let callCount = 0;
-    const fetchStub = async (_url: string, init?: RequestInit) => {
+    const fetchStub = (_url: string, _init?: RequestInit) => {
       callCount += 1;
       if (callCount === 1) {
         return new Response(

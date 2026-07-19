@@ -8,7 +8,7 @@ async function main() {
       `SELECT tenant_id::text as tenant_id, name, char_length(tenant_id::text) as len FROM tenants`,
     );
     console.log("tenant rows:", rows);
-  } catch (e) {
+  } catch (_) {
     console.error("Failed to query tenants:", e);
     Deno.exit(1);
   }

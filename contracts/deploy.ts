@@ -15,7 +15,7 @@
  */
 
 import { ethers } from "npm:ethers@6.11.1";
-import "jsr:@std/dotenv/load";
+import "jsr:@std/dotenv@^0.208.0/load";
 
 // Load the compiled contract artifact
 const artifact = JSON.parse(
@@ -82,7 +82,7 @@ async function main() {
     console.log(`   RELAYER_PRIVATE_KEY=${privateKey}`);
     console.log("\n🔍 Verify on Polygonscan:");
     console.log(`   https://amoy.polygonscan.com/address/${contractAddress}`);
-  } catch (error) {
+  } catch (_) {
     console.error("\n❌ Deployment failed:", error);
     Deno.exit(1);
   }

@@ -64,7 +64,7 @@ export const handler: Handlers = {
       );
 
       return new Response("", { status: 303, headers });
-    } catch (e) {
+    } catch (_) {
       console.error("Signup error", e);
       return new Response(JSON.stringify({ error: String(e) }), {
         status: 500,

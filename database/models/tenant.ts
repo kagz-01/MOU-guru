@@ -152,7 +152,9 @@ export async function updateTenant(
     `;
 
     // @ts-ignore: Mock DB connection typing is not fully generic
-    const result = await conn.queryObject({ text: sql, args: params }) as { rows: Tenant[] };
+    const result = await conn.queryObject({ text: sql, args: params }) as {
+      rows: Tenant[];
+    };
     return result.rows[0]!;
   } finally {
     conn.release();

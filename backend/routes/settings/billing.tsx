@@ -38,7 +38,9 @@ export const handler: Handlers<BillingData> = {
     }
 
     try {
-      const res = await queryObject<{ subscription_tier: string; billing_model: string }>(
+      const res = await queryObject<
+        { subscription_tier: string; billing_model: string }
+      >(
         "SELECT subscription_tier, billing_model FROM tenants WHERE tenant_id = $1",
         [user.tenant_id],
       );
@@ -51,7 +53,7 @@ export const handler: Handlers<BillingData> = {
         currentTier: tier,
         currentBillingModel: billingModel,
       });
-    } catch (e) {
+    } catch (_) {
       console.error(e);
       return ctx.render({
         user,

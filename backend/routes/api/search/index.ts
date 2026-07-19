@@ -16,14 +16,16 @@ export const handler: Handlers = {
     }
 
     try {
-      const allMOUs = await getAllMOUs();
+      const allMOUs = await getAllMOUs(
+        String(process.env.DEFAULT_TENANT_ID ?? ""),
+      );
       const results = await semanticSearch(query, allMOUs, topK);
 
       return new Response(
         JSON.stringify({ query, results, total: allMOUs.length }),
         { headers: { "Content-Type": "application/json" } },
       );
-    } catch (err) {
+    } catch (_) {
       console.error("[Search API] Failed:", err);
       return new Response(
         JSON.stringify({ error: "Search failed. Please try again." }),

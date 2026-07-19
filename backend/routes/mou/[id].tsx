@@ -1,20 +1,38 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import { getAccessibleMOUById, getMOUById, MOU } from "../../../database/models/mou.ts";
+import {
+  getAccessibleMOUById,
+  getMOUById,
+  MOU,
+} from "../../../database/models/mou.ts";
 import {
   getCompletionStats,
   getObligationsByMOU,
   Obligation,
 } from "../../../database/models/obligation.ts";
-import { getPartiesByMOU, MOUPartyDetail } from "../../../database/models/mou_parties.ts";
+import {
+  getPartiesByMOU,
+  MOUPartyDetail,
+} from "../../../database/models/mou_parties.ts";
 import { getContactByEmail } from "../../../database/models/contact.ts";
 import { getAuditTrailForRecord } from "../../../database/models/audit_log.ts";
 import { queryObject } from "../../../database/connection.ts";
-import { getExperienceStateByMOU } from "../../../database/models/experience.ts";import { getLatestPaymentForMou, checkMouPaymentStatus } from "../../../database/models/mpesa_payment.ts";
-import { getStampByMou, type MOUStamp } from "../../../database/models/stamp.ts";import AppLayout from "../../components/AppLayout.tsx";
+import { getExperienceStateByMOU } from "../../../database/models/experience.ts";
+import {
+  checkMouPaymentStatus,
+  getLatestPaymentForMou,
+} from "../../../database/models/mpesa_payment.ts";
+import {
+  getStampByMou,
+  type MOUStamp,
+} from "../../../database/models/stamp.ts";
+import AppLayout from "../../components/AppLayout.tsx";
 import MouPageTabs from "../../components/MouPageTabs.tsx";
 import ExperienceRefreshIsland from "../../islands/ExperienceRefreshIsland.tsx";
 import { DisputeSimulation } from "../../../database/models/engine_views.ts";
-import { ExperienceProfile, generateExperienceProfile } from "../../engine/experience.ts";
+import {
+  ExperienceProfile,
+  generateExperienceProfile,
+} from "../../engine/experience.ts";
 import MOUExecution from "../../islands/MOUExecution.tsx";
 
 type MOUViewData = {
@@ -27,11 +45,18 @@ type MOUViewData = {
   auditLogs: Awaited<ReturnType<typeof getAuditTrailForRecord>>;
   currentUserPartyId?: number;
   latestPayment: Awaited<ReturnType<typeof getLatestPaymentForMou>>;
-  paymentStatus: { isPaid: boolean; requiresPayment: boolean; payment?: unknown };
+  paymentStatus: {
+    isPaid: boolean;
+    requiresPayment: boolean;
+    payment?: unknown;
+  };
   stamp: MOUStamp | null;
 };
 
-export const handler: Handlers<MOUViewData | null, { user?: { email?: string; tenant_id?: string; role?: string } }> = {
+export const handler: Handlers<
+  MOUViewData | null,
+  { user?: { email?: string; tenant_id?: string; role?: string } }
+> = {
   async GET(_, ctx) {
     const { id } = ctx.params;
     const user = ctx.state.user;
@@ -46,7 +71,9 @@ export const handler: Handlers<MOUViewData | null, { user?: { email?: string; te
     const obligations = await getObligationsByMOU(id);
     const stats = await getCompletionStats(id);
     const parties = await getPartiesByMOU(id);
-    const stateUser = ctx.state as { user?: { email?: string; tenant_id?: string; role?: string } };
+    const stateUser = ctx.state as {
+      user?: { email?: string; tenant_id?: string; role?: string };
+    };
     const contact = stateUser.user?.email
       ? await getContactByEmail(stateUser.user.email)
       : null;
@@ -96,7 +123,19 @@ export default function MOUOperativeDossier(
   { data, state }: PageProps<MOUViewData>,
 ) {
   if (!data) return <div class="p-8 text-foreground">Protocol Not found</div>;
-  const { mou, obligations, stats, simulations, parties, experience, auditLogs, currentUserPartyId, latestPayment, paymentStatus, stamp } = data;
+  const {
+    mou,
+    obligations,
+    stats,
+    simulations,
+    parties,
+    experience,
+    auditLogs,
+    currentUserPartyId,
+    latestPayment,
+    paymentStatus,
+    stamp,
+  } = data;
 
   const isCritical = simulations.some((s) =>
     s.legal_risk_level === "critical" || s.legal_risk_level === "high"
@@ -108,9 +147,8 @@ export default function MOUOperativeDossier(
   );
   const isExpiringSoon = daysUntilExpiry > 0 && daysUntilExpiry <= 30;
 
-  const completedObligations = obligations.filter((obs) =>
-    obs.status === "Completed"
-  ).length;
+  const completedObligations =
+    obligations.filter((obs) => obs.status === "Completed").length;
   const dueSoonCount = obligations.filter((obs) => {
     const due = new Date(obs.due_date).getTime();
     const now = Date.now();
@@ -150,14 +188,17 @@ export default function MOUOperativeDossier(
       metadata: null,
     };
     existing.signedCount += 1;
-    if (!existing.latestSignature || signature.signed_at > existing.latestSignature) {
+    if (
+      !existing.latestSignature ||
+      signature.signed_at > existing.latestSignature
+    ) {
       existing.latestSignature = signature.signed_at;
     }
     existing.metadata = signature.signature_metadata ?? existing.metadata;
     partySignatureSummaries.set(partyId, existing);
   }
 
-  const workflowCards = experience.workflowTiles.length
+  const _workflowCards = experience.workflowTiles.length
     ? experience.workflowTiles
     : [
       {
@@ -176,7 +217,8 @@ export default function MOUOperativeDossier(
       },
       {
         title: "Upload Documents",
-        subtitle: "Add the latest agreements, amendments, or verification files.",
+        subtitle:
+          "Add the latest agreements, amendments, or verification files.",
         urgency: "low",
         target: `/mou/${mou.mou_id}/attachments`,
         actionLabel: "Attach evidence",
@@ -399,7 +441,8 @@ export default function MOUOperativeDossier(
                     />
                   </div>
                   <p class="text-xs font-mono text-muted-foreground mt-2">
-                    {stats?.completed || 0} / {stats?.total || 0} obligations complete
+                    {stats?.completed || 0} / {stats?.total || 0}{" "}
+                    obligations complete
                   </p>
                   <p class="text-[10px] uppercase tracking-widest text-muted-foreground">
                     Last updated {new Date(mou.updated_at).toLocaleDateString()}
@@ -473,7 +516,9 @@ export default function MOUOperativeDossier(
               mouId={`${mou.mou_id}`}
               _referenceNo={mou.reference_no}
               initialStatus={mou.status}
-              bindingMetadata={(mou.binding_metadata as Record<string, boolean> | undefined) ?? {}}
+              bindingMetadata={(mou.binding_metadata as
+                | Record<string, boolean>
+                | undefined) ?? {}}
               clauses={{
                 description: mou.description,
                 governing_law: mou.governing_law,
@@ -499,7 +544,15 @@ export default function MOUOperativeDossier(
                     Document billing summary
                   </h2>
                 </div>
-                <span class={`text-xs font-semibold uppercase tracking-widest ${paymentStatus?.isPaid ? "text-emerald-400" : paymentStatus?.requiresPayment ? "text-amber-300" : "text-muted-foreground"}`}>
+                <span
+                  class={`text-xs font-semibold uppercase tracking-widest ${
+                    paymentStatus?.isPaid
+                      ? "text-emerald-400"
+                      : paymentStatus?.requiresPayment
+                      ? "text-amber-300"
+                      : "text-muted-foreground"
+                  }`}
+                >
                   {paymentStatus?.isPaid
                     ? "Paid"
                     : paymentStatus?.requiresPayment
@@ -515,22 +568,26 @@ export default function MOUOperativeDossier(
                     ? "This MOU requires payment before finalization can proceed."
                     : "No payment obligation is currently active for this MOU."}
                 </p>
-                {paymentStatus?.isPaid && latestPayment ? (
-                  <div class="grid gap-2 sm:grid-cols-3 text-sm">
-                    <div>
-                      <p class="font-semibold">Last paid</p>
-                      <p>{new Date(latestPayment.created_at).toLocaleString()}</p>
+                {paymentStatus?.isPaid && latestPayment
+                  ? (
+                    <div class="grid gap-2 sm:grid-cols-3 text-sm">
+                      <div>
+                        <p class="font-semibold">Last paid</p>
+                        <p>
+                          {new Date(latestPayment.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <div>
+                        <p class="font-semibold">Amount</p>
+                        <p>KES {latestPayment.amount.toFixed(2)}</p>
+                      </div>
+                      <div>
+                        <p class="font-semibold">Receipt</p>
+                        <p>{latestPayment.mpesa_receipt_number ?? "Pending"}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p class="font-semibold">Amount</p>
-                      <p>KES {latestPayment.amount.toFixed(2)}</p>
-                    </div>
-                    <div>
-                      <p class="font-semibold">Receipt</p>
-                      <p>{latestPayment.mpesa_receipt_number ?? "Pending"}</p>
-                    </div>
-                  </div>
-                ) : null}
+                  )
+                  : null}
               </div>
             </section>
 
@@ -544,7 +601,15 @@ export default function MOUOperativeDossier(
                     Regulatory and institutional readiness
                   </h2>
                 </div>
-                <span class={`text-xs font-semibold uppercase tracking-widest ${stamp?.stamp_status === "verified" ? "text-emerald-400" : stamp?.stamp_status === "registered" ? "text-blue-400" : "text-muted-foreground"}`}>
+                <span
+                  class={`text-xs font-semibold uppercase tracking-widest ${
+                    stamp?.stamp_status === "verified"
+                      ? "text-emerald-400"
+                      : stamp?.stamp_status === "registered"
+                      ? "text-blue-400"
+                      : "text-muted-foreground"
+                  }`}
+                >
                   {stamp?.stamp_status === "verified"
                     ? "✓ E-Stamp Verified"
                     : stamp?.stamp_status === "registered"
@@ -555,48 +620,85 @@ export default function MOUOperativeDossier(
               <div class="rounded-2xl border border-border/40 bg-background/80 p-4 space-y-4 text-sm">
                 <div>
                   <p class="text-xs text-muted-foreground mb-2">Jurisdiction</p>
-                  <p class="font-semibold">{stamp?.stamp_metadata?.jurisdiction || mou.jurisdiction || "Kenya"}</p>
+                  <p class="font-semibold">
+                    {stamp?.stamp_metadata?.jurisdiction || mou.jurisdiction ||
+                      "Kenya"}
+                  </p>
                 </div>
-                {stamp ? (
-                  <div>
-                    <p class="text-xs text-muted-foreground mb-2">Stamp Status</p>
-                    <div class="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <p class="text-xs text-foreground/70">Stamp Reference</p>
-                        <p class="font-mono">{stamp.stamp_reference || "—"}</p>
+                {stamp
+                  ? (
+                    <div>
+                      <p class="text-xs text-muted-foreground mb-2">
+                        Stamp Status
+                      </p>
+                      <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <p class="text-xs text-foreground/70">
+                            Stamp Reference
+                          </p>
+                          <p class="font-mono">
+                            {stamp.stamp_reference || "—"}
+                          </p>
+                        </div>
+                        {stamp.kra_duty_amount
+                          ? (
+                            <div>
+                              <p class="text-xs text-foreground/70">KRA Duty</p>
+                              <p class="font-semibold">
+                                KES {stamp.kra_duty_amount.toFixed(2)}
+                              </p>
+                            </div>
+                          )
+                          : null}
+                        {stamp.kra_reference
+                          ? (
+                            <div>
+                              <p class="text-xs text-foreground/70">
+                                KRA Receipt
+                              </p>
+                              <p class="font-mono text-xs">
+                                {stamp.kra_reference}
+                              </p>
+                            </div>
+                          )
+                          : null}
+                        {stamp.stamp_date
+                          ? (
+                            <div>
+                              <p class="text-xs text-foreground/70">
+                                Registered
+                              </p>
+                              <p>
+                                {new Date(stamp.stamp_date).toLocaleString()}
+                              </p>
+                            </div>
+                          )
+                          : null}
                       </div>
-                      {stamp.kra_duty_amount ? (
-                        <div>
-                          <p class="text-xs text-foreground/70">KRA Duty</p>
-                          <p class="font-semibold">KES {stamp.kra_duty_amount.toFixed(2)}</p>
-                        </div>
-                      ) : null}
-                      {stamp.kra_reference ? (
-                        <div>
-                          <p class="text-xs text-foreground/70">KRA Receipt</p>
-                          <p class="font-mono text-xs">{stamp.kra_reference}</p>
-                        </div>
-                      ) : null}
-                      {stamp.stamp_date ? (
-                        <div>
-                          <p class="text-xs text-foreground/70">Registered</p>
-                          <p>{new Date(stamp.stamp_date).toLocaleString()}</p>
-                        </div>
-                      ) : null}
                     </div>
-                  </div>
-                ) : (
-                  <div>
-                    <p class="text-xs text-foreground/70">E-Stamp Registration</p>
-                    <p class="text-foreground/50">No e-stamp has been registered for this MOU yet.</p>
-                  </div>
-                )}
-                {mou.compliance_notes || stamp?.compliance_notes ? (
-                  <div class="mt-3 pt-3 border-t border-border/40">
-                    <p class="text-xs text-muted-foreground mb-1">Compliance Notes</p>
-                    <p class="text-xs text-foreground/80">{stamp?.compliance_notes || mou.compliance_notes}</p>
-                  </div>
-                ) : null}
+                  )
+                  : (
+                    <div>
+                      <p class="text-xs text-foreground/70">
+                        E-Stamp Registration
+                      </p>
+                      <p class="text-foreground/50">
+                        No e-stamp has been registered for this MOU yet.
+                      </p>
+                    </div>
+                  )}
+                {mou.compliance_notes || stamp?.compliance_notes
+                  ? (
+                    <div class="mt-3 pt-3 border-t border-border/40">
+                      <p class="text-xs text-muted-foreground mb-1">
+                        Compliance Notes
+                      </p>
+                      <p class="text-xs text-foreground/80">
+                        {stamp?.compliance_notes || mou.compliance_notes}
+                      </p>
+                    </div>
+                  )
+                  : null}
                 <div class="mt-3 pt-3 border-t border-border/40 flex gap-2">
                   {stamp?.stamp_status === "verified" && (
                     <div class="flex items-center gap-2 text-xs text-emerald-400">
@@ -604,7 +706,8 @@ export default function MOUOperativeDossier(
                       <span>Government-ready</span>
                     </div>
                   )}
-                  {(stamp?.stamp_metadata?.jurisdiction || mou.jurisdiction) === "Kenya" && (
+                  {(stamp?.stamp_metadata?.jurisdiction || mou.jurisdiction) ===
+                      "Kenya" && (
                     <div class="flex items-center gap-2 text-xs text-blue-400">
                       <span>🇰🇪</span>
                       <span>Kenya jurisdiction</span>
@@ -629,44 +732,85 @@ export default function MOUOperativeDossier(
                 </span>
               </div>
               <div class="rounded-2xl border border-border/40 bg-black/20 p-4 space-y-2 text-sm">
-                <p><span class="font-semibold">Version:</span> {mou.version_no ?? 1}</p>
-                <p><span class="font-semibold">Signed state:</span> {mou.signed_state ? "Captured" : "Not yet recorded"}</p>
-                <p><span class="font-semibold">Finalized:</span> {mou.is_finalized ? "Yes" : "No"}</p>
-                {mou.signed_state?.parties?.length ? (
-                  <div class="mt-3 text-xs text-muted-foreground space-y-4">
-                    <div class="font-semibold">Party signatures:</div>
-                    {mou.signed_state.parties.map((signature) => (
-                      <div key={`${signature.party_id}-${signature.signed_at}`} class="space-y-1">
-                        <p>• {signature.name} ({signature.role}) signed by {signature.signer_name} at {new Date(signature.signed_at).toLocaleString()}</p>
-                        {signature.signature_metadata ? (
-                          <div class="ml-4 text-[11px] text-foreground/80">
-                            <p>Metadata:</p>
-                            {Object.entries(signature.signature_metadata).map(([key, value]) => (
-                              <p key={key}>- {key}: {String(value)}</p>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-                {partySignatureSummaries.size > 0 ? (
-                  <div class="mt-4 rounded-2xl border border-border/40 bg-black/10 p-4 text-xs">
-                    <p class="font-semibold uppercase tracking-widest text-muted-foreground mb-2">Party signature summary</p>
-                    <div class="space-y-3">
-                      {Array.from(partySignatureSummaries.values()).map((summary) => (
-                        <div key={`${summary.partyName}-${summary.partyRole}`} class="rounded-xl border border-border/20 bg-background/80 p-3">
-                          <p class="font-semibold">{summary.partyName} ({summary.partyRole})</p>
-                          <p>Signed clauses: {summary.signedCount}</p>
-                          <p>Last signed: {summary.latestSignature ? new Date(summary.latestSignature).toLocaleString() : "Not yet signed"}</p>
-                          {summary.metadata ? (
-                            <p class="text-muted-foreground">Metadata captured</p>
-                          ) : null}
+                <p>
+                  <span class="font-semibold">Version:</span>{" "}
+                  {mou.version_no ?? 1}
+                </p>
+                <p>
+                  <span class="font-semibold">Signed state:</span>{" "}
+                  {mou.signed_state ? "Captured" : "Not yet recorded"}
+                </p>
+                <p>
+                  <span class="font-semibold">Finalized:</span>{" "}
+                  {mou.is_finalized ? "Yes" : "No"}
+                </p>
+                {mou.signed_state?.parties?.length
+                  ? (
+                    <div class="mt-3 text-xs text-muted-foreground space-y-4">
+                      <div class="font-semibold">Party signatures:</div>
+                      {mou.signed_state.parties.map((signature) => (
+                        <div
+                          key={`${signature.party_id}-${signature.signed_at}`}
+                          class="space-y-1"
+                        >
+                          <p>
+                            • {signature.name} ({signature.role}) signed by{" "}
+                            {signature.signer_name} at{" "}
+                            {new Date(signature.signed_at).toLocaleString()}
+                          </p>
+                          {signature.signature_metadata
+                            ? (
+                              <div class="ml-4 text-[11px] text-foreground/80">
+                                <p>Metadata:</p>
+                                {Object.entries(signature.signature_metadata)
+                                  .map(([key, value]) => (
+                                    <p key={key}>- {key}: {String(value)}</p>
+                                  ))}
+                              </div>
+                            )
+                            : null}
                         </div>
                       ))}
                     </div>
-                  </div>
-                ) : null}
+                  )
+                  : null}
+                {partySignatureSummaries.size > 0
+                  ? (
+                    <div class="mt-4 rounded-2xl border border-border/40 bg-black/10 p-4 text-xs">
+                      <p class="font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+                        Party signature summary
+                      </p>
+                      <div class="space-y-3">
+                        {Array.from(partySignatureSummaries.values()).map((
+                          summary,
+                        ) => (
+                          <div
+                            key={`${summary.partyName}-${summary.partyRole}`}
+                            class="rounded-xl border border-border/20 bg-background/80 p-3"
+                          >
+                            <p class="font-semibold">
+                              {summary.partyName} ({summary.partyRole})
+                            </p>
+                            <p>Signed clauses: {summary.signedCount}</p>
+                            <p>
+                              Last signed: {summary.latestSignature
+                                ? new Date(summary.latestSignature)
+                                  .toLocaleString()
+                                : "Not yet signed"}
+                            </p>
+                            {summary.metadata
+                              ? (
+                                <p class="text-muted-foreground">
+                                  Metadata captured
+                                </p>
+                              )
+                              : null}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                  : null}
               </div>
             </section>
 
@@ -823,7 +967,7 @@ export default function MOUOperativeDossier(
             <ExperienceRefreshIsland
               mouId={`${mou.mou_id}`}
               initialExperience={experience}
-              onRefresh={(updated) => {
+              onRefresh={(_updated) => {
                 // Live updates are handled inside the island.
               }}
             />

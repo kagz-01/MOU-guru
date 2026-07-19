@@ -15,7 +15,13 @@ export const handler: Handlers = {
       const tokenMatch = cookies?.match(/auth_token=([^;]+)/);
       const token = tokenMatch ? tokenMatch[1] : null;
 
-      const user = token ? await verifyJWT(token) as unknown as { tenant_id?: string; email?: string; user_id?: string } : undefined;
+      const user = token
+        ? await verifyJWT(token) as unknown as {
+          tenant_id?: string;
+          email?: string;
+          user_id?: string;
+        }
+        : undefined;
 
       const tenantId = user?.tenant_id;
       const mou = tenantId
@@ -23,7 +29,10 @@ export const handler: Handlers = {
         : await getAccessibleMOUById(id, "");
 
       if (!mou) {
-        return new Response(JSON.stringify({ message: "MOU not found or access denied" }), { status: 404 });
+        return new Response(
+          JSON.stringify({ message: "MOU not found or access denied" }),
+          { status: 404 },
+        );
       }
 
       const parties = await getPartiesByMOU(id);
@@ -54,8 +63,11 @@ export const handler: Handlers = {
       }
 
       const pending_parties = parties.map((party) => {
-        const clauseSet = signaturesByParty.get(String(party.party_id)) ?? new Set<string>();
-        const missing_clauses = bindingFields.filter((clause) => !clauseSet.has(clause));
+        const clauseSet = signaturesByParty.get(String(party.party_id)) ??
+          new Set<string>();
+        const missing_clauses = bindingFields.filter((clause) =>
+          !clauseSet.has(clause)
+        );
         return {
           party_id: party.party_id,
           name: party.name,
@@ -64,25 +76,34 @@ export const handler: Handlers = {
         };
       }).filter((p) => p.missing_clauses.length > 0);
 
-      const ready_to_finalize = bindingFields.length === 0 || pending_parties.length === 0;
+      const ready_to_finalize = bindingFields.length === 0 ||
+        pending_parties.length === 0;
 
       const invites = await findInvitesByMou(id);
       const latestPayment = await getLatestPaymentForMou(id);
 
-      return new Response(JSON.stringify({
-        mou,
-        parties,
-        audit_logs: auditLogs,
-        current_user_party_id: currentUserPartyId,
-        binding_fields: bindingFields,
-        total_binding_clauses: totalBindingClauses,
-        pending_parties,
-        ready_to_finalize,
-        pending_invites: invites,
-        latest_payment: latestPayment,
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
-    } catch (err) {
-      return new Response(JSON.stringify({ message: err instanceof Error ? err.message : "Failed to refresh mou" }), { status: 500 });
+      return new Response(
+        JSON.stringify({
+          mou,
+          parties,
+          audit_logs: auditLogs,
+          current_user_party_id: currentUserPartyId,
+          binding_fields: bindingFields,
+          total_binding_clauses: totalBindingClauses,
+          pending_parties,
+          ready_to_finalize,
+          pending_invites: invites,
+          latest_payment: latestPayment,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    } catch (_) {
+      return new Response(
+        JSON.stringify({
+          message: err instanceof Error ? err.message : "Failed to refresh mou",
+        }),
+        { status: 500 },
+      );
     }
   },
 };

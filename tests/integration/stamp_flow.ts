@@ -8,12 +8,21 @@
  * 4. Stamp provider integration (mock KRA)
  */
 
-import { assertEquals, assertExists } from "https://deno.land/std@0.208.0/assert/mod.ts";
-import { calculateStampDuty, requiresStamp, formatStampReference, generateComplianceMetadata, getStampProvider } from "../../backend/services/stamp.ts";
+import {
+  assertEquals,
+  assertExists,
+} from "https://deno.land/std@0.208.0/assert/mod.ts";
+import {
+  calculateStampDuty,
+  formatStampReference,
+  generateComplianceMetadata,
+  getStampProvider,
+  requiresStamp,
+} from "../../backend/services/stamp.ts";
 
 Deno.test({
   name: "Stamp Flow - Calculate duty for Kenyan institutions",
-  fn: async () => {
+  fn: () => {
     // Very low-value MOU (< 10K) = 100 KES flat
     const lowDuty = calculateStampDuty(5000);
     assertEquals(lowDuty, 100, "MOU < 10K should have 100 KES flat duty");
@@ -34,14 +43,22 @@ Deno.test({
 
 Deno.test({
   name: "Stamp Flow - Determine if stamp required",
-  fn: async () => {
+  fn: () => {
     // Partnership MOUs require stamps
     const partnership = requiresStamp("partnership", "Kenya", 500000);
-    assertEquals(partnership, true, "Partnership MOUs in Kenya should require stamps");
+    assertEquals(
+      partnership,
+      true,
+      "Partnership MOUs in Kenya should require stamps",
+    );
 
     // Licensing MOUs require stamps
     const licensing = requiresStamp("licensing", "Kenya", 1000000);
-    assertEquals(licensing, true, "Licensing MOUs in Kenya should require stamps");
+    assertEquals(
+      licensing,
+      true,
+      "Licensing MOUs in Kenya should require stamps",
+    );
 
     // Unknown types don't require stamps
     const unknown = requiresStamp("custom-agreement", "Kenya", 100000);
@@ -59,12 +76,16 @@ Deno.test({
 
 Deno.test({
   name: "Stamp Flow - Format stamp reference",
-  fn: async () => {
+  fn: () => {
     const formatted = formatStampReference("KRA-2025-001");
     assertEquals(formatted, "KRA-2025-001", "Should normalize to uppercase");
 
     const formatted2 = formatStampReference("kra-2025-001");
-    assertEquals(formatted2, "KRA-2025-001", "Should convert lowercase to uppercase");
+    assertEquals(
+      formatted2,
+      "KRA-2025-001",
+      "Should convert lowercase to uppercase",
+    );
 
     const formatted3 = formatStampReference("KRA 2025 001");
     assertEquals(formatted3, "KRA2025001", "Should remove spaces");
@@ -73,13 +94,21 @@ Deno.test({
 
 Deno.test({
   name: "Stamp Flow - Generate compliance metadata",
-  fn: async () => {
+  fn: () => {
     const metadata = generateComplianceMetadata("KRA-2025-001", 5000);
     assertExists(metadata.stampedAt, "Should include stampedAt timestamp");
-    assertEquals(metadata.stampReference, "KRA-2025-001", "Should include stamp reference");
+    assertEquals(
+      metadata.stampReference,
+      "KRA-2025-001",
+      "Should include stamp reference",
+    );
     assertEquals(metadata.kraDutyPaid, 5000, "Should include KRA duty amount");
     assertEquals(metadata.jurisdiction, "Kenya", "Should include jurisdiction");
-    assertEquals(metadata.governmentReady, true, "Should mark as government-ready");
+    assertEquals(
+      metadata.governmentReady,
+      true,
+      "Should mark as government-ready",
+    );
   },
 });
 
@@ -108,8 +137,16 @@ Deno.test({
     assertExists(mockProvider, "Should have mock KRA provider");
 
     const verifyResult = await mockProvider!.verifyStamp("KRA-TEST-123");
-    assertEquals(verifyResult.verified, true, "Mock verification should succeed");
+    assertEquals(
+      verifyResult.verified,
+      true,
+      "Mock verification should succeed",
+    );
     assertExists(verifyResult.metadata, "Should return verification metadata");
-    assertEquals(verifyResult.metadata?.verificationMethod, "mock_kra", "Should record verification method");
+    assertEquals(
+      verifyResult.metadata?.verificationMethod,
+      "mock_kra",
+      "Should record verification method",
+    );
   },
 });

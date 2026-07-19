@@ -70,7 +70,9 @@ export async function getPartiesByTenant(tenantId: string) {
   }
 }
 
-export async function createParty(party: Omit<Party, "party_id"> & { tenant_id?: string }) {
+export async function createParty(
+  party: Omit<Party, "party_id"> & { tenant_id?: string },
+) {
   const conn = await getConnection();
   try {
     const existing = await conn.queryObject(

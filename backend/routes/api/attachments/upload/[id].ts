@@ -4,12 +4,12 @@ import { createAttachment } from "../../../../../database/models/attachment.ts";
 import { forbidGuestWrites } from "../../../../../utils/guards.ts";
 
 // Function to save uploaded file to disk
-async function saveFile(file: File, _userId: number): Promise<string> {
+async function saveFile(file: File, _userId: string): Promise<string> {
   // Create uploads directory if it doesn't exist
   const uploadsDir = "./static/uploads";
   try {
     await Deno.mkdir(uploadsDir, { recursive: true });
-  } catch (_e) {
+  } catch (_) {
     // Directory already exists
   }
 
@@ -72,14 +72,14 @@ export const handler: Handlers<unknown, UserState> = {
         file_name: file.name,
         storage_url: fileUrl,
         version,
-        uploaded_by: userId,
+        uploaded_by: Number(userId),
       });
 
       return new Response("", {
         status: 303,
         headers: { Location: `/mou/${mouId}/attachments` },
       });
-    } catch (error) {
+    } catch (_) {
       console.error("Error uploading file:", error);
       return new Response("Error uploading file", { status: 500 });
     }

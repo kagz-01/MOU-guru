@@ -34,7 +34,7 @@ export default function App({ Component }: PageProps) {
                   var isDarkMode = theme === 'dark' || theme === 'semi-dark';
                   if (isDarkMode) document.documentElement.classList.add('dark');
                   document.documentElement.setAttribute('data-theme', theme);
-                } catch (e) {}
+                } catch (_) {}
               })();
             `,
           }}

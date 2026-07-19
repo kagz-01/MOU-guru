@@ -1,5 +1,6 @@
 // utils/reports.ts
 import { getAllMOUs, type MOU } from "../database/models/mou.ts";
+import { getTenantStats } from "../database/models/engine_views.ts";
 
 export const REPORTS_DIR = "reports";
 export type ReportFormat = "json" | "csv" | "md" | "txt" | "html";
@@ -14,7 +15,7 @@ export const REPORT_FORMATS: ReportFormat[] = [
 export async function ensureReportsDir(path = REPORTS_DIR) {
   try {
     await Deno.mkdir(path, { recursive: true });
-  } catch (_e) {
+  } catch (_) {
     // ignore if exists
   }
   return path;
@@ -25,7 +26,9 @@ export function tenantReportsDir(tenantId: string) {
 }
 
 export function reportDownloadPath(tenantId: string, filename: string) {
-  return `/reports/${encodeURIComponent(tenantId)}/${encodeURIComponent(filename)}`;
+  return `/reports/${encodeURIComponent(tenantId)}/${
+    encodeURIComponent(filename)
+  }`;
 }
 
 export function timestampForFilename(d = new Date()) {
@@ -48,10 +51,65 @@ function formatValue(value: unknown) {
   return String(value);
 }
 
-function renderReport(format: ReportFormat, mous: MOU[]) {
-  if (format === "json") {
-    return JSON.stringify(mous, null, 2);
+function renderSummaryHeader(
+  format: ReportFormat,
+  stats: Record<string, unknown>,
+) {
+  if (format === "csv") {
+    const lines = ["__summary"];
+    for (const [key, value] of Object.entries(stats)) {
+      lines.push(`${key},${JSON.stringify(formatValue(value))}`);
+    }
+    lines.push("");
+    return lines.join("\n");
   }
+
+  if (format === "md") {
+    return [
+      "## Tenant Summary",
+      ...Object.entries(stats).map((entry) =>
+        `- **${escapeHtml(entry[0])}**: ${escapeHtml(formatValue(entry[1]))}`
+      ),
+      "",
+    ].join("\n");
+  }
+
+  if (format === "html") {
+    return `
+      <section class="report-summary">
+        <h2>Tenant Summary</h2>
+        <ul>
+          ${
+      Object.entries(stats).map((entry) =>
+        `<li><strong>${escapeHtml(entry[0])}:</strong> ${
+          escapeHtml(formatValue(entry[1]))
+        }</li>`
+      ).join("\n")
+    }
+        </ul>
+      </section>
+    `;
+  }
+
+  return [
+    "Tenant Summary:",
+    ...Object.entries(stats).map((entry) =>
+      `${entry[0]}: ${formatValue(entry[1])}`
+    ),
+    "",
+  ].join("\n");
+}
+
+function renderReport(
+  format: ReportFormat,
+  mous: MOU[],
+  stats: Record<string, unknown> | null,
+) {
+  if (format === "json") {
+    return JSON.stringify({ stats, mous }, null, 2);
+  }
+
+  const summaryHeader = stats ? renderSummaryHeader(format, stats) : "";
 
   if (format === "csv") {
     const headers = [
@@ -64,24 +122,31 @@ function renderReport(format: ReportFormat, mous: MOU[]) {
       "created_at",
     ];
     const rows = mous.map((m) =>
-      headers.map((h) => JSON.stringify(formatValue((m as Record<string, unknown>)[h]))).join(","),
+      headers.map((h) =>
+        JSON.stringify(formatValue((m as Record<string, unknown>)[h]))
+      ).join(",")
     );
-    return [headers.join(","), ...rows].join("\n");
+    return [summaryHeader, headers.join(","), ...rows].filter(Boolean).join(
+      "\n",
+    );
   }
 
   if (format === "md") {
-    return mous.map((m, index) => {
-      return [
-        `## MOU ${index + 1}: ${escapeHtml(formatValue(m.title))}`,
-        `- Reference: ${escapeHtml(formatValue(m.reference_no))}`,
-        `- Status: ${escapeHtml(formatValue(m.status))}`,
-        `- Start date: ${escapeHtml(formatValue(m.start_date))}`,
-        `- End date: ${escapeHtml(formatValue(m.end_date))}`,
-        `- Created at: ${escapeHtml(formatValue(m.created_at))}`,
-        `- Summary: ${escapeHtml(formatValue(m.description ?? ""))}`,
-        "",
-      ].join("\n");
-    }).join("\n");
+    return [
+      summaryHeader,
+      ...mous.map((m, index) => {
+        return [
+          `## MOU ${index + 1}: ${escapeHtml(formatValue(m.title))}`,
+          `- Reference: ${escapeHtml(formatValue(m.reference_no))}`,
+          `- Status: ${escapeHtml(formatValue(m.status))}`,
+          `- Start date: ${escapeHtml(formatValue(m.start_date))}`,
+          `- End date: ${escapeHtml(formatValue(m.end_date))}`,
+          `- Created at: ${escapeHtml(formatValue(m.created_at))}`,
+          `- Summary: ${escapeHtml(formatValue(m.description ?? ""))}`,
+          "",
+        ].join("\n");
+      }),
+    ].filter(Boolean).join("\n");
   }
 
   if (format === "html") {
@@ -111,11 +176,16 @@ function renderReport(format: ReportFormat, mous: MOU[]) {
     th, td { border: 1px solid rgba(255,255,255,0.12); padding: 0.75rem; text-align: left; }
     th { background: rgba(255,255,255,0.06); }
     tr:nth-child(even) { background: rgba(255,255,255,0.04); }
+    .report-summary { margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 1rem; }
+    .report-summary h2 { margin-bottom: 0.75rem; }
+    .report-summary ul { list-style: none; padding: 0; margin: 0; }
+    .report-summary li { margin-bottom: 0.4rem; }
   </style>
 </head>
 <body>
   <h1>MOU Report</h1>
   <p>Generated on ${escapeHtml(timestampForFilename(new Date()))}</p>
+  ${summaryHeader}
   <table>
     <thead>
       <tr>
@@ -137,7 +207,7 @@ function renderReport(format: ReportFormat, mous: MOU[]) {
   }
 
   // plain text
-  return mous.map((m, index) => {
+  const body = mous.map((m, index) => {
     return [
       `MOU ${index + 1}: ${formatValue(m.title)}`,
       `Reference: ${formatValue(m.reference_no)}`,
@@ -149,6 +219,8 @@ function renderReport(format: ReportFormat, mous: MOU[]) {
       "------------------------------------------------------------",
     ].join("\n");
   }).join("\n\n");
+
+  return [summaryHeader, body].filter(Boolean).join("\n\n");
 }
 
 export async function saveMOUReport(
@@ -159,13 +231,16 @@ export async function saveMOUReport(
     throw new Error(`Unsupported report format: ${format}`);
   }
 
-  const dir = await ensureReportsDir(opts.path ?? tenantReportsDir(opts.tenantId));
+  const dir = await ensureReportsDir(
+    opts.path ?? tenantReportsDir(opts.tenantId),
+  );
   const mous = await getAllMOUs(opts.tenantId);
+  const stats = await getTenantStats(opts.tenantId);
   const ts = timestampForFilename(new Date());
   const filename = `mou-report-${ts}.${format}`;
   const fullpath = `${dir}/${filename}`;
 
-  const content = renderReport(format, mous);
+  const content = renderReport(format, mous, stats ? { ...stats } : null);
   await Deno.writeTextFile(fullpath, content);
 
   return { fullpath, filename, format };
@@ -201,11 +276,13 @@ export async function getTenantReports(
         downloadPath: reportDownloadPath(tenantId, filename),
       });
     }
-  } catch (_e) {
+  } catch (_) {
     // Directory may not exist yet; return empty list.
   }
 
   return reports
-    .sort((a, b) => (b.generatedAt?.getTime() ?? 0) - (a.generatedAt?.getTime() ?? 0))
+    .sort((a, b) =>
+      (b.generatedAt?.getTime() ?? 0) - (a.generatedAt?.getTime() ?? 0)
+    )
     .slice(0, limit);
 }

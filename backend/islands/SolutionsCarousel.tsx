@@ -134,7 +134,7 @@ export default function SolutionsCarousel() {
           </div>
 
           <div class="absolute bottom-8 left-8 right-8 flex gap-2">
-            {SOLUTIONS.map((s, i) => (
+            {SOLUTIONS.map((_s, i) => (
               <div class="h-1 flex-1 bg-muted rounded-full overflow-hidden">
                 {i === activeIndex && (
                   <div class="h-full bg-primary animate-[slideRight_6s_linear_forwards]" />
@@ -164,7 +164,7 @@ export default function SolutionsCarousel() {
           </div>
 
           <div class="flex flex-col gap-2 pt-4 border-t border-border/50">
-            {SOLUTIONS.map((s, i) => (
+            {SOLUTIONS.map((_s, i) => (
               <button
                 type="button"
                 onClick={() => setActiveIndex(i)}

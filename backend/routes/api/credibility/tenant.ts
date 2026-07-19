@@ -10,26 +10,37 @@ export const handler: Handlers = {
     const token = tokenMatch ? tokenMatch[1] : null;
 
     if (!token) {
-      return new Response(JSON.stringify({ error: true, message: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ error: true, message: "Unauthorized" }),
+        {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
 
-    const user = await verifyJWT(token) as unknown as { tenant_id?: string } | null;
+    const user = await verifyJWT(token) as unknown as
+      | { tenant_id?: string }
+      | null;
     if (!user?.tenant_id) {
-      return new Response(JSON.stringify({ error: true, message: "Invalid token" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ error: true, message: "Invalid token" }),
+        {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
 
     const tenant = await getTenantById(user.tenant_id);
     if (!tenant) {
-      return new Response(JSON.stringify({ error: true, message: "Tenant not found" }), {
-        status: 404,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ error: true, message: "Tenant not found" }),
+        {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
 
     try {
@@ -38,12 +49,18 @@ export const handler: Handlers = {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
-    } catch (err) {
+    } catch (_) {
       console.error("[Credibility API]", err);
-      return new Response(JSON.stringify({ error: true, message: "Failed to build credibility summary" }), {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          error: true,
+          message: "Failed to build credibility summary",
+        }),
+        {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
   },
 };

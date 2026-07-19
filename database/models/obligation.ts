@@ -51,6 +51,7 @@ export async function getObligationById(
       SELECT * FROM obligations
       WHERE obligation_id = $1
     `,
+      [id],
     );
     return result.rows[0] || null;
   } finally {
@@ -59,7 +60,7 @@ export async function getObligationById(
 }
 
 export async function getObligationsByParty(
-  partyId: string,
+  _partyId: string,
 ): Promise<Obligation[]> {
   const conn = await getConnection();
   try {
@@ -242,7 +243,7 @@ export async function createObligationsBatch(
 
     await commit(conn);
     return results;
-  } catch (e) {
+  } catch (_) {
     await rollback(conn);
     throw e;
   }
@@ -265,6 +266,7 @@ export async function updateObligationStatus(
       WHERE obligation_id = $1
       RETURNING *
     `,
+      [obligationId, status, completionNotes ?? null],
     );
     return result.rows[0]!;
   } finally {
@@ -272,7 +274,7 @@ export async function updateObligationStatus(
   }
 }
 
-export async function getCompletionStats(mouId: string): Promise<{
+export async function getCompletionStats(_mouId: string): Promise<{
   total: number;
   completed: number;
   overdue: number;

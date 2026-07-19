@@ -1,9 +1,15 @@
 import { useState } from "preact/hooks";
 
 export default function DarajaBillingIsland(
-  { currentTier, currentBillingModel, tenantId }: { currentTier: string; currentBillingModel?: string; tenantId: string },
+  { currentTier, currentBillingModel, tenantId }: {
+    currentTier: string;
+    currentBillingModel?: string;
+    tenantId: string;
+  },
 ) {
-  const [billingModel, setBillingModel] = useState(currentBillingModel || "free");
+  const [billingModel, setBillingModel] = useState(
+    currentBillingModel || "free",
+  );
   const [loading, setLoading] = useState(false);
   const [phone, setPhone] = useState("");
   const [selectedTier, setSelectedTier] = useState("pro");
@@ -36,7 +42,7 @@ export default function DarajaBillingIsland(
           type: "error",
         });
       }
-    } catch (err) {
+    } catch (_) {
       setMessage({
         text: "An error occurred while connecting to the billing service.",
         type: "error",
@@ -159,7 +165,11 @@ export default function DarajaBillingIsland(
           ].map((model) => (
             <button
               type="button"
-              class={`px-5 py-3 border-2 uppercase tracking-widest font-black text-xs transition-all ${billingModel === model.value ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:border-foreground"}`}
+              class={`px-5 py-3 border-2 uppercase tracking-widest font-black text-xs transition-all ${
+                billingModel === model.value
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-foreground hover:border-foreground"
+              }`}
               onClick={() => setBillingModel(model.value)}
             >
               {model.label}
@@ -171,8 +181,7 @@ export default function DarajaBillingIsland(
             ? "Charge a small fee per MOU finalization and download."
             : billingModel === "subscription"
             ? "Charge a monthly subscription instead of pay-per-document."
-            : "Free access with limited upgrades and pay-per-document options."
-          }
+            : "Free access with limited upgrades and pay-per-document options."}
         </div>
         <button
           type="button"
@@ -188,12 +197,21 @@ export default function DarajaBillingIsland(
               });
               const data = await res.json();
               if (res.ok && data.success) {
-                setMessage({ text: "Billing settings updated.", type: "success" });
+                setMessage({
+                  text: "Billing settings updated.",
+                  type: "success",
+                });
               } else {
-                setMessage({ text: data.error || "Failed to update billing settings.", type: "error" });
+                setMessage({
+                  text: data.error || "Failed to update billing settings.",
+                  type: "error",
+                });
               }
-            } catch (err) {
-              setMessage({ text: "Failed to connect to billing settings.", type: "error" });
+            } catch (_) {
+              setMessage({
+                text: "Failed to connect to billing settings.",
+                type: "error",
+              });
             } finally {
               setLoading(false);
             }

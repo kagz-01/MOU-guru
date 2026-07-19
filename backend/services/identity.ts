@@ -1,8 +1,16 @@
 // backend/services/identity.ts
 // Bridge between API routes and verification records model
-import { createVerificationRecord, getVerificationRecord, updateVerificationRecord } from "../../database/models/verification_records.ts";
+import {
+  createVerificationRecord,
+  getVerificationRecord,
+  updateVerificationRecord,
+} from "../../database/models/verification_records.ts";
 
-export type VerificationStatus = "unverified" | "pending" | "verified" | "failed";
+export type VerificationStatus =
+  | "unverified"
+  | "pending"
+  | "verified"
+  | "failed";
 
 export interface VerificationRecord {
   id: string; // unique record id
@@ -17,8 +25,12 @@ export interface VerificationRecord {
 
 export interface IdentityAdapter {
   name: string;
-  initiate(mouId: string, partyId: number | string, payload: any): Promise<{ verification_id: string }>;
-  verify(verificationId: string, payload: any): Promise<{ status: string }>;
+  initiate(
+    mouId: string,
+    partyId: number | string,
+    payload: unknown,
+  ): Promise<{ verification_id: string }>;
+  verify(verificationId: string, payload: unknown): Promise<{ status: string }>;
   getStatus(verificationId: string): Promise<{ status: string }>;
 }
 
@@ -26,19 +38,27 @@ const adapters = new Map<string, IdentityAdapter>();
 
 const records = new Map<string, VerificationRecord>();
 
-function nowISO() { return new Date().toISOString(); }
+function nowISO() {
+  return new Date().toISOString();
+}
 
 export function registerAdapter(adapter: IdentityAdapter) {
   adapters.set(adapter.name, adapter);
 }
 
-export function listAdapters() { return Array.from(adapters.keys()); }
+export function listAdapters() {
+  return Array.from(adapters.keys());
+}
 
-export async function initiateVerification(adapterName: string, partyId: string | number, payload: any) {
+export async function initiateVerification(
+  adapterName: string,
+  partyId: string | number,
+  payload: unknown,
+) {
   const adapter = adapters.get(adapterName);
   if (!adapter) throw new Error(`Unknown identity adapter: ${adapterName}`);
   const { verification_id } = await adapter.initiate("", partyId, payload);
-  const rec: any = {
+  const rec: Record<string, unknown> = {
     verification_id,
     id: verification_id,
     party_id: partyId,
@@ -50,17 +70,36 @@ export async function initiateVerification(adapterName: string, partyId: string 
     metadata: payload,
   };
   records.set(rec.id, rec);
-  await createVerificationRecord({ verification_id: rec.id, mou_id: payload?.mou_id || "", party_id: Number(partyId), provider: rec.provider, method: rec.method, status: rec.status, attempts: 0, created_at: rec.created_at, updated_at: rec.updated_at } as any);
+  await createVerificationRecord({
+    verification_id: rec.id,
+    mou_id: payload?.mou_id || "",
+    party_id: Number(partyId),
+    provider: rec.provider,
+    method: rec.method,
+    status: rec.status,
+    attempts: 0,
+    created_at: rec.created_at,
+    updated_at: rec.updated_at,
+  } as unknown);
   return rec;
 }
 
-export async function verifyWithAdapter(verificationId: string, payload: any) {
+export async function verifyWithAdapter(
+  verificationId: string,
+  payload: unknown,
+) {
   const rec = await getVerificationRecord(verificationId);
   if (!rec) throw new Error("verification_not_found");
-  const adapter = adapters.get((rec as any)?.provider || "mock_otp");
+  const adapter = adapters.get((rec as unknown)?.provider || "mock_otp");
   if (!adapter) throw new Error("adapter_not_found");
   const status = await adapter.verify(verificationId, payload);
-  const updated = await updateVerificationRecord(verificationId, { status: status.status as any, attempts: (rec as any).attempts ? (rec as any).attempts + 1 : 1 } as any);
+  const updated = await updateVerificationRecord(
+    verificationId,
+    {
+      status: status.status as unknown,
+      attempts: (rec as unknown).attempts ? (rec as unknown).attempts + 1 : 1,
+    } as unknown,
+  );
   return updated;
 }
 
@@ -73,21 +112,27 @@ export async function getVerification(verificationId: string) {
 // Mock adapter
 export const MockOTPAdapter: IdentityAdapter = {
   name: "mock_otp",
-  async initiate(_mouId: string, partyId: string | number, payload: any) {
-    const id = `ver-${Math.random().toString(36).slice(2,9)}`;
+  initiate(_mouId: string, _partyId: string | number, _payload: unknown) {
+    const id = `ver-${Math.random().toString(36).slice(2, 9)}`;
     // in real adapter: send SMS/WhatsApp
-    return { verification_id: id };
+    return Promise.resolve({ verification_id: id });
   },
-  async verify(verificationId: string, payload: any) {
+  verify(_verificationId: string, _payload: unknown) {
     // deterministic: accept otp 123456
-    const ok = payload?.otp === "123456";
-    return { status: ok ? "verified" : "failed" };
+    const ok = (_payload as unknown as { otp?: string })?.otp === "123456";
+    return Promise.resolve({ status: ok ? "verified" : "failed" });
   },
-  async getStatus(_verificationId: string) {
-    return { status: "pending" };
-  }
+  getStatus(_verificationId: string) {
+    return Promise.resolve({ status: "pending" });
+  },
 };
 
 registerAdapter(MockOTPAdapter);
 
-export default { registerAdapter, listAdapters, initiateVerification, verifyWithAdapter, getVerification };
+export default {
+  registerAdapter,
+  listAdapters,
+  initiateVerification,
+  verifyWithAdapter,
+  getVerification,
+};

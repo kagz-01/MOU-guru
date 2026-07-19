@@ -1,12 +1,18 @@
 import { askGeminiJSON } from "./llm.ts";
 import { getMOUById, MOU } from "../../database/models/mou.ts";
-import { getObligationsByMOU, Obligation } from "../../database/models/obligation.ts";
-import { getPartiesByMOU, MOUPartyDetail } from "../../database/models/mou_parties.ts";
+import {
+  getObligationsByMOU,
+  Obligation,
+} from "../../database/models/obligation.ts";
+import {
+  getPartiesByMOU,
+  MOUPartyDetail,
+} from "../../database/models/mou_parties.ts";
 import { queryObject } from "../../database/connection.ts";
 import { DisputeSimulation } from "../../database/models/engine_views.ts";
 import {
-  saveExperienceState,
   getAllPersistedExperienceStates,
+  saveExperienceState,
 } from "../../database/models/experience.ts";
 import { publishExperienceUpdate } from "./experience_events.ts";
 
@@ -45,7 +51,10 @@ export type ExperienceProfile = {
   };
 };
 
-const EXPERIENCE_PALETTE_MAP: Record<ExperienceProfile["theme"], ExperiencePalette> = {
+const EXPERIENCE_PALETTE_MAP: Record<
+  ExperienceProfile["theme"],
+  ExperiencePalette
+> = {
   sage: {
     primary: "#10b981",
     accent: "#34d399",
@@ -98,7 +107,8 @@ export const DEFAULT_EXPERIENCE_PROFILE: ExperienceProfile = {
   palette: EXPERIENCE_PALETTE_MAP.neutral,
   tone: "operational",
   theme: "neutral",
-  workflowFocus: "Maintain protocol coverage and stay aligned with existing obligations.",
+  workflowFocus:
+    "Maintain protocol coverage and stay aligned with existing obligations.",
   message: "Steady workflow, no urgent action required.",
   nextSteps: [
     "Review upcoming milestones",
@@ -145,21 +155,31 @@ export type ExperienceContext = {
   recentActivity?: string[];
 };
 
-function getPaletteForTheme(theme: ExperienceProfile["theme"]): ExperiencePalette {
+function getPaletteForTheme(
+  theme: ExperienceProfile["theme"],
+): ExperiencePalette {
   return EXPERIENCE_PALETTE_MAP[theme] ?? EXPERIENCE_PALETTE_MAP.neutral;
 }
 
 function buildExperiencePrompt(context: ExperienceContext): string {
-  const { mou, obligations, parties, simulations, currentUserRole, recentActivity } = context;
+  const {
+    mou,
+    obligations,
+    parties,
+    simulations,
+    currentUserRole,
+    recentActivity,
+  } = context;
 
-  const overdue = obligations.filter((o) =>
-    o.status !== "Completed" && new Date(o.due_date).getTime() < Date.now()
-  ).length;
+  const overdue =
+    obligations.filter((o) =>
+      o.status !== "Completed" && new Date(o.due_date).getTime() < Date.now()
+    ).length;
   const dueSoon = obligations.filter((o) => {
     const due = new Date(o.due_date).getTime();
     return due >= Date.now() && due <= Date.now() + 1000 * 60 * 60 * 24 * 30;
   }).length;
-  const missingParties = parties.length === 0;
+  const _missingParties = parties.length === 0;
   const riskCount = simulations.length;
   const finalized = mou.is_finalized;
   const recentActivityLines = recentActivity && recentActivity.length
@@ -235,7 +255,8 @@ export async function generateExperienceProfile(
   const merged: ExperienceProfile = {
     ...DEFAULT_EXPERIENCE_PROFILE,
     ...profile,
-    palette: profile.palette ?? getPaletteForTheme(profile.theme ?? DEFAULT_EXPERIENCE_PROFILE.theme),
+    palette: profile.palette ??
+      getPaletteForTheme(profile.theme ?? DEFAULT_EXPERIENCE_PROFILE.theme),
     workflowTiles: profile.workflowTiles?.length
       ? profile.workflowTiles
       : DEFAULT_EXPERIENCE_PROFILE.workflowTiles,
@@ -247,7 +268,10 @@ export async function generateExperienceProfile(
 
   // Persist the generated experience profile for runtime recovery and cross-component sync.
   if (context.mou?.mou_id) {
-    await saveExperienceState(context.mou.mou_id, merged as unknown as Record<string, unknown>);
+    await saveExperienceState(
+      context.mou.mou_id,
+      merged as unknown as Record<string, unknown>,
+    );
     publishExperienceUpdate(context.mou.mou_id, merged);
   }
 

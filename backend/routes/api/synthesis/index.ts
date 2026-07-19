@@ -5,7 +5,9 @@ import { generateThematicSynthesis } from "../../../services/hybrid-ai.ts";
 export const handler: Handlers = {
   async GET(_req) {
     try {
-      const allMOUs = await getAllMOUs();
+      const allMOUs = await getAllMOUs(
+        String(process.env.DEFAULT_TENANT_ID ?? ""),
+      );
 
       // Filter to active/pending — the most strategically relevant
       const activeMOUs = allMOUs.filter(
@@ -20,7 +22,7 @@ export const handler: Handlers = {
           "Cache-Control": "no-cache",
         },
       });
-    } catch (err) {
+    } catch (_) {
       console.error("[Synthesis API] Failed:", err);
       return new Response(
         JSON.stringify({ error: "Failed to generate synthesis report" }),

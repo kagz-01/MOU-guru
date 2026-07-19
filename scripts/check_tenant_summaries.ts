@@ -12,11 +12,11 @@ async function main() {
       try {
         const s = await getTenantPortfolioSummary(t.tenant_id);
         console.log("summary for", t.name, s);
-      } catch (e) {
+      } catch (_) {
         console.error("error getting summary for", t.tenant_id, e);
       }
     }
-  } catch (e) {
+  } catch (_) {
     console.error("failed to run checks", e);
   }
 }

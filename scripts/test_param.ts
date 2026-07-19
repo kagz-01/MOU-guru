@@ -7,7 +7,7 @@ async function main() {
     console.log("Testing param binding for", tenantId);
     const res = await conn.queryObject("SELECT $1::uuid as t", tenantId);
     console.log("result:", res.rows);
-  } catch (e) {
+  } catch (_) {
     console.error("param test failed:", e);
   } finally {
     conn.release();

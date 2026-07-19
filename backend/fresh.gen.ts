@@ -22,6 +22,7 @@ import * as $api_identity_verify from "./routes/api/identity/verify.ts";
 import * as $api_invites_token_ from "./routes/api/invites/[token].ts";
 import * as $api_legal_search from "./routes/api/legal/search.ts";
 import * as $api_mou_id_amend from "./routes/api/mou/[id]/amend.ts";
+import * as $api_mou_id_approve_party from "./routes/api/mou/[id]/approve-party.ts";
 import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
 import * as $api_mou_id_experience from "./routes/api/mou/[id]/experience.ts";
 import * as $api_mou_id_experience_sse from "./routes/api/mou/[id]/experience_sse.ts";
@@ -116,6 +117,7 @@ const manifest = {
     "./routes/api/invites/[token].ts": $api_invites_token_,
     "./routes/api/legal/search.ts": $api_legal_search,
     "./routes/api/mou/[id]/amend.ts": $api_mou_id_amend,
+    "./routes/api/mou/[id]/approve-party.ts": $api_mou_id_approve_party,
     "./routes/api/mou/[id]/comments.ts": $api_mou_id_comments,
     "./routes/api/mou/[id]/experience.ts": $api_mou_id_experience,
     "./routes/api/mou/[id]/experience_sse.ts": $api_mou_id_experience_sse,

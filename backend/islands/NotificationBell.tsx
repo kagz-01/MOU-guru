@@ -11,7 +11,14 @@ type Notification = {
   created_at: string;
 };
 
-const filterTypes = ["all", "unread", "critical", "warning", "info", "success"] as const;
+const filterTypes = [
+  "all",
+  "unread",
+  "critical",
+  "warning",
+  "info",
+  "success",
+] as const;
 
 type FilterType = (typeof filterTypes)[number];
 
@@ -46,7 +53,9 @@ export default function NotificationBell() {
   const [filter, setFilter] = useState<FilterType>("all");
   const [countsByType, setCountsByType] = useState<Record<string, number>>({});
 
-  const activeType = filter === "all" || filter === "unread" ? undefined : filter;
+  const activeType = filter === "all" || filter === "unread"
+    ? undefined
+    : filter;
   const showUnreadOnly = filter === "unread";
 
   const queryString = useMemo(() => {
@@ -115,9 +124,12 @@ export default function NotificationBell() {
   ) => {
     setLoading(true);
     try {
-      await fetch(`/api/notifications?notification_id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
+      await fetch(
+        `/api/notifications?notification_id=${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+        },
+      );
       setNotifications((prev) => prev.filter((n) => n.notification_id !== id));
       if (wasUnread) {
         setUnread((prev) => Math.max(0, prev - 1));
@@ -157,7 +169,9 @@ export default function NotificationBell() {
     return parts.map((part, index) => {
       if (/^https?:\/\//.test(part)) {
         return (
-          <a            key={index}            href={part}
+          <a
+            key={index}
+            href={part}
             target="_blank"
             rel="noreferrer noopener"
             class="text-primary underline"

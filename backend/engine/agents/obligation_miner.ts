@@ -84,7 +84,7 @@ Return ONLY a valid JSON array of obligations. For each one, reference the appli
           prompt,
           fallback,
         );
-      } catch (e) {
+      } catch (_) {
         log.error(`Failed to mine obligations for MOU ${mou.mou_id}:`, e);
         extracted = fallback;
       }
