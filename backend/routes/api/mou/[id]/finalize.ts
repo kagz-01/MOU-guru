@@ -227,6 +227,33 @@ export const handler: Handlers = {
         // ignore if verification_status not present on rows
       }
 
+      // Institutional approval gating: require Approver/Reviewer parties to approve before finalize.
+      try {
+        const pendingApprovals = parties.filter((p) => {
+          const approvalRole = (p as any)?.approval_role;
+          const approvalStatus = (p as any)?.approval_status;
+          return approvalRole && ["Approver", "Reviewer"].includes(approvalRole)
+            && approvalStatus !== "Approved";
+        }).map((p) => ({
+          party_id: p.party_id,
+          name: p.name,
+          approval_role: (p as any)?.approval_role,
+          approval_status: (p as any)?.approval_status || "Pending",
+        }));
+
+        if (pendingApprovals.length > 0) {
+          return new Response(JSON.stringify({
+            message: "Cannot finalize until all institutional approvers and reviewers have approved.",
+            pending_approvals: pendingApprovals,
+          }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      } catch (e) {
+        // ignore if approval fields not available on rows
+      }
+
       if (missingSignatures.length > 0) {
         return new Response(JSON.stringify({
           message: "Cannot finalize before all designated parties sign every binding clause.",

@@ -37,12 +37,17 @@ export const handler: Handlers = {
         return new Response("Forbidden", { status: 403 });
       }
 
-      const { party_id, role } = await req.json();
+      const { party_id, role, approval_role } = await req.json();
       if (!party_id || !role) {
         return new Response("Missing party_id or role", { status: 400 });
       }
 
-      await addPartyToMOU(Number(id), Number(party_id), role);
+      await addPartyToMOU(
+        Number(id),
+        Number(party_id),
+        role,
+        String(approval_role || "Participant"),
+      );
       return new Response(
         JSON.stringify({ message: "Party added successfully" }),
         { status: 201 },

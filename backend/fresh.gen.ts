@@ -32,6 +32,7 @@ import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
 import * as $api_mou_id_pay from "./routes/api/mou/[id]/pay.ts";
 import * as $api_mou_id_refresh from "./routes/api/mou/[id]/refresh.ts";
 import * as $api_mou_id_sign from "./routes/api/mou/[id]/sign.ts";
+import * as $api_mou_id_stamp from "./routes/api/mou/[id]/stamp.ts";
 import * as $api_mou_id_verify_chain from "./routes/api/mou/[id]/verify-chain.ts";
 import * as $api_mou_id_verify_party from "./routes/api/mou/[id]/verify-party.ts";
 import * as $api_mou_id_versions from "./routes/api/mou/[id]/versions.ts";
@@ -125,6 +126,7 @@ const manifest = {
     "./routes/api/mou/[id]/pay.ts": $api_mou_id_pay,
     "./routes/api/mou/[id]/refresh.ts": $api_mou_id_refresh,
     "./routes/api/mou/[id]/sign.ts": $api_mou_id_sign,
+    "./routes/api/mou/[id]/stamp.ts": $api_mou_id_stamp,
     "./routes/api/mou/[id]/verify-chain.ts": $api_mou_id_verify_chain,
     "./routes/api/mou/[id]/verify-party.ts": $api_mou_id_verify_party,
     "./routes/api/mou/[id]/versions.ts": $api_mou_id_versions,

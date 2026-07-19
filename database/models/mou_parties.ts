@@ -16,6 +16,10 @@ export type MOUPartyDetail = {
   type: string | null;
   verification_status?: string;
   verification_updated_at?: string;
+  approval_role?: string;
+  approval_status?: "Pending" | "Approved" | "Rejected" | "Not Required";
+  review_comments?: string | null;
+  reviewed_at?: string | null;
 };
 
 export async function getPartiesByMOU(mouId: string | number) {
@@ -23,7 +27,10 @@ export async function getPartiesByMOU(mouId: string | number) {
   try {
     const result = await conn.queryObject(
       `
-      SELECT mp.mou_id, mp.party_id, mp.role, mp.verification_status, mp.verification_updated_at, p.name, p.address, p.type
+      SELECT mp.mou_id, mp.party_id, mp.role,
+             mp.verification_status, mp.verification_updated_at,
+             mp.approval_role, mp.approval_status, mp.review_comments, mp.reviewed_at,
+             p.name, p.address, p.type
       FROM mou_parties mp
       JOIN parties p ON mp.party_id = p.party_id
       WHERE mp.mou_id = $1
@@ -42,7 +49,10 @@ export async function getPartiesByMOUWithVerification(mouId: string | number) {
   try {
     const result = await conn.queryObject(
       `
-          SELECT mp.mou_id, mp.party_id, mp.role, p.name, p.address, p.type, mp.verification_status, mp.verification_updated_at
+          SELECT mp.mou_id, mp.party_id, COALESCE(mp.party_role, mp.role) AS role,
+                 p.name, p.address, p.type,
+                 mp.verification_status, mp.verification_updated_at,
+                 mp.approval_role, mp.approval_status, mp.review_comments, mp.reviewed_at
           FROM mou_parties mp
           JOIN parties p ON mp.party_id = p.party_id
           WHERE mp.mou_id = $1
@@ -77,18 +87,37 @@ export async function setPartyVerificationStatus(
   }
 }
 
-export async function addPartyToMOU(
-  mouId: number,
+export async function setPartyApprovalStatus(
+  mouId: string | number,
   partyId: number,
-  role: string,
+  approvalStatus: "Pending" | "Approved" | "Rejected" | "Not Required",
+  reviewComments: string | null,
 ) {
   const conn = await getConnection();
   try {
     await conn.queryObject(
-      `INSERT INTO mou_parties (mou_id, party_id, role)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (mou_id, party_id) DO UPDATE SET role = EXCLUDED.role`,
-      [mouId, partyId, role],
+      `UPDATE mou_parties SET approval_status = $1, review_comments = $2, reviewed_at = CURRENT_TIMESTAMP WHERE mou_id = $3 AND party_id = $4`,
+      [approvalStatus, reviewComments, mouId, partyId],
+    );
+    return true;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function addPartyToMOU(
+  mouId: number,
+  partyId: number,
+  role: string,
+  approvalRole: string = "Participant",
+) {
+  const conn = await getConnection();
+  try {
+    await conn.queryObject(
+      `INSERT INTO mou_parties (mou_id, party_id, role, approval_role)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (mou_id, party_id) DO UPDATE SET role = EXCLUDED.role, approval_role = EXCLUDED.approval_role`,
+      [mouId, partyId, role, approvalRole],
     );
     return true;
   } finally {

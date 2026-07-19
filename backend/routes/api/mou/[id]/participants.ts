@@ -24,7 +24,8 @@ export const handler: Handlers = {
       const user = await verifyJWT(token) as unknown as { user_id: number; tenant_id?: string };
       if (!user?.user_id) return new Response("Forbidden", { status: 403 });
 
-      const { name, role } = await req.json();
+      const body = await req.json();
+      const { name, role, approval_role } = body;
       if (!name || !role) return new Response("Missing name or role", { status: 400 });
 
       const partyId = await createParty({
@@ -33,7 +34,12 @@ export const handler: Handlers = {
         type: "organization",
         tenant_id: user.tenant_id,
       });
-      await addPartyToMOU(Number(ctx.params.id), Number(partyId), String(role));
+      await addPartyToMOU(
+        Number(ctx.params.id),
+        Number(partyId),
+        String(role),
+        String(approval_role || "Participant"),
+      );
 
       return new Response(JSON.stringify({ party_id: partyId, role }), {
         status: 201,
