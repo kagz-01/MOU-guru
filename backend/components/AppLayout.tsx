@@ -142,13 +142,13 @@ export default function AppLayout(
   const pageStyle = {
     background: palette.background,
     color: palette.text,
-    ["--accent" as unknown]: palette.accent,
-    ["--surface" as unknown]: palette.surface,
-    ["--text-muted" as unknown]: palette.muted,
-    ["--card-border" as unknown]: palette.border,
-    ["--primary" as unknown]: palette.primary,
-    ["--background" as unknown]: palette.background,
-  } as unknown;
+    ["--accent" as const]: palette.accent,
+    ["--surface" as const]: palette.surface,
+    ["--text-muted" as const]: palette.muted,
+    ["--card-border" as const]: palette.border,
+    ["--primary" as const]: palette.primary,
+    ["--background" as const]: palette.background,
+  };
 
   return (
     <div

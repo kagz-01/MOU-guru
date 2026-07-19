@@ -37,7 +37,7 @@ export async function sendReminderNotification(
         console.error(`Unknown reminder type: ${reminder.reminder_type}`);
         return false;
     }
-  } catch (_) {
+  } catch (error) {
     console.error("Error sending notification:", error);
     return false;
   }
@@ -73,7 +73,7 @@ function sendEmailReminder(
     // TODO: Integrate with actual SMTP service
     // For now, just log and return success
     return Promise.resolve(true);
-  } catch (_) {
+  } catch (error) {
     console.error("  Error sending email:", error);
     return Promise.resolve(false);
   }
@@ -143,7 +143,7 @@ async function sendSlackReminder(
       console.error("  Slack API error:", await response.text());
       return false;
     }
-  } catch (_) {
+  } catch (error) {
     console.error("  Error sending Slack notification:", error);
     return false;
   }
@@ -198,7 +198,7 @@ function createGoogleCalendarReminder(
 
     // If SMTP were available, this is where we'd send the email with the calendar link.
     return Promise.resolve(true);
-  } catch (_) {
+  } catch (error) {
     console.error("Error creating Google Calendar reminder:", error);
     return Promise.resolve(false);
   }

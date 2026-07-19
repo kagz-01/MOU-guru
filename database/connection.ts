@@ -2,6 +2,14 @@
 // CockroachDB Connection Layer (PostgreSQL-compatible)
 import { Pool } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 
+// Connection interface for both real and mock adapters
+export interface DBConnection {
+  queryObject<T>(query: unknown, ...args: unknown[]): Promise<{ rows: T[] }>;
+  queryArray<T>(query: unknown, ...args: unknown[]): Promise<{ rows: T[][] }>;
+  query(query: unknown, ...args: unknown[]): Promise<{ rows: unknown[] }>;
+  release(): void;
+}
+
 const MOCK_DB = Deno.env.get("MOCK_DB") === "true" ||
   (!Deno.env.get("DATABASE_URL") && !Deno.env.get("DB_HOST"));
 let connectionPool: Pool | null = null;
@@ -44,7 +52,7 @@ const getPool = () => {
   return connectionPool;
 };
 
-export const getConnection = async () => {
+export const getConnection = async (): Promise<DBConnection> => {
   if (MOCK_DB) {
     console.log("⚠️ Using Mock Database Connection");
     return {
@@ -72,7 +80,7 @@ export const getConnection = async () => {
         return Promise.resolve({ rows: [] });
       },
       release: () => {},
-    } as unknown;
+    };
   }
   return await getPool().connect();
 };

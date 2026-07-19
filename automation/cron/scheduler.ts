@@ -61,7 +61,7 @@ async function runCronTasks() {
     await runEngineCycle();
 
     log.info("All cron tasks completed successfully");
-  } catch (_) {
+  } catch (error) {
     log.error("Error in cron tasks:", error);
   }
 
@@ -127,7 +127,7 @@ async function createUpcomingObligationReminders() {
             log.info(
               `Created ${reminderType} reminder for obligation: ${obligation.title}`,
             );
-          } catch (_) {
+          } catch (err) {
             log.error(
               `Failed to create reminder for ${obligation.title}:`,
               err,
@@ -136,7 +136,7 @@ async function createUpcomingObligationReminders() {
         }
       }
     }
-  } catch (_) {
+  } catch (error) {
     log.error("Error creating upcoming obligation reminders:", error);
   }
 }
@@ -186,11 +186,11 @@ async function sendScheduledReminders() {
           );
           log.warn(`Failed to send reminder for: ${obligation.title}`);
         }
-      } catch (_) {
+      } catch (err) {
         log.error(`Error sending reminder:`, err);
       }
     }
-  } catch (_) {
+  } catch (error) {
     log.error("Error in sendScheduledReminders:", error);
   }
 }
@@ -230,11 +230,11 @@ async function retryFailedReminders() {
           await reminderModel.retryFailedReminder(reminder.reminder_id);
           log.warn(`Retrying next cycle for: ${obligation.title}`);
         }
-      } catch (_) {
+      } catch (err) {
         log.error(`Error retrying reminder:`, err);
       }
     }
-  } catch (_) {
+  } catch (error) {
     log.error("Error in retryFailedReminders:", error);
   }
 }
@@ -256,7 +256,7 @@ async function checkOverdueObligations() {
             "Automatically marked as overdue by system",
           );
           log.info(`Marked overdue: ${obligation.title}`);
-        } catch (_) {
+        } catch (err) {
           log.error(
             `Error updating obligation ${obligation.obligation_id}:`,
             err,
