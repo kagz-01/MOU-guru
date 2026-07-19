@@ -70,7 +70,7 @@ export async function verifyJWT(token: string): Promise<JWTPayload | null> {
       sub,
       user_id: sub,
     };
-  } catch (_) {
+  } catch (err) {
     console.error("JWT verification failed:", err);
     return null;
   }

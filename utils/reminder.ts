@@ -21,7 +21,7 @@ export async function createMOUExpiryReminders() {
       fireDate.setDate(fireDate.getDate() - 7);
 
       await createReminder({
-        mou_id: row.mou_id,
+        mou_id: String(row.mou_id),
         kind: "Expiry",
         fire_on: fireDate,
         sent: false,

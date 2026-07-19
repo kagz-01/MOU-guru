@@ -176,7 +176,7 @@ export const handler: Handlers = {
           headers: { "Content-Type": "application/json" },
         },
       );
-    } catch (_) {
+    } catch (err) {
       const message = err instanceof Error
         ? err.message
         : "Failed to send invite";
