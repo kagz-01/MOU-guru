@@ -99,7 +99,7 @@ export const handler: Handlers = {
         const partyStatusRow = parties.find((p) =>
           String(p.party_id) === String(partyId)
         );
-        const verificationStatus = (partyStatusRow as unknown)
+        const verificationStatus = (partyStatusRow as Record<string, unknown>)
           ?.verification_status;
         if (verificationStatus && verificationStatus !== "verified") {
           return new Response(
@@ -110,8 +110,24 @@ export const handler: Handlers = {
             { status: 400 },
           );
         }
-      } catch (_) {
+      } catch (_err) {
         // ignore if not available
+      }
+
+      // Smart Variables Validation
+      const variablesProvided = body?.variables || {};
+      const bindingMetadata = (mou.binding_metadata || {}) as Record<string, unknown>;
+      const requiredVarsForParty = (bindingMetadata?.variables as Record<string, { key: string; label: string }[]>)?.[String(partyId)] || [];
+      
+      const missingVars = requiredVarsForParty.filter((v: { key: string; label: string }) => !variablesProvided[v.key] || String(variablesProvided[v.key]).trim() === "");
+      if (missingVars.length > 0) {
+        return new Response(
+          JSON.stringify({
+            message: `Missing required variables: ${missingVars.map((v: { label: string }) => v.label).join(", ")}`,
+            missing: missingVars,
+          }),
+          { status: 400 },
+        );
       }
 
       const contact = user.email ? await getContactByEmail(user.email) : null;
@@ -156,7 +172,7 @@ export const handler: Handlers = {
             args: [mou.mou_id],
           },
         );
-        const latestState = freshMouRows.rows[0]?.signed_state as
+        const latestState = (freshMouRows.rows[0] as Record<string, unknown>)?.signed_state as
           | MOUSignedState
           | undefined;
         const latestParties = Array.isArray(latestState?.parties)
@@ -190,10 +206,18 @@ export const handler: Handlers = {
           parties: mergedParties,
         };
 
+        const updatedMetadata = { ...bindingMetadata };
+        if (Object.keys(variablesProvided).length > 0) {
+           updatedMetadata.provided_variables = {
+             ...(updatedMetadata.provided_variables || {}),
+             [String(partyId)]: variablesProvided
+           };
+        }
+
         await conn.queryObject({
           text:
-            `UPDATE mous SET signed_state = $1, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $2`,
-          args: [signedState, mou.mou_id],
+            `UPDATE mous SET signed_state = $1, binding_metadata = $2, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $3`,
+          args: [signedState, updatedMetadata, mou.mou_id],
         });
         await commit(conn);
 
@@ -207,13 +231,13 @@ export const handler: Handlers = {
             headers: { "Content-Type": "application/json" },
           },
         );
-      } catch (_) {
+      } catch (err) {
         await rollback(conn);
         throw err;
       }
-    } catch (_) {
-      const message = error instanceof Error
-        ? error.message
+    } catch (err) {
+      const message = err instanceof Error
+        ? err.message
         : "Failed to record signature";
       return new Response(JSON.stringify({ message }), { status: 500 });
     }

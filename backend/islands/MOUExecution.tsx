@@ -61,7 +61,7 @@ type MOUExecutionProps = {
   mouId: string;
   _referenceNo: string;
   initialStatus: string;
-  bindingMetadata: Record<string, boolean>;
+  bindingMetadata: Record<string, unknown>;
   clauses: {
     description: string;
     governing_law: string;
@@ -143,6 +143,7 @@ export default function MOUExecution({
   );
   const [signingField, setSigningField] = useState<string | null>(null);
   const [isSigning, setIsSigning] = useState(false);
+  const [providedVariables, setProvidedVariables] = useState<Record<string, string>>({});
   const [isSealing, setIsSealing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -663,11 +664,15 @@ export default function MOUExecution({
           party_id: signingPartyId,
           signer_name: signerName.trim(),
           clause: signingField,
+          variables: providedVariables,
         }),
       });
 
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
+        if (result.missing && Array.isArray(result.missing)) {
+          throw new Error(`Please provide required variables: ${result.missing.map((v: { label: string }) => v.label).join(", ")}`);
+        }
         throw new Error(result.message || "Failed to record party signature");
       }
 
@@ -856,78 +861,132 @@ export default function MOUExecution({
             </div>
           )}
 
-          <div class="p-4 border border-border/40 bg-black/20">
-            <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Assigned party sign-off status
-            </p>
-            <div class="mt-3 grid gap-2 sm:grid-cols-2">
+          <div class="p-6 rounded-2xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent pointer-events-none" />
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div>
+                <h3 class="text-lg font-black uppercase tracking-widest text-foreground font-serif">
+                  Execution Hub
+                </h3>
+                <p class="text-xs text-muted-foreground mt-1">
+                  Multiparty consensus and signature status.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openInviteModal}
+                class="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring gap-2 group"
+              >
+                <svg class="h-4 w-4 transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Invite Counterparty
+              </button>
+            </div>
+            
+            <div class="grid gap-4 sm:grid-cols-2 relative z-10">
               {Array.from(partySignatureSummary.values()).map((summary) => {
                 const { party, signedClauses, latestStatus } = summary;
                 const isSigned = latestStatus === "Signed";
                 const completionPercent = totalBindingClauses
                   ? Math.round((signedClauses / totalBindingClauses) * 100)
                   : 0;
+                  
+                // Smart Variables Logic
+                const requiredVars = (bindingMetadata?.variables as Record<string, { key: string; label: string }[]>)?.[String(party.party_id)] || [];
+                const isCurrentUserParty = String(party.party_id) === String(currentUserPartyId);
+                
                 return (
                   <div
                     key={`${party.party_id}-${party.name}`}
-                    class={`flex flex-col gap-3 rounded-2xl border px-3 py-3 ${
+                    class={`flex flex-col gap-4 rounded-xl border p-4 backdrop-blur-sm transition-all duration-300 hover:shadow-lg ${
                       isSigned
-                        ? "border-emerald-500 bg-emerald-500/10"
-                        : "border-amber-500/20 bg-amber-500/5"
+                        ? "border-emerald-500/50 bg-emerald-950/20"
+                        : "border-white/10 bg-white/5 hover:border-white/20"
                     }`}
                   >
                     <div class="flex items-start justify-between gap-3">
                       <div class="min-w-0">
-                        <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                        <p class="text-sm font-bold uppercase tracking-widest text-foreground truncate">
                           {party.name}
                         </p>
-                        <p class="text-[11px] text-foreground truncate">
+                        <p class="text-xs text-muted-foreground truncate mt-0.5">
                           {party.role}
                         </p>
                       </div>
                       <span
-                        class={`text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-full ${
+                        class={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
                           isSigned
-                            ? "bg-emerald-500 text-background"
-                            : "bg-amber-500 text-foreground"
+                            ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                            : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
                         }`}
                       >
                         {isSigned ? "Signed" : "Pending"}
                       </span>
                     </div>
-                    <div class="space-y-2">
+                    
+                    {requiredVars.length > 0 && (
+                      <div class="pt-2 border-t border-white/5">
+                        <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1">
+                          <svg class="w-3 h-3 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>
+                          Required Variables
+                        </p>
+                        {isCurrentUserParty ? (
+                          <div class="space-y-2">
+                            {requiredVars.map((v) => (
+                              <div key={v.key} class="flex flex-col gap-1">
+                                <label class="text-[9px] font-bold text-muted-foreground">{v.label}</label>
+                                <input
+                                  type="text"
+                                  placeholder={`Enter ${v.label}`}
+                                  value={providedVariables[v.key] || ""}
+                                  onInput={(e) => setProvidedVariables(prev => ({ ...prev, [v.key]: (e.target as HTMLInputElement).value }))}
+                                  class="w-full bg-black/50 border border-white/10 rounded-md px-2 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div class="flex flex-wrap gap-1">
+                            {requiredVars.map((v) => (
+                              <span key={v.key} class="text-[9px] px-1.5 py-0.5 rounded bg-black/30 border border-white/5 text-muted-foreground">
+                                {v.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div class="space-y-2 mt-auto pt-2 border-t border-white/5">
                       <div class="flex items-center justify-between gap-3">
-                        <span class="text-[10px] uppercase tracking-widest text-muted-foreground">
-                          Clauses signed
+                        <span class="text-[9px] uppercase tracking-widest text-muted-foreground">
+                          Clauses Signed
                         </span>
-                        <span class="text-[11px] font-semibold text-foreground">
+                        <span class="text-[10px] font-bold text-foreground">
                           {signedClauses}/{totalBindingClauses}
                         </span>
                       </div>
-                      <div class="h-2 rounded-full bg-border/50 overflow-hidden">
+                      <div class="h-1.5 rounded-full bg-black/50 overflow-hidden border border-white/5">
                         <div
-                          class={`h-full rounded-full ${
+                          class={`h-full rounded-full transition-all duration-500 ease-out ${
                             completionPercent === 100
-                              ? "bg-emerald-500"
+                              ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"
                               : "bg-amber-500"
                           }`}
                           style={{ width: `${completionPercent}%` }}
                         />
                       </div>
-                      <p class="text-[10px] uppercase tracking-widest text-muted-foreground">
-                        {completionPercent}% complete
-                      </p>
                     </div>
                   </div>
                 );
               })}
             </div>
             {pendingParties.length > 0 && (
-              <p class="mt-3 text-[10px] uppercase tracking-widest text-muted-foreground">
-                Pending: {pendingParties.length}{" "}
-                party{pendingParties.length === 1 ? "" : "ies"}{" "}
-                still need{pendingParties.length === 1 ? "s" : ""}{" "}
-                to complete all binding clauses.
+              <p class="mt-4 text-[10px] uppercase tracking-widest text-muted-foreground text-center relative z-10">
+                Awaiting signature from {pendingParties.length} party{pendingParties.length === 1 ? "" : "ies"}.
               </p>
             )}
           </div>
