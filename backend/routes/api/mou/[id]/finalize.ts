@@ -96,10 +96,9 @@ export const handler: Handlers = {
       }
 
       // Authorization: require the user to be part of the tenant or an assigned party
-      const contact = user?.user_id &&
-        (await getContactByEmail(
-          (user as unknown as { email?: string }).email ?? "",
-        ));
+      const contact = user?.user_id
+        ? await getContactByEmail((user as unknown as { email?: string }).email ?? "")
+        : null;
       const userPartyId = contact?.party_id ?? null;
       const isTenantAdmin = Boolean(
         user.tenant_id && user.tenant_id === mou.tenant_id,
@@ -129,8 +128,6 @@ export const handler: Handlers = {
         end_date: mou.end_date.toISOString(),
         governing_law: mou.governing_law,
         confidentiality_level: mou.confidentiality_level,
-        ip_terms: mou.ip_terms,
-        renewal_terms: mou.renewal_terms,
         termination_clause: mou.termination_clause,
         binding_metadata: mou.binding_metadata || {},
       };
@@ -353,7 +350,7 @@ export const handler: Handlers = {
       const payloadHash = await createImmutableAuditHash(
         "mous",
         String(user.user_id),
-        payload,
+        { ...payload, signatures: signedPartyList },
         "mou",
         mou.mou_id,
       );

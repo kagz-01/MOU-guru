@@ -59,6 +59,7 @@ export const handler: Handlers = {
       const partyId = body?.party_id;
       const signerName = String(body?.signer_name || "").trim();
       const clause = String(body?.clause || "").trim();
+      const signatureData = String(body?.signature_data || "").trim(); // Base64 image data URL
 
       // Validate the clause being signed is a recognized MOU field
       const allowedClauseFields = [
@@ -198,6 +199,7 @@ export const handler: Handlers = {
             signed_by_user_email: user.email,
             signed_via: "mou-sign-endpoint",
             contact_id: contact.contact_id,
+            signature_data: signatureData || undefined,
           },
         });
 

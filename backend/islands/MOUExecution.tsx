@@ -1,5 +1,5 @@
 // islands/MOUExecution.tsx
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -95,6 +95,7 @@ type MOUExecutionProps = {
     requiresPayment: boolean;
     payment?: unknown;
   };
+  blockchainTxHash?: string | null;
 };
 
 type MOUExecutionPayment = MOUExecutionProps["latestPayment"];
@@ -121,6 +122,7 @@ export default function MOUExecution({
   initialSignedState,
   latestPayment: initialLatestPayment,
   paymentStatus: initialPaymentStatus,
+  blockchainTxHash,
 }: MOUExecutionProps) {
   const [status, setStatus] = useState(initialStatus);
   const [_latestPayment, _setLatestPayment] = useState(
@@ -130,6 +132,7 @@ export default function MOUExecution({
     initialStatePaymentStatus(initialPaymentStatus),
   );
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
+  const [txHash, setTxHash] = useState<string | null>(blockchainTxHash ?? null);
   const [signerName, setSignerName] = useState("");
   const partyOptions = buildExecutionPartyOptions(parties);
   const hasBoundParty = currentUserPartyId !== undefined &&
@@ -143,10 +146,16 @@ export default function MOUExecution({
   );
   const [signingField, setSigningField] = useState<string | null>(null);
   const [isSigning, setIsSigning] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [signatureMethod, setSignatureMethod] = useState<"draw" | "type">("draw");
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [signatureData, setSignatureData] = useState<string | null>(null);
   const [providedVariables, setProvidedVariables] = useState<Record<string, string>>({});
   const [isSealing, setIsSealing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [verificationResult, setVerificationResult] = useState<{ message: string; is_hash_matched: boolean } | null>(null);
+  const [isVerifyingChain, setIsVerifyingChain] = useState(false);
   const [pendingFinalizeParties, setPendingFinalizeParties] = useState<
     Array<{
       party_id: number | string;
@@ -427,7 +436,79 @@ export default function MOUExecution({
   const openSigningModal = (field: string) => {
     setSigningField(field);
     setSignerName("");
+    setSignatureData(null);
+    setSignatureMethod("draw");
     setError(null);
+    // Clear canvas if it exists
+    setTimeout(clearSignature, 50);
+  };
+
+  const startDrawing = (e: MouseEvent | TouchEvent) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    e.preventDefault(); // Prevent scrolling on touch
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    // Get computed foreground color
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim() || "#000";
+    
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e instanceof MouseEvent ? e.clientX : (e as TouchEvent).touches[0].clientX;
+    const clientY = e instanceof MouseEvent ? e.clientY : (e as TouchEvent).touches[0].clientY;
+    
+    ctx.beginPath();
+    ctx.moveTo(clientX - rect.left, clientY - rect.top);
+    setIsDrawing(true);
+  };
+
+  const draw = (e: MouseEvent | TouchEvent) => {
+    if (!isDrawing) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    e.preventDefault(); // Prevent scrolling on touch
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e instanceof MouseEvent ? e.clientX : (e as TouchEvent).touches[0].clientX;
+    const clientY = e instanceof MouseEvent ? e.clientY : (e as TouchEvent).touches[0].clientY;
+    
+    ctx.lineTo(clientX - rect.left, clientY - rect.top);
+    ctx.stroke();
+  };
+
+  const stopDrawing = () => {
+    if (!isDrawing) return;
+    setIsDrawing(false);
+    if (canvasRef.current) {
+      setSignatureData(canvasRef.current.toDataURL("image/png"));
+    }
+  };
+
+  const clearSignature = () => {
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    setSignatureData(null);
+  };
+
+  const verifyOnChain = async () => {
+    setIsVerifyingChain(true);
+    setVerificationResult(null);
+    try {
+      const response = await fetch(`/api/mou/${mouId}/verify-chain`);
+      const data = await response.json();
+      setVerificationResult(data);
+    } catch (_err) {
+      setVerificationResult({ message: "Failed to connect to blockchain node or verification server.", is_hash_matched: false });
+    } finally {
+      setIsVerifyingChain(false);
+    }
   };
 
   const refreshMOUState = async () => {
@@ -684,6 +765,34 @@ export default function MOUExecution({
       return;
     }
 
+    let finalSignatureData = signatureData;
+    if (signatureMethod === "type") {
+      // Basic validation for typed signature
+      if (!signerName || signerName.length < 2) {
+        setError("Please type your full name to generate a signature.");
+        return;
+      }
+      // For typed signatures, we can generate a simple canvas image on the fly
+      // to ensure uniform data structures for blockchain anchoring, or just pass the text.
+      // We will pass the text, and let the UI render it in cursive when reading it back.
+      // But passing an image is safer for irreversible sealing. Let's create an off-screen canvas.
+      const canvas = document.createElement("canvas");
+      canvas.width = 400; canvas.height = 100;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.font = "italic 48px serif";
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim() || "#000";
+        ctx.textBaseline = "middle";
+        ctx.fillText(signerName, 20, 50);
+        finalSignatureData = canvas.toDataURL("image/png");
+      }
+    } else {
+      if (!finalSignatureData) {
+        setError("Please draw your signature before submitting.");
+        return;
+      }
+    }
+
     const signingPartyId = hasBoundParty ? currentUserPartyId : selectedPartyId;
 
     setIsSigning(true);
@@ -699,6 +808,7 @@ export default function MOUExecution({
           signer_name: signerName.trim(),
           clause: signingField,
           variables: providedVariables,
+          signature_data: finalSignatureData,
         }),
       });
 
@@ -781,6 +891,10 @@ export default function MOUExecution({
           setPendingFinalizeParties(result.pending_parties);
         }
         throw new Error(result.message || "Failed to finalize MOU");
+      }
+
+      if (result.blockchain_tx_hash) {
+        setTxHash(result.blockchain_tx_hash);
       }
 
       setStatus(result.status);
@@ -1138,10 +1252,39 @@ export default function MOUExecution({
                             </button>
                           )}
                         {clauseSignatures(field).length > 0 && (
-                          <p class="text-[11px] text-muted-foreground mt-2">
-                            Signed by {clauseSignatures(field).length}{" "}
-                            party(ies) so far.
-                          </p>
+                          <div class="mt-4 space-y-3 border-t border-white/5 pt-4">
+                            <p class="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+                              Recorded Signatures ({clauseSignatures(field).length})
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {clauseSignatures(field).map((sig, i) => (
+                                <div key={i} class="bg-black/40 rounded-xl p-4 border border-white/5 flex flex-col gap-3">
+                                  <div class="flex items-center justify-between">
+                                    <p class="text-sm font-bold text-foreground truncate">{sig.name}</p>
+                                    <span class="text-[10px] text-emerald-500 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex-shrink-0">
+                                      Verified Seal
+                                    </span>
+                                  </div>
+                                  
+                                  {sig.signature_metadata?.signature_data ? (
+                                    <div class="h-16 w-full bg-white/5 rounded-lg border border-white/10 flex items-center justify-center p-2 overflow-hidden pointer-events-none">
+                                      {/* Some canvas signatures might be black, we invert them if the theme is dark. We just use CSS invert for now. */}
+                                      <img src={sig.signature_metadata.signature_data as string} alt="Signature" class="max-h-full max-w-full object-contain filter invert opacity-90" />
+                                    </div>
+                                  ) : (
+                                    <div class="h-16 w-full bg-white/5 rounded-lg border border-white/10 flex items-center justify-center px-4 overflow-hidden pointer-events-none">
+                                      <span class="text-2xl font-serif italic text-foreground opacity-90 truncate">{sig.signer_name}</span>
+                                    </div>
+                                  )}
+
+                                  <div class="flex justify-between items-center text-[10px] text-muted-foreground">
+                                    <span class="truncate pr-2">{sig.role}</span>
+                                    <span class="flex-shrink-0">{new Date(sig.signed_at).toLocaleDateString()} {new Date(sig.signed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -1152,61 +1295,141 @@ export default function MOUExecution({
 
           {/* Inline Signing Modal/Overlay */}
           {signingField && (
-            <div class="p-6 border-4 border-foreground bg-background shadow-[6px_6px_0px_0px_currentColor] animate-slide-up space-y-4">
-              <h4 class="font-black font-serif text-xl uppercase">
-                Authorize Clause Signature // {getFieldLabel(signingField)}
-              </h4>
-              <p class="text-xs text-muted-foreground leading-relaxed">
-                By entering your full name below, you cryptographically sign off
-                on the specific terms contained within the{" "}
-                <strong>{getFieldLabel(signingField)}</strong> section.
-              </p>
-              <div class="flex flex-col md:flex-row gap-4">
-                <div class="flex flex-col gap-2">
+            <div class="rounded-2xl border border-white/10 bg-black/60 backdrop-blur-xl shadow-2xl overflow-hidden animate-slide-up">
+              <div class="p-6 border-b border-white/5 bg-black/40">
+                <h4 class="font-black font-serif text-lg uppercase tracking-wider text-foreground">
+                  Sign & Authorize
+                </h4>
+                <p class="text-xs text-muted-foreground mt-1">
+                  Cryptographically sign: <strong class="text-foreground">{getFieldLabel(signingField)}</strong>
+                </p>
+              </div>
+
+              <div class="p-6 space-y-6">
+                {/* Party Selector */}
+                <div class="space-y-1.5">
+                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground">
+                    Signing on behalf of
+                  </label>
                   <select
                     value={selectedPartyId ?? 0}
-                    onChange={(e) => {
-                      const target = e.currentTarget as HTMLSelectElement;
-                      setSelectedPartyId(Number(target.value));
-                    }}
+                    onChange={(e) => setSelectedPartyId(Number((e.currentTarget as HTMLSelectElement).value))}
                     disabled={hasBoundParty}
-                    class="px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif disabled:opacity-50"
+                    class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors disabled:opacity-50"
                   >
                     {partyOptions.map((party) => (
-                      <option value={party.party_id}>
+                      <option key={party.party_id} value={party.party_id}>
                         {party.name} ({party.role})
                       </option>
                     ))}
                   </select>
-                  {hasBoundParty && (
-                    <p class="text-[11px] text-muted-foreground">
-                      You are signing on behalf of your assigned party.
-                    </p>
+                </div>
+
+                {/* Signature Input Methods */}
+                <div class="space-y-4">
+                  {/* Tabs */}
+                  <div class="flex gap-2 p-1 rounded-xl bg-black/40 border border-white/5">
+                    <button
+                      type="button"
+                      onClick={() => setSignatureMethod("draw")}
+                      class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
+                        signatureMethod === "draw"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                      }`}
+                    >
+                      Draw Signature
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSignatureMethod("type")}
+                      class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
+                        signatureMethod === "type"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                      }`}
+                    >
+                      Type Signature
+                    </button>
+                  </div>
+
+                  {signatureMethod === "draw" ? (
+                    <div class="space-y-2">
+                      <div class="relative w-full h-40 bg-white/5 border border-white/10 rounded-xl overflow-hidden cursor-crosshair">
+                        <canvas
+                          ref={canvasRef}
+                          width={400}
+                          height={160}
+                          class="w-full h-full touch-none"
+                          onMouseDown={startDrawing}
+                          onMouseMove={draw}
+                          onMouseUp={stopDrawing}
+                          onMouseOut={stopDrawing}
+                          onTouchStart={startDrawing}
+                          onTouchMove={draw}
+                          onTouchEnd={stopDrawing}
+                        />
+                        {!signatureData && !isDrawing && (
+                          <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 text-foreground font-serif text-2xl italic select-none">
+                            Sign here
+                          </div>
+                        )}
+                      </div>
+                      <div class="flex justify-between items-center px-1">
+                        <button
+                          type="button"
+                          onClick={clearSignature}
+                          class="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          Clear Pad
+                        </button>
+                        {signatureData && (
+                          <span class="text-[10px] text-emerald-500 uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Valid Captured
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div class="space-y-4">
+                      <div>
+                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
+                          Full Name to Sign
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Jane Doe"
+                          value={signerName}
+                          onInput={(e) => setSignerName((e.target as HTMLInputElement).value)}
+                          class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
+                        />
+                      </div>
+                      <div class="w-full h-32 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center overflow-hidden">
+                        <span class="font-serif italic text-4xl text-foreground opacity-90 truncate px-4">
+                          {signerName || "Signature Preview"}
+                        </span>
+                      </div>
+                    </div>
                   )}
                 </div>
-                <input
-                  type="text"
-                  placeholder="Your Full Name"
-                  value={signerName}
-                  onInput={(e) =>
-                    setSignerName((e.target as HTMLInputElement).value)}
-                  class="flex-1 px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
-                />
-                <button
-                  type="button"
-                  onClick={executeSignClause}
-                  class="btn text-xs px-6"
-                  disabled={isSigning}
-                >
-                  {isSigning ? "Recording signature..." : "Verify Seal"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSigningField(null)}
-                  class="btn-outline text-xs px-4"
-                >
-                  Cancel
-                </button>
+
+                <div class="flex gap-3 pt-2 border-t border-white/5 mt-6">
+                  <button
+                    type="button"
+                    onClick={executeSignClause}
+                    disabled={isSigning || (signatureMethod === 'draw' && !signatureData) || (signatureMethod === 'type' && signerName.length < 2)}
+                    class="flex-1 inline-flex items-center justify-center py-3 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest transition-colors hover:bg-primary/90 disabled:opacity-50"
+                  >
+                    {isSigning ? "Anchoring..." : "Apply E-Signature"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSigningField(null)}
+                    class="px-4 py-3 rounded-xl border border-white/10 text-muted-foreground text-xs font-bold uppercase hover:bg-white/5 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -1682,21 +1905,58 @@ export default function MOUExecution({
                         </span>
                       </div>
 
-                      {hasPqc && (
+                      {hasPqc ? (
                         <span class="text-[9px] font-black uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/20">
                           VERIFIED: ML-DSA-65 SEALED
                         </span>
-                      )}
+                      ) : log.action === "FINALIZE" && txHash ? (
+                        <span class="text-[9px] font-black uppercase tracking-widest text-teal-400 bg-teal-900/20 px-2 py-0.5 border border-teal-500/30 shadow-[0_0_10px_rgba(20,184,166,0.2)]">
+                          POLYGON ANCHORED
+                        </span>
+                      ) : null}
                     </div>
 
                     {log.payload_hash && (
-                      <div class="space-y-1">
-                        <span class="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
-                          Payload SHA-256 Hash
-                        </span>
-                        <div class="font-mono text-xs font-bold bg-muted p-3 border border-border break-all select-all">
-                          {log.payload_hash}
+                      <div class="space-y-3">
+                        <div>
+                          <span class="text-[9px] font-black uppercase tracking-widest text-muted-foreground block mb-1">
+                            Payload SHA-256 Hash
+                          </span>
+                          <div class="font-mono text-xs font-bold bg-muted p-3 border border-border break-all select-all">
+                            {log.payload_hash}
+                          </div>
                         </div>
+                        {log.action === "FINALIZE" && txHash && (
+                          <div>
+                            <span class="text-[9px] font-black uppercase tracking-widest text-muted-foreground block mb-1">
+                              Blockchain Transaction Hash
+                            </span>
+                            <div class="font-mono text-xs font-bold bg-teal-950/20 text-teal-400 p-3 border border-teal-500/30 break-all select-all">
+                              {txHash}
+                            </div>
+                            
+                            <div class="mt-4 pt-4 border-t border-border">
+                              <button
+                                type="button"
+                                onClick={verifyOnChain}
+                                disabled={isVerifyingChain}
+                                class="btn text-xs px-6 bg-teal-600 hover:bg-teal-700 border-teal-500 text-white disabled:opacity-50"
+                              >
+                                {isVerifyingChain ? "Querying Polygon..." : "Verify Cryptographic Integrity"}
+                              </button>
+                              
+                              {verificationResult && (
+                                <div class={`mt-3 p-4 border rounded-xl text-xs font-bold leading-relaxed ${
+                                  verificationResult.is_hash_matched 
+                                    ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-400" 
+                                    : "bg-rose-950/20 border-rose-500/30 text-rose-400"
+                                }`}>
+                                  {verificationResult.message}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
 
