@@ -85,9 +85,21 @@ export async function runMigrationsAndSeed() {
     }
   }
 
-  filesToApply.sort();
+  filesToApply.sort((a, b) => {
+    const aName = a.split("/").pop() ?? a;
+    const bName = b.split("/").pop() ?? b;
+    if (aName === "schema.sql") return -1;
+    if (bName === "schema.sql") return 1;
+    return aName.localeCompare(bName);
+  });
+
   for (const filePath of filesToApply) {
-    await applySqlFile(filePath);
+    try {
+      await applySqlFile(filePath);
+    } catch (error) {
+      console.error(`❌ Failed while applying ${filePath}:`, error);
+      throw error;
+    }
   }
 
   await seedDatabase();

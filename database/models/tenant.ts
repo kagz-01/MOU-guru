@@ -26,7 +26,7 @@ export type Tenant = {
 export async function getTenantById(tenantId: string): Promise<Tenant | null> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Tenant>(
       `
       SELECT * FROM tenants WHERE tenant_id = $1
     `,
@@ -44,7 +44,7 @@ export async function createTenant(
 ): Promise<Tenant> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Tenant>(
       `
       INSERT INTO tenants (
         name, domain, subscription_tier, billing_model, is_active
@@ -65,7 +65,7 @@ export async function updateTenantSubscription(
 ): Promise<void> {
   const conn = await getConnection();
   try {
-    await conn.query(
+    await conn.queryObject(
       `
       UPDATE tenants SET subscription_tier = $1, updated_at = CURRENT_TIMESTAMP WHERE tenant_id = $2
     `,

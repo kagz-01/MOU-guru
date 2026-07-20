@@ -17,6 +17,7 @@ import * as $api_credibility_partner from "./routes/api/credibility/partner.ts";
 import * as $api_credibility_tenant from "./routes/api/credibility/tenant.ts";
 import * as $api_engine_action from "./routes/api/engine/action.ts";
 import * as $api_health from "./routes/api/health.ts";
+import * as $api_identity_adapters from "./routes/api/identity/adapters.ts";
 import * as $api_identity_status_id_ from "./routes/api/identity/status/[id].ts";
 import * as $api_identity_verify from "./routes/api/identity/verify.ts";
 import * as $api_invites_token_ from "./routes/api/invites/[token].ts";
@@ -112,6 +113,7 @@ const manifest = {
     "./routes/api/credibility/tenant.ts": $api_credibility_tenant,
     "./routes/api/engine/action.ts": $api_engine_action,
     "./routes/api/health.ts": $api_health,
+    "./routes/api/identity/adapters.ts": $api_identity_adapters,
     "./routes/api/identity/status/[id].ts": $api_identity_status_id_,
     "./routes/api/identity/verify.ts": $api_identity_verify,
     "./routes/api/invites/[token].ts": $api_invites_token_,

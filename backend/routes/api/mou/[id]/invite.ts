@@ -126,13 +126,15 @@ export const handler: Handlers = {
         id: null,
       };
       if (channel === "whatsapp") {
-        const result = await delivery.MockDeliveryAdapter.sendWhatsApp(
+        const result = await delivery.sendDelivery(
+          "whatsapp",
           recipient,
           message,
         );
         deliveryResult = { success: result.success, id: result.id ?? null };
       } else if (channel === "sms") {
-        const result = await delivery.MockDeliveryAdapter.sendPhoneSMS(
+        const result = await delivery.sendDelivery(
+          "sms",
           recipient,
           message,
         );

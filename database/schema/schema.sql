@@ -16,11 +16,11 @@ CREATE TABLE IF NOT EXISTS tenants (
     CHECK (billing_model IN ('free', 'pay_per_document', 'subscription')),
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_tenant_domain (domain),
-  INDEX idx_tenant_active (is_active),
-  INDEX idx_tenant_billing_model (billing_model)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_tenants_domain ON tenants (domain);
+CREATE INDEX IF NOT EXISTS idx_tenants_is_active ON tenants (is_active);
+CREATE INDEX IF NOT EXISTS idx_tenants_billing_model ON tenants (billing_model);
 
 -- ============================================================================
 -- USERS & AUTHENTICATION (RBAC Foundation)
@@ -37,12 +37,12 @@ CREATE TABLE IF NOT EXISTS app_users (
   is_active BOOLEAN DEFAULT true,
   last_login TIMESTAMP,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_email (email),
-  INDEX idx_tenant_id (tenant_id),
-  INDEX idx_department_id (department_id),
-  INDEX idx_is_active (is_active)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_app_users_email ON app_users (email);
+CREATE INDEX IF NOT EXISTS idx_app_users_tenant_id ON app_users (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_app_users_department_id ON app_users (department_id);
+CREATE INDEX IF NOT EXISTS idx_app_users_is_active ON app_users (is_active);
 
 
 CREATE TABLE IF NOT EXISTS departments (
@@ -53,10 +53,10 @@ CREATE TABLE IF NOT EXISTS departments (
   manager_id UUID,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(tenant_id, name),
-  INDEX idx_tenant_id (tenant_id),
-  INDEX idx_manager_id (manager_id)
+  UNIQUE(tenant_id, name)
 );
+CREATE INDEX IF NOT EXISTS idx_departments_tenant_id ON departments (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_departments_manager_id ON departments (manager_id);
 
 ALTER TABLE IF EXISTS app_users
   ADD CONSTRAINT fk_app_users_department
@@ -92,33 +92,14 @@ CREATE TABLE IF NOT EXISTS mous (
   pqc_hash VARCHAR(256),
   blockchain_tx_hash VARCHAR(255),
   is_finalized BOOLEAN DEFAULT false,
-  finalized_at TIMESTAMP,
-  INDEX idx_tenant_id (tenant_id),
-  INDEX idx_status (status),
-  INDEX idx_owning_department_id (owning_department_id),
-  INDEX idx_created_by (created_by),
-  INDEX idx_is_finalized (is_finalized),
-  INDEX idx_reference_no (reference_no)
+  finalized_at TIMESTAMP
 );
-
-CREATE TABLE IF NOT EXISTS mou_parties (
-  mou_party_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
-  party_id UUID NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
-  party_role VARCHAR(100) NOT NULL,  -- "Provider", "Client", "Co-signatory", etc.
-  responsible_contact_id UUID REFERENCES contacts(contact_id) ON DELETE SET NULL,
-  terms_accepted BOOLEAN DEFAULT false,
-  terms_accepted_at TIMESTAMP,
-  signed_at TIMESTAMP,
-  signature_metadata JSONB,  -- Digital signature info
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(mou_id, party_id),
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_party_id (party_id),
-  INDEX idx_party_role (party_role),
-  INDEX idx_terms_accepted (terms_accepted)
-);
+CREATE INDEX IF NOT EXISTS idx_mous_tenant_id ON mous (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_mous_status ON mous (status);
+CREATE INDEX IF NOT EXISTS idx_mous_owning_department_id ON mous (owning_department_id);
+CREATE INDEX IF NOT EXISTS idx_mous_created_by ON mous (created_by);
+CREATE INDEX IF NOT EXISTS idx_mous_is_finalized ON mous (is_finalized);
+CREATE INDEX IF NOT EXISTS idx_mous_reference_no ON mous (reference_no);
 
 CREATE TABLE IF NOT EXISTS parties (
   party_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -129,11 +110,11 @@ CREATE TABLE IF NOT EXISTS parties (
   address TEXT,
   country VARCHAR(100),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_name (name),
-  INDEX idx_party_type (party_type),
-  INDEX idx_tenant_id (tenant_id)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_parties_name ON parties (name);
+CREATE INDEX IF NOT EXISTS idx_parties_party_type ON parties (party_type);
+CREATE INDEX IF NOT EXISTS idx_parties_tenant_id ON parties (tenant_id);
 
 CREATE TABLE IF NOT EXISTS contacts (
   contact_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -144,11 +125,38 @@ CREATE TABLE IF NOT EXISTS contacts (
   title VARCHAR(100),
   is_primary BOOLEAN DEFAULT false,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_party_id (party_id),
-  INDEX idx_email (email),
-  INDEX idx_is_primary (is_primary)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_contacts_party_id ON contacts (party_id);
+CREATE INDEX IF NOT EXISTS idx_contacts_email ON contacts (email);
+CREATE INDEX IF NOT EXISTS idx_contacts_is_primary ON contacts (is_primary);
+
+CREATE TABLE IF NOT EXISTS mou_parties (
+  mou_party_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  party_id UUID NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
+  role VARCHAR(100) NOT NULL DEFAULT 'Participant',
+  party_role VARCHAR(100),  -- Legacy alias for compatibility
+  responsible_contact_id UUID REFERENCES contacts(contact_id) ON DELETE SET NULL,
+  terms_accepted BOOLEAN DEFAULT false,
+  terms_accepted_at TIMESTAMP,
+  signed_at TIMESTAMP,
+  signature_metadata JSONB,  -- Digital signature info
+  verification_status VARCHAR(32) DEFAULT 'unverified',
+  verification_provider VARCHAR(64),
+  verification_updated_at TIMESTAMP,
+  approval_role VARCHAR(32) DEFAULT 'Participant',
+  approval_status VARCHAR(32) DEFAULT 'Pending' CHECK (approval_status IN ('Pending', 'Approved', 'Rejected', 'Not Required')),
+  review_comments TEXT,
+  reviewed_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(mou_id, party_id)
+);
+CREATE INDEX IF NOT EXISTS idx_mou_parties_mou_id ON mou_parties (mou_id);
+CREATE INDEX IF NOT EXISTS idx_mou_parties_party_id ON mou_parties (party_id);
+CREATE INDEX IF NOT EXISTS idx_mou_parties_party_role ON mou_parties (party_role);
+CREATE INDEX IF NOT EXISTS idx_mou_parties_terms_accepted ON mou_parties (terms_accepted);
 
 -- ============================================================================
 -- PHASE 3: AUTONOMOUS AGENT LAYER
@@ -172,13 +180,13 @@ CREATE TABLE IF NOT EXISTS obligations (
   ai_confidence_score DECIMAL(3,2),  -- 0.00 - 1.00
   reminder_days_before INT DEFAULT 7,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_responsible_party_id (responsible_party_id),
-  INDEX idx_due_date (due_date),
-  INDEX idx_status (status),
-  INDEX idx_extracted_by_ai (extracted_by_ai)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_obligations_mou_id ON obligations (mou_id);
+CREATE INDEX IF NOT EXISTS idx_obligations_responsible_party_id ON obligations (responsible_party_id);
+CREATE INDEX IF NOT EXISTS idx_obligations_due_date ON obligations (due_date);
+CREATE INDEX IF NOT EXISTS idx_obligations_status ON obligations (status);
+CREATE INDEX IF NOT EXISTS idx_obligations_extracted_by_ai ON obligations (extracted_by_ai);
 
 -- Milestones (high-level tracking)
 CREATE TABLE IF NOT EXISTS milestones (
@@ -191,11 +199,11 @@ CREATE TABLE IF NOT EXISTS milestones (
   status VARCHAR(50) NOT NULL CHECK (status IN ('Pending', 'In Progress', 'Done', 'Missed', 'Overdue')),
   notes TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_due_date (due_date),
-  INDEX idx_status (status)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_milestones_mou_id ON milestones (mou_id);
+CREATE INDEX IF NOT EXISTS idx_milestones_due_date ON milestones (due_date);
+CREATE INDEX IF NOT EXISTS idx_milestones_status ON milestones (status);
 
 -- Reminders & Notifications for Autonomous Agent
 CREATE TABLE IF NOT EXISTS reminders (
@@ -212,13 +220,13 @@ CREATE TABLE IF NOT EXISTS reminders (
   status VARCHAR(50) NOT NULL CHECK (status IN ('Scheduled', 'Sent', 'Failed', 'Cancelled')),
   retry_count INT DEFAULT 0,
   error_message TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_obligation_id (obligation_id),
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_scheduled_for (scheduled_for),
-  INDEX idx_status (status),
-  INDEX idx_sent_at (sent_at)
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_reminders_obligation_id ON reminders (obligation_id);
+CREATE INDEX IF NOT EXISTS idx_reminders_mou_id ON reminders (mou_id);
+CREATE INDEX IF NOT EXISTS idx_reminders_scheduled_for ON reminders (scheduled_for);
+CREATE INDEX IF NOT EXISTS idx_reminders_status ON reminders (status);
+CREATE INDEX IF NOT EXISTS idx_reminders_sent_at ON reminders (sent_at);
 
 -- Dispute Simulation & What-If Scenarios
 CREATE TABLE IF NOT EXISTS dispute_simulations (
@@ -235,11 +243,11 @@ CREATE TABLE IF NOT EXISTS dispute_simulations (
   estimated_impact_text TEXT,
   estimated_impact_financial DECIMAL(15,2),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_created_by (created_by),
-  INDEX idx_legal_risk_level (legal_risk_level)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_dispute_simulations_mou_id ON dispute_simulations (mou_id);
+CREATE INDEX IF NOT EXISTS idx_dispute_simulations_created_by ON dispute_simulations (created_by);
+CREATE INDEX IF NOT EXISTS idx_dispute_simulations_legal_risk_level ON dispute_simulations (legal_risk_level);
 
 -- ============================================================================
 -- SIGNATORIES & APPROVALS
@@ -256,12 +264,12 @@ CREATE TABLE IF NOT EXISTS signatories (
   signature_image_url VARCHAR(500),
   rejection_reason TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_contact_id (contact_id),
-  INDEX idx_status (status),
-  INDEX idx_signature_order (signature_order)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_signatories_mou_id ON signatories (mou_id);
+CREATE INDEX IF NOT EXISTS idx_signatories_contact_id ON signatories (contact_id);
+CREATE INDEX IF NOT EXISTS idx_signatories_status ON signatories (status);
+CREATE INDEX IF NOT EXISTS idx_signatories_signature_order ON signatories (signature_order);
 
 -- ============================================================================
 -- ATTACHMENTS & DOCUMENTS
@@ -279,11 +287,11 @@ CREATE TABLE IF NOT EXISTS attachments (
   upload_by_user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
   is_primary BOOLEAN DEFAULT false,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_file_type (file_type),
-  INDEX idx_is_primary (is_primary)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_attachments_mou_id ON attachments (mou_id);
+CREATE INDEX IF NOT EXISTS idx_attachments_file_type ON attachments (file_type);
+CREATE INDEX IF NOT EXISTS idx_attachments_is_primary ON attachments (is_primary);
 
 -- ============================================================================
 -- AMENDMENTS & VERSION CONTROL
@@ -301,10 +309,10 @@ CREATE TABLE IF NOT EXISTS amendments (
   changes_json JSONB,  -- Structured diff of changes
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(mou_id, amendment_no),
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_status (status)
+  UNIQUE(mou_id, amendment_no)
 );
+CREATE INDEX IF NOT EXISTS idx_amendments_mou_id ON amendments (mou_id);
+CREATE INDEX IF NOT EXISTS idx_amendments_status ON amendments (status);
 
 -- ============================================================================
 -- AUDIT & COMPLIANCE
@@ -324,14 +332,14 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   -- Blockchain-like immutable hash chain (migration 002)
   payload_hash TEXT,
   previous_hash TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_user_id (user_id),
-  INDEX idx_action (action),
-  INDEX idx_entity_type (entity_type),
-  INDEX idx_created_at (created_at),
-  INDEX idx_audit_logs_payload_hash (payload_hash)
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_audit_logs_mou_id ON audit_logs (mou_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs (user_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs (action);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_entity_type ON audit_logs (entity_type);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs (created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_payload_hash ON audit_logs (payload_hash);
 
 -- ============================================================================
 -- ANALYTICS & REPORTING
@@ -348,9 +356,9 @@ CREATE TABLE IF NOT EXISTS mou_analytics (
   total_amendments INT DEFAULT 0,
   last_activity_date TIMESTAMP,
   calculated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(mou_id),
-  INDEX idx_mou_id (mou_id)
+  UNIQUE(mou_id)
 );
+CREATE INDEX IF NOT EXISTS idx_mou_analytics_mou_id ON mou_analytics (mou_id);
 
 -- ============================================================================
 -- SETTINGS & CONFIGURATION
@@ -362,9 +370,9 @@ CREATE TABLE IF NOT EXISTS system_settings (
   setting_value TEXT,
   description VARCHAR(500),
   setting_type VARCHAR(50),  -- "string", "boolean", "integer", "json"
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_setting_key (setting_key)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_system_settings_setting_key ON system_settings (setting_key);
 
 -- ============================================================================
 -- SESSIONS & USER ACTIVITY
@@ -378,11 +386,11 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   user_agent VARCHAR(500),
   expires_at TIMESTAMP NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  last_activity TIMESTAMP,
-  INDEX idx_user_id (user_id),
-  INDEX idx_expires_at (expires_at),
-  INDEX idx_token_hash (token_hash)
+  last_activity TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions (user_id);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_expires_at ON user_sessions (expires_at);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions (token_hash);
 
 -- ============================================================================
 -- COLLABORATION (Comments)
@@ -396,10 +404,10 @@ CREATE TABLE IF NOT EXISTS mou_comments (
   comment_text TEXT NOT NULL,
   status VARCHAR(50) DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_mou_id (mou_id),
-  INDEX idx_user_id (user_id)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_mou_comments_mou_id ON mou_comments (mou_id);
+CREATE INDEX IF NOT EXISTS idx_mou_comments_user_id ON mou_comments (user_id);
 
 CREATE TABLE IF NOT EXISTS mou_invites (
   invite_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -414,10 +422,51 @@ CREATE TABLE IF NOT EXISTS mou_invites (
   message TEXT,
   expires_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
-  INDEX idx_mou_invites_mou_id (mou_id),
-  INDEX idx_mou_invites_party_id (party_id),
-  INDEX idx_mou_invites_token (token)
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_mou_invites_mou_id ON mou_invites (mou_id);
+CREATE INDEX IF NOT EXISTS idx_mou_invites_party_id ON mou_invites (party_id);
+CREATE INDEX IF NOT EXISTS idx_mou_invites_token ON mou_invites (token);
+
+CREATE TABLE IF NOT EXISTS verification_records (
+  verification_id TEXT PRIMARY KEY,
+  mou_id TEXT NOT NULL,
+  party_id INTEGER NOT NULL,
+  provider TEXT,
+  method TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS mou_stamps (
+  stamp_id VARCHAR(64) PRIMARY KEY,
+  mou_id VARCHAR(128) NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  stamp_reference VARCHAR(256),
+  stamp_status VARCHAR(32) DEFAULT 'pending' CHECK (stamp_status IN ('pending', 'registered', 'verified', 'failed')),
+  stamp_date TIMESTAMP,
+  kra_duty_amount DECIMAL(12, 2),
+  kra_reference VARCHAR(256),
+  stamp_metadata JSONB DEFAULT '{}',
+  compliance_notes TEXT,
+  registered_by VARCHAR(128),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS legal_statutes (
+  statute_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  jurisdiction TEXT NOT NULL,
+  act_title TEXT NOT NULL,
+  part_title TEXT,
+  section_title TEXT NOT NULL,
+  section_number TEXT,
+  content TEXT NOT NULL,
+  keywords TEXT[],
+  search_vector TSVECTOR,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ============================================================================
@@ -438,13 +487,13 @@ CREATE TABLE IF NOT EXISTS mou_payments (
   metadata JSONB DEFAULT '{}',
   result_desc TEXT,
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
-  INDEX idx_mou_payments_mou_id (mou_id),
-  INDEX idx_mou_payments_party_id (party_id),
-  INDEX idx_mou_payments_tenant_id (tenant_id),
-  INDEX idx_mou_payments_checkout_request_id (checkout_request_id),
-  INDEX idx_mou_payments_status (status)
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_mou_payments_mou_id ON mou_payments (mou_id);
+CREATE INDEX IF NOT EXISTS idx_mou_payments_party_id ON mou_payments (party_id);
+CREATE INDEX IF NOT EXISTS idx_mou_payments_tenant_id ON mou_payments (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_mou_payments_checkout_request_id ON mou_payments (checkout_request_id);
+CREATE INDEX IF NOT EXISTS idx_mou_payments_status ON mou_payments (status);
 
 -- ============================================================================
 -- IN-APP NOTIFICATIONS (migration 004)
@@ -460,17 +509,17 @@ CREATE TABLE IF NOT EXISTS notifications (
   entity_type     VARCHAR(50),  -- 'mou' | 'obligation' | 'milestone'
   entity_id       UUID,
   is_read         BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  INDEX idx_notifications_user_unread (user_id, is_read, created_at DESC)
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_notifications_user_id_is_read_created_at_DESC ON notifications (user_id, is_read, created_at DESC);
 
 -- Persisted AI experience state for MOUs
 CREATE TABLE IF NOT EXISTS experience_states (
   mou_id UUID PRIMARY KEY REFERENCES mous(mou_id) ON DELETE CASCADE,
   profile_json JSONB NOT NULL,
-  last_updated TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  INDEX idx_experience_states_mou_id (mou_id)
+  last_updated TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_experience_states_mou_id ON experience_states (mou_id);
 
 -- ============================================================================
 -- MULTI-TENANT VIEWS (migration 005)
@@ -543,7 +592,7 @@ CREATE TABLE IF NOT EXISTS billing_transactions (
   result_desc TEXT,
   target_tier VARCHAR(50) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_checkout_req_id (checkout_request_id),
-  INDEX idx_tenant_billing (tenant_id)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_billing_transactions_checkout_request_id ON billing_transactions (checkout_request_id);
+CREATE INDEX IF NOT EXISTS idx_billing_transactions_tenant_id ON billing_transactions (tenant_id);

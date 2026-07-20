@@ -10,10 +10,10 @@ export type Contact = {
   phone: string | null;
 };
 
-export async function getContactsByParty(partyId: string) {
+export async function getContactsByParty(partyId: string): Promise<Contact[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Contact>(
       `SELECT * FROM contacts WHERE party_id = $1 ORDER BY fullname`,
       [partyId],
     );
@@ -23,10 +23,12 @@ export async function getContactsByParty(partyId: string) {
   }
 }
 
-export async function getPrimaryContactByParty(partyId: string) {
+export async function getPrimaryContactByParty(
+  partyId: string,
+): Promise<Contact | null> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Contact>(
       `SELECT * FROM contacts WHERE party_id = $1 ORDER BY is_primary DESC NULLS LAST LIMIT 1`,
       [partyId],
     );
@@ -36,10 +38,12 @@ export async function getPrimaryContactByParty(partyId: string) {
   }
 }
 
-export async function getContactByEmail(email: string) {
+export async function getContactByEmail(
+  email: string,
+): Promise<Contact | null> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Contact>(
       `SELECT * FROM contacts WHERE LOWER(email) = LOWER($1) LIMIT 1`,
       [email],
     );
@@ -62,7 +66,7 @@ export async function createContact(contact: Omit<Contact, "contact_id">) {
         contact.phone,
       ],
     );
-    return result.rows[0].contact_id;
+    return (result.rows[0] as { contact_id: string }).contact_id;
   } finally {
     conn.release();
   }

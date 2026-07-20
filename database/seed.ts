@@ -56,7 +56,7 @@ export async function seedDatabase() {
     }
 
     console.log("✅ Seeding completed successfully!");
-  } catch (_) {
+  } catch (error) {
     console.error("❌ Seeding failed:", error);
   }
 }

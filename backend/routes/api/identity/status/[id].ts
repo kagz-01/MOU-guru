@@ -20,7 +20,7 @@ export const handler: Handlers = {
         JSON.stringify({ status: rec.status, verification: rec }),
         { status: 200 },
       );
-    } catch (_) {
+    } catch (err) {
       console.error("identity status error", err);
       const msg = err instanceof Error ? err.message : String(err);
       return new Response(JSON.stringify({ error: msg }), { status: 500 });

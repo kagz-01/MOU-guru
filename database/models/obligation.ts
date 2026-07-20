@@ -46,7 +46,7 @@ export async function getObligationById(
 ): Promise<Obligation | null> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Obligation>(
       `
       SELECT * FROM obligations
       WHERE obligation_id = $1
@@ -64,12 +64,13 @@ export async function getObligationsByParty(
 ): Promise<Obligation[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Obligation>(
       `
       SELECT * FROM obligations
       WHERE responsible_party_id = $1
       ORDER BY due_date ASC
     `,
+      [_partyId],
     );
     return result.rows;
   } finally {
@@ -80,7 +81,7 @@ export async function getObligationsByParty(
 export async function getOverdueObligations(): Promise<Obligation[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Obligation>(
       `
       SELECT * FROM obligations
       WHERE status IN ('Pending', 'In Progress')
@@ -99,7 +100,7 @@ export async function getUpcomingObligations(
 ): Promise<Obligation[]> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Obligation>(
       `
       SELECT * FROM obligations
       WHERE status IN ('Pending', 'In Progress')
@@ -243,7 +244,7 @@ export async function createObligationsBatch(
 
     await commit(conn);
     return results;
-  } catch (_) {
+  } catch (e) {
     await rollback(conn);
     throw e;
   }
@@ -283,7 +284,13 @@ export async function getCompletionStats(_mouId: string): Promise<{
 }> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<{
+      total: number;
+      completed: number;
+      overdue: number;
+      pending: number;
+      completion_percentage: number;
+    }>(
       `
       SELECT
         COUNT(*) as total,
@@ -294,6 +301,7 @@ export async function getCompletionStats(_mouId: string): Promise<{
       FROM obligations
       WHERE mou_id = $1
     `,
+      [_mouId],
     );
     return result.rows[0]!;
   } finally {

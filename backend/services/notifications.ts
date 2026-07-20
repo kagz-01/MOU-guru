@@ -114,7 +114,7 @@ export async function sendEmail(
       const err = await response.text();
       throw new Error(`Resend API error (${response.status}): ${err}`);
     }, { serviceName: "Email", maxRetries: 3, fallback: false });
-  } catch (_) {
+  } catch (err) {
     log.error("Email network error:", err);
     return false;
   }
@@ -171,7 +171,7 @@ export async function sendSMS(
 
       throw new Error(`Africa's Talking error: ${JSON.stringify(json)}`);
     }, { serviceName: "SMS", maxRetries: 3, fallback: false });
-  } catch (_) {
+  } catch (err) {
     log.error("SMS network error:", err);
     return false;
   }
@@ -197,7 +197,7 @@ export async function createInAppNotification(
     );
     log.info(`Notification stored for user ${payload.userId}`);
     return true;
-  } catch (_) {
+  } catch (err) {
     log.error("Failed to store in-app notification:", err);
     return false;
   }

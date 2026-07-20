@@ -1,0 +1,598 @@
+-- MOU-Guru CockroachDB Schema (PostgreSQL-compatible)
+-- Designed for Phase 3: Autonomous Agent Layer
+
+-- ============================================================================
+-- MULTI-TENANT: TENANTS (Root B2B Entity)
+-- Every organization using MOU-Guru is a Tenant.
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS tenants (
+  tenant_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(255) NOT NULL,
+  domain VARCHAR(255) UNIQUE,
+  subscription_tier VARCHAR(50) NOT NULL DEFAULT 'free'
+    CHECK (subscription_tier IN ('free', 'pro', 'enterprise')),
+  billing_model VARCHAR(50) NOT NULL DEFAULT 'free'
+    CHECK (billing_model IN ('free', 'pay_per_document', 'subscription')),
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_tenant_domain (domain),
+  INDEX idx_tenant_active (is_active),
+  INDEX idx_tenant_billing_model (billing_model)
+);
+
+-- ============================================================================
+-- USERS & AUTHENTICATION (RBAC Foundation)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS app_users (
+  user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email VARCHAR(255) UNIQUE NOT NULL,
+  full_name VARCHAR(255) NOT NULL,
+  password_hash VARCHAR(255),
+  role VARCHAR(50) NOT NULL CHECK (role IN ('superadmin', 'admin', 'editor', 'viewer', 'signatory')),
+  tenant_id UUID REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  department_id UUID,
+  is_active BOOLEAN DEFAULT true,
+  last_login TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_email (email),
+  INDEX idx_tenant_id (tenant_id),
+  INDEX idx_department_id (department_id),
+  INDEX idx_is_active (is_active)
+);
+
+
+CREATE TABLE IF NOT EXISTS departments (
+  department_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  name VARCHAR(255) NOT NULL,
+  description TEXT,
+  manager_id UUID,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(tenant_id, name),
+  INDEX idx_tenant_id (tenant_id),
+  INDEX idx_manager_id (manager_id)
+);
+
+ALTER TABLE IF EXISTS app_users
+  ADD CONSTRAINT fk_app_users_department
+    FOREIGN KEY (department_id) REFERENCES departments(department_id) ON DELETE SET NULL;
+
+ALTER TABLE IF EXISTS departments
+  ADD CONSTRAINT fk_departments_manager
+    FOREIGN KEY (manager_id) REFERENCES app_users(user_id) ON DELETE SET NULL;
+
+-- ============================================================================
+-- MOU CORE ENTITIES
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS mous (
+  mou_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  reference_no VARCHAR(100) UNIQUE NOT NULL,
+  title VARCHAR(500) NOT NULL,
+  description TEXT,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  status VARCHAR(50) NOT NULL CHECK (status IN ('Draft', 'Pending Approval', 'Active', 'Expired', 'Terminated', 'Renewed')),
+  governing_law VARCHAR(100),
+  confidentiality_level VARCHAR(50) CHECK (confidentiality_level IN ('public', 'internal', 'confidential', 'secret')) DEFAULT 'internal',
+  ip_terms TEXT,
+  renewal_terms TEXT,
+  termination_clause TEXT,
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  owning_department_id UUID NOT NULL REFERENCES departments(department_id) ON DELETE CASCADE,
+  created_by UUID NOT NULL REFERENCES app_users(user_id) ON DELETE RESTRICT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  binding_metadata JSONB,
+  pqc_hash VARCHAR(256),
+  blockchain_tx_hash VARCHAR(255),
+  is_finalized BOOLEAN DEFAULT false,
+  finalized_at TIMESTAMP,
+  INDEX idx_tenant_id (tenant_id),
+  INDEX idx_status (status),
+  INDEX idx_owning_department_id (owning_department_id),
+  INDEX idx_created_by (created_by),
+  INDEX idx_is_finalized (is_finalized),
+  INDEX idx_reference_no (reference_no)
+);
+
+CREATE TABLE IF NOT EXISTS parties (
+  party_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  name VARCHAR(255) NOT NULL,
+  party_type VARCHAR(50) CHECK (party_type IN ('organization', 'individual')),
+  registration_number VARCHAR(100),
+  address TEXT,
+  country VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_name (name),
+  INDEX idx_party_type (party_type),
+  INDEX idx_tenant_id (tenant_id)
+);
+
+CREATE TABLE IF NOT EXISTS contacts (
+  contact_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  party_id UUID NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(20),
+  title VARCHAR(100),
+  is_primary BOOLEAN DEFAULT false,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_party_id (party_id),
+  INDEX idx_email (email),
+  INDEX idx_is_primary (is_primary)
+);
+
+CREATE TABLE IF NOT EXISTS mou_parties (
+  mou_party_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  party_id UUID NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
+  role VARCHAR(100) NOT NULL DEFAULT 'Participant',
+  party_role VARCHAR(100),  -- Legacy alias for compatibility
+  responsible_contact_id UUID REFERENCES contacts(contact_id) ON DELETE SET NULL,
+  terms_accepted BOOLEAN DEFAULT false,
+  terms_accepted_at TIMESTAMP,
+  signed_at TIMESTAMP,
+  signature_metadata JSONB,  -- Digital signature info
+  verification_status VARCHAR(32) DEFAULT 'unverified',
+  verification_provider VARCHAR(64),
+  verification_updated_at TIMESTAMP,
+  approval_role VARCHAR(32) DEFAULT 'Participant',
+  approval_status VARCHAR(32) DEFAULT 'Pending' CHECK (approval_status IN ('Pending', 'Approved', 'Rejected', 'Not Required')),
+  review_comments TEXT,
+  reviewed_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(mou_id, party_id),
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_party_id (party_id),
+  INDEX idx_party_role (party_role),
+  INDEX idx_terms_accepted (terms_accepted)
+);
+
+-- ============================================================================
+-- PHASE 3: AUTONOMOUS AGENT LAYER
+-- ============================================================================
+
+-- Obligations extracted from MOU text by AI
+CREATE TABLE IF NOT EXISTS obligations (
+  obligation_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  responsible_party_id UUID NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
+  title VARCHAR(500) NOT NULL,
+  description TEXT NOT NULL,
+  obligation_type VARCHAR(100),  -- "payment", "delivery", "reporting", "compliance", etc.
+  due_date DATE NOT NULL,
+  due_date_type VARCHAR(50),  -- "fixed", "relative", "recurring"
+  recurring_pattern VARCHAR(50),  -- "monthly", "quarterly", "annually", etc.
+  status VARCHAR(50) NOT NULL CHECK (status IN ('Pending', 'In Progress', 'Completed', 'Overdue', 'Waived')),
+  completion_date TIMESTAMP,
+  completion_notes TEXT,
+  extracted_by_ai BOOLEAN DEFAULT true,
+  ai_confidence_score DECIMAL(3,2),  -- 0.00 - 1.00
+  reminder_days_before INT DEFAULT 7,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_responsible_party_id (responsible_party_id),
+  INDEX idx_due_date (due_date),
+  INDEX idx_status (status),
+  INDEX idx_extracted_by_ai (extracted_by_ai)
+);
+
+-- Milestones (high-level tracking)
+CREATE TABLE IF NOT EXISTS milestones (
+  milestone_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  obligation_id UUID REFERENCES obligations(obligation_id) ON DELETE SET NULL,
+  title VARCHAR(500) NOT NULL,
+  due_date DATE NOT NULL,
+  responsible_party_id UUID REFERENCES parties(party_id) ON DELETE SET NULL,
+  status VARCHAR(50) NOT NULL CHECK (status IN ('Pending', 'In Progress', 'Done', 'Missed', 'Overdue')),
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_due_date (due_date),
+  INDEX idx_status (status)
+);
+
+-- Reminders & Notifications for Autonomous Agent
+CREATE TABLE IF NOT EXISTS reminders (
+  reminder_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  obligation_id UUID NOT NULL REFERENCES obligations(obligation_id) ON DELETE CASCADE,
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  recipient_contact_id UUID NOT NULL REFERENCES contacts(contact_id) ON DELETE CASCADE,
+  reminder_type VARCHAR(50) NOT NULL,  -- "email", "slack", "sms", "in_app"
+  scheduled_for TIMESTAMP NOT NULL,
+  sent_at TIMESTAMP,
+  read_at TIMESTAMP,
+  message_template VARCHAR(50),
+  message_body TEXT,
+  status VARCHAR(50) NOT NULL CHECK (status IN ('Scheduled', 'Sent', 'Failed', 'Cancelled')),
+  retry_count INT DEFAULT 0,
+  error_message TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_obligation_id (obligation_id),
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_scheduled_for (scheduled_for),
+  INDEX idx_status (status),
+  INDEX idx_sent_at (sent_at)
+);
+
+-- Dispute Simulation & What-If Scenarios
+CREATE TABLE IF NOT EXISTS dispute_simulations (
+  simulation_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  created_by UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  scenario_title VARCHAR(500) NOT NULL,
+  scenario_description TEXT NOT NULL,
+  breach_party_id UUID REFERENCES parties(party_id) ON DELETE SET NULL,
+  breach_scenario VARCHAR(500),
+  ai_analysis TEXT,
+  legal_risk_level VARCHAR(50),  -- "low", "medium", "high", "critical"
+  recommended_remedies TEXT,
+  estimated_impact_text TEXT,
+  estimated_impact_financial DECIMAL(15,2),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_created_by (created_by),
+  INDEX idx_legal_risk_level (legal_risk_level)
+);
+
+-- ============================================================================
+-- SIGNATORIES & APPROVALS
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS signatories (
+  signatory_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  contact_id UUID NOT NULL REFERENCES contacts(contact_id) ON DELETE CASCADE,
+  signature_order INT,  -- Sequential order of signing
+  status VARCHAR(50) NOT NULL CHECK (status IN ('Pending', 'Signed', 'Rejected', 'Declined')),
+  signed_at TIMESTAMP,
+  signature_hash VARCHAR(256),  -- Cryptographic signature
+  signature_image_url VARCHAR(500),
+  rejection_reason TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_contact_id (contact_id),
+  INDEX idx_status (status),
+  INDEX idx_signature_order (signature_order)
+);
+
+-- ============================================================================
+-- ATTACHMENTS & DOCUMENTS
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS attachments (
+  attachment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  file_name VARCHAR(500) NOT NULL,
+  file_type VARCHAR(50),
+  file_size_bytes INT,
+  file_path VARCHAR(500),
+  s3_key VARCHAR(500),  -- For cloud storage
+  document_hash VARCHAR(256),  -- For integrity verification
+  upload_by_user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  is_primary BOOLEAN DEFAULT false,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_file_type (file_type),
+  INDEX idx_is_primary (is_primary)
+);
+
+-- ============================================================================
+-- AMENDMENTS & VERSION CONTROL
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS amendments (
+  amendment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  amendment_no INT NOT NULL,
+  title VARCHAR(500),
+  description TEXT,
+  effective_date DATE,
+  proposed_by UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  status VARCHAR(50) NOT NULL CHECK (status IN ('Draft', 'Proposed', 'Accepted', 'Rejected')),
+  changes_json JSONB,  -- Structured diff of changes
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(mou_id, amendment_no),
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_status (status)
+);
+
+-- ============================================================================
+-- AUDIT & COMPLIANCE
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  audit_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID REFERENCES mous(mou_id) ON DELETE SET NULL,
+  user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  action VARCHAR(100) NOT NULL,  -- "create", "update", "delete", "sign", "finalize", etc.
+  entity_type VARCHAR(50),  -- "mou", "obligation", "milestone", etc.
+  entity_id VARCHAR(255),
+  old_values JSONB,
+  new_values JSONB,
+  ip_address VARCHAR(45),
+  user_agent VARCHAR(500),
+  -- Blockchain-like immutable hash chain (migration 002)
+  payload_hash TEXT,
+  previous_hash TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_user_id (user_id),
+  INDEX idx_action (action),
+  INDEX idx_entity_type (entity_type),
+  INDEX idx_created_at (created_at),
+  INDEX idx_audit_logs_payload_hash (payload_hash)
+);
+
+-- ============================================================================
+-- ANALYTICS & REPORTING
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS mou_analytics (
+  analytics_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  total_obligations INT DEFAULT 0,
+  completed_obligations INT DEFAULT 0,
+  overdue_obligations INT DEFAULT 0,
+  completion_percentage DECIMAL(5,2),
+  avg_signatory_response_time_hours INT,
+  total_amendments INT DEFAULT 0,
+  last_activity_date TIMESTAMP,
+  calculated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(mou_id),
+  INDEX idx_mou_id (mou_id)
+);
+
+-- ============================================================================
+-- SETTINGS & CONFIGURATION
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS system_settings (
+  setting_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  setting_key VARCHAR(100) UNIQUE NOT NULL,
+  setting_value TEXT,
+  description VARCHAR(500),
+  setting_type VARCHAR(50),  -- "string", "boolean", "integer", "json"
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_setting_key (setting_key)
+);
+
+-- ============================================================================
+-- SESSIONS & USER ACTIVITY
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  session_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  token_hash VARCHAR(256),
+  ip_address VARCHAR(45),
+  user_agent VARCHAR(500),
+  expires_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  last_activity TIMESTAMP,
+  INDEX idx_user_id (user_id),
+  INDEX idx_expires_at (expires_at),
+  INDEX idx_token_hash (token_hash)
+);
+
+-- ============================================================================
+-- COLLABORATION (Comments)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS mou_comments (
+  comment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  clause_reference VARCHAR(100),
+  comment_text TEXT NOT NULL,
+  status VARCHAR(50) DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_mou_id (mou_id),
+  INDEX idx_user_id (user_id)
+);
+
+CREATE TABLE IF NOT EXISTS mou_invites (
+  invite_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id TEXT NOT NULL,
+  party_id INTEGER NOT NULL,
+  channel VARCHAR(20) NOT NULL,
+  recipient VARCHAR(320) NOT NULL,
+  link TEXT NOT NULL,
+  token TEXT UNIQUE NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  delivery_id TEXT,
+  message TEXT,
+  expires_at TIMESTAMP WITH TIME ZONE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  INDEX idx_mou_invites_mou_id (mou_id),
+  INDEX idx_mou_invites_party_id (party_id),
+  INDEX idx_mou_invites_token (token)
+);
+
+CREATE TABLE IF NOT EXISTS verification_records (
+  verification_id TEXT PRIMARY KEY,
+  mou_id TEXT NOT NULL,
+  party_id INTEGER NOT NULL,
+  provider TEXT,
+  method TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS mou_stamps (
+  stamp_id VARCHAR(64) PRIMARY KEY,
+  mou_id VARCHAR(128) NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  stamp_reference VARCHAR(256),
+  stamp_status VARCHAR(32) DEFAULT 'pending' CHECK (stamp_status IN ('pending', 'registered', 'verified', 'failed')),
+  stamp_date TIMESTAMP,
+  kra_duty_amount DECIMAL(12, 2),
+  kra_reference VARCHAR(256),
+  stamp_metadata JSONB DEFAULT '{}',
+  compliance_notes TEXT,
+  registered_by VARCHAR(128),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS legal_statutes (
+  statute_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  jurisdiction TEXT NOT NULL,
+  act_title TEXT NOT NULL,
+  part_title TEXT,
+  section_title TEXT NOT NULL,
+  section_number TEXT,
+  content TEXT NOT NULL,
+  keywords TEXT[],
+  search_vector TSVECTOR,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================================
+-- MOU PAYMENTS (Phase 4: Pay-Per-Document Billing)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS mou_payments (
+  payment_id VARCHAR(255) PRIMARY KEY,
+  mou_id VARCHAR(255) NOT NULL,
+  party_id INT NOT NULL,
+  tenant_id VARCHAR(255) NOT NULL,
+  amount DECIMAL(10, 2) NOT NULL,
+  phone_number VARCHAR(20) NOT NULL,
+  checkout_request_id VARCHAR(255) UNIQUE NOT NULL,
+  mpesa_receipt_number VARCHAR(255),
+  status VARCHAR(50) NOT NULL DEFAULT 'Pending',
+  payment_type VARCHAR(50) NOT NULL DEFAULT 'pay_per_document',
+  metadata JSONB DEFAULT '{}',
+  result_desc TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  INDEX idx_mou_payments_mou_id (mou_id),
+  INDEX idx_mou_payments_party_id (party_id),
+  INDEX idx_mou_payments_tenant_id (tenant_id),
+  INDEX idx_mou_payments_checkout_request_id (checkout_request_id),
+  INDEX idx_mou_payments_status (status)
+);
+
+-- ============================================================================
+-- IN-APP NOTIFICATIONS (migration 004)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS notifications (
+  notification_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id         UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  title           VARCHAR(255) NOT NULL,
+  body            TEXT NOT NULL,
+  type            VARCHAR(50) NOT NULL DEFAULT 'info'
+    CHECK (type IN ('info', 'warning', 'critical', 'success')),
+  entity_type     VARCHAR(50),  -- 'mou' | 'obligation' | 'milestone'
+  entity_id       UUID,
+  is_read         BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  INDEX idx_notifications_user_unread (user_id, is_read, created_at DESC)
+);
+
+-- Persisted AI experience state for MOUs
+CREATE TABLE IF NOT EXISTS experience_states (
+  mou_id UUID PRIMARY KEY REFERENCES mous(mou_id) ON DELETE CASCADE,
+  profile_json JSONB NOT NULL,
+  last_updated TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  INDEX idx_experience_states_mou_id (mou_id)
+);
+
+-- ============================================================================
+-- MULTI-TENANT VIEWS (migration 005)
+-- ============================================================================
+
+-- Per-tenant MOU stats for dashboard queries
+CREATE OR REPLACE VIEW tenant_mou_stats AS
+SELECT
+  m.tenant_id,
+  COUNT(*) as total_mous,
+  COUNT(*) FILTER (WHERE m.status = 'Active') as active_mous,
+  COUNT(*) FILTER (WHERE m.status = 'Expired') as expired_mous,
+  COUNT(*) FILTER (WHERE m.end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days') as expiring_soon,
+  COUNT(*) FILTER (WHERE m.status = 'Draft') as draft_mous,
+  COUNT(*) FILTER (
+    WHERE m.signed_state IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(m.signed_state->'parties') AS party
+        WHERE party->>'status' != 'Signed'
+      )
+  ) as pending_signatures,
+  COUNT(*) FILTER (
+    WHERE EXISTS (
+      SELECT 1 FROM mou_parties mp
+      WHERE mp.mou_id = m.mou_id
+        AND mp.approval_role IN ('Approver', 'Reviewer')
+        AND mp.approval_status != 'Approved'
+    )
+  ) as pending_approvals,
+  COALESCE(
+    (SELECT COUNT(*)
+     FROM reminders r
+     JOIN obligations o ON o.obligation_id = r.obligation_id
+     WHERE r.status = 'Scheduled'
+       AND o.mou_id = m.mou_id
+    ), 0
+  ) as pending_reminders,
+  COALESCE(
+    (SELECT COUNT(*)
+     FROM obligations o
+     WHERE o.mou_id = m.mou_id
+       AND o.status IN ('Pending', 'In Progress')
+       AND o.due_date < CURRENT_DATE
+    ), 0
+  ) as overdue_obligations,
+  CASE
+    WHEN COUNT(*) FILTER (WHERE m.status != 'Draft') = 0 THEN 0
+    ELSE ROUND(
+      COUNT(*) FILTER (WHERE m.is_finalized = true) * 100.0
+      / NULLIF(COUNT(*) FILTER (WHERE m.status != 'Draft'), 0),
+      2
+    )
+  END as finalization_rate
+FROM mous m
+GROUP BY m.tenant_id;
+
+-- ============================================================================
+-- BILLING & SUBSCRIPTIONS (migration 008)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS billing_transactions (
+  transaction_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  checkout_request_id VARCHAR(255) UNIQUE NOT NULL,
+  merchant_request_id VARCHAR(255) NOT NULL,
+  phone_number VARCHAR(20) NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Completed', 'Failed', 'Cancelled')),
+  mpesa_receipt_number VARCHAR(100),
+  result_desc TEXT,
+  target_tier VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_checkout_req_id (checkout_request_id),
+  INDEX idx_tenant_billing (tenant_id)
+);

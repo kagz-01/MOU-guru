@@ -164,11 +164,12 @@ export async function deleteDisputeSimulation(
 ): Promise<void> {
   const conn = await getConnection();
   try {
-    await conn.query(
+    await conn.queryObject(
       `
       DELETE FROM dispute_simulations
       WHERE simulation_id = $1
     `,
+      [_simulationId],
     );
   } finally {
     conn.release();
