@@ -4,9 +4,10 @@ type Notification = {
   notification_id: string;
   title: string;
   body: string;
-  type: "info" | "warning" | "critical" | "success";
+  type: "info" | "warning" | "critical" | "success" | "mou_invite";
   entity_type: string | null;
   entity_id: string | null;
+  action_url: string | null;
   is_read: boolean;
   created_at: string;
 };
@@ -14,6 +15,7 @@ type Notification = {
 const filterTypes = [
   "all",
   "unread",
+  "mou_invite",
   "critical",
   "warning",
   "info",
@@ -23,6 +25,10 @@ const filterTypes = [
 type FilterType = (typeof filterTypes)[number];
 
 const typeStyles: Record<string, { dot: string; badge: string }> = {
+  mou_invite: {
+    dot: "bg-primary animate-pulse",
+    badge: "border-primary text-primary",
+  },
   critical: {
     dot: "bg-rose-500 animate-ping",
     badge: "border-rose-500 text-rose-400",
@@ -216,14 +222,14 @@ export default function NotificationBell() {
 
       {/* Dropdown panel */}
       {open && (
-        <div class="absolute right-0 top-12 w-[380px] bg-background border-4 border-foreground shadow-[8px_8px_0px_0px_currentColor] z-[100] animate-fade-in">
+        <div class="absolute right-0 top-12 w-[420px] rounded-2xl border border-white/10 bg-black/80 backdrop-blur-xl shadow-2xl z-[100] animate-fade-in overflow-hidden">
           {/* Header */}
-          <div class="flex flex-col gap-3 px-5 py-4 border-b-2 border-border">
+          <div class="flex flex-col gap-3 px-5 py-4 border-b border-white/5">
             <div class="flex items-center justify-between gap-4">
-              <h3 class="font-black uppercase tracking-widest text-sm">
-                Alerts
+              <h3 class="font-black uppercase tracking-widest text-sm font-serif">
+                Notifications
                 {unread > 0 && (
-                  <span class="ml-2 text-[10px] px-2 py-0.5 bg-rose-500 text-white font-black rounded-none">
+                  <span class="ml-2 text-[10px] px-2 py-0.5 bg-rose-500 text-white font-black rounded-full">
                     {unread} NEW
                   </span>
                 )}
@@ -254,6 +260,8 @@ export default function NotificationBell() {
                   ? "All"
                   : typeOption === "unread"
                   ? "Unread"
+                  : typeOption === "mou_invite"
+                  ? "Invites"
                   : typeOption.charAt(0).toUpperCase() + typeOption.slice(1);
                 const count = typeOption === "unread"
                   ? unread
@@ -289,12 +297,13 @@ export default function NotificationBell() {
               : (
                 notifications.map((n) => {
                   const styles = typeStyles[n.type] ?? typeStyles.info;
+                  const isInvite = n.type === "mou_invite";
                   return (
                     <div
                       key={n.notification_id}
-                      class={`px-5 py-4 flex gap-3 hover:bg-muted/30 transition-colors cursor-default ${
+                      class={`px-5 py-4 flex gap-3 transition-colors ${
                         !n.is_read ? "bg-primary/5" : ""
-                      }`}
+                      } ${isInvite ? "hover:bg-primary/10" : "hover:bg-muted/30"}`}
                       onClick={() =>
                         !n.is_read && markOneRead(n.notification_id)}
                     >
@@ -340,10 +349,26 @@ export default function NotificationBell() {
                             </button>
                           </div>
                         </div>
-                        <p class="text-xs text-muted-foreground leading-relaxed space-y-1">
+                        <p class="text-xs text-muted-foreground leading-relaxed">
                           {renderBody(n.body)}
                         </p>
-                        {n.entity_id && (
+                        {/* MOU Invite CTA */}
+                        {isInvite && n.action_url && (
+                          <a
+                            href={n.action_url}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              markOneRead(n.notification_id);
+                            }}
+                            class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-widest transition-colors hover:bg-primary/80"
+                          >
+                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Open &amp; Sign MOU
+                          </a>
+                        )}
+                        {!isInvite && n.entity_id && (
                           <a
                             href={`/mou/${n.entity_id}`}
                             class="text-[9px] font-black uppercase tracking-wider text-primary hover:underline mt-1 block"
@@ -360,7 +385,7 @@ export default function NotificationBell() {
           </div>
 
           {/* Footer */}
-          <div class="px-5 py-3 border-t-2 border-border">
+          <div class="px-5 py-3 border-t border-white/5">
             <button
               type="button"
               onClick={() => setOpen(false)}

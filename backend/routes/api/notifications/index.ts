@@ -78,7 +78,7 @@ export const handler: Handlers = {
         }),
         { headers: { "Content-Type": "application/json" } },
       );
-    } catch (_) {
+    } catch (err) {
       console.error("[Notifications API] GET failed:", err);
       return new Response(
         JSON.stringify({
@@ -130,7 +130,7 @@ export const handler: Handlers = {
       return new Response(JSON.stringify({ success: true }), {
         headers: { "Content-Type": "application/json" },
       });
-    } catch (_) {
+    } catch (err) {
       console.error("[Notifications API] PATCH failed:", err);
       return new Response("Internal Error", { status: 500 });
     }
@@ -166,7 +166,7 @@ export const handler: Handlers = {
       return new Response(JSON.stringify({ success: true }), {
         headers: { "Content-Type": "application/json" },
       });
-    } catch (_) {
+    } catch (err) {
       console.error("[Notifications API] DELETE failed:", err);
       return new Response("Internal Error", { status: 500 });
     }
