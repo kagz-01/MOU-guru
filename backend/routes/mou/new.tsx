@@ -1,7 +1,7 @@
 // routes/mou/new.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
-import MouWizard from "../../islands/MouWizard.tsx";
+import MouFlow from "../../islands/MouFlow.tsx";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -25,7 +25,7 @@ export default function NewMOU({ state }: PageProps) {
           </a>
         </div>
 
-        <MouWizard />
+        <MouFlow />
       </div>
     </AppLayout>
   );

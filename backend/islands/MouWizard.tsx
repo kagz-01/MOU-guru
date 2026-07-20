@@ -1,40 +1,5 @@
 import { useState } from "preact/hooks";
-
-type FormData = {
-  reference_no: string;
-  title: string;
-  start_date: string;
-  end_date: string;
-  description: string;
-  governing_law: string;
-  confidentiality: boolean;
-  ip_terms: string;
-  renewal_terms: string;
-  termination_clause: string;
-  owning_department_id: number;
-  binding_metadata: Record<string, boolean>;
-};
-
-const initialData: FormData = {
-  reference_no: "",
-  title: "",
-  start_date: "",
-  end_date: "",
-  description: "",
-  governing_law: "",
-  confidentiality: false,
-  ip_terms: "",
-  renewal_terms: "",
-  termination_clause: "",
-  owning_department_id: 1,
-  binding_metadata: {
-    description: false,
-    governing_law: false,
-    ip_terms: false,
-    renewal_terms: false,
-    termination_clause: false,
-  },
-};
+import { MouFormData, emptyTemplateData } from "../utils/templates.ts";
 
 type FlaggedRisk = {
   field: string;
@@ -43,9 +8,13 @@ type FlaggedRisk = {
   option: string;
 };
 
-export default function MouWizard() {
+interface MouWizardProps {
+  initialData?: MouFormData;
+}
+
+export default function MouWizard({ initialData }: MouWizardProps) {
   const [step, setStep] = useState(1);
-  const [data, setData] = useState<FormData>(initialData);
+  const [data, setData] = useState<MouFormData>(initialData || emptyTemplateData);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -122,24 +91,24 @@ export default function MouWizard() {
       setRiskScore(result.riskScore);
       setFlaggedRisks(result.flaggedRisks || []);
       setSuggestions(result.suggestions || {});
-    } catch (_) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to run AI Audit");
     } finally {
       setIsAnalyzing(false);
     }
   };
 
-  const applySuggestion = (field: keyof FormData) => {
-    if (suggestions[field]) {
+  const applySuggestion = (field: keyof MouFormData) => {
+    if (suggestions[field as string]) {
       setData((prev) => ({
         ...prev,
         [field]: prev[field]
-          ? `${prev[field]}\n\n${suggestions[field]}`
-          : suggestions[field],
+          ? `${prev[field]}\n\n${suggestions[field as string]}`
+          : suggestions[field as string],
       }));
       setSuggestions((prev) => {
         const next = { ...prev };
-        delete next[field];
+        delete next[field as string];
         return next;
       });
     }
@@ -213,7 +182,7 @@ export default function MouWizard() {
           "The extracted structure looks weak. Please review the draft carefully before continuing.",
         );
       }
-    } catch (_) {
+    } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to extract document",
       );
@@ -246,7 +215,7 @@ export default function MouWizard() {
 
       const result = await response.json();
       globalThis.location.href = `/mou/${result.mou_id}`;
-    } catch (_) {
+    } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to create protocol",
       );
@@ -865,7 +834,7 @@ export default function MouWizard() {
                           <button
                             type="button"
                             onClick={() =>
-                              applySuggestion(field as keyof FormData)}
+                              applySuggestion(field as keyof MouFormData)}
                             class="text-[9px] font-black uppercase tracking-wider text-primary bg-primary/10 hover:bg-primary hover:text-primary-foreground border border-primary/20 px-2.5 py-1 rounded transition-colors"
                           >
                             Inject Clause
