@@ -16,6 +16,7 @@ export const handler: Handlers = {
       const full_name = (form.get("name") || "").toString().trim();
       const email = (form.get("email") || "").toString().trim().toLowerCase();
       const password = (form.get("password") || "").toString();
+      const redirectUrl = (form.get("redirect") || "").toString();
 
       if (!org_name || !full_name || !email || !password) {
         return new Response(
@@ -57,16 +58,17 @@ export const handler: Handlers = {
       const token = await createJWT(user);
 
       const headers = new Headers();
-      headers.set("Location", "/dashboard");
+      const safeRedirect = redirectUrl && redirectUrl.startsWith("/") ? redirectUrl : "/dashboard";
+      headers.set("Location", safeRedirect);
       headers.set(
         "Set-Cookie",
         `auth_token=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400`,
       );
 
       return new Response("", { status: 303, headers });
-    } catch (_) {
-      console.error("Signup error", e);
-      return new Response(JSON.stringify({ error: String(e) }), {
+    } catch (err) {
+      console.error("Signup error", err);
+      return new Response(JSON.stringify({ error: String(err) }), {
         status: 500,
       });
     }

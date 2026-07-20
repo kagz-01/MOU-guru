@@ -71,11 +71,11 @@ export const handler: Handlers<
     // ── Invite Token Handling ──────────────────────────────────────────────────
     if (inviteToken) {
       if (!user) {
-        // Not logged in → redirect to login, preserving the full URL as the redirect target
+        // Not logged in → redirect to signup, preserving the full URL as the redirect target
         const redirectUrl = encodeURIComponent(`/mou/${id}?invite_token=${inviteToken}`);
         return new Response("", {
           status: 302,
-          headers: { Location: `/login?redirect=${redirectUrl}` },
+          headers: { Location: `/signup?redirect=${redirectUrl}` },
         });
       }
 

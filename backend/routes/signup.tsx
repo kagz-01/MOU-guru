@@ -1,14 +1,18 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 
 export const handler: Handlers = {
-  GET(_, ctx) {
-    return ctx.render();
+  GET(req, ctx) {
+    const url = new URL(req.url);
+    const redirect = url.searchParams.get("redirect") || "";
+    return ctx.render({ redirect });
   },
 };
 
 import ScrollReveal from "../islands/ScrollReveal.tsx";
 
-export default function Signup(_props: PageProps) {
+export default function Signup({ data }: PageProps<{ redirect?: string }>) {
+  const { redirect } = data || {};
+
   return (
     <div class="min-h-screen bg-background text-foreground flex font-sans selection:bg-primary selection:text-primary-foreground relative overflow-hidden">
       {/* Background glow */}
@@ -40,7 +44,7 @@ export default function Signup(_props: PageProps) {
                 Exit
               </a>
               <a
-                href="/login"
+                href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}
                 class="text-xs font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
               >
                 &larr; Return to Login
@@ -70,6 +74,9 @@ export default function Signup(_props: PageProps) {
                   action="/api/auth/signup"
                   class="space-y-6"
                 >
+                  {redirect && (
+                    <input type="hidden" name="redirect" value={redirect} />
+                  )}
                   <div class="space-y-2">
                     <label
                       for="org_name"
