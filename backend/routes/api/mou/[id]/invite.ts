@@ -6,8 +6,10 @@ import { getContactsByParty } from "../../../../../database/models/contact.ts";
 import { createInviteRecord } from "../../../../../database/models/invite_tokens.ts";
 import delivery from "../../../../services/delivery.ts";
 import { sendEmail } from "../../../../services/notifications.ts";
+import { createNotification } from "../../../../../database/models/notification.ts";
+import { getUserByEmail } from "../../../../../database/models/user.ts";
 
-const allowedChannels = ["whatsapp", "sms", "email"] as const;
+const allowedChannels = ["whatsapp", "sms", "email", "in_app"] as const;
 export type InviteChannel = (typeof allowedChannels)[number];
 
 function generateToken() {
@@ -139,6 +141,29 @@ export const handler: Handlers = {
           message,
         );
         deliveryResult = { success: result.success, id: result.id ?? null };
+      } else if (channel === "in_app") {
+        // For in-app invites, look up the target user and create a notification record
+        const invitedUserId = String(body?.invited_user_id || "").trim();
+        if (!invitedUserId) {
+          return new Response(
+            JSON.stringify({ message: "invited_user_id required for in-app invites" }),
+            { status: 400 },
+          );
+        }
+        const targetUser = await getUserByEmail(recipient).catch(() => null);
+        const recipientId = invitedUserId;
+        await createNotification({
+          recipient_user_id: recipientId,
+          sender_user_id: user.user_id ?? null,
+          type: "mou_invite",
+          title: `You have been invited to sign an MOU`,
+          body: `You've been invited to review and sign "${mou.title || mou.reference_no}". Click to open the document.`,
+          action_url: link,
+          is_read: false,
+          metadata: { mou_id: id, party_id: partyId, token: tokenValue },
+        });
+        deliveryResult = { success: true, id: recipientId };
+        void targetUser; // suppress unused warning
       } else {
         const htmlBody = `<!DOCTYPE html><html><body><p>${
           message.replace(/\n/g, "<br />")

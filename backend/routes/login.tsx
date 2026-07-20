@@ -4,11 +4,14 @@ import { authenticateUser, createJWT } from "../../utils/auth.ts";
 
 type LoginData = {
   error?: string;
+  redirect?: string;
 };
 
 export const handler: Handlers<LoginData> = {
-  GET(_, ctx) {
-    return ctx.render({});
+  GET(req, ctx) {
+    const url = new URL(req.url);
+    const redirect = url.searchParams.get("redirect") || "";
+    return ctx.render({ redirect });
   },
 
   async POST(req, ctx) {
@@ -19,15 +22,19 @@ export const handler: Handlers<LoginData> = {
     const user = await authenticateUser(email, password);
 
     if (!user) {
-      return ctx.render({ error: "Invalid email or password" });
+      const redirect = form.get("redirect")?.toString() || "";
+      return ctx.render({ error: "Invalid email or password", redirect });
     }
 
     // Create a JWT token
     const token = await createJWT(user);
 
-    // Set the token as a cookie
+    // Redirect to ?redirect param if present (e.g. from an invite link), else dashboard
+    const redirectTo = form.get("redirect")?.toString() || "/dashboard";
+    const safeRedirect = redirectTo.startsWith("/") ? redirectTo : "/dashboard";
+
     const headers = new Headers();
-    headers.set("Location", "/dashboard");
+    headers.set("Location", safeRedirect);
     headers.set(
       "Set-Cookie",
       `auth_token=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400`,
@@ -43,7 +50,7 @@ export const handler: Handlers<LoginData> = {
 import ScrollReveal from "../islands/ScrollReveal.tsx";
 
 export default function Login({ data }: PageProps<LoginData>) {
-  const { error } = data;
+  const { error, redirect } = data;
 
   return (
     <div class="min-h-screen bg-background text-foreground flex font-sans selection:bg-primary selection:text-primary-foreground relative overflow-hidden">
@@ -107,6 +114,9 @@ export default function Login({ data }: PageProps<LoginData>) {
                 )}
 
                 <form method="POST" class="space-y-6">
+                  {redirect && (
+                    <input type="hidden" name="redirect" value={redirect} />
+                  )}
                   <div class="space-y-2">
                     <label
                       for="email"

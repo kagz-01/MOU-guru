@@ -15,7 +15,12 @@ import {
 } from "../../../database/models/mou_parties.ts";
 import { getContactByEmail } from "../../../database/models/contact.ts";
 import { getAuditTrailForRecord } from "../../../database/models/audit_log.ts";
-import { queryObject } from "../../../database/connection.ts";
+import {
+  getInviteByToken,
+  markInviteStatus,
+} from "../../../database/models/invite_tokens.ts";
+import { addPartyToMOU } from "../../../database/models/mou_parties.ts";
+import { execute, queryObject } from "../../../database/connection.ts";
 import { getExperienceStateByMOU } from "../../../database/models/experience.ts";
 import {
   checkMouPaymentStatus,
@@ -57,9 +62,61 @@ export const handler: Handlers<
   MOUViewData | null,
   { user?: { email?: string; tenant_id?: string; role?: string } }
 > = {
-  async GET(_, ctx) {
+  async GET(req, ctx) {
     const { id } = ctx.params;
+    const url = new URL(req.url);
+    const inviteToken = url.searchParams.get("invite_token");
     const user = ctx.state.user;
+
+    // ── Invite Token Handling ──────────────────────────────────────────────────
+    if (inviteToken) {
+      if (!user) {
+        // Not logged in → redirect to login, preserving the full URL as the redirect target
+        const redirectUrl = encodeURIComponent(`/mou/${id}?invite_token=${inviteToken}`);
+        return new Response("", {
+          status: 302,
+          headers: { Location: `/login?redirect=${redirectUrl}` },
+        });
+      }
+
+      // Logged in → attempt to auto-accept the invite
+      try {
+        const invite = await getInviteByToken(inviteToken);
+        if (
+          invite &&
+          invite.mou_id === id &&
+          invite.status !== "accepted" &&
+          (!invite.expires_at || new Date(invite.expires_at) > new Date())
+        ) {
+          const userEmail = (user as { email?: string }).email;
+          if (userEmail) {
+            // Ensure contact exists and party is bound
+            await execute(
+              `INSERT INTO contacts (party_id, fullname, email)
+               VALUES ($1, $2, $3)
+               ON CONFLICT (email) DO NOTHING`,
+              [invite.party_id, userEmail, userEmail],
+            ).catch(() => {});
+            await addPartyToMOU(
+              Number(id),
+              invite.party_id,
+              "Counterparty",
+              "Participant",
+            ).catch(() => {});
+            await markInviteStatus(inviteToken, "accepted");
+          }
+        }
+      } catch (_) {
+        // Non-fatal: log and continue to render the MOU page
+      }
+
+      // Clean the invite_token from the URL after processing
+      return new Response("", {
+        status: 302,
+        headers: { Location: `/mou/${id}` },
+      });
+    }
+    // ──────────────────────────────────────────────────────────────────────────
     const tenantId = user?.tenant_id;
     const mou = tenantId
       ? await getAccessibleMOUById(id, tenantId)

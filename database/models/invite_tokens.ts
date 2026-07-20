@@ -1,6 +1,6 @@
 import { execute, queryObject } from "../connection.ts";
 
-export type InviteChannel = "whatsapp" | "sms" | "email";
+export type InviteChannel = "whatsapp" | "sms" | "email" | "in_app";
 
 export type MOUInvite = {
   invite_id: string;
@@ -13,6 +13,7 @@ export type MOUInvite = {
   status: "pending" | "sent" | "failed" | "accepted";
   delivery_id?: string | null;
   message?: string | null;
+  invited_user_id?: string | null; // populated for in_app invites
   created_at: string;
   updated_at: string;
   expires_at: string | null;
