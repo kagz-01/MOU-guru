@@ -77,7 +77,7 @@ export const handler: Handlers<
     const contact = stateUser.user?.email
       ? await getContactByEmail(stateUser.user.email)
       : null;
-    const currentUserPartyId = contact?.party_id;
+    const currentUserPartyId = contact?.party_id ? Number(contact.party_id) : undefined;
     const auditLogs = await getAuditTrailForRecord(id, "mou");
     const latestPayment = await getLatestPaymentForMou(id);
     const paymentStatus = tenantId
@@ -111,7 +111,7 @@ export const handler: Handlers<
       parties,
       experience,
       auditLogs,
-      currentUserPartyId,
+      currentUserPartyId: currentUserPartyId ? Number(currentUserPartyId) : undefined,
       latestPayment,
       paymentStatus,
       stamp,
@@ -328,6 +328,24 @@ export default function MOUOperativeDossier(
                         Expiring in {daysUntilExpiry} days
                       </span>
                     )}
+                  </div>
+
+                  {/* PDF Export Button */}
+                  <div class="mt-2 mb-1">
+                    <a
+                      href={`/api/mou/${mou.mou_id}/export`}
+                      download
+                      class={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full border transition-all ${
+                        mou.status === "Active"
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20"
+                          : "bg-muted/30 text-muted-foreground border-border/40 hover:bg-muted/50"
+                      }`}
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      Download PDF
+                    </a>
                   </div>
 
                   <p class="text-xs uppercase tracking-[0.35em] text-primary/80 font-semibold mb-3">
