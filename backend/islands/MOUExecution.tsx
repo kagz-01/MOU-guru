@@ -1,5 +1,5 @@
 // islands/MOUExecution.tsx
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -202,6 +202,21 @@ export default function MOUExecution({
   const [paymentCheckoutId, setPaymentCheckoutId] = useState<string | null>(
     null,
   );
+
+  // --- Offline / Network Detection ---
+  const [isOffline, setIsOffline] = useState(
+    typeof navigator !== "undefined" ? !navigator.onLine : false,
+  );
+  useEffect(() => {
+    const goOnline = () => setIsOffline(false);
+    const goOffline = () => setIsOffline(true);
+    globalThis.addEventListener("online", goOnline);
+    globalThis.addEventListener("offline", goOffline);
+    return () => {
+      globalThis.removeEventListener("online", goOnline);
+      globalThis.removeEventListener("offline", goOffline);
+    };
+  }, []);
   const [signedParties, setSignedParties] = useState<
     Array<{
       party_id: number | string;
@@ -617,6 +632,10 @@ export default function MOUExecution({
   };
 
   const executeSignClause = async () => {
+    if (isOffline) {
+      setError("You are offline. Please reconnect before signing.");
+      return;
+    }
     if (!selectedPartyId) {
       setError("Please select a party before signing.");
       return;
@@ -691,6 +710,10 @@ export default function MOUExecution({
   };
 
   const executeFinalSealing = async () => {
+    if (isOffline) {
+      setError("You are offline. Please reconnect before sealing.");
+      return;
+    }
     setIsSealing(true);
     setError(null);
     setSuccess(null);
@@ -782,6 +805,17 @@ export default function MOUExecution({
 
   return (
     <div class="space-y-10">
+      {/* Offline Warning Banner */}
+      {isOffline && (
+        <div class="flex items-center gap-3 bg-amber-500/15 border border-amber-500/40 text-amber-200 rounded-lg px-4 py-3 text-sm font-semibold">
+          <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+          <span>
+            You are offline — signing, sealing, and verification actions are disabled until your connection is restored.
+          </span>
+        </div>
+      )}
       {/* 1. Split Signing Interface */}
       {status !== "Active" && status !== "Expired" && (
         <section class="border-4 border-foreground bg-background p-8 shadow-[8px_8px_0px_0px_currentColor] space-y-6">
@@ -1553,3 +1587,5 @@ export default function MOUExecution({
     </div>
   );
 }
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

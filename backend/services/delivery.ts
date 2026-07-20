@@ -3,15 +3,24 @@
 
 import { sendSMS } from "./notifications.ts";
 
+export interface DeliveryOptions {
+  templateName?: string;
+  templateLanguage?: string;
+  templateComponents?: Record<string, unknown>[];
+  previewUrl?: boolean;
+}
+
 export interface DeliveryAdapter {
   name: string;
   sendPhoneSMS(
     phone: string,
     message: string,
+    options?: DeliveryOptions
   ): Promise<{ success: boolean; id?: string }>;
   sendWhatsApp(
     phone: string,
     message: string,
+    options?: DeliveryOptions
   ): Promise<{ success: boolean; id?: string }>;
 }
 
@@ -29,10 +38,11 @@ export function getDeliveryAdapter(name: string) {
   return adapters.get(name) ?? null;
 }
 
-export async function sendDelivery(
+export function sendDelivery(
   channel: "whatsapp" | "sms",
   recipient: string,
   message: string,
+  options?: DeliveryOptions
 ): Promise<{ success: boolean; id?: string }> {
   const adapterName = channel === "whatsapp"
     ? Deno.env.get("DEFAULT_WHATSAPP_ADAPTER") || "whatsapp_business"
@@ -40,49 +50,49 @@ export async function sendDelivery(
 
   const adapter = adapters.get(adapterName) ?? adapters.get("mock_delivery");
   if (!adapter) {
-    return { success: false };
+    return Promise.resolve({ success: false });
   }
 
   if (channel === "whatsapp") {
-    return adapter.sendWhatsApp(recipient, message);
+    return adapter.sendWhatsApp(recipient, message, options);
   }
 
-  return adapter.sendPhoneSMS(recipient, message);
+  return adapter.sendPhoneSMS(recipient, message, options);
 }
 
 // Mock adapter
 export const MockDeliveryAdapter: DeliveryAdapter = {
   name: "mock_delivery",
-  async sendPhoneSMS(phone, message) {
-    console.log("[MockDelivery] SMS to", phone, message);
-    return {
+  sendPhoneSMS(phone, message, options) {
+    console.log("[MockDelivery] SMS to", phone, message, options || "");
+    return Promise.resolve({
       success: true,
       id: `sms-${Math.random().toString(36).slice(2, 8)}`,
-    };
+    });
   },
-  async sendWhatsApp(phone, message) {
-    console.log("[MockDelivery] WhatsApp to", phone, message);
-    return {
+  sendWhatsApp(phone, message, options) {
+    console.log("[MockDelivery] WhatsApp to", phone, message, options || "");
+    return Promise.resolve({
       success: true,
       id: `wa-${Math.random().toString(36).slice(2, 8)}`,
-    };
+    });
   },
 };
 
 export const AfricaTalkingSMSAdapter: DeliveryAdapter = {
   name: "africas_talking",
-  async sendPhoneSMS(phone, message) {
+  async sendPhoneSMS(phone, message, _options) {
     const success = await sendSMS(phone, message);
     return {
       success,
       id: success ? `at-${crypto.randomUUID().slice(0, 8)}` : undefined,
     };
   },
-  async sendWhatsApp(_phone, _message) {
+  sendWhatsApp(_phone: string, _message: string, _options?: DeliveryOptions) {
     console.warn(
       "[AfricaTalkingSMSAdapter] WhatsApp is not supported on Africa's Talking SMS adapter.",
     );
-    return { success: false };
+    return Promise.resolve({ success: false });
   },
 };
 
@@ -93,21 +103,38 @@ const WHATSAPP_TOKEN = Deno.env.get("WHATSAPP_BUSINESS_ACCESS_TOKEN");
 
 export const WhatsAppBusinessAdapter: DeliveryAdapter = {
   name: "whatsapp_business",
-  async sendPhoneSMS(phone, message) {
+  sendPhoneSMS(_phone, _message, _options) {
     console.warn(
       "[WhatsAppBusiness] SMS is not supported on WhatsApp Business adapter. Use sendWhatsApp instead.",
     );
-    return { success: false };
+    return Promise.resolve({ success: false });
   },
-  async sendWhatsApp(phone, message) {
+  async sendWhatsApp(phone, message, options) {
     if (!WHATSAPP_PHONE_NUMBER_ID || !WHATSAPP_TOKEN) {
       console.warn(
         "[WhatsAppBusiness] Missing WhatsApp environment variables. Falling back to mock.",
       );
-      return MockDeliveryAdapter.sendWhatsApp(phone, message);
+      return MockDeliveryAdapter.sendWhatsApp(phone, message, options);
     }
 
     try {
+      const payload: Record<string, unknown> = {
+        messaging_product: "whatsapp",
+        to: phone,
+      };
+
+      if (options?.templateName) {
+        payload.type = "template";
+        payload.template = {
+          name: options.templateName,
+          language: { code: options.templateLanguage || "en" },
+          components: options.templateComponents || [],
+        };
+      } else {
+        payload.type = "text";
+        payload.text = { body: message, preview_url: options?.previewUrl ?? true };
+      }
+
       const response = await fetch(
         `${WHATSAPP_API_URL}/${WHATSAPP_PHONE_NUMBER_ID}/messages`,
         {
@@ -116,12 +143,7 @@ export const WhatsAppBusinessAdapter: DeliveryAdapter = {
             "Authorization": `Bearer ${WHATSAPP_TOKEN}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            messaging_product: "whatsapp",
-            to: phone,
-            type: "text",
-            text: { body: message },
-          }),
+          body: JSON.stringify(payload),
         },
       );
       const json = await response.json();

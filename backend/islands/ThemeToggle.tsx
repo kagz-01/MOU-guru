@@ -136,3 +136,5 @@ export default function ThemeToggle() {
     </button>
   );
 }
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

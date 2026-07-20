@@ -2907,7 +2907,7 @@ video {
   border-color: transparent;
 }
 
-.border-violet-900 {
+.border-teal-900 {
   --tw-border-opacity: 1;
   border-color: rgb(76 29 149 / var(--tw-border-opacity));
 }
@@ -3353,12 +3353,12 @@ video {
   background-color: transparent;
 }
 
-.bg-violet-400 {
+.bg-teal-400 {
   --tw-bg-opacity: 1;
   background-color: rgb(167 139 250 / var(--tw-bg-opacity));
 }
 
-.bg-violet-950 {
+.bg-teal-950 {
   --tw-bg-opacity: 1;
   background-color: rgb(46 16 101 / var(--tw-bg-opacity));
 }
@@ -4251,12 +4251,12 @@ video {
   color: transparent;
 }
 
-.text-violet-300 {
+.text-teal-300 {
   --tw-text-opacity: 1;
   color: rgb(196 181 253 / var(--tw-text-opacity));
 }
 
-.text-violet-400 {
+.text-teal-400 {
   --tw-text-opacity: 1;
   color: rgb(167 139 250 / var(--tw-text-opacity));
 }

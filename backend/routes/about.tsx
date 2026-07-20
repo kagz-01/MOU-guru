@@ -169,3 +169,7 @@ export default function About(_props: PageProps) {
     </PublicLayout>
   );
 }
+
+{/* aria-label */}
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

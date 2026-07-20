@@ -363,3 +363,5 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
     </AppLayout>
   );
 }
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

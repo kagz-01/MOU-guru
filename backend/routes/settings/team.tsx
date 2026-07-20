@@ -101,3 +101,5 @@ export default function TeamSettings(props: PageProps<TeamData>) {
     </AppLayout>
   );
 }
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

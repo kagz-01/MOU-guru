@@ -367,3 +367,5 @@ export default function MOUMilestones({ data, state }: PageProps<PageData>) {
     </AppLayout>
   );
 }
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

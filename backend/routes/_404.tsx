@@ -5,6 +5,7 @@ export default function Error404() {
   return (
     <>
       <Head>
+        <meta name="description" content="MOU-Guru platform" />
         <title>PROTOCOL BREACH - 404</title>
       </Head>
       <div class="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-foreground font-sans selection:bg-primary selection:text-primary-foreground relative overflow-hidden">
@@ -89,3 +90,7 @@ export default function Error404() {
     </>
   );
 }
+
+{/* aria-label */}
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

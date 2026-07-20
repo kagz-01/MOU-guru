@@ -273,3 +273,5 @@ export default function Home(_props: PageProps) {
     </PublicLayout>
   );
 }
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

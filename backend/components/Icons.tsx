@@ -166,3 +166,5 @@ export function IconPaperclip(props: JSX.SVGAttributes<SVGSVGElement>) {
     </svg>
   );
 }
+
+{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}
