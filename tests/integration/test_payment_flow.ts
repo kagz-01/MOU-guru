@@ -8,7 +8,7 @@ import {
   assertEquals,
   assertExists,
 } from "https://deno.land/std@0.201.0/testing/asserts.ts";
-import { setMockConnectionOverride } from "../../database/connection.ts";
+import { MockQueryResult, setMockConnectionOverride } from "../../database/connection.ts";
 import { createJWT } from "../../utils/auth.ts";
 import * as paymentRoute from "../../backend/routes/api/mou/[id]/pay.ts";
 
@@ -31,36 +31,36 @@ Deno.test("payment flow initiates M-Pesa STK Push and records transaction", asyn
     updated_at: new Date(),
   });
 
-  setMockConnectionOverride((query: unknown) => {
+  setMockConnectionOverride(<T>(query: unknown) => {
     const text = typeof query === "string"
       ? query
-      : (query as unknown).text ?? "";
+      : (query as Record<string, unknown>).text as string ?? "";
 
     if (text.includes("FROM mous") && text.includes("WHERE")) {
-      return {
+      return Promise.resolve({
         rows: [{
           mou_id: DEMO_MOU_ID,
           tenant_id: DEMO_TENANT_ID,
           title: "Payment Test MOU",
           created_by: DEMO_USER_ID,
         }],
-      };
+      } as unknown as MockQueryResult<T>);
     }
 
     if (text.includes("FROM mou_parties")) {
-      return {
+      return Promise.resolve({
         rows: [{
           party_id: DEMO_PARTY_ID,
           mou_id: DEMO_MOU_ID,
           role: "Buyer",
           name: "Test Buyer Org",
         }],
-      };
+      } as unknown as MockQueryResult<T>);
     }
 
     if (text.includes("INSERT INTO mou_payments")) {
       // Mock successful payment record creation
-      return {
+      return Promise.resolve({
         rows: [{
           payment_id: "pay-test123",
           mou_id: DEMO_MOU_ID,
@@ -74,10 +74,10 @@ Deno.test("payment flow initiates M-Pesa STK Push and records transaction", asyn
           created_at: new Date(),
           updated_at: new Date(),
         }],
-      };
+      } as unknown as MockQueryResult<T>);
     }
 
-    return { rows: [] };
+    return Promise.resolve({ rows: [] } as unknown as MockQueryResult<T>);
   });
 
   // Test payload
@@ -102,7 +102,7 @@ Deno.test("payment flow initiates M-Pesa STK Push and records transaction", asyn
   );
 
   // Call payment handler
-  const response = await (paymentRoute.handler as unknown).POST(mockReq, {
+  const response = await (paymentRoute.handler as any).POST(mockReq, {
     params: { id: DEMO_MOU_ID },
   });
 
@@ -140,7 +140,7 @@ Deno.test("payment route rejects unauthorized requests", async () => {
     },
   );
 
-  const response = await (paymentRoute.handler as unknown).POST(mockReq);
+  const response = await (paymentRoute.handler as any).POST(mockReq);
   assertEquals(response.status, 401);
 
   const responseBody = await response.json();
@@ -164,23 +164,23 @@ Deno.test("payment route validates required fields", async () => {
     updated_at: new Date(),
   });
 
-  setMockConnectionOverride((query: unknown) => {
+  setMockConnectionOverride(<T>(query: unknown) => {
     const text = typeof query === "string"
       ? query
-      : (query as unknown).text ?? "";
+      : (query as Record<string, unknown>).text as string ?? "";
 
     if (text.includes("FROM mous")) {
-      return {
+      return Promise.resolve({
         rows: [{
           mou_id: DEMO_MOU_ID,
           tenant_id: DEMO_TENANT_ID,
           title: "Validation Test MOU",
           created_by: DEMO_USER_ID,
         }],
-      };
+      } as unknown as MockQueryResult<T>);
     }
 
-    return { rows: [] };
+    return Promise.resolve({ rows: [] } as unknown as MockQueryResult<T>);
   });
 
   // Missing amount
@@ -200,7 +200,7 @@ Deno.test("payment route validates required fields", async () => {
     },
   );
 
-  const response = await (paymentRoute.handler as unknown).POST(mockReq, {
+  const response = await (paymentRoute.handler as any).POST(mockReq, {
     params: { id: DEMO_MOU_ID },
   });
   assertEquals(response.status, 400);

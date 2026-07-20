@@ -29,7 +29,7 @@ import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import {
   createPaymentRecord,
 } from "../../../../../database/models/mpesa_payment.ts";
-import { initiateStkPush } from "../../../../services/daraja.ts";
+import { darajaService } from "../../../../services/daraja.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -125,7 +125,10 @@ export const handler: Handlers = {
 
       // 6. Initiate STK Push via Daraja
       const accountRef = `${mouId}-${party_id}`;
-      const result = await initiateStkPush(phone_number, amount, accountRef);
+      const descPrefix = payment_type === "premium_feature" ? "Premium: " : "Fee: ";
+      const description = `${descPrefix}${mou.title || mouId}`;
+
+      const result = await darajaService.initiateStkPush(phone_number, amount, accountRef, description);
 
       if (!result?.CheckoutRequestID) {
         return new Response(
@@ -172,7 +175,7 @@ export const handler: Handlers = {
         }),
         { status: 201 },
       );
-    } catch (_) {
+    } catch (e) {
       console.error("[Payment Route Error]:", e);
       return new Response(
         JSON.stringify({ error: "Internal server error" }),

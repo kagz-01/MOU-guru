@@ -38,7 +38,7 @@ function normalizeDatabaseUrl(value?: string | null): string {
   return withoutPsql.replace(/^['"]|['"]$/g, "");
 }
 
-type MockQueryResult<T = unknown> = { rows: T[]; rowCount?: number };
+export type MockQueryResult<T = unknown> = { rows: T[]; rowCount?: number };
 let mockConnectionOverride: (<T>(query: unknown, ...args: unknown[]) => Promise<MockQueryResult<T>>) | null = null;
 
 export function setMockConnectionOverride(
