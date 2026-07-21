@@ -29,7 +29,7 @@ import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import {
   createPaymentRecord,
 } from "../../../../../database/models/mpesa_payment.ts";
-import { darajaService } from "../../../../services/daraja.ts";
+import { deductTokens } from "../../../../../database/models/wallet.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -123,55 +123,58 @@ export const handler: Handlers = {
         );
       }
 
-      // 6. Initiate STK Push via Daraja
-      const accountRef = `${mouId}-${party_id}`;
+      // 6. Deduct Tokens from Wallet
+      // 1 Token = 100 KES.
+      const tokensRequired = Math.max(1, Math.ceil(amount / 100));
       const descPrefix = payment_type === "premium_feature" ? "Premium: " : "Fee: ";
-      const description = `${descPrefix}${mou.title || mouId}`;
+      const description = `${descPrefix}${mou.title || mouId} (Party ${party_id})`;
 
-      const result = await darajaService.initiateStkPush(phone_number, amount, accountRef, description);
-
-      if (!result?.CheckoutRequestID) {
+      let newBalance = 0;
+      try {
+        newBalance = await deductTokens(tenantId, tokensRequired, description);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Insufficient tokens or wallet error";
         return new Response(
-          JSON.stringify({
-            error: "Failed to initiate payment: " + (result?.errorMessage ||
-              "Unknown error"),
-          }),
-          { status: 502 },
+          JSON.stringify({ error: msg }),
+          { status: 402 },
         );
       }
 
-      // 7. Record payment transaction
+      // Generate a mock checkout ID for compatibility with the payment table
+      const checkoutRequestId = `wallet-${crypto.randomUUID()}`;
+
+      // 7. Record payment transaction (store tokens converted back to KES conceptually or just the amount)
       const payment = await createPaymentRecord(
         mouId,
         party_id,
         tenantId,
-        amount,
+        amount, // Storing original fiat amount for history
         phone_number,
-        result.CheckoutRequestID,
+        checkoutRequestId,
         payment_type || "pay_per_document",
-        metadata,
+        { ...metadata, tokens_deducted: tokensRequired, wallet_balance: newBalance }
       );
 
       if (!payment) {
         return new Response(
           JSON.stringify({
-            error: "Payment recorded but storage failed",
-            checkout_request_id: result.CheckoutRequestID,
+            error: "Payment deducted but recording failed",
+            checkout_request_id: checkoutRequestId,
           }),
           { status: 502 },
         );
       }
 
       console.log(
-        `[Payment] Initiated for MOU ${mouId}, Party ${party_id}: ${amount} KES via ${phone_number}`,
+        `[Payment] Deducted ${tokensRequired} token(s) for MOU ${mouId}, Party ${party_id}. New balance: ${newBalance}`,
       );
 
       return new Response(
         JSON.stringify({
           success: true,
           checkout_request_id: payment.checkout_request_id,
-          message:
-            `Payment initiated. Please check your phone for M-Pesa PIN prompt.`,
+          new_balance: newBalance,
+          message: `Payment successful! Deducted ${tokensRequired} Token(s).`,
         }),
         { status: 201 },
       );

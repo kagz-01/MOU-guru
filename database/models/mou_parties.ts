@@ -74,18 +74,24 @@ export async function setPartyVerificationStatus(
   mouId: string | number,
   partyId: number,
   status: string,
+  provider?: string,
 ) {
   const conn = await getConnection();
   try {
     await conn.queryObject(
-      `UPDATE mou_parties SET verification_status = $1, verification_updated_at = CURRENT_TIMESTAMP WHERE mou_id = $2 AND party_id = $3`,
-      [status, mouId, partyId],
+      `UPDATE mou_parties
+       SET verification_status = $1,
+           verification_provider = $2,
+           verification_updated_at = CURRENT_TIMESTAMP
+       WHERE mou_id = $3 AND party_id = $4`,
+      [status, provider ?? null, mouId, partyId],
     );
     return true;
   } finally {
     conn.release();
   }
 }
+
 
 export async function setPartyApprovalStatus(
   mouId: string | number,

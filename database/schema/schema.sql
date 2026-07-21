@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS tenants (
     CHECK (subscription_tier IN ('free', 'pro', 'enterprise')),
   billing_model VARCHAR(50) NOT NULL DEFAULT 'free'
     CHECK (billing_model IN ('free', 'pay_per_document', 'subscription')),
+  wallet_balance INT NOT NULL DEFAULT 0,
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -22,6 +23,16 @@ CREATE TABLE IF NOT EXISTS tenants (
 CREATE INDEX IF NOT EXISTS idx_tenants_domain ON tenants (domain);
 CREATE INDEX IF NOT EXISTS idx_tenants_is_active ON tenants (is_active);
 CREATE INDEX IF NOT EXISTS idx_tenants_billing_model ON tenants (billing_model);
+
+CREATE TABLE IF NOT EXISTS wallet_transactions (
+  transaction_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  type VARCHAR(20) CHECK (type IN ('deposit', 'deduction')),
+  amount INT NOT NULL,
+  description TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_wallet_tx_tenant_id ON wallet_transactions (tenant_id);
 
 -- ============================================================================
 -- USERS & AUTHENTICATION (RBAC Foundation)

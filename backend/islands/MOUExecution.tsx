@@ -268,7 +268,7 @@ export default function MOUExecution({
   const [isSearching, setIsSearching] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentPhoneNumber, setPaymentPhoneNumber] = useState("");
-  const [paymentAmount, setPaymentAmount] = useState(199); // Default finalize amount
+  const [paymentAmount, setPaymentAmount] = useState(100); // 100 KES = 1 Token
   const [paymentType, setPaymentType] = useState<
     "pay_per_document" | "premium_feature"
   >("pay_per_document");
@@ -779,7 +779,7 @@ export default function MOUExecution({
 
   const openPaymentModal = () => {
     setPaymentPhoneNumber("");
-    setPaymentAmount(199);
+    setPaymentAmount(100);
     setPaymentType("pay_per_document");
     setPaymentStatusText(null);
     setPaymentCheckoutId(null);
@@ -817,18 +817,20 @@ export default function MOUExecution({
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body?.error || "Failed to initiate payment.");
+        throw new Error(body?.error || "Failed to deduct tokens.");
       }
       setPaymentCheckoutId(body.checkout_request_id);
       setPaymentStatusText(
-        `Payment initiated! Check your phone for M-Pesa prompt. Ref: ${
-          body.checkout_request_id?.substring(0, 8)
-        }...`,
+        `✅ Payment successful! Deducted ${Math.ceil(paymentAmount / 100)} Token(s).`,
       );
-      // Keep modal open to show status
+      setPaymentStatus((prev) => ({ ...prev, isPaid: true, payment: body }));
+      setTimeout(() => {
+        setPaymentModalOpen(false);
+        refreshMOUState();
+      }, 2000);
     } catch (err) {
       setPaymentStatusText(
-        err instanceof Error ? err.message : "Failed to initiate payment.",
+        err instanceof Error ? err.message : "Failed to deduct tokens.",
       );
     } finally {
       setIsSendingPayment(false);
@@ -1557,48 +1559,153 @@ export default function MOUExecution({
           )}
 
           {verificationModalOpen && (
-            <div class="p-6 border-4 border-foreground bg-background shadow-[6px_6px_0px_0px_currentColor] space-y-4 animate-slide-up">
-              <h4 class="font-black font-serif text-xl uppercase">
-                Confirm Party Identity
-              </h4>
-              <p class="text-xs text-muted-foreground leading-relaxed">
-                A one-time passcode has been sent to complete party
-                verification. Enter the OTP below.
-              </p>
+            <div class="p-6 border-4 border-foreground bg-background shadow-[6px_6px_0px_0px_currentColor] space-y-5 animate-slide-up">
+              <div>
+                <h4 class="font-black font-serif text-xl uppercase">Confirm Party Identity</h4>
+                <p class="text-xs text-muted-foreground leading-relaxed mt-1">
+                  Select a verification method to confirm this party's identity before signing.
+                </p>
+              </div>
+
+              {/* Method selector */}
+              <div class="grid grid-cols-3 gap-2 border border-border/30 rounded-xl p-1 bg-black/20">
+                {(["otp", "smile_id", "kra_pin"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setVerificationMessage(null)}
+                    data-method={m}
+                    class="py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all text-muted-foreground hover:text-foreground hover:bg-white/5"
+                  >
+                    {m === "otp" ? "📱 OTP" : m === "smile_id" ? "🪪 Smile ID" : "🧾 KRA PIN"}
+                  </button>
+                ))}
+              </div>
+
               <div class="space-y-4">
+                {/* OTP fields — shown by default */}
                 <div>
                   <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
                     OTP Code
                   </label>
                   <input
                     type="text"
+                    inputMode="numeric"
+                    maxLength={6}
                     value={verificationOtp}
-                    onInput={(e) =>
-                      setVerificationOtp((e.target as HTMLInputElement).value)}
-                    class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
+                    onInput={(e) => setVerificationOtp((e.target as HTMLInputElement).value)}
+                    placeholder="6-digit code"
+                    class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-mono text-lg tracking-[0.4em]"
                   />
+                  <p class="text-[9px] text-muted-foreground mt-1">Enter the OTP sent to the party's registered phone.</p>
                 </div>
+
+                <div class="border-t border-border/20 pt-4">
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">Or verify via Document Identity</p>
+                  <div class="grid gap-3">
+                    <div>
+                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">National ID / Passport No. (Smile ID)</label>
+                      <input
+                        type="text"
+                        id="verify-id-number"
+                        placeholder="e.g. 12345678 or A1234567"
+                        class="w-full px-4 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none"
+                      />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">ID Type</label>
+                        <select
+                          id="verify-id-type"
+                          class="w-full px-3 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none appearance-none"
+                        >
+                          <option value="NATIONAL_ID">National ID</option>
+                          <option value="PASSPORT">Passport</option>
+                          <option value="DRIVERS_LICENSE">Driver's Licence</option>
+                          <option value="VOTER_ID">Voter ID</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">KRA PIN</label>
+                        <input
+                          type="text"
+                          id="verify-kra-pin"
+                          placeholder="A000000T"
+                          class="w-full px-3 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none font-mono uppercase"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">Full Name (for Smile ID)</label>
+                      <input
+                        type="text"
+                        id="verify-full-name"
+                        placeholder="As on the ID document"
+                        class="w-full px-4 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 {verificationMessage && (
-                  <div class="text-sm text-yellow-300">
+                  <div class={`text-sm px-4 py-3 rounded-xl border ${
+                    verificationMessage.includes("success") || verificationMessage.includes("verified")
+                      ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-400"
+                      : "bg-amber-950/20 border-amber-500/30 text-amber-300"
+                  }`}>
                     {verificationMessage}
                   </div>
                 )}
-                <div class="flex flex-wrap gap-3">
+
+                <div class="flex flex-wrap gap-3 pt-1">
                   <button
                     type="button"
                     onClick={submitVerificationOtp}
-                    class="btn text-xs px-6 py-3 border-foreground bg-foreground text-background"
+                    class="flex-1 btn text-xs py-3 border-foreground bg-foreground text-background"
                   >
                     Submit OTP
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setVerificationModalOpen(false);
-                      setVerificationOtp("");
-                      setVerificationMessage(null);
+                    onClick={async () => {
+                      const idNumber = (document.getElementById("verify-id-number") as HTMLInputElement)?.value?.trim();
+                      const idType = (document.getElementById("verify-id-type") as HTMLSelectElement)?.value || "NATIONAL_ID";
+                      const kraPin = (document.getElementById("verify-kra-pin") as HTMLInputElement)?.value?.trim();
+                      const fullName = (document.getElementById("verify-full-name") as HTMLInputElement)?.value?.trim();
+
+                      const adapter = kraPin ? "kra_pin" : "smile_id";
+                      const payload: Record<string, string> = { verification_id: verificationId ?? "" };
+                      if (adapter === "smile_id") { payload.id_number = idNumber; payload.id_type = idType; payload.full_name = fullName ?? ""; }
+                      else { payload.kra_pin = kraPin; }
+
+                      try {
+                        setVerificationMessage("Verifying with identity registry...");
+                        const res = await fetch("/api/identity/verify", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify(payload),
+                        });
+                        const body = await res.json().catch(() => ({}));
+                        if (body.status === "verified") {
+                          setVerificationMessage("✅ Identity verified successfully.");
+                          setPartyVerificationStatuses((prev) => ({ ...prev, [String(verificationPartyId)]: "verified" }));
+                          setTimeout(() => { setVerificationModalOpen(false); setVerificationMessage(null); }, 1600);
+                          await refreshMOUState();
+                        } else {
+                          setVerificationMessage("❌ " + (body.message || "Verification failed. Check details and retry."));
+                        }
+                      } catch (err) {
+                        setVerificationMessage("❌ " + (err instanceof Error ? err.message : "Network error"));
+                      }
                     }}
-                    class="btn-outline text-xs px-4 py-3"
+                    class="flex-1 btn-outline text-xs py-3 border-primary text-primary"
+                  >
+                    🪪 Verify via Document
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setVerificationModalOpen(false); setVerificationOtp(""); setVerificationMessage(null); }}
+                    class="px-4 py-3 rounded-xl border border-white/10 text-muted-foreground text-xs font-bold uppercase hover:bg-white/5 transition-colors"
                   >
                     Cancel
                   </button>
@@ -1800,25 +1907,25 @@ export default function MOUExecution({
           {paymentModalOpen && (
             <div class="p-6 border-4 border-amber-600 bg-background shadow-[6px_6px_0px_0px_currentColor] space-y-4 animate-slide-up">
               <h4 class="font-black font-serif text-xl uppercase">
-                💳 MOU Payment
+                💳 Finalize with Tokens
               </h4>
               <p class="text-xs text-muted-foreground leading-relaxed">
-                Pay the document fee to unlock finalization and download
-                options. Amount in Kenyan Shillings (KES).
+                Unlock finalization and sealing. This action deducts tokens from your organization's wallet. (1 Token = 100 KES).
               </p>
               <div class="space-y-4">
                 <div>
                   <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
-                    Payment For
+                    Select Paying Party
                   </label>
                   <select
-                    class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
-                    value={selectedPartyId}
+                    class="w-full px-4 py-3 border-2 border-border focus:border-amber-500 focus:outline-none transition-colors text-sm"
+                    value={paymentPartyId}
                     onChange={(e) =>
-                      setSelectedPartyId(Number(e.currentTarget.value))}
+                      setPaymentPartyId(Number(e.currentTarget.value))}
                   >
+                    <option value={0}>-- Select Party --</option>
                     {partyOptions.map((party) => (
-                      <option value={party.party_id}>
+                      <option key={party.party_id} value={party.party_id}>
                         {party.name} ({party.role})
                       </option>
                     ))}
@@ -1826,25 +1933,19 @@ export default function MOUExecution({
                 </div>
                 <div>
                   <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
-                    Payment Type
+                    Confirmation Number
                   </label>
-                  <select
-                    class="w-full px-4 py-3 border-2 border-border bg-background focus:border-foreground focus:outline-none transition-colors font-serif"
-                    value={paymentType}
-                    onChange={(e) =>
-                      setPaymentType(
-                        e.currentTarget.value as
-                          | "pay_per_document"
-                          | "premium_feature",
+                  <input
+                    type="text"
+                    value={paymentPhoneNumber}
+                    onInput={(e) =>
+                      setPaymentPhoneNumber(
+                        (e.target as HTMLInputElement).value,
                       )}
-                  >
-                    <option value="pay_per_document">
-                      Pay-Per-Document (199 KES)
-                    </option>
-                    <option value="premium_feature">
-                      Premium Feature (499 KES)
-                    </option>
-                  </select>
+                    placeholder="e.g. 0712345678"
+                    class="w-full px-4 py-3 border-2 border-border focus:border-amber-500 focus:outline-none transition-colors"
+                  />
+                  <p class="text-[9px] text-muted-foreground mt-1">For record keeping only.</p>
                 </div>
                 <div>
                   <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
@@ -1857,25 +1958,9 @@ export default function MOUExecution({
                       setPaymentAmount(
                         Number((e.target as HTMLInputElement).value),
                       )}
-                    class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
-                    min="1"
-                    step="1"
+                    class="w-full px-4 py-3 border-2 border-border focus:border-amber-500 focus:outline-none transition-colors"
                   />
-                </div>
-                <div>
-                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
-                    M-Pesa Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={paymentPhoneNumber}
-                    onInput={(e) =>
-                      setPaymentPhoneNumber(
-                        (e.target as HTMLInputElement).value,
-                      )}
-                    placeholder="254712345678 or +254712345678"
-                    class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-serif"
-                  />
+                  <p class="text-[9px] text-amber-500 mt-1 font-bold">Requires {Math.ceil(paymentAmount / 100)} Token(s)</p>
                 </div>
                 {paymentStatusText && (
                   <div class="text-sm text-amber-500 font-semibold">
@@ -1886,14 +1971,10 @@ export default function MOUExecution({
                   <button
                     type="button"
                     onClick={sendPayment}
-                    class="btn text-xs px-6 py-3 border-amber-600 bg-amber-600 text-background"
-                    disabled={isSendingPayment || !!paymentCheckoutId}
+                    disabled={isSendingPayment}
+                    class="btn text-xs px-6 py-3 border-amber-600 bg-amber-600 text-white disabled:opacity-50"
                   >
-                    {isSendingPayment
-                      ? "Processing..."
-                      : paymentCheckoutId
-                      ? "✓ Payment Initiated"
-                      : "Initiate M-Pesa Payment"}
+                    {isSendingPayment ? "Deducting..." : "Pay with Tokens"}
                   </button>
                   <button
                     type="button"

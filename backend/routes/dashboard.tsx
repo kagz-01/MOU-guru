@@ -82,13 +82,35 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
             </div>
 
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div class="rounded-3xl border border-primary/20 bg-primary/5 px-5 py-4 shadow-sm animate-fade-in">
-                <p class="text-sm uppercase tracking-[0.35em] text-muted-foreground">
-                  Welcome back
-                </p>
-                <p class="text-xl font-bold text-foreground mt-2">
-                  {user?.name}
-                </p>
+              <div class="rounded-3xl border border-primary/20 bg-primary/5 px-5 py-4 shadow-sm animate-fade-in flex gap-6">
+                <div>
+                  <p class="text-sm uppercase tracking-[0.35em] text-muted-foreground">
+                    Welcome back
+                  </p>
+                  <p class="text-xl font-bold text-foreground mt-2">
+                    {user?.name}
+                  </p>
+                </div>
+                <div class="border-l border-primary/20 pl-6">
+                  <p class="text-sm uppercase tracking-[0.35em] text-muted-foreground">
+                    Wallet
+                  </p>
+                  <p class="text-xl font-bold text-amber-500 mt-2 flex items-center gap-2">
+                    {tenant?.wallet_balance ?? 0} Tokens
+                    <button 
+                      class="text-[10px] bg-amber-500/20 text-amber-500 px-2 py-1 rounded-full hover:bg-amber-500/40 uppercase tracking-widest"
+                      onClick={() => {
+                        fetch('/api/settings/wallet', { 
+                          method: 'POST', 
+                          headers: {'Content-Type': 'application/json'},
+                          body: JSON.stringify({ amount: 10 })
+                        }).then(() => window.location.reload());
+                      }}
+                    >
+                      Top Up (Test)
+                    </button>
+                  </p>
+                </div>
               </div>
               <a
                 href="/mou/new"

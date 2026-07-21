@@ -1,56 +1,90 @@
+// backend/routes/api/identity/verify.ts
+// Universal identity verification endpoint.
+// Handles both OTP-based (sms_otp, whatsapp_otp, mock_otp) and
+// document-based flows (iprs, maisha, kra_pin, smile_id).
+
 import { Handlers } from "$fresh/server.ts";
 import identity from "../../../services/identity.ts";
 import { setPartyVerificationStatus } from "../../../../database/models/mou_parties.ts";
+import { getVerificationRecord } from "../../../../database/models/verification_records.ts";
 
 export const handler: Handlers = {
   async POST(req, _ctx) {
     try {
-      const body = await req.json();
-      const verification_id = body?.verification_id;
-      const otp = body?.otp ?? body?.code;
-      if (!verification_id || !otp) {
+      const body = await req.json().catch(() => ({}));
+
+      const verificationId = String(body?.verification_id ?? "").trim();
+      if (!verificationId) {
         return new Response(
-          JSON.stringify({ message: "verification_id and otp required" }),
+          JSON.stringify({ message: "verification_id is required" }),
           { status: 400 },
         );
       }
 
-      const updated = await identity.verifyWithAdapter(verification_id, otp);
+      // Look up the record to determine the adapter / method
+      const existingRecord = await getVerificationRecord(verificationId).catch(() => null);
+      const provider = (existingRecord as unknown as { provider?: string })?.provider ?? "mock_otp";
+
+      // Build the verification payload
+      // OTP flows: { otp | code }
+      // Document flows (iprs, maisha, kra_pin, smile_id): pass the full body as payload
+      const isOtpFlow = ["mock_otp", "sms_otp", "whatsapp_otp"].includes(provider);
+
+      let verifyPayload: unknown;
+      if (isOtpFlow) {
+        const otp = body?.otp ?? body?.code;
+        if (!otp) {
+          return new Response(
+            JSON.stringify({ message: "otp or code is required for OTP verification" }),
+            { status: 400 },
+          );
+        }
+        verifyPayload = { otp: String(otp) };
+      } else {
+        // Document / biometric flow — forward the entire body as the verification payload
+        verifyPayload = body;
+      }
+
+      const updated = await identity.verifyWithAdapter(verificationId, verifyPayload);
       if (!updated) {
         return new Response(
-          JSON.stringify({ message: "verification not found or failed" }),
+          JSON.stringify({ message: "Verification record not found" }),
           { status: 404 },
         );
       }
 
-      // If verified, attempt to mark the related party record as verified
-      try {
-        const updatedRecord = updated as { mou_id?: string; party_id?: number };
-        const mouId = updatedRecord.mou_id;
-        const partyId = updatedRecord.party_id;
-        if (mouId && partyId) {
-          await setPartyVerificationStatus(
-            mouId,
-            Number(partyId),
-            (updated as unknown as { status?: string }).status,
-          );
+      const updatedStatus = (updated as unknown as { status?: string }).status ?? "failed";
+
+      // On success, update the party verification status in mou_parties
+      if (updatedStatus === "verified") {
+        try {
+          const record = updated as unknown as { mou_id?: string; party_id?: number };
+          if (record.mou_id && record.party_id) {
+            await setPartyVerificationStatus(
+              record.mou_id,
+              Number(record.party_id),
+              "verified",
+              provider,
+            );
+          }
+        } catch (e) {
+          console.warn("[Identity Verify] Failed to sync party verification status:", e);
         }
-      } catch (_e) {
-        // non-fatal
-        console.warn("Failed to update party verification status", _e);
       }
 
       return new Response(
         JSON.stringify({
-          message: "Verification updated",
-          status: (updated as unknown as { status?: string }).status,
+          message: updatedStatus === "verified"
+            ? "Identity verified successfully"
+            : "Verification failed — please check your details and retry",
+          status: updatedStatus,
+          provider,
         }),
-        { status: 200 },
+        { status: updatedStatus === "verified" ? 200 : 422 },
       );
     } catch (err) {
-      console.error("verify endpoint error", err);
-      const msg = (err as unknown as { message?: string })?.message ??
-        String(err);
+      console.error("[Identity Verify] Error:", err);
+      const msg = err instanceof Error ? err.message : String(err);
       return new Response(JSON.stringify({ message: msg }), { status: 500 });
     }
   },
