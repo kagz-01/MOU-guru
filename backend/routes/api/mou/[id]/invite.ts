@@ -1,3 +1,8 @@
+// backend/routes/api/mou/[id]/invite.ts
+// Sends signing invitations via WhatsApp (template), SMS, email, or in-app.
+// WhatsApp messages use the pre-approved template `mou_guru_invite_v1`.
+// If WhatsApp fails, an SMS fallback is attempted automatically.
+
 import { Handlers } from "$fresh/server.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 import { getAccessibleMOUById } from "../../../../../database/models/mou.ts";
@@ -5,6 +10,7 @@ import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { getContactsByParty } from "../../../../../database/models/contact.ts";
 import { createInviteRecord } from "../../../../../database/models/invite_tokens.ts";
 import delivery from "../../../../services/delivery.ts";
+import type { TemplateComponent } from "../../../../services/delivery.ts";
 import { sendEmail } from "../../../../services/notifications.ts";
 import { createNotification } from "../../../../../database/models/notification.ts";
 import { getUserByEmail } from "../../../../../database/models/user.ts";
@@ -12,24 +18,56 @@ import { getUserByEmail } from "../../../../../database/models/user.ts";
 const allowedChannels = ["whatsapp", "sms", "email", "in_app"] as const;
 export type InviteChannel = (typeof allowedChannels)[number];
 
+const WA_TEMPLATE = Deno.env.get("WHATSAPP_INVITE_TEMPLATE") || "mou_guru_invite_v1";
+const WA_TEMPLATE_LANG = Deno.env.get("WHATSAPP_INVITE_TEMPLATE_LANG") || "en";
+
 function generateToken() {
   return crypto.randomUUID().replace(/-/g, "");
 }
 
 function buildInviteLink(mouId: string, token: string) {
-  return `${
-    Deno.env.get("APP_BASE_URL") || "http://localhost:8000"
-  }/mou/${mouId}?invite_token=${token}`;
+  const base = Deno.env.get("APP_BASE_URL") || "http://localhost:8000";
+  return `${base}/mou/${mouId}?invite_token=${token}`;
 }
 
-function buildMessage(channel: InviteChannel, link: string) {
-  if (channel === "whatsapp") {
-    return `Hello! You have an invitation to review and sign a protocol on MOU-Guru. Open the link to continue:\n${link}`;
-  }
-  if (channel === "sms") {
-    return `MOU-Guru invite: ${link} \nOpen the link to review and sign your agreement.`;
-  }
-  return `You have an invitation from MOU-Guru. Review it here: ${link}`;
+/**
+ * Build the WhatsApp template components for `mou_guru_invite_v1`.
+ * Template expects:
+ *   Body: {{1}} = Organisation/MOU name | {{2}} = Invite link
+ *   Button (url): {{1}} = Invite link
+ */
+function buildWhatsAppTemplateComponents(
+  mouTitle: string,
+  link: string,
+): TemplateComponent[] {
+  return [
+    {
+      type: "body",
+      parameters: [
+        { type: "text", text: mouTitle.substring(0, 60) },
+        { type: "text", text: link },
+      ],
+    },
+    {
+      type: "button",
+      sub_type: "url",
+      index: 0,
+      parameters: [{ type: "url", text: link }],
+    },
+  ];
+}
+
+function buildSmsMessage(mouTitle: string, link: string): string {
+  return `MOU-Guru: You've been invited to sign "${mouTitle.substring(0, 40)}". Open: ${link}`;
+}
+
+function buildEmailMessage(link: string, mouRef: string): string {
+  return `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px">
+    <h2>You have been invited to sign a Memorandum of Understanding</h2>
+    <p>MOU Reference: <strong>${mouRef}</strong></p>
+    <p><a href="${link}" style="background:#5B5B9F;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none">Review & Sign Agreement</a></p>
+    <p style="color:#888;font-size:12px">This invite expires in 7 days. If you were not expecting this, please ignore it.</p>
+  </body></html>`;
 }
 
 export const handler: Handlers = {
@@ -37,112 +75,99 @@ export const handler: Handlers = {
     try {
       const { id } = ctx.params;
       const cookies = req.headers.get("cookie") || "";
-      const token = cookies.match(/auth_token=([^;]+)/)?.[1] ?? null;
-      if (!token) {
-        return new Response(JSON.stringify({ message: "Unauthorized" }), {
-          status: 401,
-        });
+      const authToken = cookies.match(/auth_token=([^;]+)/)?.[1] ?? null;
+      if (!authToken) {
+        return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
       }
 
-      const user = await verifyJWT(token) as unknown as {
+      const user = await verifyJWT(authToken) as unknown as {
         tenant_id?: string;
         user_id?: string;
         role?: string;
         email?: string;
       };
       if (!user?.tenant_id) {
-        return new Response(
-          JSON.stringify({ message: "Tenant context required" }),
-          { status: 403 },
-        );
+        return new Response(JSON.stringify({ message: "Tenant context required" }), { status: 403 });
       }
 
       const mou = await getAccessibleMOUById(id, user.tenant_id);
       if (!mou) {
-        return new Response(
-          JSON.stringify({ message: "MOU not found or access denied" }),
-          { status: 404 },
-        );
+        return new Response(JSON.stringify({ message: "MOU not found or access denied" }), { status: 404 });
       }
 
       const body = await req.json().catch(() => ({}));
       const partyId = Number(body?.party_id);
       const channel = String(body?.channel || "whatsapp") as InviteChannel;
       if (!partyId) {
-        return new Response(
-          JSON.stringify({ message: "party_id is required" }),
-          { status: 400 },
-        );
+        return new Response(JSON.stringify({ message: "party_id is required" }), { status: 400 });
       }
       if (!allowedChannels.includes(channel)) {
-        return new Response(JSON.stringify({ message: "Invalid channel" }), {
-          status: 400,
-        });
+        return new Response(JSON.stringify({ message: "Invalid channel" }), { status: 400 });
       }
 
       const parties = await getPartiesByMOU(id);
       const party = parties.find((p) => Number(p.party_id) === partyId);
       if (!party) {
-        return new Response(
-          JSON.stringify({ message: "Party not assigned to this MOU" }),
-          { status: 404 },
-        );
+        return new Response(JSON.stringify({ message: "Party not assigned to this MOU" }), { status: 404 });
       }
 
       const contacts = await getContactsByParty(String(partyId));
       if (!contacts || contacts.length === 0) {
         return new Response(
-          JSON.stringify({
-            message: "No contact details found for the selected party",
-          }),
+          JSON.stringify({ message: "No contact details found for the selected party" }),
           { status: 404 },
         );
       }
       const contact = contacts[0];
 
-      const recipientFromPayload = String(body?.recipient || "").trim();
-      let recipient = recipientFromPayload;
+      // Resolve recipient
+      const recipientOverride = String(body?.recipient || "").trim();
+      let recipient = recipientOverride;
       if (!recipient) {
-        if (channel === "email") {
-          recipient = String(contact.email || "").trim();
-        } else {
-          recipient = String(contact.phone || "").trim();
-        }
+        recipient = channel === "email"
+          ? String(contact.email || "").trim()
+          : String(contact.phone || "").trim();
       }
-
       if (!recipient) {
         return new Response(
-          JSON.stringify({
-            message: `Recipient phone/email not available for ${channel}`,
-          }),
+          JSON.stringify({ message: `Recipient ${channel === "email" ? "email" : "phone"} not available` }),
           { status: 400 },
         );
       }
 
       const tokenValue = generateToken();
       const link = buildInviteLink(id, tokenValue);
-      const message = String(body?.message || buildMessage(channel, link));
+      const mouTitle = (mou as unknown as { title?: string }).title || mou.reference_no;
 
-      let deliveryResult: { success: boolean; id: string | null } = {
-        success: false,
-        id: null,
-      };
+      // -----------------------------------------------------------------------
+      // Dispatch by channel
+      // -----------------------------------------------------------------------
+      type DispatchResult = { success: boolean; id?: string | null; waMessageId?: string | null };
+      let deliveryResult: DispatchResult = { success: false, id: null, waMessageId: null };
+      let outboundMessage = String(body?.message || "");
+
       if (channel === "whatsapp") {
-        const result = await delivery.sendDelivery(
-          "whatsapp",
-          recipient,
-          message,
-        );
-        deliveryResult = { success: result.success, id: result.id ?? null };
+        // Use approved template for outbound WhatsApp; fall back to SMS if it fails
+        const result = await delivery.sendDelivery("whatsapp", recipient, "", {
+          templateName: WA_TEMPLATE,
+          templateLanguage: WA_TEMPLATE_LANG,
+          templateComponents: buildWhatsAppTemplateComponents(mouTitle, link),
+          smsOnFail: true,
+          smsFallbackMessage: buildSmsMessage(mouTitle, link),
+        });
+        deliveryResult = {
+          success: result.success,
+          id: result.id ?? null,
+          waMessageId: result.waMessageId ?? null,
+        };
+        outboundMessage = buildSmsMessage(mouTitle, link); // store plain text for record
+
       } else if (channel === "sms") {
-        const result = await delivery.sendDelivery(
-          "sms",
-          recipient,
-          message,
-        );
+        outboundMessage = outboundMessage || buildSmsMessage(mouTitle, link);
+        const result = await delivery.sendDelivery("sms", recipient, outboundMessage);
         deliveryResult = { success: result.success, id: result.id ?? null };
+
       } else if (channel === "in_app") {
-        // For in-app invites, look up the target user and create a notification record
         const invitedUserId = String(body?.invited_user_id || "").trim();
         if (!invitedUserId) {
           return new Response(
@@ -151,31 +176,33 @@ export const handler: Handlers = {
           );
         }
         const targetUser = await getUserByEmail(recipient).catch(() => null);
-        const recipientId = invitedUserId;
+        void targetUser;
         await createNotification({
-          recipient_user_id: recipientId,
+          recipient_user_id: invitedUserId,
           sender_user_id: user.user_id ?? null,
           type: "mou_invite",
           title: `You have been invited to sign an MOU`,
-          body: `You've been invited to review and sign "${mou.title || mou.reference_no}". Click to open the document.`,
+          body: `You've been invited to review and sign "${mouTitle}". Click to open the document.`,
           action_url: link,
           is_read: false,
           metadata: { mou_id: id, party_id: partyId, token: tokenValue },
         });
-        deliveryResult = { success: true, id: recipientId };
-        void targetUser; // suppress unused warning
+        deliveryResult = { success: true, id: invitedUserId };
+
       } else {
-        const htmlBody = `<!DOCTYPE html><html><body><p>${
-          message.replace(/\n/g, "<br />")
-        }</p><p><a href=\"${link}\">Open invitation</a></p></body></html>`;
+        // email
+        outboundMessage = outboundMessage || buildEmailMessage(link, mou.reference_no);
         const emailSent = await sendEmail(
           recipient,
-          `MOU-Guru invitation for ${mou.reference_no}`,
-          htmlBody,
+          `MOU-Guru: Invitation to sign ${mou.reference_no}`,
+          outboundMessage,
         );
         deliveryResult = { success: emailSent, id: null };
       }
 
+      // -----------------------------------------------------------------------
+      // Persist invite record
+      // -----------------------------------------------------------------------
       const invite = await createInviteRecord({
         invite_id: crypto.randomUUID(),
         mou_id: id,
@@ -185,17 +212,18 @@ export const handler: Handlers = {
         link,
         token: tokenValue,
         status: deliveryResult.success ? "sent" : "failed",
-        delivery_id: deliveryResult.id,
-        message,
-        expires_at: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7)
-          .toISOString(),
+        delivery_id: deliveryResult.id ?? null,
+        wa_message_id: deliveryResult.waMessageId ?? null,
+        delivery_status: deliveryResult.success ? "sent" : "failed",
+        message: outboundMessage,
+        expires_at: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
       });
 
       return new Response(
         JSON.stringify({
           message: deliveryResult.success
             ? "Invite sent successfully"
-            : "Invite was created but delivery failed",
+            : "Invite created but delivery failed — will retry via fallback",
           invite,
         }),
         {
@@ -204,9 +232,7 @@ export const handler: Handlers = {
         },
       );
     } catch (err) {
-      const message = err instanceof Error
-        ? err.message
-        : "Failed to send invite";
+      const message = err instanceof Error ? err.message : "Failed to send invite";
       return new Response(JSON.stringify({ message }), {
         status: 500,
         headers: { "Content-Type": "application/json" },

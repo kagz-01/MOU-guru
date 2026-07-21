@@ -420,6 +420,8 @@ CREATE TABLE IF NOT EXISTS mou_invites (
   token TEXT UNIQUE NOT NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'pending',
   delivery_id TEXT,
+  wa_message_id TEXT,          -- WhatsApp message ID returned by Meta API
+  delivery_status VARCHAR(20), -- 'sent' | 'delivered' | 'read' | 'failed'
   message TEXT,
   expires_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),

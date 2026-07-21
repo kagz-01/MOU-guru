@@ -752,11 +752,22 @@ export default function MOUExecution({
       if (!res.ok) {
         throw new Error(body?.message || "Failed to send invite.");
       }
-      setInviteStatusText(inviteChannel === "in_app"
-        ? `✅ In-app notification sent to ${selectedInAppUser?.full_name}.`
-        : "✅ Invite sent successfully."
-      );
-      setTimeout(() => setInviteModalOpen(false), 1800);
+
+      // Channel-specific success messages
+      const channelIcon: Record<string, string> = {
+        whatsapp: "✅ WhatsApp invite sent",
+        sms: "✅ SMS invite sent",
+        email: "✅ Email invite sent",
+        in_app: `✅ In-app notification sent to ${selectedInAppUser?.full_name}`,
+      };
+      const waId = body?.invite?.wa_message_id;
+      const fallbackUsed = body?.invite?.delivery_status === "sms";
+      let statusMsg = channelIcon[inviteChannel] || "✅ Invite sent.";
+      if (waId) statusMsg += ` (Meta ID: ${waId.substring(0, 12)}...)` ;
+      if (fallbackUsed) statusMsg += " — SMS fallback used.";
+
+      setInviteStatusText(statusMsg);
+      setTimeout(() => setInviteModalOpen(false), 2200);
     } catch (err) {
       setInviteStatusText(
         err instanceof Error ? err.message : "Failed to send invite.",
@@ -1626,6 +1637,18 @@ export default function MOUExecution({
                   ))}
                 </div>
 
+                {/* WhatsApp template notice */}
+                {inviteChannel === "whatsapp" && (
+                  <div class="flex items-start gap-2 bg-emerald-950/20 border border-emerald-500/20 rounded-xl px-3 py-2.5">
+                    <svg class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p class="text-[10px] text-emerald-400 leading-relaxed">
+                      Uses Meta-approved template <strong>mou_guru_invite_v1</strong>. Falls back to SMS automatically if delivery fails.
+                    </p>
+                  </div>
+                )}
+
                 {/* Party Selector */}
                 <div>
                   <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
@@ -1747,9 +1770,20 @@ export default function MOUExecution({
                     type="button"
                     onClick={sendInvite}
                     disabled={isSendingInvite}
-                    class="flex-1 inline-flex items-center justify-center py-3 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest transition-colors hover:bg-primary/90 disabled:opacity-50"
+                    class="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest transition-colors hover:bg-primary/90 disabled:opacity-50"
                   >
-                    {isSendingInvite ? "Sending..." : inviteChannel === "in_app" ? "Send In-App Invite" : "Send Invite"}
+                    {isSendingInvite
+                      ? <>
+                          <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                          </svg>
+                          Sending...
+                        </>
+                      : inviteChannel === "in_app" ? "Send In-App Invite"
+                      : inviteChannel === "whatsapp" ? "📲 Send WhatsApp"
+                      : inviteChannel === "sms" ? "💬 Send SMS"
+                      : "✉ Send Email"}
                   </button>
                   <button
                     type="button"
