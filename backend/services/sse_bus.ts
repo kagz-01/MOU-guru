@@ -3,11 +3,17 @@
 // Each MOU gets its own set of subscriber controllers keyed by mou_id.
 
 type MouEvent = {
-  type: "signature" | "finalize" | "invite";
+  type: "signature" | "finalize" | "invite" | "chat_message";
   party_id?: string | number;
   clause?: string;
   signed_at?: string;
   party_name?: string;
+  // chat fields
+  comment_id?: string;
+  comment_text?: string;
+  author_party_id?: number | null;
+  recipient_party_ids?: number[] | null;
+  created_at?: string;
 };
 
 // Map: mou_id → Set of active SSE stream controllers

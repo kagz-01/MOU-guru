@@ -1,5 +1,8 @@
 // islands/MOUExecution.tsx
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import NegotiationDrawer from "./NegotiationDrawer.tsx";
+import AmendmentModal from "./AmendmentModal.tsx";
+import ReportBreachModal from "./ReportBreachModal.tsx";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -183,6 +186,9 @@ export default function MOUExecution({
               clause: data.clause,
             }];
           });
+        } else if (data.type === "chat_message") {
+          setLastChatEvent(data);
+          // Optional: Add unread indicator logic here if drawer is closed
         }
       } catch (_e) {
         // ignore
@@ -272,6 +278,7 @@ export default function MOUExecution({
   const [paymentType, setPaymentType] = useState<
     "pay_per_document" | "premium_feature"
   >("pay_per_document");
+  const [paymentPartyId, setPaymentPartyId] = useState<number>(0);
   const [paymentStatusText, setPaymentStatusText] = useState<string | null>(
     null,
   );
@@ -279,6 +286,14 @@ export default function MOUExecution({
   const [paymentCheckoutId, setPaymentCheckoutId] = useState<string | null>(
     null,
   );
+
+  // Chat Drawer State
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [lastChatEvent, setLastChatEvent] = useState<any>(null);
+
+  // Post-Signature Modals
+  const [isAmendmentModalOpen, setIsAmendmentModalOpen] = useState(false);
+  const [isBreachModalOpen, setIsBreachModalOpen] = useState(false);
 
   // --- Offline / Network Detection ---
   const [isOffline, setIsOffline] = useState(
@@ -2084,15 +2099,38 @@ export default function MOUExecution({
 
       {/* 2. Cryptographic Audit Log / Ledger Details */}
       <section class="border-4 border-foreground bg-background p-8 shadow-[8px_8px_0px_0px_currentColor] space-y-6">
-        <div class="border-b-2 border-foreground pb-4">
-          <h3 class="text-3xl font-black font-serif uppercase tracking-tight">
-            Cryptographic Audit Ledger
-          </h3>
-          <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground mt-1">
-            Tamper-proof history of agreement transactions verified via
-            ML-DSA-65 signature chain.
-          </p>
+        <div class="border-b-2 border-foreground pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h3 class="text-3xl font-black font-serif uppercase tracking-tight">
+              Cryptographic Audit Ledger
+            </h3>
+            <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground mt-1">
+              Immutable Timeline of Signatures & Approvals
+            </p>
+          </div>
+          
+          {/* Post-Signature Actions */}
+          {status === "Active" && (
+            <div class="flex gap-2">
+              <button
+                onClick={() => setIsAmendmentModalOpen(true)}
+                class="px-4 py-2 text-xs font-bold bg-white/10 hover:bg-white/20 text-white rounded transition-colors uppercase tracking-wider"
+              >
+                Propose Amendment
+              </button>
+              <button
+                onClick={() => setIsBreachModalOpen(true)}
+                class="px-4 py-2 text-xs font-bold bg-red-600/20 hover:bg-red-600/40 text-red-500 border border-red-500/50 rounded transition-colors uppercase tracking-wider"
+              >
+                Report Breach
+              </button>
+            </div>
+          )}
         </div>
+        <p class="text-sm font-medium text-foreground/80 leading-relaxed">
+          Tamper-proof history of agreement transactions verified via
+          ML-DSA-65 signature chain.
+        </p>
 
         {auditLogs.length === 0
           ? (
@@ -2234,6 +2272,41 @@ export default function MOUExecution({
             </div>
           )}
       </section>
+      {/* Negotiation Drawer */}
+      <NegotiationDrawer 
+        mouId={mouId}
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        currentPartyId={currentUserPartyId ? Number(currentUserPartyId) : null}
+        parties={parties.map(p => ({ party_id: Number(p.party_id), name: String(p.name), role: String(p.role) }))}
+        sseEvent={lastChatEvent}
+      />
+
+      {/* Post-Signature Modals */}
+      <AmendmentModal 
+        mouId={mouId}
+        isOpen={isAmendmentModalOpen}
+        onClose={() => setIsAmendmentModalOpen(false)}
+      />
+      <ReportBreachModal
+        mouId={mouId}
+        isOpen={isBreachModalOpen}
+        onClose={() => setIsBreachModalOpen(false)}
+        parties={parties.map(p => ({ party_id: Number(p.party_id), name: String(p.name) }))}
+      />
+
+      {/* Floating Chat Button */}
+      {!isChatOpen && (
+        <button 
+          onClick={() => setIsChatOpen(true)}
+          type="button"
+          class="fixed bottom-6 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-2xl shadow-primary/40 flex items-center justify-center text-2xl hover:scale-105 transition-transform z-30"
+          aria-label="Open Negotiation Chat"
+        >
+          💬
+        </button>
+      )}
+
     </div>
   );
 }

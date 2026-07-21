@@ -412,6 +412,9 @@ CREATE TABLE IF NOT EXISTS mou_comments (
   comment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  author_party_id INTEGER,
+  parent_comment_id UUID REFERENCES mou_comments(comment_id) ON DELETE CASCADE,
+  recipient_party_ids JSONB, -- Array of party_ids. If null, global chat.
   clause_reference VARCHAR(100),
   comment_text TEXT NOT NULL,
   status VARCHAR(50) DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
