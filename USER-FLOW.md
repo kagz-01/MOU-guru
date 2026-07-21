@@ -1,291 +1,59 @@
-# User Flow — Party-Aware MOU Execution in Multi-Tenant Architecture
+# User Flow — End-to-End MOU Execution
 
 ## Overview
 
-This document captures the end-to-end user flow for managing, signing, and
-finalizing a Party-Aware MOU in the new multi-tenant architecture.
+This document captures the end-to-end user journey for an MOU in MOU-Guru. It details how users are invited to the platform, how they execute cryptographic signatures, and how finalization and verification occur within the multi-tenant architecture.
 
-The flow emphasizes:
+## 1. The Invitation & Onboarding Flow
 
-- tenant-aware access control
-- party-specific signature authorization
-- binding clause enforcement
-- fresh state refresh for finalization readiness
-- cryptographic and blockchain-backed finalization
+When a Tenant Admin wishes to collaborate with an External Party on an MOU:
 
-## Actors
+1. **Invite Generation:** The Admin clicks "Invite Party" on the MOU page. The platform generates a unique `invite_token` and constructs a secure invitation link (e.g., `https://mou-guru.com/mou/[id]?invite_token=abc123XYZ`).
+2. **Delivery:** The link is dispatched via Email (Resend) or SMS (Africa's Talking), or the Admin copies the link to send via WhatsApp.
+3. **Contextual Onboarding (The Redirect):** 
+   - When the External Party clicks the link, the system detects if they are authenticated.
+   - If *unauthenticated*, they are automatically redirected to `/signup?redirect=/mou/[id]?invite_token=abc123XYZ`.
+   - The signup page seamlessly retains this redirect state. Once the account is created, the user is immediately routed back to the exact MOU they were invited to.
+4. **Auto-Acceptance:** Upon accessing the MOU with a valid `invite_token`, the backend validates the token, marks it as accepted, and formally maps the newly authenticated user to their assigned Party Role.
 
-- `Tenant Admin` / `Editor`: creates, edits, and manages the MOU within an
-  organization.
-- `Signatory`: assigned to a specific party on the MOU and authorized to sign
-  binding clauses.
-- `External Party`: counterparty or collaborator linked to the MOU through a
-  tenant-aware contact record.
-- `System`: enforces data isolation, validates signatures, seals the MOU, writes
-  audit logs, and optionally anchors proof on-chain.
+## 2. Dynamic E-Signature Execution
 
-## Preconditions
+The platform now supports a seamless, in-app E-Signature experience:
 
-- User is authenticated via JWT and carries a `tenant_id`.
-- MOU belongs to the authenticated tenant.
-- Parties are assigned to the MOU and mapped to contacts.
-- Binding clauses are configured on the MOU using `binding_metadata`.
-- The MOU is not finalized yet.
+1. **Opening the Modal:** A user clicks **"Execute Consent"** on a specific binding clause they have been assigned to review.
+2. **Choosing the Signature Method:**
+   - **Draw Mode:** Users can use a stylus, mouse, or touch screen to draw their signature on an HTML Canvas.
+   - **Type Mode:** Users who prefer not to draw can type their full name, which is rendered in a cursive font.
+3. **Cryptographic Binding:** 
+   - The UI captures the signature as a Base64 image payload (`signature_data`).
+   - The payload is sent to `/api/mou/[id]/sign`.
+   - The backend stores this image inside the `signature_metadata` JSON column on the MOU's `signed_state`, irrevocably binding that visual signature to that specific clause and timestamp.
+4. **Inline Rendering:** The newly executed signature immediately renders directly on the MOU execution document, providing visual proof of consent to all viewing parties.
 
-## Key Concepts
+## 3. Blockchain Sealing & Finalization
 
-### Tenant Isolation
+Once every assigned party has signed every required binding clause, the MOU is eligible for finalization.
 
-Every request validates tenant context through `verifyJWT` and
-`getAccessibleMOUById(id, tenant_id)`.
+1. **The Finalize Action:** The Tenant Admin clicks **"Seal Protocol"**.
+2. **Payment Gate (Optional):** If the tenant is on a pay-per-document tier, the system leverages Daraja M-PESA. If payment is missing, the finalization is blocked.
+3. **Hash Generation:** The backend constructs a canonical JSON representation of the MOU (including all Base64 visual signatures and legal parameters) and computes a SHA-256 hash.
+4. **Polygon Anchoring:** The hash is transmitted via Ethers.js to the deployed MOU Registry smart contract on the Polygon Amoy Testnet.
+5. **State Update:** The MOU transitions to `Active`. The `pqc_hash` and `blockchain_tx_hash` are permanently saved.
 
-The architecture enforces:
+## 4. Cryptographic Integrity Verification
 
-- tenant-aware queries in the database layer
-- middleware-backed JWT tenant context
-- per-tenant access to MOUs, parties, and signatures
+To ensure trust, any party can verify the integrity of the finalized agreement at any time.
 
-### MOU Binding Clauses
-
-`binding_metadata` is a boolean map indicating which MOU fields are binding for
-finalization.
-
-Example:
-
-```json
-{
-  "description": true,
-  "ip_terms": true,
-  "governing_law": false,
-  "renewal_terms": false,
-  "termination_clause": false
-}
-```
-
-Only parties that sign every field marked `true` can unlock the finalize action.
-
-### Signed State
-
-The MOU stores signature assertions in `signed_state.parties` as an array of
-objects. Each signature entry contains:
-
-- `party_id`
-- `name`
-- `role`
-- `signer_name`
-- `signed_at`
-- `status`
-- `clause`
-- `signature_metadata`
-
-This state is used for both UI display and finalization validation.
-
-## Flow: MOU Execution
-
-### 1. Open MOU Page
-
-When a user navigates to `/mou/[id]`:
-
-- the page loads the MOU record, parties, audit logs, and current user's party
-  mapping.
-- `MOUExecution` island receives:
-  - `bindingMetadata`
-  - `clauses`
-  - `parties`
-  - `currentUserPartyId`
-  - `initialSignedState`
-
-The execution island renders:
-
-- party signature summaries
-- binding clause progress
-- sign controls for the current user party
-- finalize readiness and error state
-
-### 2. Sign a Binding Clause
-
-When the current user signs a clause:
-
-- the island sends a POST request to `/api/mou/[id]/sign`.
-- the request payload includes `party_id`, `signer_name`, and `clause`.
-
-Backend validation in `backend/routes/api/mou/[id]/sign.ts` ensures:
-
-- the request is authenticated and tenant-aware
-- the user is linked to a contact
-- the contact is assigned to the specified MOU party
-- the user can only sign on behalf of their assigned party
-- the new signature replaces any existing identical `party_id+clause` entry
-
-The backend updates `signed_state` inside a transaction using `FOR UPDATE` to
-prevent stale overwrites.
-
-### 3. Display Signature Progress
-
-After sign actions, the UI updates:
-
-- party signature counts and completion percentage
-- clause-level signed status per party
-- finalization readiness messages
-
-`MOUExecution` computes:
-
-- `totalBindingClauses`
-- `completionPercent` for each party
-- whether `allSigned` is true
-- `pendingFinalizeParties` for parties missing binding clause signatures
-
-### 4. Refresh Latest State
-
-This endpoint returns:
-
-- latest `mou` record
-- current `parties`
-- audit log history
-- `current_user_party_id`
-
-Additionally, the refresh endpoint now provides server-derived readiness
-metadata the UI should use to avoid race conditions during finalize:
-
-- `binding_fields`: array of field names that are designated as binding (from
-  `binding_metadata`).
-- `total_binding_clauses`: numeric count of binding clauses.
-- `pending_parties`: list of parties with any missing binding clauses and the
-  `missing_clauses` for each.
-- `ready_to_finalize`: boolean indicating whether the MOU meets finalization
-  requirements (no pending parties).
-
-The `MOUExecution` island should prefer these server-side values when deciding
-whether to show the Finalize action or display pending parties, as they
-represent authoritative checks computed using the latest `signed_state`.
-
-The refresh flow ensures the UI stays synchronized with backend state after sign
-or finalize actions.
-
-### 5. Finalize the MOU
-
-When the MOU is ready to finalize and the user clicks Finalize:
-
-- `MOUExecution` sends a POST to `/api/mou/[id]/finalize`.
-- it includes the current signed signatures in
-  `{ signed_state: { signatories } }`.
-
-`backend/routes/api/mou/[id]/finalize.ts` performs:
-
-- tenant-aware authentication and authorization
-- loads the MOU and party list
-- computes the effective signature map from existing `mou.signed_state` and
-  incoming signatories
-- determines required binding clauses from `mou.binding_metadata`
-- checks every party has signed every required clause
-- rejects finalize with `400` if any party is missing binding signatures
-
-If all requirements are met:
-
-- it builds a final `signedState`
-- adds `finalized_by`, `finalized_at`, and `binding_metadata`
-- computes an immutable audit hash via `createImmutableAuditHash`
-- submits the hash to blockchain through `submitMouHashToBlockchain`
-- calls `finalizeMOU` and updates MOU status to `Active`
-- returns the sealed final state, audit entry, and party signature audit
-
-### 6. Finalization Outcome
-
-Successful finalization results in:
-
-- MOU `status: Active`
-- `signed_state` populated with consolidated signature entries
-- `finalized_by` and `finalized_at` timestamps
-- cryptographic proof sealed in `pqc_hash`
-- optional blockchain anchor in `blockchain_tx_hash`
-- immutable audit log entry for `FINALIZE`
-
-## Data Paths and Responsibilities
-
-### UI Layer
-
-- `backend/routes/mou/[id].tsx` renders the page layout and passes props into
-  `MOUExecution`.
-- `backend/islands/MOUExecution.tsx` contains the interactive execution flow.
-- `sign` and `finalize` actions are triggered by user interactions and return
-  updated state.
-
-### API Layer
-
-- `backend/routes/api/mou/[id]/sign.ts`
-  - records party-level signatures
-  - merges into `signed_state`
-  - enforces party ownership and contact binding
-
-- `backend/routes/api/mou/[id]/refresh.ts`
-  - returns latest MOU, parties, audit logs, and user-party mapping
-
-- `backend/routes/api/mou/[id]/finalize.ts`
-  - validates binding clause completion
-  - seals the agreement
-  - writes blockchain and audit proof
-
-### Data Model
-
-- `MOUSignedState`
-  - holds an array of party signatures
-  - supports repeated sign events by clause
-  - is the basis for finalization readiness checks
-
-- `binding_metadata`
-  - flags which clauses must be signed by each party
-  - drives readiness logic in both UI and finalize route
-
-- `Party` / `Contact`
-  - ties authenticated users to party assignments
-  - ensures a user can only sign their own party’s agreements
-
-## Multi-Tenant Considerations
-
-This user flow is designed for a multi-tenant SaaS environment where:
-
-- each tenant has isolated MOUs and parties
-- authenticated user tokens carry `tenant_id`
-- routes enforce tenant scoping on all MOU access
-- party-level signature obligations remain confined to the MOU context
-
-The flow avoids cross-tenant leakage by requiring `tenant_id` at both:
-
-- `getAccessibleMOUById(id, tenant_id)` and
-- JWT authentication/authorization logic
+1. **Viewing the Audit Log:** At the bottom of a finalized MOU, an immutable audit log displays the timeline of all signatures and the final sealing event.
+2. **Blockchain TX Hash:** The Polygon Transaction Hash is clearly displayed alongside a **"POLYGON ANCHORED"** badge.
+3. **Real-Time Verification:** Users can click **"Verify Cryptographic Integrity"**.
+   - This triggers a call to `/api/mou/[id]/verify-chain`.
+   - The backend queries the Polygon blockchain directly to fetch the anchored hash.
+   - It compares the on-chain hash with the local database hash and visually confirms to the user if the document remains 100% untampered.
 
 ## Why This Matters
 
-This implementation protects legal agreements while enabling collaborative
-execution:
-
-- only assigned party signatories can add authenticated signatures
-- binding clause enforcement prevents premature or partial finalization
-- refresh and audit flows keep the UI aligned with the source of truth
-- the finalization seal preserves a tamper-resistant record for dispute proof
-
-## Glossary
-
-- `MOU`: Memorandum of Understanding
-- `binding_metadata`: which clauses are legally binding
-- `signed_state`: stored array of signature entries
-- `party_id`: party identity within the MOU
-- `tenant_id`: tenant isolation key in multi-tenant architecture
-- `finalize`: seal the MOU as active and immutable
-- `audit log`: immutable record of the agreement lifecycle
-
-## Implementation Notes
-
-- `sign.ts` uses a transaction and `FOR UPDATE` to prevent stale signature
-  writes.
-- `finalize.ts` merges existing signed state with incoming signatories and
-  validates every party.
-- `refresh.ts` provides a lightweight sync endpoint for current state and audit
-  logs.
-- `MOUExecution.tsx` computes readiness and displays pending parties when
-  required signatures are missing.
-
----
-
-This document should serve as the canonical user-flow reference for party-aware
-MOU execution in the current multi-tenant architecture.
+This flow protects legal agreements while minimizing friction:
+- **Zero Lost Users:** The contextual redirect flow guarantees external invitees never get lost during signup.
+- **Accessible Signatures:** The dual-mode (Draw/Type) e-signature pad ensures all users, regardless of device, can execute their consent.
+- **Trustless Verification:** The blockchain verification ensures that once an MOU is sealed, no administrator, developer, or external hacker can silently alter the agreed terms or signatures.

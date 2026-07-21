@@ -12,6 +12,7 @@ import {
   commit,
   rollback,
 } from "../../../../../database/connection.ts";
+import { broadcastMouEvent } from "../../../../../backend/services/sse_bus.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -222,6 +223,15 @@ export const handler: Handlers = {
           args: [signedState, updatedMetadata, mou.mou_id],
         });
         await commit(conn);
+
+        // Broadcast real-time signature event to all connected SSE clients
+        broadcastMouEvent(mou.mou_id, {
+          type: "signature",
+          party_id: String(assignedParty.party_id),
+          party_name: assignedParty.name,
+          clause,
+          signed_at: new Date().toISOString(),
+        });
 
         return new Response(
           JSON.stringify({

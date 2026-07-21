@@ -8,6 +8,7 @@ interface MOU {
   end_date: string | Date;
   blockchain_tx_hash?: string;
   is_finalized: boolean;
+  stamp_status?: string;
 }
 
 export default function MouTableIsland({ mous }: { mous: MOU[] }) {
@@ -138,6 +139,23 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
                             <span class="text-xs text-muted-foreground font-mono mt-0.5">
                               {mou.reference_no}
                             </span>
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                              {mou.blockchain_tx_hash && (
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-teal-500/10 text-teal-400 border border-teal-500/30">
+                                  ⛓ POLYGON ANCHORED
+                                </span>
+                              )}
+                              {mou.stamp_status === "verified" && (
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                                  🏛 E-STAMP READY
+                                </span>
+                              )}
+                              {mou.status === "Active" && mou.is_finalized && (
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.3)]">
+                                  🔒 SEALED
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </td>
 

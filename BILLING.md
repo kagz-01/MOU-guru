@@ -61,8 +61,7 @@ gating** for pay-per-document workflows:
   `billing_model` to `pay_per_document` or `subscription`.
 - **Payment Route:** `POST /api/mou/[id]/pay` initiates a per-MOU payment via
   Daraja STK Push (199 KES for document finalization).
-- **Finalization Gating:** `POST /api/mou/[id]/finalize` enforces payment
-  completion before sealing if the tenant has `pay_per_document` enabled.
+- **Finalization Gating (The Seal Blocker):** `POST /api/mou/[id]/finalize` rigorously enforces payment completion. If a tenant is on the `pay_per_document` tier and the MOU is unpaid, the cryptographic sealing process is hard-blocked and returns a `402 Payment Required` status, preventing the MOU from becoming active.
 - **Payment Status Card:** The MOU detail page shows the latest payment status,
   receipt, and timestamp.
 - **Execution UI Modal:** Payment modal in the MOU execution island allows users

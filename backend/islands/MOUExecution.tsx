@@ -133,6 +133,35 @@ export default function MOUExecution({
   );
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
   const [txHash, setTxHash] = useState<string | null>(blockchainTxHash ?? null);
+  const [showCelebration, setShowCelebration] = useState(false);
+
+  useEffect(() => {
+    const sse = new EventSource(`/api/mou/${mouId}/sign_sse`);
+    sse.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === "signature" && data.party_id && data.clause) {
+          setSignedParties((prev) => {
+            const exists = prev.find(p => String(p.party_id) === String(data.party_id) && p.clause === data.clause);
+            if (exists) return prev;
+            return [...prev, {
+              party_id: data.party_id,
+              name: data.party_name || "Counterparty Representative",
+              role: "Participant",
+              signer_name: data.party_name || "Counterparty",
+              signed_at: data.signed_at || new Date().toISOString(),
+              status: "Signed",
+              clause: data.clause,
+            }];
+          });
+        }
+      } catch (_e) {
+        // ignore
+      }
+    };
+    return () => sse.close();
+  }, [mouId]);
+
   const [signerName, setSignerName] = useState("");
   const partyOptions = buildExecutionPartyOptions(parties);
   const hasBoundParty = currentUserPartyId !== undefined &&
@@ -901,6 +930,8 @@ export default function MOUExecution({
       setSuccess(
         "Protocol cryptographically sealed using ML-DSA-65 signature chain!",
       );
+      setShowCelebration(true);
+      setTimeout(() => setShowCelebration(false), 3000);
 
       // Refresh audit logs
       if (result.audit_entry) {
@@ -957,7 +988,31 @@ export default function MOUExecution({
   };
 
   return (
-    <div class="space-y-10">
+    <div class="space-y-10 relative">
+      {/* Celebration Overlay */}
+      {showCelebration && (
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm pointer-events-none">
+          <div class="animate-stampDrop text-emerald-500 transform drop-shadow-[0_0_30px_rgba(16,185,129,0.7)]">
+            <svg viewBox="0 0 400 200" class="w-[300px] md:w-[500px]">
+              <path d="M20 100 L100 20 L380 20 L300 180 L20 180 Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" />
+              <path d="M40 100 L110 40 L360 40 L290 160 L40 160 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.5" />
+              <text x="200" y="118" font-family="serif" font-weight="900" font-size="64" text-anchor="middle" fill="currentColor" letter-spacing="4">SEALED</text>
+            </svg>
+          </div>
+          <style>{`
+            @keyframes stampDrop {
+              0%   { transform: translateY(-200px) rotate(-15deg) scale(2); opacity: 0; }
+              60%  { transform: translateY(0) rotate(3deg) scale(0.9); opacity: 1; }
+              80%  { transform: translateY(0) rotate(-1deg) scale(1.05); }
+              100% { transform: translateY(0) rotate(0deg) scale(1); }
+            }
+            .animate-stampDrop {
+              animation: stampDrop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            }
+          `}</style>
+        </div>
+      )}
+
       {/* Offline Warning Banner */}
       {isOffline && (
         <div class="flex items-center gap-3 bg-amber-500/15 border border-amber-500/40 text-amber-200 rounded-lg px-4 py-3 text-sm font-semibold">

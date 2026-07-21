@@ -13,6 +13,7 @@ export const handler: Handlers = {
     try {
       const form = await req.formData();
       const org_name = (form.get("org_name") || "").toString().trim();
+      const organization_type = (form.get("organization_type") || "").toString().trim();
       const full_name = (form.get("name") || "").toString().trim();
       const email = (form.get("email") || "").toString().trim().toLowerCase();
       const password = (form.get("password") || "").toString();
@@ -36,7 +37,7 @@ export const handler: Handlers = {
       const password_hash = await hashPassword(password);
 
       // Create a new Tenant for this organization
-      const newTenant = await createTenant(org_name);
+      const newTenant = await createTenant(org_name, undefined, organization_type);
 
       const userId = await createUser({
         email,

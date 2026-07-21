@@ -52,3 +52,11 @@
 - Prefer environment-managed secrets in deployment environments.
 - Review `.env.example` before deploying to ensure placeholders are used.
 - Keep `JWT_SECRET` and private keys unique per environment.
+
+## 6. DevSecOps & Quality Assurance
+
+MOU-Guru uses a specialized Python-based DevSecOps pipeline located in `.agent/scripts/`.
+
+- **Master Checklist:** Run `python .agent/scripts/checklist.py .` before any commit. This runs security scanners, linters, schema validation, and UX audits.
+- **E2E Testing:** We use Playwright for end-to-end browser testing. Run `python .agent/skills/webapp-testing/scripts/playwright_runner.py .` to execute the UI tests.
+- **UX Audit:** Run `python .agent/skills/frontend-design/scripts/ux_audit.py .` to ensure the platform conforms to the "Brutalist Trust" design system (e.g. no banned colors).

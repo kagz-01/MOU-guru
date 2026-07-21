@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS tenants (
   tenant_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(255) NOT NULL,
   domain VARCHAR(255) UNIQUE,
+  organization_type VARCHAR(100),
   subscription_tier VARCHAR(50) NOT NULL DEFAULT 'free'
     CHECK (subscription_tier IN ('free', 'pro', 'enterprise')),
   billing_model VARCHAR(50) NOT NULL DEFAULT 'free'
@@ -596,3 +597,196 @@ CREATE TABLE IF NOT EXISTS billing_transactions (
 );
 CREATE INDEX IF NOT EXISTS idx_billing_transactions_checkout_request_id ON billing_transactions (checkout_request_id);
 CREATE INDEX IF NOT EXISTS idx_billing_transactions_tenant_id ON billing_transactions (tenant_id);
+-- Migration 008: Billing Transactions for Daraja STK Push
+
+CREATE TABLE IF NOT EXISTS billing_transactions (
+  transaction_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  checkout_request_id VARCHAR(255) UNIQUE NOT NULL,
+  merchant_request_id VARCHAR(255) NOT NULL,
+  phone_number VARCHAR(20) NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Completed', 'Failed', 'Cancelled')),
+  mpesa_receipt_number VARCHAR(100),
+  result_desc TEXT,
+  target_tier VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_checkout_req_id (checkout_request_id),
+  INDEX idx_tenant_billing (tenant_id)
+);
+-- Migration 009: Extend tenants table with professional profile fields
+-- Adds organizational metadata for Kenya-based B2B context
+
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS registration_number VARCHAR(100);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS tax_id VARCHAR(100);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS contact_person_name VARCHAR(255);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS contact_email VARCHAR(255);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(20);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS physical_address TEXT;
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS industry VARCHAR(100);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS company_size VARCHAR(50);
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS description TEXT;
+ALTER TABLE IF EXISTS tenants ADD COLUMN IF NOT EXISTS logo_url VARCHAR(500);
+-- Migration: 009_legal_statutes.sql
+-- Creates the Legal Knowledge Base for the MOU-Guru Legal Factor (RAG System)
+
+-- The core table holding all statutory law for all jurisdictions
+CREATE TABLE IF NOT EXISTS legal_statutes (
+  statute_id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  jurisdiction    TEXT NOT NULL,                          -- e.g. 'Kenya', 'Uganda', 'General'
+  act_title       TEXT NOT NULL,                          -- e.g. 'Constitution of Kenya, 2010'
+  part_title      TEXT,                                   -- e.g. 'Chapter 4 — Bill of Rights'
+  section_title   TEXT NOT NULL,                          -- e.g. 'Article 31 — Right to Privacy'
+  section_number  TEXT,                                   -- e.g. 'Article 31', 'Section 25'
+  content         TEXT NOT NULL,                          -- The full text of the clause/section
+  keywords        TEXT[],                                 -- e.g. ARRAY['privacy', 'data', 'personal information']
+  search_vector   TSVECTOR,                               -- Auto-generated for full-text search
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Index for fast jurisdiction + act lookups
+CREATE INDEX IF NOT EXISTS idx_legal_statutes_jurisdiction ON legal_statutes (jurisdiction);
+CREATE INDEX IF NOT EXISTS idx_legal_statutes_act ON legal_statutes (jurisdiction, act_title);
+
+-- GIN index for full-text search
+CREATE INDEX IF NOT EXISTS idx_legal_statutes_fts ON legal_statutes USING GIN (search_vector);
+
+-- Trigger: auto-update search_vector from content + section_title + keywords
+CREATE OR REPLACE FUNCTION update_legal_statute_search_vector()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.search_vector := 
+    setweight(to_tsvector('english', COALESCE(NEW.act_title, '')), 'A') ||
+    setweight(to_tsvector('english', COALESCE(NEW.section_title, '')), 'A') ||
+    setweight(to_tsvector('english', COALESCE(NEW.content, '')), 'B') ||
+    setweight(to_tsvector('english', COALESCE(array_to_string(NEW.keywords, ' '), '')), 'A');
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER legal_statute_search_vector_update
+  BEFORE INSERT OR UPDATE ON legal_statutes
+  FOR EACH ROW EXECUTE FUNCTION update_legal_statute_search_vector();
+
+-- Track when statutes were last updated
+CREATE TRIGGER update_legal_statutes_updated_at
+  BEFORE UPDATE ON legal_statutes
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+-- migration: add verification_status column to mou_parties
+ALTER TABLE mou_parties
+  ADD COLUMN verification_status VARCHAR(32) DEFAULT 'unverified',
+  ADD COLUMN verification_provider VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN verification_updated_at TIMESTAMP NULL;
+-- database/migrations/2026-07-18-create-verification-records.sql
+-- Adds verification_records table to persist identity verifications
+CREATE TABLE IF NOT EXISTS verification_records (
+  verification_id TEXT PRIMARY KEY,
+  mou_id TEXT NOT NULL,
+  party_id INTEGER NOT NULL,
+  provider TEXT,
+  method TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+ALTER TABLE IF EXISTS mou_parties
+  ADD COLUMN IF NOT EXISTS verification_status TEXT DEFAULT 'unverified';
+-- migration: create mou_invites table for invite tracking
+CREATE TABLE IF NOT EXISTS mou_invites (
+  invite_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id TEXT NOT NULL,
+  party_id INTEGER NOT NULL,
+  channel VARCHAR(20) NOT NULL,
+  recipient VARCHAR(320) NOT NULL,
+  link TEXT NOT NULL,
+  token TEXT UNIQUE NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  delivery_id TEXT,
+  message TEXT,
+  expires_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  INDEX idx_mou_invites_mou_id (mou_id),
+  INDEX idx_mou_invites_party_id (party_id),
+  INDEX idx_mou_invites_token (token)
+);
+-- Create mou_payments table for tracking M-PESA transactions
+CREATE TABLE IF NOT EXISTS mou_payments (
+  payment_id VARCHAR(255) PRIMARY KEY,
+  mou_id VARCHAR(255) NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  party_id INT NOT NULL REFERENCES mou_parties(party_id) ON DELETE CASCADE,
+  tenant_id VARCHAR(255) NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  amount DECIMAL(10, 2) NOT NULL,
+  phone_number VARCHAR(20) NOT NULL,
+  checkout_request_id VARCHAR(255) UNIQUE NOT NULL,
+  mpesa_receipt_number VARCHAR(255),
+  status VARCHAR(50) NOT NULL DEFAULT 'Pending', -- Pending, Completed, Failed, Cancelled
+  payment_type VARCHAR(50) NOT NULL DEFAULT 'pay_per_document', -- pay_per_document, premium_feature, rush_processing
+  metadata JSONB DEFAULT '{}',
+  result_desc TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  INDEX idx_mou_payments_mou_id (mou_id),
+  INDEX idx_mou_payments_party_id (party_id),
+  INDEX idx_mou_payments_tenant_id (tenant_id),
+  INDEX idx_mou_payments_checkout_request_id (checkout_request_id),
+  INDEX idx_mou_payments_status (status)
+);
+-- Migration: Add MOU Stamps Table for Compliance Tracking
+-- Purpose: Store e-stamp registrations, KRA duty metadata, and compliance certifications
+-- Date: 2026-07-19
+
+CREATE TABLE IF NOT EXISTS mou_stamps (
+  stamp_id VARCHAR(64) PRIMARY KEY,
+  mou_id VARCHAR(128) NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  stamp_reference VARCHAR(256),
+  stamp_status VARCHAR(32) DEFAULT 'pending' CHECK (stamp_status IN ('pending', 'registered', 'verified', 'failed')),
+  stamp_date TIMESTAMP,
+  kra_duty_amount DECIMAL(12, 2),
+  kra_reference VARCHAR(256),
+  stamp_metadata JSONB DEFAULT '{}',
+  compliance_notes TEXT,
+  registered_by VARCHAR(128),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+-- Indexes for efficient querying
+CREATE INDEX IF NOT EXISTS idx_mou_stamps_mou_id ON mou_stamps(mou_id);
+CREATE INDEX IF NOT EXISTS idx_mou_stamps_status ON mou_stamps(stamp_status);
+CREATE INDEX IF NOT EXISTS idx_mou_stamps_created_at ON mou_stamps(created_at DESC);
+
+-- Add stamp columns to mous table
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS stamp_status VARCHAR(32) DEFAULT 'not_required';
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS stamp_reference VARCHAR(256);
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS stamp_requirements TEXT;
+
+-- Add compliance-related columns to mous table
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS jurisdiction VARCHAR(256) DEFAULT 'Kenya';
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS compliance_notes TEXT;
+
+-- Ensure updated_at triggers exist
+CREATE OR REPLACE FUNCTION update_mou_stamps_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = CURRENT_TIMESTAMP;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trigger_mou_stamps_updated_at ON mou_stamps;
+CREATE TRIGGER trigger_mou_stamps_updated_at
+BEFORE UPDATE ON mou_stamps
+FOR EACH ROW
+EXECUTE FUNCTION update_mou_stamps_updated_at();
+-- migration: add party approval workflow support to mou_parties
+ALTER TABLE mou_parties
+  ADD COLUMN IF NOT EXISTS approval_role VARCHAR(32) DEFAULT 'Participant',
+  ADD COLUMN IF NOT EXISTS approval_status VARCHAR(32) DEFAULT 'Pending'
+    CHECK (approval_status IN ('Pending', 'Approved', 'Rejected', 'Not Required')),
+  ADD COLUMN IF NOT EXISTS review_comments TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP NULL;

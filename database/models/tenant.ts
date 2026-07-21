@@ -8,6 +8,7 @@ export type Tenant = {
   domain?: string;
   subscription_tier: "free" | "pro" | "enterprise";
   billing_model: "free" | "pay_per_document" | "subscription";
+  organization_type?: string;
   is_active: boolean;
   registration_number?: string;
   tax_id?: string;
@@ -41,17 +42,18 @@ export async function getTenantById(tenantId: string): Promise<Tenant | null> {
 export async function createTenant(
   name: string,
   domain?: string,
+  organization_type?: string,
 ): Promise<Tenant> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject<Tenant>(
       `
       INSERT INTO tenants (
-        name, domain, subscription_tier, billing_model, is_active
-      ) VALUES ($1, $2, 'free', 'free', true)
+        name, domain, organization_type, subscription_tier, billing_model, is_active
+      ) VALUES ($1, $2, $3, 'free', 'free', true)
       RETURNING *
     `,
-      [name, domain],
+      [name, domain, organization_type],
     );
     return result.rows[0]!;
   } finally {

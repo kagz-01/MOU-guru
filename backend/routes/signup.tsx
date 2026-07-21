@@ -96,6 +96,34 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
 
                   <div class="space-y-2">
                     <label
+                      for="organization_type"
+                      class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
+                    >
+                      Organization Type
+                    </label>
+                    <div class="relative">
+                      <select
+                        id="organization_type"
+                        name="organization_type"
+                        required
+                        class="block w-full px-4 py-4 bg-background/50 border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner appearance-none"
+                      >
+                        <option value="" disabled selected>Select Organization Type</option>
+                        <option value="government">Government / Public Sector</option>
+                        <option value="university">University / Academic</option>
+                        <option value="corporate">Corporate / Enterprise</option>
+                        <option value="ngo">NGO / Non-Profit</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-muted-foreground">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2">
+                    <label
                       for="name"
                       class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                     >

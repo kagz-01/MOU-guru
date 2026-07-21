@@ -76,22 +76,7 @@ export async function runMigrationsAndSeed() {
   }
 
   const schemaPath = "./database/schema/schema.sql";
-  const migrationsDir = "./database/migrations";
   const filesToApply: string[] = [schemaPath];
-
-  for await (const dirEntry of Deno.readDir(migrationsDir)) {
-    if (dirEntry.isFile && dirEntry.name.endsWith(".sql")) {
-      filesToApply.push(`${migrationsDir}/${dirEntry.name}`);
-    }
-  }
-
-  filesToApply.sort((a, b) => {
-    const aName = a.split("/").pop() ?? a;
-    const bName = b.split("/").pop() ?? b;
-    if (aName === "schema.sql") return -1;
-    if (bName === "schema.sql") return 1;
-    return aName.localeCompare(bName);
-  });
 
   for (const filePath of filesToApply) {
     try {
