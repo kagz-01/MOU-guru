@@ -61,6 +61,7 @@ type MOUExecutionProps = {
   mouId: string;
   _referenceNo: string;
   initialStatus: string;
+  endDate?: string;
   bindingMetadata: Record<string, unknown>;
   clauses: {
     description: string;
@@ -114,6 +115,7 @@ export default function MOUExecution({
   mouId,
   _referenceNo,
   initialStatus,
+  endDate,
   bindingMetadata,
   clauses,
   initialAuditLogs,
@@ -134,6 +136,33 @@ export default function MOUExecution({
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
   const [txHash, setTxHash] = useState<string | null>(blockchainTxHash ?? null);
   const [showCelebration, setShowCelebration] = useState(false);
+  
+  const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; mins: number } | null>(null);
+
+  useEffect(() => {
+    if (!endDate || status === "Active" || status === "Expired" || status === "Terminated") return;
+
+    const calculateTimeLeft = () => {
+      const targetDate = new Date(endDate);
+      const now = new Date();
+      const difference = targetDate.getTime() - now.getTime();
+
+      if (difference <= 0) {
+        setTimeLeft({ days: 0, hours: 0, mins: 0 });
+        return;
+      }
+
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((difference / 1000 / 60) % 60);
+
+      setTimeLeft({ days, hours, mins });
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 60000); // Update every minute
+    return () => clearInterval(timer);
+  }, [endDate, status]);
 
   useEffect(() => {
     const sse = new EventSource(`/api/mou/${mouId}/sign_sse`);
@@ -485,11 +514,21 @@ export default function MOUExecution({
     ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim() || "#000";
     
     const rect = canvas.getBoundingClientRect();
-    const clientX = e instanceof MouseEvent ? e.clientX : (e as TouchEvent).touches[0].clientX;
-    const clientY = e instanceof MouseEvent ? e.clientY : (e as TouchEvent).touches[0].clientY;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    
+    // Support mouse and touch events
+    let clientX, clientY;
+    if ('touches' in e) {
+      clientX = (e as TouchEvent).touches[0].clientX;
+      clientY = (e as TouchEvent).touches[0].clientY;
+    } else {
+      clientX = (e as MouseEvent).clientX;
+      clientY = (e as MouseEvent).clientY;
+    }
     
     ctx.beginPath();
-    ctx.moveTo(clientX - rect.left, clientY - rect.top);
+    ctx.moveTo((clientX - rect.left) * scaleX, (clientY - rect.top) * scaleY);
     setIsDrawing(true);
   };
 
@@ -502,10 +541,19 @@ export default function MOUExecution({
     if (!ctx) return;
     
     const rect = canvas.getBoundingClientRect();
-    const clientX = e instanceof MouseEvent ? e.clientX : (e as TouchEvent).touches[0].clientX;
-    const clientY = e instanceof MouseEvent ? e.clientY : (e as TouchEvent).touches[0].clientY;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
     
-    ctx.lineTo(clientX - rect.left, clientY - rect.top);
+    let clientX, clientY;
+    if ('touches' in e) {
+      clientX = (e as TouchEvent).touches[0].clientX;
+      clientY = (e as TouchEvent).touches[0].clientY;
+    } else {
+      clientX = (e as MouseEvent).clientX;
+      clientY = (e as MouseEvent).clientY;
+    }
+    
+    ctx.lineTo((clientX - rect.left) * scaleX, (clientY - rect.top) * scaleY);
     ctx.stroke();
   };
 
@@ -1029,8 +1077,16 @@ export default function MOUExecution({
         <section class="border-4 border-foreground bg-background p-8 shadow-[8px_8px_0px_0px_currentColor] space-y-6">
           <div class="border-b-2 border-foreground pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h3 class="text-3xl font-black font-serif uppercase tracking-tight">
+              <h3 class="text-3xl font-black font-serif uppercase tracking-tight flex items-center gap-4">
                 Split Sign-Off Console
+                {timeLeft && (
+                  <span class="inline-flex items-center gap-2 rounded-full bg-rose-500/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-rose-500 border border-rose-500/20">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {timeLeft.days}d {timeLeft.hours}h {timeLeft.mins}m Remaining
+                  </span>
+                )}
               </h3>
               <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground mt-1">
                 Verify and execute consent on individual binding clauses.
