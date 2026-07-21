@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import NegotiationDrawer from "./NegotiationDrawer.tsx";
 import AmendmentModal from "./AmendmentModal.tsx";
 import ReportBreachModal from "./ReportBreachModal.tsx";
+import RemindersManager from "./RemindersManager.tsx";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -283,17 +284,18 @@ export default function MOUExecution({
     null,
   );
   const [isSendingPayment, setIsSendingPayment] = useState(false);
-  const [paymentCheckoutId, setPaymentCheckoutId] = useState<string | null>(
+  const [_paymentCheckoutId, setPaymentCheckoutId] = useState<string | null>(
     null,
   );
 
   // Chat Drawer State
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [lastChatEvent, setLastChatEvent] = useState<any>(null);
+  const [lastChatEvent, setLastChatEvent] = useState<Record<string, unknown> | null>(null);
 
   // Post-Signature Modals
   const [isAmendmentModalOpen, setIsAmendmentModalOpen] = useState(false);
   const [isBreachModalOpen, setIsBreachModalOpen] = useState(false);
+  const [isRemindersOpen, setIsRemindersOpen] = useState(false);
 
   // --- Offline / Network Detection ---
   const [isOffline, setIsOffline] = useState(
@@ -838,7 +840,6 @@ export default function MOUExecution({
       setPaymentStatusText(
         `✅ Payment successful! Deducted ${Math.ceil(paymentAmount / 100)} Token(s).`,
       );
-      setPaymentStatus((prev) => ({ ...prev, isPaid: true, payment: body }));
       setTimeout(() => {
         setPaymentModalOpen(false);
         refreshMOUState();
@@ -2111,18 +2112,27 @@ export default function MOUExecution({
           
           {/* Post-Signature Actions */}
           {status === "Active" && (
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <button
+                type="button"
                 onClick={() => setIsAmendmentModalOpen(true)}
                 class="px-4 py-2 text-xs font-bold bg-white/10 hover:bg-white/20 text-white rounded transition-colors uppercase tracking-wider"
               >
-                Propose Amendment
+                ✏️ Propose Amendment
               </button>
               <button
+                type="button"
+                onClick={() => setIsRemindersOpen(true)}
+                class="px-4 py-2 text-xs font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 rounded transition-colors uppercase tracking-wider"
+              >
+                🔔 Reminders
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsBreachModalOpen(true)}
                 class="px-4 py-2 text-xs font-bold bg-red-600/20 hover:bg-red-600/40 text-red-500 border border-red-500/50 rounded transition-colors uppercase tracking-wider"
               >
-                Report Breach
+                ⚠️ Report Breach
               </button>
             </div>
           )}
@@ -2293,6 +2303,11 @@ export default function MOUExecution({
         isOpen={isBreachModalOpen}
         onClose={() => setIsBreachModalOpen(false)}
         parties={parties.map(p => ({ party_id: Number(p.party_id), name: String(p.name) }))}
+      />
+      <RemindersManager
+        mouId={mouId}
+        isOpen={isRemindersOpen}
+        onClose={() => setIsRemindersOpen(false)}
       />
 
       {/* Floating Chat Button */}
