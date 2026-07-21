@@ -15,10 +15,11 @@ Currently, Kenyan institutions (universities, government bodies, private sector)
 MOU-Guru bridges traditional legal workflows with **Web3 verification technologies** and **Generative AI**.
 
 - **AI Synthesis Engine (Gemini 1.5 Flash):** Analyzes the entire network of active MOUs to identify thematic legal risks, strategic trends, and institutional health insights.
+- **Template Library & Rich-Text Editor:** Draft, edit, and manage MOUs directly in-browser with real-time M-Guru AI assistance, progressive clause consensus, and built-in version history.
 - **Semantic RAG Search:** Allows users to query the MOU database using natural language (e.g., "show data sharing agreements with government bodies") via Gemini Embeddings and cosine similarity.
 - **Hybrid Blockchain Anchoring (Polygon Amoy):** Hashes finalized MOUs and anchors them to a smart contract to guarantee tamper-proof cryptographic verification without exposing PII.
 - **Dynamic E-Signature Engine:** Dual-mode Canvas (Draw) and Font (Type) signature capture stored securely as Base64 metadata mapped to clause hashes.
-- **Autonomous Notification Engine:** Cron-driven scheduler that dispatches reminders via Email (Resend), SMS (Africa's Talking), and In-App alerts.
+- **Autonomous Notification Engine & Reminders:** Centralized In-App bell alerts, Cron-driven email/SMS dispatches (Resend, Africa's Talking), and direct Calendar integrations (ICS/Google Calendar) to track obligations.
 - **Daraja M-PESA Pay-Per-Document Billing:** Integrated STK Push for Kenyan mobile payments with pay-per-document and premium feature gating.
 
 ## 🏛️ Architecture Index
