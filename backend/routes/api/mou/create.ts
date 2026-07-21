@@ -24,7 +24,7 @@ export const handler: Handlers = {
         });
       }
 
-      const user = await verifyJWT(token) as unknown;
+      const user = await verifyJWT(token) as unknown as { user_id: string; tenant_id: string; department_id: string };
       if (!user) {
         return new Response(JSON.stringify({ message: "Invalid session" }), {
           status: 401,
@@ -60,6 +60,8 @@ export const handler: Handlers = {
         tenant_id: user.tenant_id || user.department_id || "default",
         owning_department_id: data.owning_department_id || user.department_id,
         created_by: user.user_id,
+        content_html: data.content_html || "",
+        source_template_id: data.source_template_id || undefined,
       });
 
       console.log(`✅ MOU created: ${mou.mou_id}`);
@@ -89,7 +91,7 @@ export const handler: Handlers = {
           console.log(
             `✅ Attached ${extractedPartyNames.length} extracted parties to MOU ${mou.mou_id}`,
           );
-        } catch (_) {
+        } catch (partyErr) {
           console.error("Failed to attach extracted parties to MOU:", partyErr);
         }
       }
@@ -111,7 +113,7 @@ export const handler: Handlers = {
           console.log(
             `✅ Hybrid analysis complete via ${analysisResult.provider}; drafts=${analysisResult.obligationDrafts.length}`,
           );
-        } catch (_) {
+        } catch (analyzeErr) {
           console.error("Failed to analyze MOU, continuing:", analyzeErr);
         }
       }
@@ -138,7 +140,7 @@ export const handler: Handlers = {
           payload_hash: null,
           previous_hash: null,
         });
-      } catch (_) {
+      } catch (auditErr) {
         console.error("Failed to write audit log for MOU creation:", auditErr);
       }
 
@@ -156,7 +158,7 @@ export const handler: Handlers = {
         }),
         { status: 201, headers: { "Content-Type": "application/json" } },
       );
-    } catch (_) {
+    } catch (error) {
       console.error("Error creating MOU:", error);
       const errMessage = error instanceof Error
         ? error.message

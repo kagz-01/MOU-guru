@@ -45,7 +45,7 @@ export default function TemplateLibrary({ isOpen, onClose, onUseTemplate, onCrea
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [newTemplateTitle, setNewTemplateTitle] = useState("");
-  const [newTemplateCategory, setNewTemplateCategory] = useState("General");
+  const [newTemplateCategory, _setNewTemplateCategory] = useState("General");
   const [selectedForDelete, setSelectedForDelete] = useState<string | null>(null);
 
   useEffect(() => {

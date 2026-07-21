@@ -55,6 +55,8 @@ export type MOU = {
   stamp_requirements?: string;
   jurisdiction?: string;
   compliance_notes?: string;
+  content_html?: string;
+  source_template_id?: string;
 };
 
 export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
@@ -156,8 +158,9 @@ export async function createMOU(
     `INSERT INTO mous (
       reference_no, title, description, start_date, end_date, status,
       governing_law, confidentiality_level, ip_terms, renewal_terms,
-      termination_clause, tenant_id, owning_department_id, created_by
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+      termination_clause, tenant_id, owning_department_id, created_by,
+      content_html, source_template_id
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
     RETURNING *`,
     [
       mou.reference_no,
@@ -174,6 +177,8 @@ export async function createMOU(
       mou.tenant_id,
       mou.owning_department_id,
       mou.created_by,
+      mou.content_html || null,
+      mou.source_template_id || null,
     ],
   );
   return rows[0]!;

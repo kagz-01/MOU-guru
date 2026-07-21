@@ -13,6 +13,8 @@ export type MouFormData = {
   termination_clause: string;
   owning_department_id: number;
   binding_metadata: Record<string, boolean>;
+  content_html?: string;
+  source_template_id?: string;
 };
 
 export interface MouTemplate {
@@ -57,6 +59,8 @@ export const emptyTemplateData: MouFormData = {
     renewal_terms: false,
     termination_clause: false,
   },
+  content_html: "",
+  source_template_id: undefined,
 };
 
 export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [

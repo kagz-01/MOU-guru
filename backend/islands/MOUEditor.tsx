@@ -140,7 +140,7 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
   // ── Flag a clause ─────────────────────────────────────────────────────────
   const handleFlagClause = async () => {
     if (!flagReason.trim()) return;
-    const selection = window.getSelection();
+    const selection = globalThis.getSelection();
     const clauseText = selection?.toString() || selectedClauseText;
 
     try {
@@ -168,7 +168,7 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
 
   // ── Capture selection for flagging ────────────────────────────────────────
   const handleMouseUp = () => {
-    const sel = window.getSelection()?.toString().trim();
+    const sel = globalThis.getSelection()?.toString().trim();
     if (sel) setSelectedClauseText(sel);
   };
 
@@ -318,14 +318,12 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
                 contentEditable={!readOnly}
                 onInput={scheduleAutoSave}
                 onMouseUp={handleMouseUp}
-                class={`flex-1 overflow-y-auto p-8 md:p-12 max-w-4xl w-full mx-auto outline-none prose prose-invert prose-sm prose-headings:font-serif prose-headings:font-black focus:ring-0 leading-relaxed ${readOnly ? "opacity-80 select-text" : ""}`}
+                class={`flex-1 overflow-y-auto p-8 md:p-12 max-w-4xl w-full mx-auto outline-none focus:ring-0 leading-relaxed mou-editor-body ${readOnly ? "opacity-80 select-text" : ""}`}
                 style={{
                   minHeight: "600px",
                   fontSize: "14px",
                   lineHeight: "1.8",
                 }}
-                // deno-lint-ignore react/no-danger
-                dangerouslySetInnerHTML={{ __html: initialHtml }}
               />
             </>
           )}

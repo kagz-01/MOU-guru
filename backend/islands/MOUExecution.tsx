@@ -4,6 +4,7 @@ import NegotiationDrawer from "./NegotiationDrawer.tsx";
 import AmendmentModal from "./AmendmentModal.tsx";
 import ReportBreachModal from "./ReportBreachModal.tsx";
 import RemindersManager from "./RemindersManager.tsx";
+import MOUEditor from "./MOUEditor.tsx";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -142,6 +143,7 @@ export default function MOUExecution({
   const [showCelebration, setShowCelebration] = useState(false);
   
   const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; mins: number } | null>(null);
+  const [showEditor, setShowEditor] = useState(false);
 
   useEffect(() => {
     if (!endDate || status === "Active" || status === "Expired" || status === "Terminated") return;
@@ -1064,8 +1066,44 @@ export default function MOUExecution({
     }
   };
 
+  if (showEditor) {
+    return (
+      <div class="h-[calc(100vh-8rem)] min-h-[600px] border border-white/10 rounded-2xl overflow-hidden shadow-2xl relative bg-black z-20">
+        <button
+          type="button"
+          onClick={() => setShowEditor(false)}
+          class="absolute top-3 left-4 z-50 text-xs font-bold text-muted-foreground hover:text-white flex items-center gap-2 bg-black/50 px-3 py-1.5 rounded-lg border border-white/10 transition-colors"
+        >
+          ← Back to Execution Hub
+        </button>
+        <div class="pt-12 h-full">
+          <MOUEditor mouId={mouId} isLocked={status !== "Draft" && status !== "Pending Approval"} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div class="space-y-10 relative">
+      {/* Document Editor Prompt (Drafts only) */}
+      {(status === "Draft" || status === "Pending Approval") && (
+        <div class="bg-primary/10 border border-primary/30 rounded-2xl p-6 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-serif font-bold text-primary">Document Editor</h3>
+            <p class="text-sm text-primary/80 mt-1">
+              Draft the actual contents of the MOU. Add clauses, use M-Guru AI, and manage versions before final sign-off.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowEditor(true)}
+            class="shrink-0 px-6 py-3 font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all shadow-lg shadow-primary/20"
+          >
+            Open Editor →
+          </button>
+        </div>
+      )}
+
       {/* Celebration Overlay */}
       {showCelebration && (
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm pointer-events-none">
