@@ -3,18 +3,15 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../components/AppLayout.tsx";
 import MouTableIsland from "../islands/MouTableIsland.tsx";
 import ReportGeneratorIsland from "../islands/ReportGeneratorIsland.tsx";
-import {
-  DashboardStats,
-  DisputeSimulation,
-  getRecentSimulations,
-  getTenantStats,
-} from "../../database/models/engine_views.ts";
+import { DashboardStats, DisputeSimulation, getRecentSimulations, getTenantStats } from "../../database/models/engine_views.ts";
 import { getAccessibleMOUsForTenant, MOU } from "../../database/models/mou.ts";
+import { getTenantById, Tenant } from "../../database/models/tenant.ts";
 
 type DashboardData = {
   stats: DashboardStats | null;
   mous: MOU[];
   recentSimulations: DisputeSimulation[];
+  tenant: Tenant | null;
   isGuest?: boolean;
 };
 
@@ -35,25 +32,37 @@ export const handler: Handlers<DashboardData> = {
       });
     }
 
-    // 2. Fetch data using the models
     const stats = await getTenantStats(user.tenant_id);
     const mous = await getAccessibleMOUsForTenant(user.tenant_id);
     const recentSimulations = await getRecentSimulations(user.tenant_id, 3);
+    const tenant = await getTenantById(user.tenant_id);
 
     return ctx.render({
       stats,
       mous,
       recentSimulations,
+      tenant,
       isGuest: req.url.includes("guest=true"),
     });
   },
 };
 
 export default function Dashboard({ data, state }: PageProps<DashboardData>) {
-  const { stats, mous, recentSimulations } = data;
+  const { stats, mous, recentSimulations, tenant } = data;
 
   // @ts-ignore: Deno Fresh ctx.state typing doesn't expose custom state fields
   const user = state.user as { name: string; role: string } | undefined;
+
+  let segmentMessage = "Get the pulse of your active MOUs, partner credibility, and legal risk alerts in one continuous view.";
+  if (tenant?.organization_type === "university") {
+    segmentMessage = "Manage academic partnerships, research grants, and student exchange agreements efficiently.";
+  } else if (tenant?.organization_type === "government") {
+    segmentMessage = "Oversee public sector MOUs, compliance requirements, and inter-agency collaborations.";
+  } else if (tenant?.organization_type === "ngo") {
+    segmentMessage = "Track donor agreements, project MOUs, and implementation partnerships.";
+  } else if (tenant?.organization_type === "corporate") {
+    segmentMessage = "Monitor B2B contracts, vendor agreements, and joint venture protocols.";
+  }
 
   return (
     <AppLayout user={user} active="dashboard">
@@ -62,14 +71,13 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
           <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 border-b border-border/50 pb-8">
             <div>
               <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
-                Command Center
+                Command Center {tenant?.organization_type ? `— ${tenant.organization_type.toUpperCase()}` : ""}
               </p>
               <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
                 Operational control for every partnership.
               </h1>
               <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
-                Get the pulse of your active MOUs, partner credibility, and
-                legal risk alerts in one continuous view.
+                {segmentMessage}
               </p>
             </div>
 
