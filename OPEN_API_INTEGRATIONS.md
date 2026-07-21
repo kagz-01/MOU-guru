@@ -64,7 +64,22 @@ payments/notifications integrations.
 - Notes: the partner settings page is now available for tenant admins, with
   inline partner directory and credibility summary tooling.
 
-## 2. Kenyan Billing / Payments API
+## 2. Identity & KYC Verification (Anti-Fraud)
+
+### Smile ID (Biometric & Document Verification)
+
+- Purpose: high-trust verification of signatories using government-issued IDs and biometric liveness checks (Selfies).
+- Endpoint used: `https://api.smileidentity.com/v1/verify` (sandbox and production modes supported).
+- Implementation: `backend/services/identity.ts` -> `SmileIDAdapter`.
+- Notes: Returns a comprehensive KYC profile, which is logged alongside the signature. Uses `SMILE_ID_PARTNER_ID` and `SMILE_ID_API_KEY`.
+
+### Government Database KYC (IPRS & KRA PIN)
+
+- Purpose: validation of Kenyan citizens and businesses without requiring full biometric onboarding.
+- Implementation: `backend/services/identity.ts` -> `IPRSAdapter`, `KRAAdapter`.
+- Notes: these run through the unified `/api/identity/verify` route, allowing tenants to configure the required level of KYC for their specific MOU.
+
+## 3. Kenyan Billing / Payments API
 
 ### Safaricom Daraja (M-Pesa STK Push)
 
@@ -93,6 +108,15 @@ payments/notifications integrations.
 - Notes: the service normalizes phone numbers to Kenyan E.164 format and sends
   the SMS payload using a username + API key.
 
+### WhatsApp Business API (Meta)
+
+- Purpose: delivery of interactive MOU invitations and real-time delivery status tracking (Sent, Delivered, Read, Failed).
+- Endpoints used: `https://graph.facebook.com/v19.0/{PHONE_ID}/messages`
+- Implementation: 
+  - `backend/services/delivery.ts` -> `WhatsAppBusinessAdapter`
+  - `backend/routes/api/webhooks/whatsapp.ts` (Meta webhook receiver)
+- Notes: Uses pre-approved templates (e.g., `mou_guru_invite_v1`). Requires a verified Meta Developer Account and Permanent Access Token.
+
 ### Resend Email
 
 - Purpose: optional email delivery for notifications.
@@ -101,7 +125,7 @@ payments/notifications integrations.
 - Notes: this is an additional channel used by the notification dispatcher. It
   is optional and disabled when `RESEND_API_KEY` is not set.
 
-## 4. Environment Variables
+## 5. Environment Variables
 
 ### Required for current features
 
@@ -113,13 +137,17 @@ payments/notifications integrations.
 - `AFRICAS_TALKING_API_KEY`
 - `AFRICAS_TALKING_USERNAME`
 - `RESEND_API_KEY`
+- `WHATSAPP_BUSINESS_ACCESS_TOKEN`
+- `WHATSAPP_BUSINESS_PHONE_NUMBER_ID`
+- `SMILE_ID_PARTNER_ID`
+- `SMILE_ID_API_KEY`
 
 ### Optional data enrichment variables
 
 - `OPENDATA_API_BASE` (defaults to `https://opendata.go.ke/api/3/action`)
 - `OPENCORPORATES_API_KEY`
 
-## 5. Practical Notes
+## 6. Practical Notes
 
 - The tenant credibility service is the current working open/free integration
   path: OpenStreetMap and tenant profile data.

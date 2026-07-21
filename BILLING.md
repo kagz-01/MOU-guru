@@ -52,42 +52,35 @@ sequenceDiagram
    - Adds the `billing_transactions` table to track every attempt, failure, and
      receipt.
 
-## Pay-Per-Document Billing (Phase 4)
+## Pay-Per-Document Billing (Token Wallet System)
 
-Beyond subscription tier upgrades, MOU-Guru now supports **per-MOU payment
-gating** for pay-per-document workflows:
+Beyond subscription tier upgrades, MOU-Guru supports **per-MOU payment gating** using a Token Wallet system:
 
-- **Tenant Billing Model:** `POST /api/settings/billing` allows tenants to set
-  `billing_model` to `pay_per_document` or `subscription`.
-- **Payment Route:** `POST /api/mou/[id]/pay` initiates a per-MOU payment via
-  Daraja STK Push (199 KES for document finalization).
-- **Finalization Gating (The Seal Blocker):** `POST /api/mou/[id]/finalize` rigorously enforces payment completion. If a tenant is on the `pay_per_document` tier and the MOU is unpaid, the cryptographic sealing process is hard-blocked and returns a `402 Payment Required` status, preventing the MOU from becoming active.
-- **Payment Status Card:** The MOU detail page shows the latest payment status,
-  receipt, and timestamp.
-- **Execution UI Modal:** Payment modal in the MOU execution island allows users
-  to initiate payment on-demand.
+- **1 Token = 100 KES.** Organizations purchase tokens in bulk (or one-off) to fund their wallet.
+- **Tenant Wallet:** The `tenants` table contains a `wallet_balance` field, and all additions/deductions are recorded in an immutable `wallet_transactions` ledger table.
+- **Top-up Route:** `POST /api/settings/wallet` allows users to purchase tokens.
+- **Payment Route:** `POST /api/mou/[id]/pay` initiates a per-MOU payment. Instead of triggering a Daraja STK push per document, it deducts 1 Token directly from the tenant's wallet.
+- **Finalization Gating (The Seal Blocker):** `POST /api/mou/[id]/finalize` rigorously enforces payment completion. If a tenant is on the `pay_per_document` tier and the MOU is unpaid, the cryptographic sealing process is hard-blocked and returns a `402 Payment Required` status.
+- **Execution UI Modal:** The payment modal in the MOU execution hub prompts the user to "Finalize with Tokens." It shows the live token balance and calculates the token cost.
 
-### Payment Flow
+### Payment Flow (Wallet Deduction)
 
 ```mermaid
 sequenceDiagram
     participant User
     participant Frontend
     participant Backend
-    participant Daraja
     participant Database
 
-    User->>Frontend: Click "Pay Now" in MOU execution
-    Frontend->>Backend: POST /api/mou/[id]/pay (party_id, amount, phone)
-    Backend->>Daraja: Initiate STK Push (199 KES)
-    Daraja-->>Backend: CheckoutRequestID
-    Backend->>Database: INSERT mou_payments (Pending)
-    Backend-->>Frontend: 201 OK (Check Phone)
-    Daraja->>User: M-Pesa PIN Prompt
-    User->>Daraja: Enters PIN
-    Daraja->>Backend: POST /api/billing/mpesa-callback
-    Backend->>Database: UPDATE mou_payments (Completed)
-    Backend->>Frontend: Payment status refreshes
+    User->>Frontend: Click "Pay with Tokens" in MOU execution
+    Frontend->>Backend: POST /api/mou/[id]/pay (amount: 100)
+    Backend->>Database: SELECT wallet_balance FOR UPDATE
+    Database-->>Backend: Current Balance (e.g., 5)
+    Backend->>Database: UPDATE tenants SET wallet_balance = 4
+    Backend->>Database: INSERT wallet_transactions (deduction, 1 Token)
+    Backend->>Database: INSERT mou_payments (status: Completed)
+    Backend-->>Frontend: 201 OK (New Balance: 4)
+    Frontend->>User: Payment Successful, MOU Unlocked
 ```
 
 ## Going Live
