@@ -1,0 +1,187 @@
+# MOU-Guru Database Schema
+
+This document explains the production-ready CockroachDB / PostgreSQL schema for MOU-Guru. It is intended to complement `database/schema/schema.sql` and provide a clean, human-readable overview of the database design, multi-tenant structure, security model, and operational considerations.
+
+## Overview
+
+MOU-Guru uses a single logical database instance with strong multi-tenant isolation. Each tenant (organization) is represented by a row in `tenants`, and nearly every business entity carries a `tenant_id` reference.
+
+Key design goals:
+- tenant isolation at the data model layer
+- role-based access control (RBAC)
+- auditability and compliance tracking
+- event-driven billing and payment workflows
+- extendable AI / legal knowledge base support
+
+## Core Tables
+
+### `tenants`
+- Primary entity for each customer organization.
+- Fields:
+  - `tenant_id` (UUID, PK)
+  - `name`, `domain`, `organization_type`
+  - `subscription_tier`: `free | pro | enterprise`
+  - `billing_model`: `free | pay_per_document | subscription`
+  - `wallet_balance`, `is_active`
+  - `created_at`, `updated_at`
+- Indexes:
+  - `idx_tenants_domain`
+  - `idx_tenants_is_active`
+  - `idx_tenants_billing_model`
+
+### `app_users`
+- Stores authenticated users with RBAC roles.
+- Fields:
+  - `user_id` (UUID, PK)
+  - `email` (unique)
+  - `full_name`
+  - `password_hash`
+  - `role`: `superadmin | admin | editor | viewer | signatory`
+  - `tenant_id` (FK -> `tenants`)
+  - `department_id` (FK -> `departments`)
+  - `is_active`, `last_login`, timestamps
+- Indexes:
+  - `idx_app_users_email`
+  - `idx_app_users_tenant_id`
+  - `idx_app_users_department_id`
+  - `idx_app_users_is_active`
+
+### `departments`
+- Tenant-scoped departments for organizing MOUs and access.
+- Unique constraint on `(tenant_id, name)`.
+- Indexes on `tenant_id` and `manager_id`.
+
+### `mous`
+- Central MOU entity.
+- Fields:
+  - `mou_id` (UUID, PK)
+  - `reference_no` (unique)
+  - `title`, `description`
+  - `start_date`, `end_date`
+  - `status`: `Draft | Pending Approval | Active | Expired | Terminated | Renewed`
+  - `confidentiality_level`: `public | internal | confidential | secret`
+  - `tenant_id`, `owning_department_id`, `created_by`
+  - `binding_metadata`, `pqc_hash`, `blockchain_tx_hash`
+  - `is_finalized`, `finalized_at`
+  - `content_html`, `source_template_id`, `edit_locked`, `jurisdiction`, `compliance_notes`
+- Indexes support tenant queries, status filters, owner lookup, finalization state, and reference numbers.
+
+### `parties` / `contacts` / `mou_parties`
+- `parties` tracks organizations and individuals that are party actors.
+- `contacts` store party contact details.
+- `mou_parties` links MOU parties and retains signature, approval, and verification metadata.
+- Important multi-tenant relationship: `party_id` and `tenant_id` are not directly enforced by a single FK, but application code scopes queries by `tenant_id`.
+
+### `obligations`, `milestones`, `reminders`
+- Supports Phase 3 AI obligation extraction and operational tracking.
+- Each obligation references `mou_id` and `responsible_party_id`.
+- Milestones optionally map to obligations and responsible parties.
+- Reminders are scheduled notifications for obligation-related actions.
+
+## Security and Compliance Tables
+
+### `audit_logs`
+- Immutable audit records for actions like create/update/delete.
+- Stores `old_values`, `new_values`, IP, user agent, payload hash chain.
+- Indexed by `mou_id`, `user_id`, `action`, `entity_type`, `created_at`.
+
+### `user_sessions`
+- Stores explicit session records and expiration metadata.
+- Useful for session invalidation, active session enumeration, and security monitoring.
+
+### `mou_comments`
+- Collaboration comments tied to an MOU.
+- Supports hierarchical threads and clause references.
+
+### `notifications`
+- In-app user notifications.
+- Indexed for unread/read filtering and fast user feed retrieval.
+
+### `audit_logs`, `mou_comments`, `notifications`, `user_sessions`
+- Are all tenant-scoped indirectly through `user_id` or `mou_id`.
+- The application enforces tenant scoping by resolving user/tenant context before these objects are accessed.
+
+## Billing and Payments
+
+### `mou_payments`
+- Tracks pay-per-document and premium feature payments.
+- Current production schema uses:
+  - `payment_id`, `mou_id`, `party_id`, `tenant_id`
+  - `amount`, `phone_number`, `checkout_request_id`
+  - `mpesa_receipt_number`, `status`, `payment_type`, `metadata`
+- Important: this table is used by Daraja STK Push flows and callback reconciliation.
+
+### `billing_transactions`
+- Tracks subscription and top-up flows at the tenant level.
+- Includes `checkout_request_id`, `merchant_request_id`, `phone_number`, `amount`, `target_tier`, and status.
+
+## AI & Legal Knowledge Support
+
+### `legal_statutes`
+- Legal knowledge base for RAG search, legal context extraction, and clause matching.
+- Indexed for jurisdiction, act title, and full-text search.
+- Triggers are used to maintain search vectors and update timestamps.
+
+### `experience_states`
+- Stores computed AI experience state for MOUs.
+- Enables offline retrieval of AI profile data without re-running synthesis on every request.
+
+## Operational & Feature Tables
+
+### `templates`
+- Stores user-owned and tenant-shared document templates.
+- Supports private/public/workspace visibility and fork tracking.
+
+### `mou_versions`
+- Stores saved version snapshots of MOU content.
+- Useful for version history and rollback.
+
+### `clause_flags`
+- Tracks flagged clauses for review and audit.
+
+### `mou_invites`
+- Tracks invitation links issued for external parties.
+- Supports channels like WhatsApp, SMS, email, in-app.
+- Allows invite status tracking and delivery metadata.
+
+### `verification_records`
+- Tracks identity verification attempts for parties.
+- Supports multiple providers, methods, retry counts, and statuses.
+
+### `mou_stamps`
+- Stores e-stamp compliance metadata for MOUs.
+- Includes KRA duty amount, compliance notes, and status.
+
+## Production Readiness Notes
+
+### No duplicate canonical definitions
+- `database/schema/schema.sql` is now cleaned of duplicate table definitions.
+- The schema uses `CREATE TABLE IF NOT EXISTS` and `ADD COLUMN IF NOT EXISTS` for migration safety.
+
+### Schema stability
+- Foreign keys enforce tenant-owned entities where applicable.
+- `ON DELETE CASCADE` is used for tenant/parent cleanup where losing parent ownership should remove child objects.
+- `ON DELETE SET NULL` is used for optional associations like manager references.
+
+### Data isolation
+- Tenant isolation is enforced through row-level scoping in query code.
+- JWT middleware injects `tenant_id` into request state.
+- Most read/write functions require explicit `tenant_id` or `mou_id` scoped filters.
+
+### Indexing
+- All high-cardinality lookup columns are indexed.
+- Common dashboard/filter fields are indexed for tenant views.
+- Full-text search uses GIN indexes on `legal_statutes.search_vector`.
+
+### Migration hygiene
+- The schema file now contains safe `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration blocks.
+- Duplicate migration fragments have been removed to keep the file deterministic.
+
+## Where to find the source
+- Canonical schema: `database/schema/schema.sql`
+- Connection and migration bootstrap: `database/bootstrap.ts`
+- DB model types and queries: `database/models/*.ts`
+
+## Recommended next step
+- Add a second document or section listing the exact migration version files and their purpose, once the project adopts a dedicated migration folder.
+- For now, the canonical schema file acts as the single source of truth.

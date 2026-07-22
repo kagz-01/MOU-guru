@@ -1,12 +1,6 @@
 // routes/api/auth/signup.ts
 import { Handlers } from "$fresh/server.ts";
-import { createJWT, hashPassword } from "../../../../utils/auth.ts";
-import {
-  createUser,
-  getUserByEmail,
-  User,
-} from "../../../../database/models/user.ts";
-import { createTenant } from "../../../../database/models/tenant.ts";
+import { registerTenantAdmin } from "../../../../utils/auth.ts";
 
 export const handler: Handlers = {
   async POST(req) {
@@ -26,37 +20,13 @@ export const handler: Handlers = {
         );
       }
 
-      // Check if user exists
-      const existing = await getUserByEmail(email);
-      if (existing) {
-        return new Response(JSON.stringify({ error: "User already exists" }), {
-          status: 409,
-        });
-      }
-
-      const password_hash = await hashPassword(password);
-
-      // Create a new Tenant for this organization
-      const newTenant = await createTenant(org_name, undefined, organization_type);
-
-      const userId = await createUser({
-        email,
+      const { token } = await registerTenantAdmin({
+        org_name,
+        organization_type,
         full_name,
-        role: "admin", // The creator is automatically the admin of their new tenant
-        tenant_id: newTenant.tenant_id,
-        password_hash,
-        is_active: true,
+        email,
+        password,
       });
-
-      // Create a JWT and set cookie
-      const user = {
-        user_id: userId,
-        email,
-        full_name,
-        role: "admin",
-        tenant_id: newTenant.tenant_id,
-      } as unknown as User;
-      const token = await createJWT(user);
 
       const headers = new Headers();
       const safeRedirect = redirectUrl && redirectUrl.startsWith("/") ? redirectUrl : "/dashboard";
@@ -70,7 +40,7 @@ export const handler: Handlers = {
     } catch (err) {
       console.error("Signup error", err);
       return new Response(JSON.stringify({ error: String(err) }), {
-        status: 500,
+        status: err instanceof Error && err.message.includes("exists") ? 409 : 500,
       });
     }
   },
