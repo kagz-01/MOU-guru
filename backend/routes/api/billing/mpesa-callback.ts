@@ -12,12 +12,21 @@ export const handler: Handlers = {
       console.log("[M-Pesa Callback Received]:", JSON.stringify(body, null, 2));
 
       const callbackData = body?.Body?.stkCallback;
+      const checkoutId = callbackData?.CheckoutRequestID;
 
-      if (!callbackData) {
+      if (!callbackData || !checkoutId) {
         return new Response("Invalid callback structure", { status: 400 });
       }
 
-      const checkoutId = callbackData.CheckoutRequestID;
+      const existing = await import("../../../../database/models/mpesa_payment.ts").then((m) => m.getPaymentByCheckoutId(checkoutId));
+      const isTerminal = existing?.status && ["Completed", "Failed", "Cancelled"].includes(existing.status);
+      if (isTerminal) {
+        return new Response(JSON.stringify({ ResultCode: 0, ResultDesc: "Duplicate callback ignored" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
       const resultCode = callbackData.ResultCode;
       const resultDesc = callbackData.ResultDesc;
 
@@ -99,7 +108,7 @@ export const handler: Handlers = {
           headers: { "Content-Type": "application/json" },
         },
       );
-    } catch (_) {
+    } catch (e) {
       console.error("[M-Pesa Webhook Error]:", e);
       return new Response("Server error", { status: 500 });
     }

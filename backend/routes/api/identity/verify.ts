@@ -6,7 +6,10 @@
 import { Handlers } from "$fresh/server.ts";
 import identity from "../../../services/identity.ts";
 import { setPartyVerificationStatus } from "../../../../database/models/mou_parties.ts";
-import { getVerificationRecord } from "../../../../database/models/verification_records.ts";
+import {
+  getVerificationRecord,
+  updateVerificationRecord,
+} from "../../../../database/models/verification_records.ts";
 
 export const handler: Handlers = {
   async POST(req, _ctx) {
@@ -22,20 +25,28 @@ export const handler: Handlers = {
       }
 
       // Look up the record to determine the adapter / method
-      const existingRecord = await getVerificationRecord(verificationId).catch(() => null);
-      const provider = (existingRecord as unknown as { provider?: string })?.provider ?? "mock_otp";
+      const existingRecord = await getVerificationRecord(verificationId).catch(
+        () => null,
+      );
+      const provider =
+        (existingRecord as unknown as { provider?: string })?.provider ??
+          "mock_otp";
 
       // Build the verification payload
       // OTP flows: { otp | code }
       // Document flows (iprs, maisha, kra_pin, smile_id): pass the full body as payload
-      const isOtpFlow = ["mock_otp", "sms_otp", "whatsapp_otp"].includes(provider);
+      const isOtpFlow = ["mock_otp", "sms_otp", "whatsapp_otp"].includes(
+        provider,
+      );
 
       let verifyPayload: unknown;
       if (isOtpFlow) {
         const otp = body?.otp ?? body?.code;
         if (!otp) {
           return new Response(
-            JSON.stringify({ message: "otp or code is required for OTP verification" }),
+            JSON.stringify({
+              message: "otp or code is required for OTP verification",
+            }),
             { status: 400 },
           );
         }
@@ -45,7 +56,10 @@ export const handler: Handlers = {
         verifyPayload = body;
       }
 
-      const updated = await identity.verifyWithAdapter(verificationId, verifyPayload);
+      const updated = await identity.verifyWithAdapter(
+        verificationId,
+        verifyPayload,
+      );
       if (!updated) {
         return new Response(
           JSON.stringify({ message: "Verification record not found" }),
@@ -53,12 +67,19 @@ export const handler: Handlers = {
         );
       }
 
-      const updatedStatus = (updated as unknown as { status?: string }).status ?? "failed";
+      const updatedStatus =
+        (updated as unknown as { status?: string }).status ?? "failed";
+      const persistedRecord = await getVerificationRecord(verificationId).catch(
+        () => null,
+      );
+      const finalStatus =
+        (persistedRecord as unknown as { status?: string })?.status ??
+          updatedStatus;
 
       // On success, update the party verification status in mou_parties
-      if (updatedStatus === "verified") {
+      if (finalStatus === "verified") {
         try {
-          const record = updated as unknown as { mou_id?: string; party_id?: number };
+          const record = persistedRecord ?? updated;
           if (record.mou_id && record.party_id) {
             await setPartyVerificationStatus(
               record.mou_id,
@@ -68,19 +89,28 @@ export const handler: Handlers = {
             );
           }
         } catch (e) {
-          console.warn("[Identity Verify] Failed to sync party verification status:", e);
+          console.warn(
+            "[Identity Verify] Failed to sync party verification status:",
+            e,
+          );
         }
+      }
+
+      if (persistedRecord && finalStatus !== persistedRecord.status) {
+        await updateVerificationRecord(verificationId, {
+          status: finalStatus as "pending" | "verified" | "failed" | "expired",
+        }).catch(() => null);
       }
 
       return new Response(
         JSON.stringify({
-          message: updatedStatus === "verified"
+          message: finalStatus === "verified"
             ? "Identity verified successfully"
             : "Verification failed — please check your details and retry",
-          status: updatedStatus,
+          status: finalStatus,
           provider,
         }),
-        { status: updatedStatus === "verified" ? 200 : 422 },
+        { status: finalStatus === "verified" ? 200 : 422 },
       );
     } catch (err) {
       console.error("[Identity Verify] Error:", err);

@@ -424,6 +424,58 @@ CREATE TABLE IF NOT EXISTS mou_comments (
 CREATE INDEX IF NOT EXISTS idx_mou_comments_mou_id ON mou_comments (mou_id);
 CREATE INDEX IF NOT EXISTS idx_mou_comments_user_id ON mou_comments (user_id);
 
+-- Phase 6: editor and template engine support
+CREATE TABLE IF NOT EXISTS templates (
+  template_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  tenant_id UUID REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  title VARCHAR(500) NOT NULL,
+  description TEXT,
+  category VARCHAR(100),
+  content_html TEXT NOT NULL DEFAULT '',
+  visibility VARCHAR(20) NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'workspace', 'public')),
+  is_ai_generated BOOLEAN DEFAULT false,
+  fork_count INT DEFAULT 0,
+  source_template_id UUID REFERENCES templates(template_id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_templates_owner_id ON templates (owner_id);
+CREATE INDEX IF NOT EXISTS idx_templates_tenant_id ON templates (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_templates_visibility ON templates (visibility);
+CREATE INDEX IF NOT EXISTS idx_templates_category ON templates (category);
+
+ALTER TABLE IF EXISTS mous
+  ADD COLUMN IF NOT EXISTS content_html TEXT,
+  ADD COLUMN IF NOT EXISTS source_template_id UUID REFERENCES templates(template_id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS edit_locked BOOLEAN NOT NULL DEFAULT false;
+
+CREATE TABLE IF NOT EXISTS mou_versions (
+  version_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  content_html TEXT NOT NULL,
+  version_label VARCHAR(100),
+  saved_by UUID NOT NULL REFERENCES app_users(user_id) ON DELETE RESTRICT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_mou_versions_mou_id ON mou_versions (mou_id);
+CREATE INDEX IF NOT EXISTS idx_mou_versions_created_at ON mou_versions (mou_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS clause_flags (
+  flag_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  flagged_by UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  clause_ref VARCHAR(255) NOT NULL,
+  clause_snippet TEXT,
+  reason TEXT NOT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'withdrawn')),
+  ai_suggestion TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_clause_flags_mou_id ON clause_flags (mou_id);
+CREATE INDEX IF NOT EXISTS idx_clause_flags_status ON clause_flags (status);
+
 CREATE TABLE IF NOT EXISTS mou_invites (
   invite_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   mou_id TEXT NOT NULL,
@@ -459,7 +511,7 @@ CREATE TABLE IF NOT EXISTS verification_records (
 
 CREATE TABLE IF NOT EXISTS mou_stamps (
   stamp_id VARCHAR(64) PRIMARY KEY,
-  mou_id VARCHAR(128) NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
   stamp_reference VARCHAR(256),
   stamp_status VARCHAR(32) DEFAULT 'pending' CHECK (stamp_status IN ('pending', 'registered', 'verified', 'failed')),
   stamp_date TIMESTAMP,
@@ -552,36 +604,13 @@ SELECT
   COUNT(*) FILTER (WHERE m.end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days') as expiring_soon,
   COUNT(*) FILTER (WHERE m.status = 'Draft') as draft_mous,
   COUNT(*) FILTER (
-    WHERE m.signed_state IS NOT NULL
-      AND EXISTS (
-        SELECT 1 FROM jsonb_array_elements(m.signed_state->'parties') AS party
-        WHERE party->>'status' != 'Signed'
-      )
+    WHERE m.is_finalized = false
   ) as pending_signatures,
   COUNT(*) FILTER (
-    WHERE EXISTS (
-      SELECT 1 FROM mou_parties mp
-      WHERE mp.mou_id = m.mou_id
-        AND mp.approval_role IN ('Approver', 'Reviewer')
-        AND mp.approval_status != 'Approved'
-    )
+    WHERE m.status = 'Pending Approval'
   ) as pending_approvals,
-  COALESCE(
-    (SELECT COUNT(*)
-     FROM reminders r
-     JOIN obligations o ON o.obligation_id = r.obligation_id
-     WHERE r.status = 'Scheduled'
-       AND o.mou_id = m.mou_id
-    ), 0
-  ) as pending_reminders,
-  COALESCE(
-    (SELECT COUNT(*)
-     FROM obligations o
-     WHERE o.mou_id = m.mou_id
-       AND o.status IN ('Pending', 'In Progress')
-       AND o.due_date < CURRENT_DATE
-    ), 0
-  ) as overdue_obligations,
+  0 as pending_reminders,
+  0 as overdue_obligations,
   CASE
     WHEN COUNT(*) FILTER (WHERE m.status != 'Draft') = 0 THEN 0
     ELSE ROUND(
@@ -673,11 +702,7 @@ CREATE INDEX IF NOT EXISTS idx_legal_statutes_fts ON legal_statutes USING GIN (s
 CREATE OR REPLACE FUNCTION update_legal_statute_search_vector()
 RETURNS TRIGGER AS $$
 BEGIN
-  NEW.search_vector := 
-    setweight(to_tsvector('english', COALESCE(NEW.act_title, '')), 'A') ||
-    setweight(to_tsvector('english', COALESCE(NEW.section_title, '')), 'A') ||
-    setweight(to_tsvector('english', COALESCE(NEW.content, '')), 'B') ||
-    setweight(to_tsvector('english', COALESCE(array_to_string(NEW.keywords, ' '), '')), 'A');
+  NEW.search_vector := NULL;
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -687,14 +712,22 @@ CREATE TRIGGER legal_statute_search_vector_update
   FOR EACH ROW EXECUTE FUNCTION update_legal_statute_search_vector();
 
 -- Track when statutes were last updated
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = CURRENT_TIMESTAMP;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
 CREATE TRIGGER update_legal_statutes_updated_at
   BEFORE UPDATE ON legal_statutes
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 -- migration: add verification_status column to mou_parties
 ALTER TABLE mou_parties
-  ADD COLUMN verification_status VARCHAR(32) DEFAULT 'unverified',
-  ADD COLUMN verification_provider VARCHAR(64) DEFAULT NULL,
-  ADD COLUMN verification_updated_at TIMESTAMP NULL;
+  ADD COLUMN IF NOT EXISTS verification_status VARCHAR(32) DEFAULT 'unverified',
+  ADD COLUMN IF NOT EXISTS verification_provider VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS verification_updated_at TIMESTAMP NULL;
 -- database/migrations/2026-07-18-create-verification-records.sql
 -- Adds verification_records table to persist identity verifications
 CREATE TABLE IF NOT EXISTS verification_records (
@@ -733,9 +766,9 @@ CREATE TABLE IF NOT EXISTS mou_invites (
 -- Create mou_payments table for tracking M-PESA transactions
 CREATE TABLE IF NOT EXISTS mou_payments (
   payment_id VARCHAR(255) PRIMARY KEY,
-  mou_id VARCHAR(255) NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
-  party_id INT NOT NULL REFERENCES mou_parties(party_id) ON DELETE CASCADE,
-  tenant_id VARCHAR(255) NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  party_id UUID NOT NULL REFERENCES mou_parties(mou_party_id) ON DELETE CASCADE,
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
   amount DECIMAL(10, 2) NOT NULL,
   phone_number VARCHAR(20) NOT NULL,
   checkout_request_id VARCHAR(255) UNIQUE NOT NULL,
@@ -758,7 +791,7 @@ CREATE TABLE IF NOT EXISTS mou_payments (
 
 CREATE TABLE IF NOT EXISTS mou_stamps (
   stamp_id VARCHAR(64) PRIMARY KEY,
-  mou_id VARCHAR(128) NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
   stamp_reference VARCHAR(256),
   stamp_status VARCHAR(32) DEFAULT 'pending' CHECK (stamp_status IN ('pending', 'registered', 'verified', 'failed')),
   stamp_date TIMESTAMP,

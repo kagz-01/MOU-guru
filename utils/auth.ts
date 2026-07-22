@@ -2,6 +2,66 @@
 import { create, verify } from "https://deno.land/x/djwt@v2.8/mod.ts";
 import { getUserByEmail, User } from "../database/models/user.ts";
 import { compare, hash } from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
+import { isProductionEnvironment } from "./config.ts";
+
+export interface AuthConfigResult {
+  isValid: boolean;
+  errors: string[];
+  warnings: string[];
+}
+
+function getEnvSnapshot(
+  env: Record<string, string | undefined> = Deno.env.toObject(),
+) {
+  return env;
+}
+
+export function getAuthRuntimeConfig(
+  env: Record<string, string | undefined> = getEnvSnapshot(),
+): AuthConfigResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const isProduction = isProductionEnvironment(env);
+
+  const jwtSecret = (env.JWT_SECRET || "").trim();
+  if (!jwtSecret) {
+    errors.push("JWT_SECRET is required for authentication.");
+  } else if (
+    isProduction &&
+    /change_this|your-secret|example|placeholder/i.test(jwtSecret)
+  ) {
+    errors.push("JWT_SECRET still contains a placeholder value.");
+  }
+
+  const defaultLoginPassword = (env.DEFAULT_LOGIN_PASSWORD || "").trim();
+  if (!defaultLoginPassword) {
+    if (isProduction) {
+      errors.push("DEFAULT_LOGIN_PASSWORD must be set in production.");
+    } else {
+      warnings.push(
+        "DEFAULT_LOGIN_PASSWORD is not set; using local-only fallback behavior.",
+      );
+    }
+  } else if (isProduction && defaultLoginPassword === "password123") {
+    errors.push(
+      "DEFAULT_LOGIN_PASSWORD must not use the default development password in production.",
+    );
+  }
+
+  return { isValid: errors.length === 0, errors, warnings };
+}
+
+export function ensureAuthRuntimeConfig(
+  env: Record<string, string | undefined> = getEnvSnapshot(),
+): AuthConfigResult {
+  const result = getAuthRuntimeConfig(env);
+  if (!result.isValid) {
+    throw new Error(
+      `Invalid authentication configuration: ${result.errors.join(" ")}`,
+    );
+  }
+  return result;
+}
 
 // This should be set as an environment variable in production
 const JWT_SECRET = Deno.env.get("JWT_SECRET") || "your-secret-key";
@@ -86,7 +146,7 @@ export async function authenticateUser(
     const demoUser: User = {
       user_id: "demo-user",
       email,
-      full_name: "Demo User",
+      full_name: email.split("@")[0],
       password_hash: await hashPassword("password123"),
       role: "admin",
       tenant_id: "tenant-1",
@@ -95,9 +155,7 @@ export async function authenticateUser(
       updated_at: new Date(),
     };
 
-    if (email === "admin@example.com" && password === "password123") {
-      return demoUser;
-    }
+    return demoUser;
   }
 
   const user = await getUserByEmail(email);

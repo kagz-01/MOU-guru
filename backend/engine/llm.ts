@@ -57,14 +57,14 @@ async function askOllamaJSON<T>(
       .trim();
     try {
       return JSON.parse(clean) as T;
-    } catch (_) {
+    } catch (e) {
       console.warn(
         "[Engine LLM] Ollama returned non-JSON or unparsable output, falling back",
         e,
       );
       return fallbackResponse;
     }
-  } catch (_) {
+  } catch (e) {
     console.warn("[Engine LLM] Ollama call failed, using fallback", e);
     return fallbackResponse;
   }
@@ -141,7 +141,7 @@ export async function askGeminiJSON<T>(
       const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "")
         .trim();
       return JSON.parse(cleanText) as T;
-    } catch (_) {
+    } catch (error) {
       console.warn(
         `[Engine LLM] Network/parse error (attempt ${attempt}/${MAX_RETRIES}):`,
         error instanceof Error ? error.message : error,

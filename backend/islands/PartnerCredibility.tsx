@@ -40,7 +40,7 @@ export default function PartnerCredibility({ partyId }: Props) {
       } else {
         setSummary(data.summary);
       }
-    } catch (_) {
+    } catch (err) {
       setError(
         err instanceof Error
           ? err.message

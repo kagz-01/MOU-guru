@@ -162,7 +162,7 @@ export async function getTenantPortfolioSummary(
     WHERE tenant_id = $1
   `;
   const result = await queryObject(sql, [tenantId]);
-  return result[0];
+  return result[0] as Record<string, unknown>;
 }
 
 export async function getTenants(): Promise<

@@ -3,6 +3,7 @@
 
 import { Handlers } from "$fresh/server.ts";
 import { validateLLMConfig } from "../../engine/llm.ts";
+import { validateRuntimeConfig } from "../../../utils/config.ts";
 
 type HealthStatus = "ok" | "degraded" | "down";
 
@@ -16,6 +17,12 @@ interface HealthReport {
   status: HealthStatus;
   timestamp: string;
   version: string;
+  runtime: {
+    app_env: string;
+    production: boolean;
+    config_valid: boolean;
+    warnings: string[];
+  };
   checks: {
     database: HealthCheck;
     legal_knowledge_base: HealthCheck;
@@ -29,7 +36,7 @@ async function checkDatabase(): Promise<HealthCheck> {
     const { queryObject } = await import("../../../database/connection.ts");
     await queryObject("SELECT 1");
     return { status: "ok", latency_ms: Date.now() - start };
-  } catch (_) {
+  } catch (e) {
     return {
       status: "down",
       latency_ms: Date.now() - start,
@@ -95,10 +102,17 @@ export const handler: Handlers = {
       llmCheck.status !== "ok"
     ) overall = "degraded";
 
+    const runtimeConfig = validateRuntimeConfig();
     const report: HealthReport = {
       status: overall,
       timestamp: new Date().toISOString(),
       version: Deno.env.get("APP_VERSION") || "dev",
+      runtime: {
+        app_env: runtimeConfig.env.appEnv,
+        production: runtimeConfig.env.isProduction,
+        config_valid: runtimeConfig.isValid,
+        warnings: runtimeConfig.warnings,
+      },
       checks: {
         database: dbCheck,
         legal_knowledge_base: legalKBCheck,

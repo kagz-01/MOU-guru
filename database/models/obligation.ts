@@ -165,7 +165,7 @@ export async function createObligation(
       obligation.reminder_days_before ?? 7,
     ];
 
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Obligation>(
       {
         text: `
       INSERT INTO obligations (
@@ -223,7 +223,7 @@ export async function createObligationsBatch(
         obligation.reminder_days_before ?? 7,
       ];
 
-      const result = await conn.queryObject({
+      const result = await conn.queryObject<Obligation>({
         text: `
         INSERT INTO obligations (
           mou_id, responsible_party_id, title, description, obligation_type,
@@ -257,7 +257,7 @@ export async function updateObligationStatus(
 ): Promise<Obligation> {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
+    const result = await conn.queryObject<Obligation>(
       `
       UPDATE obligations
       SET status = $2,

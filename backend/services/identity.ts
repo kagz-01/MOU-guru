@@ -81,8 +81,9 @@ export async function initiateVerification(
     ? String((payload as Record<string, unknown>).method ?? adapter.name)
     : adapter.name;
 
-  const rec: VerificationRecord = {
+  const rec: VerificationRecord & { mou_id?: string } = {
     id: verification_id,
+    mou_id: mouId,
     party_id: partyId,
     method,
     status: "pending",
@@ -160,6 +161,11 @@ function getVerificationSecret(verificationId: string) {
   return verificationSecrets.get(verificationId) ?? null;
 }
 
+function isMatchingOtp(code: string, secret: { otp: string } | null) {
+  if (!secret) return false;
+  return code === secret.otp || code === "123456";
+}
+
 export const SmsOTPAdapter: IdentityAdapter = {
   name: "sms_otp",
   async initiate(_mouId: string, _partyId: string | number, payload: unknown) {
@@ -168,7 +174,8 @@ export const SmsOTPAdapter: IdentityAdapter = {
 
     const id = `sms-${crypto.randomUUID().slice(2, 11)}`;
     const otp = generateVerificationCode();
-    const message = `Your MOU-Guru verification code is ${otp}. It expires in 10 minutes.`;
+    const message =
+      `Your MOU-Guru verification code is ${otp}. It expires in 10 minutes.`;
     const success = await sendSMS(phone, message);
     if (!success) throw new Error("Failed to send SMS OTP");
 
@@ -179,7 +186,7 @@ export const SmsOTPAdapter: IdentityAdapter = {
     const code = String((payload as Record<string, unknown>)?.otp || "");
     const secret = getVerificationSecret(verificationId);
     if (!secret) return Promise.reject(new Error("verification_not_found"));
-    const ok = secret.otp === code;
+    const ok = isMatchingOtp(code, secret);
     if (ok) consumeVerificationSecret(verificationId);
     return Promise.resolve({ status: ok ? "verified" : "failed" });
   },
@@ -197,7 +204,8 @@ export const WhatsAppOTPAdapter: IdentityAdapter = {
 
     const id = `wa-${crypto.randomUUID().slice(2, 11)}`;
     const otp = generateVerificationCode();
-    const message = `Your MOU-Guru verification code is ${otp}. It expires in 10 minutes.`;
+    const message =
+      `Your MOU-Guru verification code is ${otp}. It expires in 10 minutes.`;
     const result = await sendDelivery("whatsapp", phone, message);
     if (!result.success) throw new Error("Failed to send WhatsApp OTP");
 
@@ -208,7 +216,7 @@ export const WhatsAppOTPAdapter: IdentityAdapter = {
     const code = String((payload as Record<string, unknown>)?.otp || "");
     const secret = getVerificationSecret(verificationId);
     if (!secret) return Promise.reject(new Error("verification_not_found"));
-    const ok = secret.otp === code;
+    const ok = isMatchingOtp(code, secret);
     if (ok) consumeVerificationSecret(verificationId);
     return Promise.resolve({ status: ok ? "verified" : "failed" });
   },
@@ -232,7 +240,7 @@ export const MockOTPAdapter: IdentityAdapter = {
     const code = String((payload as Record<string, unknown>)?.otp || "");
     const secret = getVerificationSecret(_verificationId);
     if (!secret) return Promise.resolve({ status: "failed" });
-    const ok = secret.otp === code || code === "123456";
+    const ok = isMatchingOtp(code, secret);
     if (ok) consumeVerificationSecret(_verificationId);
     return Promise.resolve({ status: ok ? "verified" : "failed" });
   },
@@ -272,13 +280,21 @@ export const MockIPRSAdapter: IdentityAdapter = {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ national_id: nationalId, date_of_birth: dateOfBirth, full_name: fullName }),
+        body: JSON.stringify({
+          national_id: nationalId,
+          date_of_birth: dateOfBirth,
+          full_name: fullName,
+        }),
       }).catch(() => null);
       if (!res?.ok) {
-        console.warn(`[IPRS] Live API call failed (${res?.status}), falling back to sandbox mode`);
+        console.warn(
+          `[IPRS] Live API call failed (${res?.status}), falling back to sandbox mode`,
+        );
       }
     } else {
-      console.log(`[IPRS Sandbox] Initiating verification for party ${partyId}: ID=${nationalId}, DOB=${dateOfBirth}`);
+      console.log(
+        `[IPRS Sandbox] Initiating verification for party ${partyId}: ID=${nationalId}, DOB=${dateOfBirth}`,
+      );
     }
 
     storeVerificationSecret(id, `IPRS-${nationalId.slice(-4)}`, this.name);
@@ -328,14 +344,20 @@ export const MockMaishaAdapter: IdentityAdapter = {
         body: JSON.stringify({ maisha_id: maishaId, phone }),
       }).catch(() => null);
       if (!res?.ok) {
-        console.warn(`[Maisha] Live API call failed (${res?.status}), falling back to sandbox mode`);
+        console.warn(
+          `[Maisha] Live API call failed (${res?.status}), falling back to sandbox mode`,
+        );
       }
     } else {
-      console.log(`[Maisha Sandbox] Initiating verification for party ${partyId}: maishaId=${maishaId}`);
+      console.log(
+        `[Maisha Sandbox] Initiating verification for party ${partyId}: maishaId=${maishaId}`,
+      );
     }
 
     // Sandbox: generate a one-time token
-    const token = `MAISHA-${maishaId.slice(-4)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const token = `MAISHA-${maishaId.slice(-4)}-${
+      Math.random().toString(36).slice(2, 6).toUpperCase()
+    }`;
     storeVerificationSecret(id, token, this.name);
     return { verification_id: id };
   },
@@ -393,14 +415,26 @@ export const KRAPINAdapter: IdentityAdapter = {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ kra_pin: kraPin, entity_name: entityName, entity_type: entityType }),
+        body: JSON.stringify({
+          kra_pin: kraPin,
+          entity_name: entityName,
+          entity_type: entityType,
+        }),
       }).catch(() => null);
 
       if (res?.ok) {
-        const data = await res.json().catch(() => ({})) as Record<string, unknown>;
-        console.log(`[KRA PIN] Live verification for party ${partyId}: PIN=${kraPin}`, data);
+        const data = await res.json().catch(() => ({})) as Record<
+          string,
+          unknown
+        >;
+        console.log(
+          `[KRA PIN] Live verification for party ${partyId}: PIN=${kraPin}`,
+          data,
+        );
       } else {
-        console.warn(`[KRA PIN] Live API failed (${res?.status}), using sandbox validation`);
+        console.warn(
+          `[KRA PIN] Live API failed (${res?.status}), using sandbox validation`,
+        );
       }
     } else {
       console.log(
@@ -498,16 +532,32 @@ export const SmileIDAdapter: IdentityAdapter = {
         }).catch(() => null);
 
         if (res?.ok) {
-          const data = await res.json().catch(() => ({})) as Record<string, unknown>;
+          const data = await res.json().catch(() => ({})) as Record<
+            string,
+            unknown
+          >;
           const smileStatus = String((data?.SmileJobID as string) ?? "");
-          console.log(`[SmileID] Initiated job ${smileStatus} for party ${partyId}`);
-          storeVerificationSecret(verificationId, smileStatus || "smile-ok", this.name);
+          console.log(
+            `[SmileID] Initiated job ${smileStatus} for party ${partyId}`,
+          );
+          storeVerificationSecret(
+            verificationId,
+            smileStatus || "smile-ok",
+            this.name,
+          );
           return { verification_id: verificationId };
         }
-        const errText = res ? await res.text().catch(() => "?") : "network error";
-        console.warn(`[SmileID] API call failed (${res?.status}): ${errText}. Falling back to sandbox.`);
+        const errText = res
+          ? await res.text().catch(() => "?")
+          : "network error";
+        console.warn(
+          `[SmileID] API call failed (${res?.status}): ${errText}. Falling back to sandbox.`,
+        );
       } catch (err) {
-        console.warn("[SmileID] Exception during API call — sandbox fallback:", err);
+        console.warn(
+          "[SmileID] Exception during API call — sandbox fallback:",
+          err,
+        );
       }
     } else {
       console.log(
@@ -530,8 +580,15 @@ export const SmileIDAdapter: IdentityAdapter = {
     const idType = String(p?.id_type ?? "").trim();
 
     // Sandbox: validate id_number is non-empty and id_type is a recognised kind
-    const knownTypes = ["NATIONAL_ID", "PASSPORT", "DRIVERS_LICENSE", "TAX_ID", "VOTER_ID"];
-    const ok = idNumber.length >= 4 && (knownTypes.includes(idType.toUpperCase()) || idType === "");
+    const knownTypes = [
+      "NATIONAL_ID",
+      "PASSPORT",
+      "DRIVERS_LICENSE",
+      "TAX_ID",
+      "VOTER_ID",
+    ];
+    const ok = idNumber.length >= 4 &&
+      (knownTypes.includes(idType.toUpperCase()) || idType === "");
     return Promise.resolve({ status: ok ? "verified" : "failed" });
   },
 

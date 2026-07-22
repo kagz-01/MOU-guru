@@ -8,6 +8,27 @@ export function jsonError(status: number, error: string, message: string) {
   });
 }
 
+export function buildSecurityHeaders(extraHeaders: HeadersInit = {}): Headers {
+  const headers = new Headers(extraHeaders);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set(
+    "Content-Security-Policy",
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
+  );
+  return headers;
+}
+
+export function applySecurityHeaders(response: Response): Response {
+  const headers = buildSecurityHeaders(response.headers);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 /**
  * Return a Response when the request should be forbidden for guests/unauthenticated users.
  * Returns null when the request is allowed to continue.
@@ -119,4 +140,35 @@ export function validatePath(name: string): boolean {
 
 export function validateTenantId(id: string): boolean {
   return /^[a-zA-Z0-9_-]+$/.test(id);
+}
+
+export interface RateLimiterConfig {
+  windowMs: number;
+  maxRequests: number;
+}
+
+interface RateLimiterEntry {
+  count: number;
+  resetAt: number;
+}
+
+export function createInMemoryRateLimiter(config: RateLimiterConfig) {
+  const entries = new Map<string, RateLimiterEntry>();
+
+  return {
+    check(req: Request, key: string): Response | null {
+      const now = Date.now();
+      const entry = entries.get(key);
+      if (entry && entry.resetAt > now) {
+        if (entry.count >= config.maxRequests) {
+          return jsonError(429, "rate_limited", "Too many requests. Please retry shortly.");
+        }
+        entry.count += 1;
+        return null;
+      }
+
+      entries.set(key, { count: 1, resetAt: now + config.windowMs });
+      return null;
+    },
+  };
 }

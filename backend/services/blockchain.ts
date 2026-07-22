@@ -43,9 +43,11 @@ export async function submitMouHashToBlockchain(
   // Activates when no real wallet/contract is configured.
   // The system continues to work fully in development.
   const isPlaceholderKey = !privateKey ||
+    privateKey.includes("your_server_wallet_private_key") ||
     privateKey ===
       "0x0000000000000000000000000000000000000000000000000000000000000001";
   const isPlaceholderAddr = !contractAddress ||
+    contractAddress.includes("deployed_contract_address") ||
     contractAddress === "0x0000000000000000000000000000000000000000";
 
   if (isPlaceholderKey || isPlaceholderAddr) {
@@ -86,7 +88,7 @@ export async function submitMouHashToBlockchain(
     log.info(`  View: https://amoy.polygonscan.com/tx/${tx.hash}`);
 
     return tx.hash;
-  } catch (_) {
+  } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
 
     // Graceful degrade — if the MOU was already anchored, return the revert message as info

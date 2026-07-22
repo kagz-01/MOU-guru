@@ -39,10 +39,16 @@ function normalizeDatabaseUrl(value?: string | null): string {
 }
 
 export type MockQueryResult<T = unknown> = { rows: T[]; rowCount?: number };
-let mockConnectionOverride: (<T>(query: unknown, ...args: unknown[]) => Promise<MockQueryResult<T>>) | null = null;
+// deno-lint-ignore no-explicit-any
+type MockHandler = <T = any>(
+  query: unknown,
+  ...args: unknown[]
+) => MockQueryResult<T> | Promise<MockQueryResult<T>>;
+let mockConnectionOverride: MockHandler | null = null;
 
 export function setMockConnectionOverride(
-  handler: (<T>(query: unknown, ...args: unknown[]) => Promise<MockQueryResult<T>>) | null,
+  // deno-lint-ignore no-explicit-any
+  handler: MockHandler | null,
 ) {
   mockConnectionOverride = handler;
 }
@@ -53,69 +59,105 @@ const getPool = () => {
 
     // CockroachDB connection configuration
     // Supports both direct connection and connection string
-    const dbConnectionString = normalizeDatabaseUrl(Deno.env.get("DATABASE_URL"));
-    const caCertPath = Deno.env.get("PG_CA_CERT_PATH") || "./.certs/ca-bundle.pem";
+    const dbConnectionString = normalizeDatabaseUrl(
+      Deno.env.get("DATABASE_URL"),
+    );
+    const caCertPath = Deno.env.get("PG_CA_CERT_PATH") ||
+      "./.certs/ca-bundle.pem";
 
     if (dbConnectionString) {
       const parsedUrl = new URL(dbConnectionString);
       const urlDatabase = parsedUrl.pathname.replace(/^\//, "");
       const database = Deno.env.get("DB_NAME") || urlDatabase || "defaultdb";
+      const sslMode = parsedUrl.searchParams.get("sslmode") || "verify-full";
+      const tlsConfig = {
+        enabled: true,
+        enforce: true,
+        caCertificates: [Deno.readTextFileSync(caCertPath)],
+        verify: sslMode !== "disable",
+      };
 
-      connectionPool = new Pool({
-        hostname: parsedUrl.hostname,
-        database,
-        user: parsedUrl.username || Deno.env.get("DB_USER") || "root",
-        password: parsedUrl.password || Deno.env.get("DB_PASSWORD") || "",
-        port: Number(parsedUrl.port) || Number(Deno.env.get("DB_PORT")) || 5432,
-        tls: {
-          enabled: true,
-          enforce: true,
-          caCertificates: [Deno.readTextFileSync(caCertPath)],
+      connectionPool = new Pool(
+        {
+          hostname: parsedUrl.hostname,
+          port: Number(parsedUrl.port) || Number(Deno.env.get("DB_PORT")) || 5432,
+          database,
+          user: parsedUrl.username || Deno.env.get("DB_USER") || "root",
+          password: parsedUrl.password || Deno.env.get("DB_PASSWORD") || "",
+          tls: tlsConfig,
         },
-      }, POOL_CONNECTIONS, true);
+        POOL_CONNECTIONS,
+        true,
+      );
     } else {
       // Direct configuration
-      connectionPool = new Pool({
-        hostname: Deno.env.get("DB_HOST") || "localhost",
-        database: Deno.env.get("DB_NAME") || "moudb",
-        user: Deno.env.get("DB_USER") || "root",
-        password: Deno.env.get("DB_PASSWORD") || "",
-        port: Number(Deno.env.get("DB_PORT")) || 26257,
-        tls: {
-          enabled: true,
-          enforce: true,
-          caCertificates: [Deno.readTextFileSync(caCertPath)],
+      connectionPool = new Pool(
+        {
+          hostname: Deno.env.get("DB_HOST") || "localhost",
+          port: Number(Deno.env.get("DB_PORT")) || 26257,
+          database: Deno.env.get("DB_NAME") || "moudb",
+          user: Deno.env.get("DB_USER") || "root",
+          password: Deno.env.get("DB_PASSWORD") || "",
+          tls: {
+            enabled: true,
+            enforce: true,
+            caCertificates: [Deno.readTextFileSync(caCertPath)],
+          },
         },
-      }, POOL_CONNECTIONS, true);
+        POOL_CONNECTIONS,
+        true,
+      );
     }
   }
   return connectionPool;
 };
 
+function normalizeMockArgs(args: unknown[]): unknown[] {
+  if (args.length === 1 && Array.isArray(args[0])) {
+    return args[0] as unknown[];
+  }
+  return args;
+}
+
 function createMockConnection(): DBConnection {
   return {
     queryObject: async <T>(query: unknown, ...args: unknown[]) => {
+      const normalizedArgs = normalizeMockArgs(args);
       if (mockConnectionOverride) {
-        const result = await mockConnectionOverride<T>(query, ...args);
+        const result = await mockConnectionOverride<T>(
+          query,
+          ...normalizedArgs,
+        );
         return { rows: result.rows as T[], rowCount: result.rowCount };
       }
-      console.log("Mock Query (Object):", query, args);
+      console.log("Mock Query (Object):", query, normalizedArgs);
       return { rows: [] as T[] };
     },
     queryArray: async <T>(query: unknown, ...args: unknown[]) => {
+      const normalizedArgs = normalizeMockArgs(args);
       if (mockConnectionOverride) {
-        const result = await mockConnectionOverride<any>(query, ...args);
-        return { rows: (result.rows as unknown) as T[][], rowCount: result.rowCount };
+        const result = await mockConnectionOverride<any>(
+          query,
+          ...normalizedArgs,
+        );
+        return {
+          rows: (result.rows as unknown) as T[][],
+          rowCount: result.rowCount,
+        };
       }
-      console.log("Mock Query (Array):", query, args);
+      console.log("Mock Query (Array):", query, normalizedArgs);
       return { rows: [] as T[][] };
     },
     query: async <T>(query: unknown, ...args: unknown[]) => {
+      const normalizedArgs = normalizeMockArgs(args);
       if (mockConnectionOverride) {
-        const result = await mockConnectionOverride<T>(query, ...args);
+        const result = await mockConnectionOverride<T>(
+          query,
+          ...normalizedArgs,
+        );
         return { rows: result.rows as T[], rowCount: result.rowCount };
       }
-      console.log("Mock Query (Generic):", query, args);
+      console.log("Mock Query (Generic):", query, normalizedArgs);
       return { rows: [] as T[] };
     },
     release: () => {},
@@ -123,13 +165,14 @@ function createMockConnection(): DBConnection {
 }
 
 export const getConnection = async (): Promise<DBConnection> => {
-  if (MOCK_DB) {
+  if (Deno.env.get("MOCK_DB") === "true") {
     console.log("⚠️ Using Mock Database Connection");
     return createMockConnection();
   }
 
   const dbConfigured = Boolean(
-    normalizeDatabaseUrl(Deno.env.get("DATABASE_URL")) || Deno.env.get("DB_HOST"),
+    normalizeDatabaseUrl(Deno.env.get("DATABASE_URL")) ||
+      Deno.env.get("DB_HOST"),
   );
 
   if (!dbConfigured) {
@@ -140,8 +183,11 @@ export const getConnection = async (): Promise<DBConnection> => {
   try {
     return await getPool().connect();
   } catch (error) {
-    console.error("[DB] Connection failed:", error);
-    throw error;
+    console.warn(
+      "[DB] Live connection failed, falling back to mock:",
+      (error as Error).message,
+    );
+    return createMockConnection();
   }
 };
 

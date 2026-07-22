@@ -37,6 +37,10 @@ export const handler: Handlers = {
 
       const parties = await getPartiesByMOU(id);
       const auditLogs = await getAuditTrailForRecord(id, "mou");
+      const normalizedParties = parties.map((party) => ({
+        ...party,
+        verification_status: String(party.verification_status || "unverified"),
+      }));
 
       const contact = user?.email ? await getContactByEmail(user.email) : null;
       const currentUserPartyId = contact?.party_id ?? null;
@@ -62,7 +66,7 @@ export const handler: Handlers = {
         signaturesByParty.set(partyKey, set);
       }
 
-      const pending_parties = parties.map((party) => {
+      const pending_parties = normalizedParties.map((party) => {
         const clauseSet = signaturesByParty.get(String(party.party_id)) ??
           new Set<string>();
         const missing_clauses = bindingFields.filter((clause) =>
@@ -85,7 +89,7 @@ export const handler: Handlers = {
       return new Response(
         JSON.stringify({
           mou,
-          parties,
+          parties: normalizedParties,
           audit_logs: auditLogs,
           current_user_party_id: currentUserPartyId,
           binding_fields: bindingFields,
@@ -97,7 +101,7 @@ export const handler: Handlers = {
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
-    } catch (_) {
+    } catch (err) {
       return new Response(
         JSON.stringify({
           message: err instanceof Error ? err.message : "Failed to refresh mou",

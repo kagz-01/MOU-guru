@@ -19,7 +19,7 @@ Deno.test({
     const ctx = {} as unknown; // Mock context
 
     // Call the handler
-    const response = await (handler as unknown).GET(req, ctx);
+    const response = await (handler as { GET: (req: Request, ctx: unknown) => Promise<Response> }).GET(req, ctx);
 
     // Verify response
     assertEquals(response.status, 200);
@@ -59,7 +59,7 @@ Deno.test({
     let errorThrown = false;
     try {
       await agent.execute();
-    } catch (_) {
+    } catch (e) {
       console.error(e);
       errorThrown = true;
     }

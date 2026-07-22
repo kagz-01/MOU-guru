@@ -74,7 +74,7 @@ export const handler: Handlers<unknown, UserState> = {
           headers: { "Content-Type": "application/json" },
         },
       );
-    } catch (_) {
+    } catch (e) {
       console.error("report generation failed", e);
       return new Response(JSON.stringify({ error: String(e) }), {
         status: 500,

@@ -118,9 +118,12 @@ export async function markPaymentComplete(
       `
       UPDATE mou_payments
       SET 
-        status = 'Completed',
-        mpesa_receipt_number = $1,
-        result_desc = $2,
+        status = CASE
+          WHEN status IN ('Completed', 'Failed', 'Cancelled') THEN status
+          ELSE 'Completed'
+        END,
+        mpesa_receipt_number = COALESCE(NULLIF($1, ''), mpesa_receipt_number),
+        result_desc = COALESCE(NULLIF($2, ''), result_desc),
         updated_at = NOW()
       WHERE checkout_request_id = $3
       RETURNING *
@@ -145,8 +148,11 @@ export async function markPaymentFailed(
       `
       UPDATE mou_payments
       SET 
-        status = 'Failed',
-        result_desc = $1,
+        status = CASE
+          WHEN status = 'Completed' THEN 'Completed'
+          ELSE 'Failed'
+        END,
+        result_desc = COALESCE(NULLIF($1, ''), result_desc),
         updated_at = NOW()
       WHERE checkout_request_id = $2
       RETURNING *

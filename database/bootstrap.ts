@@ -6,10 +6,30 @@ function splitSqlStatements(sql: string): string[] {
   let current = "";
   let inSingleQuote = false;
   let inDoubleQuote = false;
+  let dollarQuote: string | null = null;
 
   for (let i = 0; i < sql.length; i++) {
     const char = sql[i];
     const next = sql[i + 1];
+
+    if (dollarQuote) {
+      if (sql.startsWith(dollarQuote, i)) {
+        current += dollarQuote;
+        i += dollarQuote.length - 1;
+        dollarQuote = null;
+      } else {
+        current += char;
+      }
+      continue;
+    }
+
+    const dollarQuoteMatch = sql.slice(i).match(/^\$[A-Za-z_0-9]*\$/);
+    if (dollarQuoteMatch && !inSingleQuote && !inDoubleQuote) {
+      dollarQuote = dollarQuoteMatch[0];
+      current += dollarQuote;
+      i += dollarQuote.length - 1;
+      continue;
+    }
 
     if (char === "'" && !inDoubleQuote && (i === 0 || sql[i - 1] !== "\\")) {
       inSingleQuote = !inSingleQuote;
@@ -35,7 +55,6 @@ function splitSqlStatements(sql: string): string[] {
     if (char === "-" && next === "-" && !inSingleQuote && !inDoubleQuote) {
       const newlineIndex = sql.indexOf("\n", i);
       if (newlineIndex >= 0) {
-        current += sql.slice(i, newlineIndex);
         i = newlineIndex - 1;
         continue;
       }
@@ -60,7 +79,16 @@ async function applySqlFile(filePath: string) {
       continue;
     }
 
-    await execute(statement);
+    try {
+      await execute(statement);
+    } catch (error) {
+      const databaseError = error as { fields?: { code?: string } };
+      if (databaseError.fields?.code === "42710") {
+        console.log("NOTICE: constraint already exists, skipping");
+        continue;
+      }
+      throw error;
+    }
   }
 }
 

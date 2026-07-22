@@ -11,8 +11,28 @@ await load({ export: true, allowEmptyValues: true });
 
 import { validateLLMConfig } from "./backend/engine/llm.ts";
 import { createLogger } from "./utils/logger.ts";
+import {
+  ensureRuntimeConfig,
+  isProductionEnvironment,
+} from "./utils/config.ts";
 
 const log = createLogger("Startup");
+
+function logRuntimeConfigSummary() {
+  try {
+    const config = ensureRuntimeConfig();
+    const { env, warnings } = config;
+    log.info("Runtime configuration validated", {
+      environment: env.appEnv,
+      isProduction: env.isProduction,
+      warnings,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log.error("Runtime configuration validation failed", { error: message });
+    throw error;
+  }
+}
 
 /**
  * Verify critical DB tables exist before enabling autonomous agents.
@@ -27,7 +47,7 @@ async function checkDBReadiness(): Promise<boolean> {
     await queryObject("SELECT 1 FROM legal_statutes LIMIT 1");
     return true;
   } catch (_) {
-    const msg = e instanceof Error ? e.message : String(e);
+    const msg = _ instanceof Error ? _.message : String(_);
     log.warn(
       "DB readiness check failed",
       {
@@ -41,6 +61,19 @@ async function checkDBReadiness(): Promise<boolean> {
 }
 
 const enableCron = Deno.env.get("ENABLE_CRON") === "true";
+
+if (isProductionEnvironment()) {
+  logRuntimeConfigSummary();
+} else {
+  try {
+    logRuntimeConfigSummary();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log.warn("Continuing despite invalid development configuration", {
+      error: message,
+    });
+  }
+}
 
 if (enableCron) {
   log.info("Running pre-flight checks before enabling agents...");
@@ -92,7 +125,7 @@ const shutdown = async () => {
   try {
     await closePool();
   } catch (_) {
-    log.error("Failed to close DB pool during shutdown", error);
+    log.error("Failed to close DB pool during shutdown", _);
   }
   Deno.exit(0);
 };

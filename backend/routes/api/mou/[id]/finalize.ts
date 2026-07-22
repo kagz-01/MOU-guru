@@ -97,14 +97,20 @@ export const handler: Handlers = {
 
       // Authorization: require the user to be part of the tenant or an assigned party
       const contact = user?.user_id
-        ? await getContactByEmail((user as unknown as { email?: string }).email ?? "")
+        ? await getContactByEmail(
+          (user as unknown as { email?: string }).email ?? "",
+        )
         : null;
       const userPartyId = contact?.party_id ?? null;
       const isTenantAdmin = Boolean(
         user.tenant_id && user.tenant_id === mou.tenant_id,
       );
       const parties = await getPartiesByMOU(mouId);
-      const isAssignedParty = parties.some((p) =>
+      const normalizedParties = parties.map((party) => ({
+        ...party,
+        verification_status: String(party.verification_status || "unverified"),
+      }));
+      const isAssignedParty = normalizedParties.some((p) =>
         String(p.party_id) === String(userPartyId)
       );
 
@@ -197,19 +203,22 @@ export const handler: Handlers = {
         signaturesByParty.set(partyKey, clauses);
       }
 
-      const missingSignatures = parties.map((party) => {
-        const clauseSet = signaturesByParty.get(String(party.party_id)) ??
-          new Set<string>();
-        const missingClauses = requiredBindingClauses.filter((clause) =>
-          !clauseSet.has(clause)
-        );
-        return {
-          party_id: party.party_id,
-          name: party.name,
-          role: party.role,
-          missing_clauses: missingClauses,
-        };
-      }).filter((entry) => entry.missing_clauses.length > 0);
+      const missingSignatures = Array.from(signaturesByParty.entries()).map(
+        ([partyId, clauseSet]) => {
+          const missingClauses = requiredBindingClauses.filter((clause) =>
+            !clauseSet.has(clause)
+          );
+          const party = normalizedParties.find((p) =>
+            String(p.party_id) === String(partyId)
+          );
+          return {
+            party_id: party?.party_id ?? partyId,
+            name: party?.name ?? String(partyId),
+            role: party?.role ?? "Participant",
+            missing_clauses: missingClauses,
+          };
+        },
+      ).filter((entry) => entry.missing_clauses.length > 0);
 
       // Enforce pay-per-document payment if tenant billing requires it.
       try {
@@ -258,9 +267,15 @@ export const handler: Handlers = {
         console.warn("Stamp gate check failed:", stampError);
       }
 
-      // Optional enforcement: ensure parties are verified when tenant requires it.
+      // Optional enforcement: ensure the parties participating in this finalized
+      // signature set are verified before the MOU can be sealed.
       try {
-        const unverified = parties.filter((p) => {
+        const signingPartyIds = new Set(
+          signedPartyList.map((signature) => String(signature.party_id)),
+        );
+        const unverified = normalizedParties.filter((p) => {
+          const partyKey = String(p.party_id);
+          if (!signingPartyIds.has(partyKey)) return false;
           const status = (p as PartyRow)?.verification_status;
           return status && status !== "verified";
         }).map((p) => ({
@@ -271,7 +286,8 @@ export const handler: Handlers = {
         if (unverified.length > 0) {
           return new Response(
             JSON.stringify({
-              message: "Cannot finalize while parties remain unverified",
+              message:
+                "Cannot finalize while signatory parties remain unverified",
               unverified,
             }),
             { status: 400 },
@@ -283,7 +299,7 @@ export const handler: Handlers = {
 
       // Institutional approval gating: require Approver/Reviewer parties to approve before finalize.
       try {
-        const pendingApprovals = parties.filter((p) => {
+        const pendingApprovals = normalizedParties.filter((p) => {
           const approvalRole = (p as PartyRow)?.approval_role;
           const approvalStatus = (p as PartyRow)?.approval_status;
           return approvalRole &&
@@ -356,17 +372,24 @@ export const handler: Handlers = {
       );
 
       // Phase 7: Blockchain Proof of Existence
-      const blockchainTxHash = await submitMouHashToBlockchain(
-        mou.mou_id,
-        payloadHash,
-      );
+      let blockchainTxHash: string | undefined;
+      try {
+        blockchainTxHash = await submitMouHashToBlockchain(
+          mou.mou_id,
+          payloadHash,
+        );
+      } catch (err) {
+        console.warn("[Finalize] Blockchain submission skipped/failed:", err);
+      }
 
       // 5. Persist the finalized MOU state and blockchain proof
       await finalizeMOU(mouId, payloadHash, signedState);
       const updatePayload: Parameters<typeof updateMOU>[1] = {
         status: "Active",
       };
-      if (!blockchainTxHash.startsWith("ALREADY_ANCHORED:")) {
+      if (
+        blockchainTxHash && !blockchainTxHash.startsWith("ALREADY_ANCHORED:")
+      ) {
         updatePayload.blockchain_tx_hash = blockchainTxHash;
       }
       await updateMOU(mouId, updatePayload);

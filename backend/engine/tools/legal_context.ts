@@ -64,7 +64,7 @@ export async function searchLegalStatutes(opts: {
 
   try {
     return await queryObject<LegalStatute>(sql, params);
-  } catch (_) {
+  } catch (e) {
     console.warn("[LegalContext] DB query failed, returning empty context:", e);
     return [];
   }

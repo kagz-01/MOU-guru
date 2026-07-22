@@ -20,6 +20,7 @@ export type Tenant = {
   company_size?: string;
   description?: string;
   logo_url?: string;
+  wallet_balance?: number;
   created_at: Date;
   updated_at: Date;
 };

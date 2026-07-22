@@ -34,7 +34,7 @@ export const handler: Handlers = {
           console.log("🛡️ Running local rule-based Obligation Extraction...");
           obligations = extractObligationsLocally(data);
         }
-      } catch (_) {
+      } catch (extractError) {
         console.error(
           "Obligation extraction failed, using fallback:",
           extractError,
@@ -53,7 +53,7 @@ export const handler: Handlers = {
         } else {
           analysis = buildLocalComplianceAnalysis(data);
         }
-      } catch (_) {
+      } catch (err) {
         console.error("Risk analysis failed:", err);
         analysis = buildLocalComplianceAnalysis(data);
       }
@@ -96,7 +96,7 @@ export const handler: Handlers = {
               sampleInvalid: invalid.slice(0, 3),
             },
           );
-        } else {
+        } else if (obligationsToInsert.length > 0) {
           try {
             storedObligations = await obligationModel.createObligationsBatch(
               obligationsToInsert as unknown as Omit<
@@ -104,7 +104,7 @@ export const handler: Handlers = {
                 "obligation_id" | "created_at" | "updated_at"
               >[],
             );
-          } catch (_) {
+          } catch (batchErr) {
             console.error("Transactional batch insert failed:", batchErr);
           }
         }
@@ -126,7 +126,7 @@ export const handler: Handlers = {
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
-    } catch (_) {
+    } catch (err) {
       console.error("Analysis failed:", err);
       return new Response(
         JSON.stringify({
@@ -397,7 +397,7 @@ Schema for each obligation:
     });
 
     return normalized;
-  } catch (_) {
+  } catch (e) {
     console.warn("[Analyze] Gemini extraction failed, using fallback", e);
     return fallback;
   }
@@ -771,7 +771,7 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
     const raw = await askGeminiJSON<typeof fallback>(prompt, fallback);
     // If we got the fallback shape directly, return it
     return raw;
-  } catch (_) {
+  } catch (e) {
     console.warn(
       "[Analyze] Gemini legal analysis failed, falling back to local analysis",
       e,

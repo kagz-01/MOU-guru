@@ -1,6 +1,6 @@
 import { Handlers } from "$fresh/server.ts";
-import { queryObject } from "../../../../../database/connection.ts";
-import { verifyJWT } from "../../../../../utils/auth.ts";
+import { queryObject } from "../../../../database/connection.ts";
+import { verifyJWT } from "../../../../utils/auth.ts";
 
 function getToken(req: Request): string | null {
   const auth = req.headers.get("Authorization");

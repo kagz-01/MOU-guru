@@ -102,7 +102,7 @@ Deno.test({
               created_by: "system",
               created_at: new Date(),
               updated_at: new Date(),
-              binding_metadata: { description: true, ip_terms: true },
+              binding_metadata: { description: true },
               is_finalized: false,
               signed_state: currentSignedState,
             },
@@ -114,10 +114,13 @@ Deno.test({
         return { rows: [{ signed_state: currentSignedState }] };
       }
 
-      if (text.startsWith("UPDATE mou_parties SET verification_status")) {
+      if (
+        text.includes("UPDATE mou_parties") &&
+        text.includes("verification_status")
+      ) {
         const newStatus = params[0] as string;
-        const mouId = String(params[1]);
-        const partyId = Number(params[2]);
+        const mouId = String(params[2]);
+        const partyId = Number(params[3]);
         const row = parties.find((p) =>
           p.mou_id === mouId && p.party_id === partyId
         );
@@ -352,7 +355,7 @@ Deno.test({
             created_by: "system",
             created_at: new Date(),
             updated_at: new Date(),
-            binding_metadata: { description: true, ip_terms: true },
+            binding_metadata: { description: true },
             is_finalized: false,
             signed_state: { parties: [] },
           }],
@@ -363,7 +366,10 @@ Deno.test({
         return { rows: [], rowCount: 1 };
       }
 
-      if (text.includes("SELECT payload_hash") || text.includes("INSERT INTO audit_logs")) {
+      if (
+        text.includes("SELECT payload_hash") ||
+        text.includes("INSERT INTO audit_logs")
+      ) {
         return { rows: [] };
       }
 

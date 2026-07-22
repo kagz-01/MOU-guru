@@ -29,5 +29,9 @@ jobs:
         run: |
           deno test --allow-net --allow-read --allow-env tests/integration/test_refresh_finalize.ts
           deno test --allow-net --allow-read --allow-env tests/integration
+
+      - name: Run deployment smoke tests
+        run: deno test --allow-net --allow-read --allow-env tests/integration/deployment_smoke_test.ts
+
       - name: Run all tests
         run: deno test --allow-net --allow-read --allow-env
