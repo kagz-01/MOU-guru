@@ -102,6 +102,7 @@ type MOUExecutionProps = {
     payment?: unknown;
   };
   blockchainTxHash?: string | null;
+  contentHtml?: string;
 };
 
 type MOUExecutionPayment = MOUExecutionProps["latestPayment"];
@@ -130,6 +131,7 @@ export default function MOUExecution({
   latestPayment: initialLatestPayment,
   paymentStatus: initialPaymentStatus,
   blockchainTxHash,
+  contentHtml,
 }: MOUExecutionProps) {
   const [status, setStatus] = useState(initialStatus);
   const [_latestPayment, _setLatestPayment] = useState(
@@ -1046,6 +1048,104 @@ export default function MOUExecution({
       setError(err instanceof Error ? err.message : "Failed to generate seal");
     } finally {
       setIsSealing(false);
+    }
+  };
+
+  const [isExportingPDF, setIsExportingPDF] = useState(false);
+  const exportToPDF = async () => {
+    setIsExportingPDF(true);
+    try {
+      // 1. Dynamically load html2pdf.js from CDN to avoid huge bundle
+      if (!globalThis.html2pdf) {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error("Failed to load PDF library"));
+          document.head.appendChild(script);
+        });
+      }
+
+      // 2. Create an invisible container for the print layout
+      const printContainer = document.createElement("div");
+      printContainer.style.position = "absolute";
+      printContainer.style.top = "-9999px";
+      printContainer.style.left = "-9999px";
+      printContainer.style.width = "800px";
+      printContainer.style.padding = "40px";
+      printContainer.style.backgroundColor = "#fff";
+      printContainer.style.color = "#000";
+      printContainer.style.fontFamily = "serif";
+      
+      // 3. Construct the HTML
+      let html = `
+        <div style="position: relative; z-index: 1;">
+          <h1 style="text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px;">MEMORANDUM OF UNDERSTANDING</h1>
+          <h2 style="text-align: center; font-size: 18px; margin-bottom: 40px;">${mouId.split('-')[0].toUpperCase()}</h2>
+          <div style="font-size: 14px; line-height: 1.6; margin-bottom: 40px;">
+            ${contentHtml || clauses.description || "No content provided."}
+          </div>
+        </div>
+      `;
+
+      // 4. Add Watermark if active
+      if (status === "Active") {
+        html += `
+          <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 120px; color: rgba(16, 185, 129, 0.1); font-weight: bold; z-index: 0; pointer-events: none; white-space: nowrap; font-family: sans-serif;">
+            SEALED COPY
+          </div>
+        `;
+      }
+
+      // 5. Add Audit Page
+      html += `
+        <div class="html2pdf__page-break"></div>
+        <div style="font-family: sans-serif; margin-top: 40px;">
+          <h2 style="font-size: 18px; border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 20px;">CRYPTOGRAPHIC AUDIT TRAIL</h2>
+          <p><strong>MOU ID:</strong> ${mouId}</p>
+          <p><strong>Status:</strong> ${status}</p>
+          ${blockchainTxHash ? `<p><strong>Polygon Anchor Hash:</strong> ${blockchainTxHash}</p>` : ''}
+          <h3 style="margin-top: 30px; font-size: 14px;">Signatures Log</h3>
+          <ul style="list-style: none; padding: 0;">
+      `;
+
+      if (signedParties.length > 0) {
+        signedParties.forEach(sig => {
+          html += `
+            <li style="margin-bottom: 15px; padding: 10px; background: #f9f9f9; border: 1px solid #eee;">
+              <strong>${sig.name} (${sig.role})</strong><br/>
+              Signed Clause: ${sig.clause}<br/>
+              Time: ${new Date(sig.signed_at).toLocaleString()}
+            </li>
+          `;
+        });
+      } else {
+        html += `<li>No signatures recorded yet.</li>`;
+      }
+
+      html += `</ul></div>`;
+      printContainer.innerHTML = html;
+      document.body.appendChild(printContainer);
+
+      // 6. Generate PDF
+      const opt = {
+        margin: 10,
+        filename: `MOU_${mouId}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      // @ts-ignore html2pdf is attached to window/globalThis
+      await globalThis.html2pdf().set(opt).from(printContainer).save();
+      
+      // Cleanup
+      document.body.removeChild(printContainer);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to generate PDF. Check console.");
+    } finally {
+      setIsExportingPDF(false);
     }
   };
 
@@ -2248,14 +2348,24 @@ export default function MOUExecution({
                             </div>
                             
                             <div class="mt-4 pt-4 border-t border-border">
-                              <button
-                                type="button"
-                                onClick={verifyOnChain}
-                                disabled={isVerifyingChain}
-                                class="btn text-xs px-6 bg-teal-600 hover:bg-teal-700 border-teal-500 text-white disabled:opacity-50"
-                              >
-                                {isVerifyingChain ? "Querying Polygon..." : "Verify Cryptographic Integrity"}
-                              </button>
+                              <div class="flex flex-wrap gap-3">
+                                <button
+                                  type="button"
+                                  onClick={verifyOnChain}
+                                  disabled={isVerifyingChain}
+                                  class="btn text-xs px-6 bg-teal-600 hover:bg-teal-700 border-teal-500 text-white disabled:opacity-50"
+                                >
+                                  {isVerifyingChain ? "Querying Polygon..." : "Verify Cryptographic Integrity"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={exportToPDF}
+                                  disabled={isExportingPDF}
+                                  class="btn text-xs px-6 bg-amber-600 hover:bg-amber-700 border-amber-500 text-white disabled:opacity-50"
+                                >
+                                  {isExportingPDF ? "Generating PDF..." : "⬇ Export Sealed PDF"}
+                                </button>
+                              </div>
                               
                               {verificationResult && (
                                 <div class={`mt-3 p-4 border rounded-xl text-xs font-bold leading-relaxed ${

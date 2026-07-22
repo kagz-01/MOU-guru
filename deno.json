@@ -36,7 +36,9 @@
     "tailwindcss": "npm:tailwindcss@3.4.1",
     "tailwindcss/": "npm:/tailwindcss@3.4.1/",
     "tailwindcss/plugin": "npm:/tailwindcss@3.4.1/plugin.js",
-    "$std/": "https://deno.land/std@0.216.0/"
+    "$std/": "https://deno.land/std@0.216.0/",
+    "jspdf": "npm:jspdf@2.5.1",
+    "html2canvas": "npm:html2canvas@1.4.1"
   },
   "compilerOptions": {
     "jsx": "react-jsx",

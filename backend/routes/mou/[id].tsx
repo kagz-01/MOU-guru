@@ -608,6 +608,7 @@ export default function MOUOperativeDossier(
               latestPayment={latestPayment}
               paymentStatus={paymentStatus}
               blockchainTxHash={mou.blockchain_tx_hash}
+              contentHtml={mou.content_html || ""}
             />
 
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
