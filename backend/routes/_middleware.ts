@@ -134,13 +134,34 @@ export async function handler(
     return response;
   }
 
+  const tenantId = typeof payload.tenant_id === "string"
+    ? payload.tenant_id
+    : "";
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    tenantId,
+  );
+  if (Deno.env.get("MOCK_DB") !== "true" && !isUuid) {
+    const response = applySecurityHeaders(new Response("", {
+      status: 303,
+      headers: {
+        Location: "/login",
+        "Set-Cookie": "auth_token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict",
+      },
+    }));
+    logger.warn("stale or invalid tenant session cleared", {
+      ...requestMeta,
+      reason: "invalid_tenant_id",
+    });
+    return response;
+  }
+
   // Set user data in the context state (use safe defaults)
   ctx.state.user = {
     id: payload.user_id || payload.sub,
     email: typeof payload.email === "string" ? payload.email : "",
     name: typeof payload.name === "string" ? payload.name : "",
     role: typeof payload.role === "string" ? payload.role : "",
-    tenant_id: typeof payload.tenant_id === "string" ? payload.tenant_id : "",
+    tenant_id: tenantId,
   };
 
   // Now that ctx.state.user is set, run the guest-write guard with the verified user
