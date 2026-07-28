@@ -41,6 +41,9 @@ technologies** and **Generative AI**.
   Cron-driven obligation reminders with retry logic and delivery tracking.
 - **Daraja M-PESA Pay-Per-Document Billing:** Integrated STK Push for Kenyan
   mobile payments with pay-per-document and premium feature gating.
+- **Real-Time Analytics Dashboard:** SVG donut charts, compliance scoring,
+  obligation heatmap, party activity tracking, trend indicators, and live
+  activity feed with auto-refresh via polling.
 
 ## 🏛️ Architecture Index
 

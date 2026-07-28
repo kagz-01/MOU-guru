@@ -110,7 +110,34 @@ Required for notifications:
 - `AFRICAS_TALKING_API_KEY` / `AFRICAS_TALKING_USERNAME` — SMS delivery
 - `WHATSAPP_BUSINESS_PHONE_NUMBER_ID` / `WHATSAPP_BUSINESS_ACCESS_TOKEN` — WhatsApp (optional)
 
-## 7. DevSecOps & Quality Assurance
+## 7. Analytics Dashboard
+
+### Data Visualization
+
+The analytics page (`/analytics`) provides real-time operational intelligence:
+
+- **KPI Cards:** Total MOUs, obligations, completion rate, overdue count, upcoming deadlines, financial risk exposure — with trend arrows (this month vs last month)
+- **SVG Donut Charts:** Agreement status breakdown and obligation health distribution
+- **Compliance Score:** Progress ring showing overall compliance (completion rate minus overdue penalty)
+- **Obligation Heatmap:** 60-day calendar grid showing obligation density and overdue days
+- **Upcoming Deadlines:** Table of obligations due in 30 days, color-coded by urgency
+- **Party Activity:** Completed vs overdue bars per partner entity
+- **Risk Breakdown:** Risk simulation levels with KES financial exposure
+- **Obligation Velocity:** Created vs completed per month
+- **Notification Delivery:** Email/SMS/in-app delivery stats with channel bars
+
+### Real-Time Features
+
+- **Auto-refresh:** KPI data polls every 60s via `/api/analytics/kpi`
+- **Live Activity Feed:** Recent audit events with icons and relative timestamps (`/api/analytics/activity`)
+- **Live Status Bar:** Shows refresh state and last updated time
+
+### API Endpoints
+
+- `GET /api/analytics/kpi` — Current KPI snapshot (auto-refreshed by island)
+- `GET /api/analytics/activity` — Recent activity events from audit_logs
+
+## 8. DevSecOps & Quality Assurance
 
 MOU-Guru uses a specialized Python-based DevSecOps pipeline located in
 `.agent/scripts/`.

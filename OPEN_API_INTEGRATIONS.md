@@ -165,7 +165,26 @@ payments/notifications integrations.
 - Notes: preferences are read by the scheduler at dispatch time to respect
   channel toggles and quiet hours.
 
-## 5. Environment Variables
+## 5. Analytics API
+
+### KPI Real-Time Endpoint
+
+- Purpose: provide current KPI snapshot for analytics dashboard auto-refresh.
+- Endpoint: `GET /api/analytics/kpi`
+- Implementation: `backend/routes/api/analytics/kpi.ts`
+- Returns: `totalMOUs`, `activeMOUs`, `totalObligations`, `completedObligations`,
+  `overdueObligations`, `completionRate`, `upcomingDeadlines`, `complianceScore`
+- Notes: tenant-scoped via JWT. Polled every 60s by `AnalyticsRefreshIsland`.
+
+### Activity Feed Endpoint
+
+- Purpose: recent activity events for the live activity feed.
+- Endpoint: `GET /api/analytics/activity`
+- Implementation: `backend/routes/api/analytics/activity.ts`
+- Returns: array of events from `audit_logs` with type, title, detail, timestamp
+- Notes: falls back to recent MOU data if no audit logs exist.
+
+## 6. Environment Variables
 
 ### Required for current features
 
@@ -197,7 +216,7 @@ payments/notifications integrations.
 - Daraja and Africa's Talking are the key Kenyan platform integrations for
   payments and SMS notifications.
 
-## 7. Files to review
+## 8. Files to review
 
 - `backend/services/credibility.ts`
 - `backend/routes/api/billing/subscribe.ts`
@@ -208,5 +227,7 @@ payments/notifications integrations.
 - `backend/routes/api/notifications/index.ts`
 - `backend/routes/api/notifications/stream.ts`
 - `backend/routes/api/notifications/preferences.ts`
+- `backend/routes/api/analytics/kpi.ts`
+- `backend/routes/api/analytics/activity.ts`
 - `database/models/notification.ts`
 - `database/models/notification_preference.ts`
