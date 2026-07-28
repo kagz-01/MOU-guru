@@ -139,7 +139,7 @@ export async function semanticSearch(
         ? "Moderate relevance — partial thematic overlap"
         : "Low relevance — marginal keyword or context match",
     }));
-  } catch (_) {
+  } catch (err) {
     console.error(
       "[Semantic Search] Embedding failed, falling back to keyword search:",
       err,

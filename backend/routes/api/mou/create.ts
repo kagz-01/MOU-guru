@@ -24,7 +24,11 @@ export const handler: Handlers = {
         });
       }
 
-      const user = await verifyJWT(token) as unknown as { user_id: string; tenant_id: string; department_id: string };
+      const user = await verifyJWT(token) as unknown as {
+        user_id: string;
+        tenant_id: string;
+        department_id: string;
+      };
       if (!user) {
         return new Response(JSON.stringify({ message: "Invalid session" }), {
           status: 401,

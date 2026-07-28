@@ -79,7 +79,10 @@ export async function createPaymentRecord(
       checkout_request_id: checkoutRequestId,
       mpesa_receipt_number: null,
       status: "Pending",
-      payment_type: paymentType as "pay_per_document" | "premium_feature" | "rush_processing",
+      payment_type: paymentType as
+        | "pay_per_document"
+        | "premium_feature"
+        | "rush_processing",
       metadata: metadata || {},
       result_desc: null,
       created_at: now,

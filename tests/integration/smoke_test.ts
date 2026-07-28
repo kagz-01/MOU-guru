@@ -19,7 +19,9 @@ Deno.test({
     const ctx = {} as unknown; // Mock context
 
     // Call the handler
-    const response = await (handler as { GET: (req: Request, ctx: unknown) => Promise<Response> }).GET(req, ctx);
+    const response = await (handler as {
+      GET: (req: Request, ctx: unknown) => Promise<Response>;
+    }).GET(req, ctx);
 
     // Verify response
     assertEquals(response.status, 200);

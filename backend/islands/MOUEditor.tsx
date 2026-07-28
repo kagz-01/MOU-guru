@@ -38,10 +38,14 @@ function execCmd(command: string, value?: string) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Component
 // ─────────────────────────────────────────────────────────────────────────────
-export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, canEdit = true }: MOUEditorProps) {
+export default function MOUEditor(
+  { mouId, initialHtml = "", isLocked = false, canEdit = true }: MOUEditorProps,
+) {
   const editorRef = useRef<HTMLDivElement>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">("idle");
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">(
+    "idle",
+  );
   const [flags, setFlags] = useState<ClauseFlag[]>([]);
   const [versions, setVersions] = useState<Version[]>([]);
   const [showVersions, setShowVersions] = useState(false);
@@ -51,7 +55,9 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
   const [showFlagPanel, setShowFlagPanel] = useState(false);
   const [flagReason, setFlagReason] = useState("");
   const [selectedClauseText, setSelectedClauseText] = useState("");
-  const [activeTab, setActiveTab] = useState<"editor" | "flags" | "export">("editor");
+  const [activeTab, setActiveTab] = useState<"editor" | "flags" | "export">(
+    "editor",
+  );
   const autoSaveTimer = useRef<number | null>(null);
 
   // ── Load content + flags + versions ──────────────────────────────────────
@@ -99,7 +105,9 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           content_html: editorRef.current.innerHTML,
-          version_label: mode === "manual" ? `Manual save ${new Date().toLocaleTimeString("en-KE")}` : undefined,
+          version_label: mode === "manual"
+            ? `Manual save ${new Date().toLocaleTimeString("en-KE")}`
+            : undefined,
         }),
       });
       if (res.ok) {
@@ -124,7 +132,10 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
         body: JSON.stringify({ prompt: aiPrompt }),
       });
       if (res.ok) {
-        const data = await res.json() as { content_html: string; ai_generated: boolean };
+        const data = await res.json() as {
+          content_html: string;
+          ai_generated: boolean;
+        };
         editorRef.current.innerHTML = data.content_html;
         setShowAIPanel(false);
         setAiPrompt("");
@@ -175,7 +186,10 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
   // ── Export as HTML (download) ─────────────────────────────────────────────
   const handleExportHTML = () => {
     const html = editorRef.current?.innerHTML || "";
-    const blob = new Blob([`<!DOCTYPE html><html><body>${html}</body></html>`], { type: "text/html" });
+    const blob = new Blob(
+      [`<!DOCTYPE html><html><body>${html}</body></html>`],
+      { type: "text/html" },
+    );
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `mou_${mouId}_draft.html`;
@@ -190,7 +204,7 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-black/20 shrink-0 gap-3 flex-wrap">
         <div class="flex items-center gap-2">
           {/* Tab switcher */}
-          {(["editor", "flags", "export"] as const).map(tab => (
+          {(["editor", "flags", "export"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -201,19 +215,33 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
                   : "text-muted-foreground hover:text-white bg-white/5"
               }`}
             >
-              {tab === "editor" ? "✍️ Editor" : tab === "flags" ? `⚑ Flags (${flags.length})` : "📤 Export"}
+              {tab === "editor"
+                ? "✍️ Editor"
+                : tab === "flags"
+                ? `⚑ Flags (${flags.length})`
+                : "📤 Export"}
             </button>
           ))}
         </div>
 
         <div class="flex items-center gap-2">
           {/* Save status */}
-          <span class={`text-xs font-mono transition-all ${
-            saveStatus === "saved" ? "text-emerald-400" :
-            saveStatus === "error" ? "text-red-400" :
-            "text-muted-foreground/40"
-          }`}>
-            {saveStatus === "saved" ? "✓ Saved" : saveStatus === "error" ? "✗ Error" : isSaving ? "Saving…" : ""}
+          <span
+            class={`text-xs font-mono transition-all ${
+              saveStatus === "saved"
+                ? "text-emerald-400"
+                : saveStatus === "error"
+                ? "text-red-400"
+                : "text-muted-foreground/40"
+            }`}
+          >
+            {saveStatus === "saved"
+              ? "✓ Saved"
+              : saveStatus === "error"
+              ? "✗ Error"
+              : isSaving
+              ? "Saving…"
+              : ""}
           </span>
 
           {!readOnly && (
@@ -261,29 +289,54 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
               {!readOnly && (
                 <div class="flex items-center gap-1 px-4 py-2 border-b border-white/5 bg-black/10 flex-wrap shrink-0">
                   {[
-                    { label: "B", cmd: "bold", title: "Bold", style: "font-bold" },
-                    { label: "I", cmd: "italic", title: "Italic", style: "italic" },
-                    { label: "U", cmd: "underline", title: "Underline", style: "underline" },
+                    {
+                      label: "B",
+                      cmd: "bold",
+                      title: "Bold",
+                      style: "font-bold",
+                    },
+                    {
+                      label: "I",
+                      cmd: "italic",
+                      title: "Italic",
+                      style: "italic",
+                    },
+                    {
+                      label: "U",
+                      cmd: "underline",
+                      title: "Underline",
+                      style: "underline",
+                    },
                   ].map(({ label, cmd, title, style }) => (
                     <button
                       key={cmd}
                       type="button"
                       title={title}
-                      onMouseDown={(e) => { e.preventDefault(); execCmd(cmd); }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        execCmd(cmd);
+                      }}
                       class={`w-7 h-7 ${style} text-xs text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors`}
-                    >{label}</button>
+                    >
+                      {label}
+                    </button>
                   ))}
 
                   <div class="w-px h-5 bg-white/10 mx-1" />
 
-                  {[1, 2, 3].map(n => (
+                  {[1, 2, 3].map((n) => (
                     <button
                       key={n}
                       type="button"
                       title={`Heading ${n}`}
-                      onMouseDown={(e) => { e.preventDefault(); execCmd("formatBlock", `h${n}`); }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        execCmd("formatBlock", `h${n}`);
+                      }}
                       class="px-2 h-7 text-xs text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors font-bold"
-                    >H{n}</button>
+                    >
+                      H{n}
+                    </button>
                   ))}
 
                   <div class="w-px h-5 bg-white/10 mx-1" />
@@ -291,24 +344,39 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
                   <button
                     type="button"
                     title="Unordered list"
-                    onMouseDown={(e) => { e.preventDefault(); execCmd("insertUnorderedList"); }}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      execCmd("insertUnorderedList");
+                    }}
                     class="px-2 h-7 text-xs text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors"
-                  >• List</button>
+                  >
+                    • List
+                  </button>
                   <button
                     type="button"
                     title="Ordered list"
-                    onMouseDown={(e) => { e.preventDefault(); execCmd("insertOrderedList"); }}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      execCmd("insertOrderedList");
+                    }}
                     class="px-2 h-7 text-xs text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors"
-                  >1. List</button>
+                  >
+                    1. List
+                  </button>
 
                   <div class="w-px h-5 bg-white/10 mx-1" />
 
                   <button
                     type="button"
                     title="Flag selected clause"
-                    onMouseDown={(e) => { e.preventDefault(); setShowFlagPanel(true); }}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setShowFlagPanel(true);
+                    }}
                     class="px-2 h-7 text-xs text-amber-400/80 hover:text-amber-400 hover:bg-amber-400/10 rounded transition-colors"
-                  >⚑ Flag Clause</button>
+                  >
+                    ⚑ Flag Clause
+                  </button>
                 </div>
               )}
 
@@ -318,7 +386,9 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
                 contentEditable={!readOnly}
                 onInput={scheduleAutoSave}
                 onMouseUp={handleMouseUp}
-                class={`flex-1 overflow-y-auto p-8 md:p-12 max-w-4xl w-full mx-auto outline-none focus:ring-0 leading-relaxed mou-editor-body ${readOnly ? "opacity-80 select-text" : ""}`}
+                class={`flex-1 overflow-y-auto p-8 md:p-12 max-w-4xl w-full mx-auto outline-none focus:ring-0 leading-relaxed mou-editor-body ${
+                  readOnly ? "opacity-80 select-text" : ""
+                }`}
                 style={{
                   minHeight: "600px",
                   fontSize: "14px",
@@ -332,7 +402,9 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
           {activeTab === "flags" && (
             <div class="flex-1 overflow-y-auto p-6 space-y-4">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="font-serif font-bold text-white">Open Clause Flags</h3>
+                <h3 class="font-serif font-bold text-white">
+                  Open Clause Flags
+                </h3>
                 {!readOnly && (
                   <button
                     type="button"
@@ -343,53 +415,85 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
                   </button>
                 )}
               </div>
-              {flags.length === 0 ? (
-                <div class="text-center py-16 text-muted-foreground text-sm italic">
-                  No open flags. All parties are in agreement on the current draft.
-                </div>
-              ) : (
-                flags.map(flag => (
-                  <div key={flag.flag_id} class="p-5 rounded-xl border border-amber-500/20 bg-amber-500/5 space-y-3">
-                    <div class="flex items-start justify-between gap-3">
-                      <div>
-                        <span class="text-[9px] font-black uppercase tracking-widest text-amber-400">⚑ Flagged Clause</span>
-                        <p class="text-sm font-semibold text-white mt-1">"{flag.clause_snippet}"</p>
-                      </div>
-                    </div>
-                    <p class="text-sm text-muted-foreground"><strong class="text-white">Reason:</strong> {flag.reason}</p>
-                    {flag.ai_suggestion && (
-                      <div class="p-3 bg-primary/10 border border-primary/20 rounded-lg">
-                        <p class="text-[10px] font-black uppercase tracking-widest text-primary mb-1">🤖 M-Guru Suggestion</p>
-                        <p class="text-sm text-white/80">{flag.ai_suggestion}</p>
-                      </div>
-                    )}
-                    <p class="text-[10px] text-muted-foreground/50 font-mono">By {flag.flagged_by_name} · {new Date(flag.created_at).toLocaleString("en-KE")}</p>
+              {flags.length === 0
+                ? (
+                  <div class="text-center py-16 text-muted-foreground text-sm italic">
+                    No open flags. All parties are in agreement on the current
+                    draft.
                   </div>
-                ))
-              )}
+                )
+                : (
+                  flags.map((flag) => (
+                    <div
+                      key={flag.flag_id}
+                      class="p-5 rounded-xl border border-amber-500/20 bg-amber-500/5 space-y-3"
+                    >
+                      <div class="flex items-start justify-between gap-3">
+                        <div>
+                          <span class="text-[9px] font-black uppercase tracking-widest text-amber-400">
+                            ⚑ Flagged Clause
+                          </span>
+                          <p class="text-sm font-semibold text-white mt-1">
+                            "{flag.clause_snippet}"
+                          </p>
+                        </div>
+                      </div>
+                      <p class="text-sm text-muted-foreground">
+                        <strong class="text-white">Reason:</strong>{" "}
+                        {flag.reason}
+                      </p>
+                      {flag.ai_suggestion && (
+                        <div class="p-3 bg-primary/10 border border-primary/20 rounded-lg">
+                          <p class="text-[10px] font-black uppercase tracking-widest text-primary mb-1">
+                            🤖 M-Guru Suggestion
+                          </p>
+                          <p class="text-sm text-white/80">
+                            {flag.ai_suggestion}
+                          </p>
+                        </div>
+                      )}
+                      <p class="text-[10px] text-muted-foreground/50 font-mono">
+                        By {flag.flagged_by_name} ·{" "}
+                        {new Date(flag.created_at).toLocaleString("en-KE")}
+                      </p>
+                    </div>
+                  ))
+                )}
             </div>
           )}
 
           {/* EXPORT TAB */}
           {activeTab === "export" && (
             <div class="flex-1 overflow-y-auto p-6 space-y-4">
-              <p class="text-sm text-muted-foreground">Download the current draft for external review or editing.</p>
+              <p class="text-sm text-muted-foreground">
+                Download the current draft for external review or editing.
+              </p>
               <div class="grid gap-3">
                 <button
                   type="button"
                   onClick={handleExportHTML}
                   class="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all group text-left"
                 >
-                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-2xl shrink-0">📄</div>
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-2xl shrink-0">
+                    📄
+                  </div>
                   <div>
-                    <h4 class="font-bold text-white group-hover:text-primary transition-colors">Download as HTML</h4>
-                    <p class="text-xs text-muted-foreground mt-0.5">Opens in any browser. Can be printed as PDF from there.</p>
+                    <h4 class="font-bold text-white group-hover:text-primary transition-colors">
+                      Download as HTML
+                    </h4>
+                    <p class="text-xs text-muted-foreground mt-0.5">
+                      Opens in any browser. Can be printed as PDF from there.
+                    </p>
                   </div>
                 </button>
                 <div class="flex items-start gap-3 p-4 rounded-xl border border-sky-500/20 bg-sky-500/5">
                   <span class="text-sky-400 text-lg mt-0.5">💡</span>
                   <p class="text-xs text-sky-400/80">
-                    <strong>For Word/LibreOffice:</strong> Download the HTML file, then open it in Word (File → Open). Word will import it automatically. Save it as .docx, make your changes, then paste your edits back into the MOU-Guru editor.
+                    <strong>For Word/LibreOffice:</strong>{" "}
+                    Download the HTML file, then open it in Word (File → Open).
+                    Word will import it automatically. Save it as .docx, make
+                    your changes, then paste your edits back into the MOU-Guru
+                    editor.
                   </p>
                 </div>
               </div>
@@ -402,20 +506,39 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
           <div class="w-72 border-l border-white/10 bg-black/20 flex flex-col shrink-0">
             <div class="p-4 border-b border-white/10 flex justify-between items-center">
               <h4 class="text-sm font-bold text-white">Version History</h4>
-              <button type="button" onClick={() => setShowVersions(false)} class="text-muted-foreground hover:text-white">✕</button>
+              <button
+                type="button"
+                onClick={() => setShowVersions(false)}
+                class="text-muted-foreground hover:text-white"
+              >
+                ✕
+              </button>
             </div>
             <div class="flex-1 overflow-y-auto divide-y divide-white/5">
-              {versions.length === 0 ? (
-                <p class="p-4 text-xs text-muted-foreground italic">No versions saved yet.</p>
-              ) : (
-                versions.map(v => (
-                  <div key={v.version_id} class="p-4 hover:bg-white/5 transition-colors cursor-pointer">
-                    <p class="text-sm font-semibold text-white truncate">{v.version_label}</p>
-                    <p class="text-xs text-muted-foreground mt-1">By {v.saved_by_name}</p>
-                    <p class="text-[10px] text-muted-foreground/50 font-mono mt-1">{new Date(v.created_at).toLocaleString("en-KE")}</p>
-                  </div>
-                ))
-              )}
+              {versions.length === 0
+                ? (
+                  <p class="p-4 text-xs text-muted-foreground italic">
+                    No versions saved yet.
+                  </p>
+                )
+                : (
+                  versions.map((v) => (
+                    <div
+                      key={v.version_id}
+                      class="p-4 hover:bg-white/5 transition-colors cursor-pointer"
+                    >
+                      <p class="text-sm font-semibold text-white truncate">
+                        {v.version_label}
+                      </p>
+                      <p class="text-xs text-muted-foreground mt-1">
+                        By {v.saved_by_name}
+                      </p>
+                      <p class="text-[10px] text-muted-foreground/50 font-mono mt-1">
+                        {new Date(v.created_at).toLocaleString("en-KE")}
+                      </p>
+                    </div>
+                  ))
+                )}
             </div>
           </div>
         )}
@@ -429,12 +552,15 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
               <h3 class="text-xl font-serif font-bold text-white flex items-center gap-2">
                 🤖 M-Guru AI Generator
               </h3>
-              <p class="text-xs text-muted-foreground mt-1">Describe your MOU and I'll draft it for you.</p>
+              <p class="text-xs text-muted-foreground mt-1">
+                Describe your MOU and I'll draft it for you.
+              </p>
             </div>
             <div class="p-6 space-y-4">
               <textarea
                 value={aiPrompt}
-                onInput={(e) => setAiPrompt((e.target as HTMLTextAreaElement).value)}
+                onInput={(e) =>
+                  setAiPrompt((e.target as HTMLTextAreaElement).value)}
                 placeholder='e.g. "An MOU between a Nairobi-based tech startup and a logistics company for a 12-month software integration project. Monthly fees of KES 80,000. IP stays with the startup."'
                 rows={5}
                 class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors resize-none"
@@ -470,19 +596,28 @@ export default function MOUEditor({ mouId, initialHtml = "", isLocked = false, c
             <div class="p-5 border-b border-amber-500/20 bg-amber-500/5">
               <h3 class="text-lg font-bold text-amber-400">⚑ Flag a Clause</h3>
               <p class="text-xs text-muted-foreground mt-1">
-                {selectedClauseText ? `"${selectedClauseText.substring(0, 60)}…"` : "Highlight text in the editor first, then flag it."}
+                {selectedClauseText
+                  ? `"${selectedClauseText.substring(0, 60)}…"`
+                  : "Highlight text in the editor first, then flag it."}
               </p>
             </div>
             <div class="p-5 space-y-4">
               <textarea
                 value={flagReason}
-                onInput={(e) => setFlagReason((e.target as HTMLTextAreaElement).value)}
+                onInput={(e) =>
+                  setFlagReason((e.target as HTMLTextAreaElement).value)}
                 placeholder="Explain your objection or concern about this clause..."
                 rows={3}
                 class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500/50 transition-colors resize-none"
               />
               <div class="flex justify-end gap-3">
-                <button type="button" onClick={() => setShowFlagPanel(false)} class="px-4 py-2 text-sm text-muted-foreground bg-white/5 hover:bg-white/10 rounded-lg transition-colors border border-white/10">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => setShowFlagPanel(false)}
+                  class="px-4 py-2 text-sm text-muted-foreground bg-white/5 hover:bg-white/10 rounded-lg transition-colors border border-white/10"
+                >
+                  Cancel
+                </button>
                 <button
                   type="button"
                   onClick={handleFlagClause}

@@ -49,7 +49,7 @@ export const handler: Handlers = {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
-    } catch (_) {
+    } catch (err) {
       console.error("[Credibility API]", err);
       return new Response(
         JSON.stringify({

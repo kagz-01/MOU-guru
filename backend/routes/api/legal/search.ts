@@ -52,7 +52,7 @@ export const handler: Handlers = {
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
-    } catch (_) {
+    } catch (err) {
       console.error("[Legal Search API] Error:", err);
       return new Response(
         JSON.stringify({

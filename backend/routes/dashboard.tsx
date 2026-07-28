@@ -3,7 +3,12 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../components/AppLayout.tsx";
 import MouTableIsland from "../islands/MouTableIsland.tsx";
 import ReportGeneratorIsland from "../islands/ReportGeneratorIsland.tsx";
-import { DashboardStats, DisputeSimulation, getRecentSimulations, getTenantStats } from "../../database/models/engine_views.ts";
+import {
+  DashboardStats,
+  DisputeSimulation,
+  getRecentSimulations,
+  getTenantStats,
+} from "../../database/models/engine_views.ts";
 import { getAccessibleMOUsForTenant, MOU } from "../../database/models/mou.ts";
 import { getTenantById, Tenant } from "../../database/models/tenant.ts";
 
@@ -53,15 +58,20 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
   // @ts-ignore: Deno Fresh ctx.state typing doesn't expose custom state fields
   const user = state.user as { name: string; role: string } | undefined;
 
-  let segmentMessage = "Get the pulse of your active MOUs, partner credibility, and legal risk alerts in one continuous view.";
+  let segmentMessage =
+    "Get the pulse of your active MOUs, partner credibility, and legal risk alerts in one continuous view.";
   if (tenant?.organization_type === "university") {
-    segmentMessage = "Manage academic partnerships, research grants, and student exchange agreements efficiently.";
+    segmentMessage =
+      "Manage academic partnerships, research grants, and student exchange agreements efficiently.";
   } else if (tenant?.organization_type === "government") {
-    segmentMessage = "Oversee public sector MOUs, compliance requirements, and inter-agency collaborations.";
+    segmentMessage =
+      "Oversee public sector MOUs, compliance requirements, and inter-agency collaborations.";
   } else if (tenant?.organization_type === "ngo") {
-    segmentMessage = "Track donor agreements, project MOUs, and implementation partnerships.";
+    segmentMessage =
+      "Track donor agreements, project MOUs, and implementation partnerships.";
   } else if (tenant?.organization_type === "corporate") {
-    segmentMessage = "Monitor B2B contracts, vendor agreements, and joint venture protocols.";
+    segmentMessage =
+      "Monitor B2B contracts, vendor agreements, and joint venture protocols.";
   }
 
   return (
@@ -71,7 +81,9 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
           <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 border-b border-border/50 pb-8">
             <div>
               <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
-                Command Center {tenant?.organization_type ? `— ${tenant.organization_type.toUpperCase()}` : ""}
+                Command Center {tenant?.organization_type
+                  ? `— ${tenant.organization_type.toUpperCase()}`
+                  : ""}
               </p>
               <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
                 Operational control for every partnership.
@@ -97,13 +109,13 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   </p>
                   <p class="text-xl font-bold text-amber-500 mt-2 flex items-center gap-2">
                     {tenant?.wallet_balance ?? 0} Tokens
-                    <button 
+                    <button
                       class="text-[10px] bg-amber-500/20 text-amber-500 px-2 py-1 rounded-full hover:bg-amber-500/40 uppercase tracking-widest"
                       onClick={() => {
-                        fetch('/api/settings/wallet', { 
-                          method: 'POST', 
-                          headers: {'Content-Type': 'application/json'},
-                          body: JSON.stringify({ amount: 10 })
+                        fetch("/api/settings/wallet", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ amount: 10 }),
                         }).then(() => window.location.reload());
                       }}
                     >

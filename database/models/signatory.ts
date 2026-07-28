@@ -40,7 +40,7 @@ export async function createSignatory(s: Omit<Signatory, "signatory_id">) {
         s.signature_file_url,
       ],
     );
-    return result.rows[0].signatory_id;
+    return (result.rows[0] as { signatory_id: number }).signatory_id;
   } finally {
     conn.release();
   }

@@ -9,7 +9,7 @@ async function dispatchMouNotification(
   title: string,
   body: string,
   entityType: string,
-  entityId: string
+  entityId: string,
 ) {
   try {
     // Get all users linked to this MOU's parties (except the proposer)
@@ -18,14 +18,14 @@ async function dispatchMouNotification(
        FROM parties pa
        JOIN contacts c ON c.party_id = pa.party_id
        WHERE pa.mou_id = $1 AND c.user_id IS NOT NULL AND c.user_id != $2`,
-      [mouId, proposerUserId]
+      [mouId, proposerUserId],
     ) as { user_id: string }[];
 
     for (const r of recipients as { user_id: string }[]) {
       await queryObject(
         `INSERT INTO notifications (user_id, title, body, type, entity_type, entity_id)
          VALUES ($1, $2, $3, 'warning', $4, $5)`,
-        [r.user_id, title, body, entityType, entityId]
+        [r.user_id, title, body, entityType, entityId],
       );
     }
   } catch (err) {
@@ -61,7 +61,7 @@ export const handler: Handlers = {
       // Check current amendment count to generate amendment_no
       const countRes = await queryObject(
         `SELECT COUNT(*) as count FROM amendments WHERE mou_id = $1`,
-        [mouId]
+        [mouId],
       ) as { count: string }[];
       const currentCount = parseInt(countRes[0]?.count || "0");
       const amendmentNo = currentCount + 1;
@@ -71,7 +71,14 @@ export const handler: Handlers = {
           mou_id, amendment_no, title, description, proposed_by, content_changes, status
         ) VALUES ($1, $2, $3, $4, $5, $6, 'Proposed')
         RETURNING amendment_id`,
-        [mouId, amendmentNo, title, description, decoded.user_id, JSON.stringify(content_changes || {})]
+        [
+          mouId,
+          amendmentNo,
+          title,
+          description,
+          decoded.user_id,
+          JSON.stringify(content_changes || {}),
+        ],
       );
 
       const newAmendment = insertRes[0] as { amendment_id: string };
@@ -82,15 +89,23 @@ export const handler: Handlers = {
           mouId,
           String(decoded.user_id),
           `📝 Amendment Proposed: ${title}`,
-          `A counterparty has proposed Amendment #${amendmentNo}: "${description.substring(0, 100)}..."`,
+          `A counterparty has proposed Amendment #${amendmentNo}: "${
+            description.substring(0, 100)
+          }..."`,
           "mou",
-          mouId
+          mouId,
         );
       }
 
-      return new Response(JSON.stringify({ success: true, amendment_id: newAmendment.amendment_id }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          success: true,
+          amendment_id: newAmendment.amendment_id,
+        }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     } catch (err) {
       console.error("Failed to propose amendment", err);
       return new Response("Internal Error", { status: 500 });

@@ -18,13 +18,22 @@ export const handler: Handlers = {
         return new Response("Invalid callback structure", { status: 400 });
       }
 
-      const existing = await import("../../../../database/models/mpesa_payment.ts").then((m) => m.getPaymentByCheckoutId(checkoutId));
-      const isTerminal = existing?.status && ["Completed", "Failed", "Cancelled"].includes(existing.status);
+      const existing = await import(
+        "../../../../database/models/mpesa_payment.ts"
+      ).then((m) => m.getPaymentByCheckoutId(checkoutId));
+      const isTerminal = existing?.status &&
+        ["Completed", "Failed", "Cancelled"].includes(existing.status);
       if (isTerminal) {
-        return new Response(JSON.stringify({ ResultCode: 0, ResultDesc: "Duplicate callback ignored" }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            ResultCode: 0,
+            ResultDesc: "Duplicate callback ignored",
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const resultCode = callbackData.ResultCode;

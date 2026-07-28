@@ -7,7 +7,9 @@ interface ReportBreachModalProps {
   parties: { party_id: number; name: string }[];
 }
 
-export default function ReportBreachModal({ mouId, isOpen, onClose, parties }: ReportBreachModalProps) {
+export default function ReportBreachModal(
+  { mouId, isOpen, onClose, parties }: ReportBreachModalProps,
+) {
   const [scenarioTitle, setScenarioTitle] = useState("");
   const [scenarioDescription, setScenarioDescription] = useState("");
   const [breachPartyId, setBreachPartyId] = useState<number>(0);
@@ -22,7 +24,7 @@ export default function ReportBreachModal({ mouId, isOpen, onClose, parties }: R
       setError("Please fill out both title and description.");
       return;
     }
-    
+
     setIsSubmitting(true);
     setError(null);
 
@@ -35,7 +37,7 @@ export default function ReportBreachModal({ mouId, isOpen, onClose, parties }: R
           scenario_description: scenarioDescription,
           breach_party_id: breachPartyId > 0 ? breachPartyId : null,
           breach_scenario: "Dispute Simulation Triggered",
-        })
+        }),
       });
 
       if (res.ok) {
@@ -62,24 +64,34 @@ export default function ReportBreachModal({ mouId, isOpen, onClose, parties }: R
             <h3 class="text-xl font-serif font-black text-red-500 flex items-center gap-2">
               <span>⚠️</span> Report Breach / Dispute
             </h3>
-            <p class="text-sm text-red-500/70 mt-1">Flag a violation and trigger AI analysis.</p>
+            <p class="text-sm text-red-500/70 mt-1">
+              Flag a violation and trigger AI analysis.
+            </p>
           </div>
-          <button onClick={onClose} class="text-muted-foreground hover:text-white">✕</button>
+          <button
+            onClick={onClose}
+            class="text-muted-foreground hover:text-white"
+          >
+            ✕
+          </button>
         </div>
-        
+
         <form onSubmit={handleSubmit} class="p-6 space-y-4">
           {error && (
             <div class="bg-red-500/10 border border-red-500/50 text-red-500 text-sm p-3 rounded-lg">
               {error}
             </div>
           )}
-          
+
           <div>
-            <label class="block text-sm font-medium text-white mb-1">Issue Title</label>
-            <input 
-              type="text" 
+            <label class="block text-sm font-medium text-white mb-1">
+              Issue Title
+            </label>
+            <input
+              type="text"
               value={scenarioTitle}
-              onInput={(e) => setScenarioTitle((e.target as HTMLInputElement).value)}
+              onInput={(e) =>
+                setScenarioTitle((e.target as HTMLInputElement).value)}
               placeholder="e.g., Missed Payment Milestone 2"
               class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-red-500/50 transition-colors"
               disabled={isSubmitting}
@@ -87,25 +99,31 @@ export default function ReportBreachModal({ mouId, isOpen, onClose, parties }: R
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-white mb-1">Offending Party</label>
-            <select 
+            <label class="block text-sm font-medium text-white mb-1">
+              Offending Party
+            </label>
+            <select
               value={breachPartyId}
-              onChange={(e) => setBreachPartyId(Number((e.target as HTMLSelectElement).value))}
+              onChange={(e) =>
+                setBreachPartyId(Number((e.target as HTMLSelectElement).value))}
               class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-red-500/50 transition-colors"
               disabled={isSubmitting}
             >
               <option value={0}>Select Party (Optional)</option>
-              {parties.map(p => (
+              {parties.map((p) => (
                 <option key={p.party_id} value={p.party_id}>{p.name}</option>
               ))}
             </select>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-white mb-1">Detailed Description</label>
-            <textarea 
+            <label class="block text-sm font-medium text-white mb-1">
+              Detailed Description
+            </label>
+            <textarea
               value={scenarioDescription}
-              onInput={(e) => setScenarioDescription((e.target as HTMLTextAreaElement).value)}
+              onInput={(e) =>
+                setScenarioDescription((e.target as HTMLTextAreaElement).value)}
               placeholder="Describe what clause was breached and the exact circumstances..."
               rows={4}
               class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-red-500/50 transition-colors resize-none"
@@ -114,16 +132,16 @@ export default function ReportBreachModal({ mouId, isOpen, onClose, parties }: R
           </div>
 
           <div class="pt-4 flex justify-end gap-3">
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={onClose}
               disabled={isSubmitting}
               class="px-4 py-2 text-sm text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors border border-white/10"
             >
               Cancel
             </button>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               class="px-4 py-2 text-sm text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-lg shadow-red-600/20 disabled:opacity-50"
             >

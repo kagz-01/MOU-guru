@@ -35,7 +35,7 @@ export const handler: Handlers = {
       }
 
       return new Response(JSON.stringify({ invite }), { status: 200 });
-    } catch (_) {
+    } catch (err) {
       console.error("invite check error", err);
       return new Response(JSON.stringify({ error: "Failed to check invite" }), {
         status: 500,
@@ -71,7 +71,7 @@ export const handler: Handlers = {
         JSON.stringify({ message: "invite accepted", invite: updated }),
         { status: 200 },
       );
-    } catch (_) {
+    } catch (err) {
       console.error("invite accept error", err);
       return new Response(
         JSON.stringify({ error: "Failed to accept invite" }),

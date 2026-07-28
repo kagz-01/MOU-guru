@@ -142,7 +142,8 @@ export const handler: Handlers = {
 
       return new Response(
         JSON.stringify({
-          message: "Invitation accepted. You are now a participant on this MOU.",
+          message:
+            "Invitation accepted. You are now a participant on this MOU.",
           mou_id: mouId,
           party_id: invite.party_id,
         }),

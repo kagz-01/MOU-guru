@@ -96,5 +96,7 @@ export async function markNotificationRead(
     // fallback
   }
   const cached = notificationsCache.get(notificationId);
-  if (cached) notificationsCache.set(notificationId, { ...cached, is_read: true });
+  if (cached) {
+    notificationsCache.set(notificationId, { ...cached, is_read: true });
+  }
 }

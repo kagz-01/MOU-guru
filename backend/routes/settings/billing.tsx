@@ -53,7 +53,7 @@ export const handler: Handlers<BillingData> = {
         currentTier: tier,
         currentBillingModel: billingModel,
       });
-    } catch (_) {
+    } catch (e) {
       console.error(e);
       return ctx.render({
         user,

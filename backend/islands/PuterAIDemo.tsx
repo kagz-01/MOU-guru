@@ -21,7 +21,7 @@ export default function PuterAIDemo() {
       // @ts-ignore: The global Puter.js runtime is not typed in this repo
       const result = await puter.ai.chat(prompt, { model: "gpt-4o-mini" });
       setResponse(result?.message?.content || result?.text || String(result));
-    } catch (_) {
+    } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       setResponse(`Error: ${message}`);
     } finally {

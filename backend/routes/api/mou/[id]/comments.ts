@@ -18,12 +18,17 @@ export const handler: Handlers = {
       }
 
       if (!token) {
-        return new Response(JSON.stringify({ error: "Missing authorization" }), { status: 401 });
+        return new Response(
+          JSON.stringify({ error: "Missing authorization" }),
+          { status: 401 },
+        );
       }
 
       const decoded = await verifyJWT(token);
       if (!decoded) {
-        return new Response(JSON.stringify({ error: "Invalid token" }), { status: 401 });
+        return new Response(JSON.stringify({ error: "Invalid token" }), {
+          status: 401,
+        });
       }
 
       const url = new URL(req.url);
@@ -41,14 +46,17 @@ export const handler: Handlers = {
         WHERE c.mou_id = $1
         ORDER BY c.created_at ASC
       `,
-        [mouId]
+        [mouId],
       );
 
       // Filter in memory for strict privacy
       const filteredComments = comments.filter((c: any) => {
         if (!c.recipient_party_ids) return true; // Global
         if (partyId && c.author_party_id === partyId) return true; // Sent by me
-        if (partyId && Array.isArray(c.recipient_party_ids) && c.recipient_party_ids.includes(partyId)) return true; // Received by me
+        if (
+          partyId && Array.isArray(c.recipient_party_ids) &&
+          c.recipient_party_ids.includes(partyId)
+        ) return true; // Received by me
         return false; // Hidden from everyone else (strict no god mode)
       });
 
@@ -80,19 +88,21 @@ export const handler: Handlers = {
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
-      const { 
-        text, 
-        clause_reference, 
-        author_party_id, 
-        parent_comment_id, 
-        recipient_party_ids 
+      const {
+        text,
+        clause_reference,
+        author_party_id,
+        parent_comment_id,
+        recipient_party_ids,
       } = await req.json();
 
       if (!text) {
         return new Response("Missing required fields", { status: 400 });
       }
 
-      const recps = recipient_party_ids && recipient_party_ids.length > 0 ? JSON.stringify(recipient_party_ids) : null;
+      const recps = recipient_party_ids && recipient_party_ids.length > 0
+        ? JSON.stringify(recipient_party_ids)
+        : null;
 
       const res = await queryObject(
         `
@@ -102,7 +112,15 @@ export const handler: Handlers = {
         ) VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING comment_id, created_at
       `,
-        [mouId, decoded.user_id, author_party_id || null, parent_comment_id || null, recps, clause_reference || null, text]
+        [
+          mouId,
+          decoded.user_id,
+          author_party_id || null,
+          parent_comment_id || null,
+          recps,
+          clause_reference || null,
+          text,
+        ],
       );
 
       const newComment = res[0] as { comment_id: string; created_at: string };
@@ -117,12 +135,15 @@ export const handler: Handlers = {
         recipient_party_ids: recipient_party_ids || null,
         clause: clause_reference,
         created_at: newComment.created_at,
-        party_name: decoded.name || "User"
+        party_name: decoded.name || "User",
       });
 
-      return new Response(JSON.stringify({ success: true, comment_id: newComment.comment_id }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ success: true, comment_id: newComment.comment_id }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     } catch (err) {
       console.error("Failed to post comment", err);
       return new Response("Internal Error", { status: 500 });

@@ -60,104 +60,106 @@ Deno.test({
       },
     };
 
-    setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
-      const text = typeof query === "string"
-        ? query
-        : (query as unknown).text ?? "";
-      const params = typeof query === "object" && query !== null
-        ? (query as unknown).args ?? args
-        : args;
+    setMockConnectionOverride(
+      ((query: unknown, ...args: unknown[]) => {
+        const text = typeof query === "string"
+          ? query
+          : String((query as Record<string, unknown>).text ?? "");
+        const params: unknown[] = typeof query === "object" && query !== null
+          ? ((query as Record<string, unknown>).args ?? args) as unknown[]
+          : args;
 
-      if (text.includes("FROM mou_parties")) {
-        return { rows: parties };
-      }
-
-      if (text.includes("FROM contacts")) {
-        const email = params[0];
-        return {
-          rows: contactByEmail[email as string]
-            ? [contactByEmail[email as string]]
-            : [],
-        };
-      }
-
-      if (text.includes("FROM mous m") || text.includes("FROM mous WHERE")) {
-        return {
-          rows: [
-            {
-              mou_id: DEMO_MOU_ID,
-              reference_no: "REF-001",
-              title: "Demo MOU",
-              description: "Demo description",
-              start_date: new Date(),
-              end_date: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
-              status: "Draft",
-              governing_law: "Testland",
-              confidentiality_level: "internal",
-              ip_terms: "Standard",
-              renewal_terms: "None",
-              termination_clause: "Standard",
-              tenant_id: params[1] || "tenant-1",
-              owning_department_id: "dept-1",
-              created_by: "system",
-              created_at: new Date(),
-              updated_at: new Date(),
-              binding_metadata: { description: true },
-              is_finalized: false,
-              signed_state: currentSignedState,
-            },
-          ],
-        };
-      }
-
-      if (text.includes("SELECT signed_state FROM mous WHERE mou_id")) {
-        return { rows: [{ signed_state: currentSignedState }] };
-      }
-
-      if (
-        text.includes("UPDATE mou_parties") &&
-        text.includes("verification_status")
-      ) {
-        const newStatus = params[0] as string;
-        const mouId = String(params[2]);
-        const partyId = Number(params[3]);
-        const row = parties.find((p) =>
-          p.mou_id === mouId && p.party_id === partyId
-        );
-        if (row) {
-          row.verification_status = newStatus;
-          row.verification_updated_at = new Date().toISOString();
+        if (text.includes("FROM mou_parties")) {
+          return { rows: parties };
         }
-        return { rows: [] as unknown[], rowCount: 1 };
-      }
 
-      if (text.startsWith("UPDATE mous SET signed_state")) {
-        currentSignedState = params[0] as unknown;
-        return { rows: [], rowCount: 1 };
-      }
+        if (text.includes("FROM contacts")) {
+          const email = params[0];
+          return {
+            rows: contactByEmail[email as string]
+              ? [contactByEmail[email as string]]
+              : [],
+          };
+        }
 
-      if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-        currentSignedState = params[2] as unknown;
-        return {
-          rows: [{
-            mou_id: DEMO_MOU_ID,
-            is_finalized: true,
-            pqc_hash: params[1],
-            signed_state: currentSignedState,
-          }],
-          rowCount: 1,
-        };
-      }
+        if (text.includes("FROM mous m") || text.includes("FROM mous WHERE")) {
+          return {
+            rows: [
+              {
+                mou_id: DEMO_MOU_ID,
+                reference_no: "REF-001",
+                title: "Demo MOU",
+                description: "Demo description",
+                start_date: new Date(),
+                end_date: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
+                status: "Draft",
+                governing_law: "Testland",
+                confidentiality_level: "internal",
+                ip_terms: "Standard",
+                renewal_terms: "None",
+                termination_clause: "Standard",
+                tenant_id: params[1] || "tenant-1",
+                owning_department_id: "dept-1",
+                created_by: "system",
+                created_at: new Date(),
+                updated_at: new Date(),
+                binding_metadata: { description: true },
+                is_finalized: false,
+                signed_state: currentSignedState,
+              },
+            ],
+          };
+        }
 
-      if (
-        text.includes("SELECT payload_hash") ||
-        text.includes("INSERT INTO audit_logs")
-      ) {
+        if (text.includes("SELECT signed_state FROM mous WHERE mou_id")) {
+          return { rows: [{ signed_state: currentSignedState }] };
+        }
+
+        if (
+          text.includes("UPDATE mou_parties") &&
+          text.includes("verification_status")
+        ) {
+          const newStatus = params[0] as string;
+          const mouId = String(params[2]);
+          const partyId = Number(params[3]);
+          const row = parties.find((p) =>
+            p.mou_id === mouId && p.party_id === partyId
+          );
+          if (row) {
+            row.verification_status = newStatus;
+            row.verification_updated_at = new Date().toISOString();
+          }
+          return { rows: [] as unknown[], rowCount: 1 };
+        }
+
+        if (text.startsWith("UPDATE mous SET signed_state")) {
+          currentSignedState = params[0] as any;
+          return { rows: [], rowCount: 1 };
+        }
+
+        if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
+          currentSignedState = params[2] as any;
+          return {
+            rows: [{
+              mou_id: DEMO_MOU_ID,
+              is_finalized: true,
+              pqc_hash: params[1],
+              signed_state: currentSignedState,
+            }],
+            rowCount: 1,
+          };
+        }
+
+        if (
+          text.includes("SELECT payload_hash") ||
+          text.includes("INSERT INTO audit_logs")
+        ) {
+          return { rows: [] };
+        }
+
         return { rows: [] };
-      }
-
-      return { rows: [] };
-    });
+      }) as any,
+    );
 
     const demoUser = {
       user_id: "demo-user",
@@ -168,9 +170,9 @@ Deno.test({
       is_active: true,
       created_at: new Date(),
       updated_at: new Date(),
-    } as unknown;
-    const token = await createJWT(demoUser);
-    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
+    } as any;
+    const token = await createJWT(demoUser as any);
+    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
 
     const verifyReq = new Request(
       `http://localhost/api/mou/${DEMO_MOU_ID}/verify-party`,
@@ -218,7 +220,7 @@ Deno.test({
     });
     const otpRes = await identityVerifyRoute.handler.POST?.(
       otpReq,
-      {} as unknown,
+      {} as any,
     );
     assertEquals(otpRes?.status, 200);
     const otpBody = otpRes ? await otpRes.json() : null;
@@ -307,7 +309,7 @@ Deno.test({
       verification_status: "unverified",
       verification_updated_at: "",
     }];
-    const contactsByParty: Record<number, Record<string, unknown>> = {
+    const contactsByParty: Record<number, Record<string, unknown>[]> = {
       1: [{
         contact_id: 10,
         party_id: 1,
@@ -318,63 +320,65 @@ Deno.test({
       }],
     };
 
-    setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
-      const text = typeof query === "string"
-        ? query
-        : (query as unknown).text ?? "";
-      const params = typeof query === "object" && query !== null
-        ? (query as unknown).args ?? args
-        : args;
+    setMockConnectionOverride(
+      ((query: unknown, ...args: unknown[]) => {
+        const text = typeof query === "string"
+          ? query
+          : String((query as Record<string, unknown>).text ?? "");
+        const params: unknown[] = typeof query === "object" && query !== null
+          ? ((query as Record<string, unknown>).args ?? args) as unknown[]
+          : args;
 
-      if (text.includes("FROM mou_parties")) {
-        return { rows: parties };
-      }
+        if (text.includes("FROM mou_parties")) {
+          return { rows: parties };
+        }
 
-      if (text.includes("FROM contacts")) {
-        const partyId = Number(params[0]);
-        return { rows: contactsByParty[partyId] ?? [] };
-      }
+        if (text.includes("FROM contacts")) {
+          const partyId = Number(params[0]);
+          return { rows: contactsByParty[partyId] ?? [] };
+        }
 
-      if (text.includes("FROM mous") && text.includes("WHERE")) {
-        return {
-          rows: [{
-            mou_id: DEMO_MOU_ID,
-            reference_no: "REF-001",
-            title: "Demo MOU",
-            description: "Demo description",
-            start_date: new Date(),
-            end_date: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
-            status: "Draft",
-            governing_law: "Testland",
-            confidentiality_level: "internal",
-            ip_terms: "Standard",
-            renewal_terms: "None",
-            termination_clause: "Standard",
-            tenant_id: "tenant-1",
-            owning_department_id: "dept-1",
-            created_by: "system",
-            created_at: new Date(),
-            updated_at: new Date(),
-            binding_metadata: { description: true },
-            is_finalized: false,
-            signed_state: { parties: [] },
-          }],
-        };
-      }
+        if (text.includes("FROM mous") && text.includes("WHERE")) {
+          return {
+            rows: [{
+              mou_id: DEMO_MOU_ID,
+              reference_no: "REF-001",
+              title: "Demo MOU",
+              description: "Demo description",
+              start_date: new Date(),
+              end_date: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
+              status: "Draft",
+              governing_law: "Testland",
+              confidentiality_level: "internal",
+              ip_terms: "Standard",
+              renewal_terms: "None",
+              termination_clause: "Standard",
+              tenant_id: "tenant-1",
+              owning_department_id: "dept-1",
+              created_by: "system",
+              created_at: new Date(),
+              updated_at: new Date(),
+              binding_metadata: { description: true },
+              is_finalized: false,
+              signed_state: { parties: [] },
+            }],
+          };
+        }
 
-      if (text.startsWith("INSERT INTO verification_records")) {
-        return { rows: [], rowCount: 1 };
-      }
+        if (text.startsWith("INSERT INTO verification_records")) {
+          return { rows: [], rowCount: 1 };
+        }
 
-      if (
-        text.includes("SELECT payload_hash") ||
-        text.includes("INSERT INTO audit_logs")
-      ) {
+        if (
+          text.includes("SELECT payload_hash") ||
+          text.includes("INSERT INTO audit_logs")
+        ) {
+          return { rows: [] };
+        }
+
         return { rows: [] };
-      }
-
-      return { rows: [] };
-    });
+      }) as any,
+    );
 
     const demoUser = {
       user_id: "demo-user",
@@ -385,9 +389,9 @@ Deno.test({
       is_active: true,
       created_at: new Date(),
       updated_at: new Date(),
-    } as unknown;
-    const token = await createJWT(demoUser);
-    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
+    } as any;
+    const token = await createJWT(demoUser as any);
+    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
 
     const verifyReq = new Request(
       `http://localhost/api/mou/${DEMO_MOU_ID}/verify-party`,
@@ -415,7 +419,7 @@ Deno.test({
     });
     const otpRes = await identityVerifyRoute.handler.POST?.(
       otpReq,
-      {} as unknown,
+      {} as any,
     );
     assertEquals(otpRes?.status, 200);
     const otpBody = otpRes ? await otpRes.json() : null;

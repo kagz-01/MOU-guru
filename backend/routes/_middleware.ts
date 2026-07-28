@@ -19,7 +19,10 @@ interface State {
   };
 }
 
-const rateLimiter = createInMemoryRateLimiter({ windowMs: 60_000, maxRequests: 60 });
+const rateLimiter = createInMemoryRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 60,
+});
 const logger = createLogger("middleware");
 
 export async function handler(
@@ -50,7 +53,8 @@ export async function handler(
     url.pathname,
   );
 
-  const rateLimitKey = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "local";
+  const rateLimitKey = req.headers.get("x-forwarded-for") ||
+    req.headers.get("cf-connecting-ip") || "local";
   const rateLimitedResponse = rateLimiter.check(req, rateLimitKey);
   if (rateLimitedResponse) {
     logger.warn("rate limit exceeded", { ...requestMeta, rateLimitKey });
@@ -103,11 +107,16 @@ export async function handler(
 
   if (!tokenMatch) {
     // No token: redirect to login for protected routes
-    const response = applySecurityHeaders(new Response("", {
-      status: 303,
-      headers: { Location: "/login" },
-    }));
-    logger.warn("unauthenticated request redirected", { ...requestMeta, reason: "missing_token" });
+    const response = applySecurityHeaders(
+      new Response("", {
+        status: 303,
+        headers: { Location: "/login" },
+      }),
+    );
+    logger.warn("unauthenticated request redirected", {
+      ...requestMeta,
+      reason: "missing_token",
+    });
     return response;
   }
 
@@ -116,38 +125,53 @@ export async function handler(
 
   if (!payload) {
     // Invalid token: redirect to login
-    const response = applySecurityHeaders(new Response("", {
-      status: 303,
-      headers: { Location: "/login" },
-    }));
-    logger.warn("unauthenticated request redirected", { ...requestMeta, reason: "invalid_token" });
+    const response = applySecurityHeaders(
+      new Response("", {
+        status: 303,
+        headers: { Location: "/login" },
+      }),
+    );
+    logger.warn("unauthenticated request redirected", {
+      ...requestMeta,
+      reason: "invalid_token",
+    });
     return response;
   }
 
   // Ensure required payload fields are present and correctly typed
   if (!payload.sub || typeof payload.sub !== "string") {
-    const response = applySecurityHeaders(new Response("", {
-      status: 303,
-      headers: { Location: "/login" },
-    }));
-    logger.warn("unauthenticated request redirected", { ...requestMeta, reason: "malformed_token" });
+    const response = applySecurityHeaders(
+      new Response("", {
+        status: 303,
+        headers: { Location: "/login" },
+      }),
+    );
+    logger.warn("unauthenticated request redirected", {
+      ...requestMeta,
+      reason: "malformed_token",
+    });
     return response;
   }
 
   const tenantId = typeof payload.tenant_id === "string"
     ? payload.tenant_id
     : "";
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    tenantId,
-  );
+  const isUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+      .test(
+        tenantId,
+      );
   if (Deno.env.get("MOCK_DB") !== "true" && !isUuid) {
-    const response = applySecurityHeaders(new Response("", {
-      status: 303,
-      headers: {
-        Location: "/login",
-        "Set-Cookie": "auth_token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict",
-      },
-    }));
+    const response = applySecurityHeaders(
+      new Response("", {
+        status: 303,
+        headers: {
+          Location: "/login",
+          "Set-Cookie":
+            "auth_token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict",
+        },
+      }),
+    );
     logger.warn("stale or invalid tenant session cleared", {
       ...requestMeta,
       reason: "invalid_tenant_id",
@@ -167,7 +191,10 @@ export async function handler(
   // Now that ctx.state.user is set, run the guest-write guard with the verified user
   const forbiddenResponse = forbidGuestWrites(req, ctx.state.user ?? null);
   if (forbiddenResponse) {
-    logger.warn("guest write blocked", { ...requestMeta, userId: ctx.state.user?.id });
+    logger.warn("guest write blocked", {
+      ...requestMeta,
+      userId: ctx.state.user?.id,
+    });
     return forbiddenResponse;
   }
 
@@ -177,11 +204,19 @@ export async function handler(
       url.pathname.startsWith("/api/admin")) &&
     payload.role !== "admin"
   ) {
-    logger.warn("admin access denied", { ...requestMeta, userId: ctx.state.user?.id, role: payload.role });
+    logger.warn("admin access denied", {
+      ...requestMeta,
+      userId: ctx.state.user?.id,
+      role: payload.role,
+    });
     return jsonError(403, "forbidden", "Admin role required");
   }
 
   const res = await ctx.next();
-  logger.info("request completed", { ...requestMeta, status: res.status, userId: ctx.state.user?.id });
+  logger.info("request completed", {
+    ...requestMeta,
+    status: res.status,
+    userId: ctx.state.user?.id,
+  });
   return applySecurityHeaders(res);
 }

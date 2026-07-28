@@ -8,9 +8,9 @@ async function run() {
   // Reuse the existing smoke_sign_finalize flow if available
   try {
     const mod = await import("./smoke_sign_finalize.ts");
-    if (mod && typeof mod.main === "function") {
-      console.log("Invoking existing smoke main()...");
-      await mod.main();
+    if (mod && typeof mod.run === "function") {
+      console.log("Invoking existing smoke run()...");
+      await mod.run();
       console.log(
         "Existing smoke script finished — running refresh checks via mock output logs.",
       );
@@ -19,10 +19,10 @@ async function run() {
       );
       return;
     }
-  } catch (_) {
+  } catch (e) {
     console.log(
       "Could not reuse smoke_sign_finalize.ts — falling back to simple mock check.",
-      e.message,
+      (e as Error).message,
     );
   }
 
@@ -60,8 +60,8 @@ async function run() {
         JSON.stringify(body, null, 2),
       );
     }
-  } catch (_) {
-    console.error("Error fetching refresh endpoint:", err.message);
+  } catch (err) {
+    console.error("Error fetching refresh endpoint:", (err as Error).message);
   }
 }
 

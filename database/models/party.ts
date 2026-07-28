@@ -81,7 +81,7 @@ export async function createParty(
     );
 
     if (existing.rows[0]) {
-      return existing.rows[0].party_id as number;
+      return (existing.rows[0] as { party_id: number }).party_id;
     }
 
     const result = await conn.queryObject(
@@ -92,7 +92,7 @@ export async function createParty(
     `,
       [party.name, party.address, party.type, party.tenant_id ?? null],
     );
-    return result.rows[0].party_id;
+    return (result.rows[0] as { party_id: number }).party_id;
   } finally {
     conn.release();
   }

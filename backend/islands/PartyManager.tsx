@@ -36,7 +36,7 @@ export default function PartyManager({ mouId }: PartyManagerProps) {
 
       setMouParties(await partiesRes.json());
       setAllParties(await allRes.json());
-    } catch (_) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
@@ -66,7 +66,7 @@ export default function PartyManager({ mouId }: PartyManagerProps) {
       setIsAdding(false);
       setSelectedPartyId("");
       await loadData();
-    } catch (_) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
   };
@@ -99,7 +99,7 @@ export default function PartyManager({ mouId }: PartyManagerProps) {
       setIsAdding(false);
       setNewPartyName("");
       await loadData();
-    } catch (_) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
   };
@@ -113,7 +113,7 @@ export default function PartyManager({ mouId }: PartyManagerProps) {
       });
       if (!res.ok) throw new Error(await res.text());
       await loadData();
-    } catch (_) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
   };
@@ -136,7 +136,7 @@ export default function PartyManager({ mouId }: PartyManagerProps) {
         throw new Error(body?.message || "Failed to update approval status");
       }
       await loadData();
-    } catch (_) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
   };

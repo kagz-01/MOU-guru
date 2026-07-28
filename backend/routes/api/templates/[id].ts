@@ -30,14 +30,19 @@ export const handler: Handlers = {
            OR (t.visibility = 'workspace' AND t.tenant_id = $2)
            OR (t.visibility = 'private' AND t.owner_id = $3)
          )`,
-        [id, decoded.tenant_id ?? null, decoded.user_id]
+        [id, decoded.tenant_id ?? null, decoded.user_id],
       ) as Record<string, unknown>[];
 
-      if (result.length === 0) return new Response("Not found", { status: 404 });
+      if (result.length === 0) {
+        return new Response("Not found", { status: 404 });
+      }
 
-      return new Response(JSON.stringify({ success: true, template: result[0] }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ success: true, template: result[0] }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     } catch (err) {
       console.error("Failed to fetch template", err);
       return new Response("Internal Error", { status: 500 });
@@ -53,7 +58,8 @@ export const handler: Handlers = {
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
       const { id } = ctx.params;
-      const { title, description, category, content_html, visibility } = await req.json();
+      const { title, description, category, content_html, visibility } =
+        await req.json();
 
       await queryObject(
         `UPDATE templates
@@ -64,7 +70,15 @@ export const handler: Handlers = {
              visibility = COALESCE($5, visibility),
              updated_at = NOW()
          WHERE template_id = $6 AND owner_id = $7`,
-        [title, description, category, content_html, visibility, id, decoded.user_id]
+        [
+          title,
+          description,
+          category,
+          content_html,
+          visibility,
+          id,
+          decoded.user_id,
+        ],
       );
 
       return new Response(JSON.stringify({ success: true }), {
@@ -87,7 +101,7 @@ export const handler: Handlers = {
       const { id } = ctx.params;
       await queryObject(
         `DELETE FROM templates WHERE template_id = $1 AND owner_id = $2`,
-        [id, decoded.user_id]
+        [id, decoded.user_id],
       );
 
       return new Response(JSON.stringify({ success: true }), {

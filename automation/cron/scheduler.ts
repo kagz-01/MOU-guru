@@ -264,7 +264,7 @@ async function checkOverdueObligations() {
         }
       }
     }
-  } catch (_) {
+  } catch (error) {
     log.error("Error checking overdue obligations:", error);
   }
 }

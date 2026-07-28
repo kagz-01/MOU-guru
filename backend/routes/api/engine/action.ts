@@ -29,7 +29,7 @@ export const handler: Handlers = {
       }
 
       return new Response("Invalid action", { status: 400 });
-    } catch (_) {
+    } catch (error) {
       console.error("Action error:", error);
       return new Response("Internal Server Error", { status: 500 });
     }

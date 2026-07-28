@@ -25,7 +25,7 @@ export const handler: Handlers = {
          WHERE user_id = $1 
          ORDER BY created_at DESC 
          LIMIT 50`,
-        [decoded.user_id]
+        [decoded.user_id],
       );
 
       return new Response(JSON.stringify({ success: true, notifications }), {
@@ -58,12 +58,12 @@ export const handler: Handlers = {
       if (action === "mark_all_read") {
         await queryObject(
           `UPDATE notifications SET is_read = TRUE WHERE user_id = $1`,
-          [decoded.user_id]
+          [decoded.user_id],
         );
       } else if (action === "mark_read" && notification_id) {
         await queryObject(
           `UPDATE notifications SET is_read = TRUE WHERE user_id = $1 AND notification_id = $2`,
-          [decoded.user_id, notification_id]
+          [decoded.user_id, notification_id],
         );
       }
 
@@ -98,7 +98,7 @@ export const handler: Handlers = {
       if (action === "clear_all") {
         await queryObject(
           `DELETE FROM notifications WHERE user_id = $1`,
-          [decoded.user_id]
+          [decoded.user_id],
         );
       }
 
@@ -109,5 +109,5 @@ export const handler: Handlers = {
       console.error("Failed to delete notifications", err);
       return new Response("Internal Error", { status: 500 });
     }
-  }
+  },
 };

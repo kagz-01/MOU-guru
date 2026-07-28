@@ -92,7 +92,6 @@ export async function setPartyVerificationStatus(
   }
 }
 
-
 export async function setPartyApprovalStatus(
   mouId: string | number,
   partyId: number,

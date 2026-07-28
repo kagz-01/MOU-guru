@@ -22,7 +22,7 @@ export const handler: Handlers = {
           "Cache-Control": "no-cache",
         },
       });
-    } catch (_) {
+    } catch (err) {
       console.error("[Synthesis API] Failed:", err);
       return new Response(
         JSON.stringify({ error: "Failed to generate synthesis report" }),

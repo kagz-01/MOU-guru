@@ -7,7 +7,9 @@ Deno.env.set("GEMINI_API_KEY", "mock-key");
 Deno.test("deployment smoke: health endpoint exposes runtime metadata", async () => {
   const { handler } = await import("../../backend/routes/api/health.ts");
   const req = new Request("http://localhost:8000/api/health");
-  const response = await (handler as { GET: (req: Request, ctx: unknown) => Promise<Response> }).GET(req, {});
+  const response = await (handler as {
+    GET: (req: Request, ctx: unknown) => Promise<Response>;
+  }).GET(req, {});
 
   assertEquals(response.status, 200);
   const data = await response.json();

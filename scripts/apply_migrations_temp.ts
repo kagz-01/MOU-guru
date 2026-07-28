@@ -12,13 +12,15 @@ async function runSqlFile(path: string) {
       if (stmt.length > 5) {
         try {
           await execute(stmt);
-        } catch (_) {
-          console.warn(`Statement failed (continuing): ${e.message || e}`);
+        } catch (e) {
+          console.warn(
+            `Statement failed (continuing): ${(e as Error).message || e}`,
+          );
         }
       }
     }
     console.log(`Applied ${path}`);
-  } catch (_) {
+  } catch (e) {
     console.error(`Failed to apply ${path}:`, e);
     throw e;
   }

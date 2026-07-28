@@ -10,7 +10,9 @@ import { sendSMS } from "./notifications.ts";
 
 export interface TemplateComponent {
   type: "header" | "body" | "button";
-  parameters: Array<{ type: "text"; text: string } | { type: "url"; text: string }>;
+  parameters: Array<
+    { type: "text"; text: string } | { type: "url"; text: string }
+  >;
   sub_type?: string;
   index?: number;
 }
@@ -29,16 +31,24 @@ export interface DeliveryOptions {
 
 export interface DeliveryResult {
   success: boolean;
-  id?: string;           // Africa's Talking / internal delivery ID
-  waMessageId?: string;  // Meta API message ID (for webhook correlation)
+  id?: string; // Africa's Talking / internal delivery ID
+  waMessageId?: string; // Meta API message ID (for webhook correlation)
   channel: "whatsapp" | "sms" | "mock";
   fallbackUsed?: boolean;
 }
 
 export interface DeliveryAdapter {
   name: string;
-  sendPhoneSMS(phone: string, message: string, opts?: DeliveryOptions): Promise<DeliveryResult>;
-  sendWhatsApp(phone: string, message: string, opts?: DeliveryOptions): Promise<DeliveryResult>;
+  sendPhoneSMS(
+    phone: string,
+    message: string,
+    opts?: DeliveryOptions,
+  ): Promise<DeliveryResult>;
+  sendWhatsApp(
+    phone: string,
+    message: string,
+    opts?: DeliveryOptions,
+  ): Promise<DeliveryResult>;
 }
 
 // ---------------------------------------------------------------------------
@@ -85,10 +95,17 @@ export async function sendDelivery(
     // Automatic SMS fallback if WhatsApp fails and caller opts in
     if (!result.success && opts?.smsOnFail) {
       const fallbackMsg = opts.smsFallbackMessage || message;
-      console.warn(`[Delivery] WhatsApp failed. Falling back to SMS for ${recipient}.`);
-      const smsAdapter = adapters.get("africas_talking") ?? adapters.get("mock_delivery");
+      console.warn(
+        `[Delivery] WhatsApp failed. Falling back to SMS for ${recipient}.`,
+      );
+      const smsAdapter = adapters.get("africas_talking") ??
+        adapters.get("mock_delivery");
       if (smsAdapter) {
-        const smsResult = await smsAdapter.sendPhoneSMS(recipient, fallbackMsg, opts);
+        const smsResult = await smsAdapter.sendPhoneSMS(
+          recipient,
+          fallbackMsg,
+          opts,
+        );
         return { ...smsResult, fallbackUsed: true };
       }
     }
@@ -113,7 +130,12 @@ export const MockDeliveryAdapter: DeliveryAdapter = {
     });
   },
   sendWhatsApp(phone, message, _opts) {
-    console.log("[MockDelivery] WhatsApp to", phone, "→", message.substring(0, 80));
+    console.log(
+      "[MockDelivery] WhatsApp to",
+      phone,
+      "→",
+      message.substring(0, 80),
+    );
     return Promise.resolve({
       success: true,
       id: `wa-${Math.random().toString(36).slice(2, 8)}`,
@@ -156,7 +178,9 @@ export const WhatsAppBusinessAdapter: DeliveryAdapter = {
   name: "whatsapp_business",
 
   sendPhoneSMS(_phone, _message, _opts) {
-    console.warn("[WhatsAppBusiness] SMS not supported — use AfricaTalking adapter.");
+    console.warn(
+      "[WhatsAppBusiness] SMS not supported — use AfricaTalking adapter.",
+    );
     return Promise.resolve({ success: false, channel: "sms" as const });
   },
 
@@ -208,7 +232,11 @@ export const WhatsAppBusinessAdapter: DeliveryAdapter = {
 
       if (res.ok) {
         const waMessageId = (json?.messages as Array<{ id?: string }>)?.[0]?.id;
-        console.log(`[WhatsAppBusiness] Sent ✓ msgId=${waMessageId ?? "?"} to ${normalizedPhone}`);
+        console.log(
+          `[WhatsAppBusiness] Sent ✓ msgId=${
+            waMessageId ?? "?"
+          } to ${normalizedPhone}`,
+        );
         return {
           success: true,
           waMessageId,
@@ -218,8 +246,11 @@ export const WhatsAppBusinessAdapter: DeliveryAdapter = {
       }
 
       const errCode = (json?.error as { code?: number })?.code;
-      const errMsg = (json?.error as { message?: string })?.message ?? "Unknown error";
-      console.error(`[WhatsAppBusiness] Failed (${res.status}), code=${errCode}: ${errMsg}`);
+      const errMsg = (json?.error as { message?: string })?.message ??
+        "Unknown error";
+      console.error(
+        `[WhatsAppBusiness] Failed (${res.status}), code=${errCode}: ${errMsg}`,
+      );
       return { success: false, channel: "whatsapp" as const };
     } catch (err) {
       console.error("[WhatsAppBusiness] Network error:", err);

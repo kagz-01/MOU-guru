@@ -7,7 +7,8 @@ export const handler: Handlers = {
     try {
       const form = await req.formData();
       const org_name = (form.get("org_name") || "").toString().trim();
-      const organization_type = (form.get("organization_type") || "").toString().trim();
+      const organization_type = (form.get("organization_type") || "").toString()
+        .trim();
       const full_name = (form.get("name") || "").toString().trim();
       const email = (form.get("email") || "").toString().trim().toLowerCase();
       const password = (form.get("password") || "").toString();
@@ -29,7 +30,9 @@ export const handler: Handlers = {
       });
 
       const headers = new Headers();
-      const safeRedirect = redirectUrl && redirectUrl.startsWith("/") ? redirectUrl : "/dashboard";
+      const safeRedirect = redirectUrl && redirectUrl.startsWith("/")
+        ? redirectUrl
+        : "/dashboard";
       headers.set("Location", safeRedirect);
       headers.set(
         "Set-Cookie",
@@ -40,7 +43,9 @@ export const handler: Handlers = {
     } catch (err) {
       console.error("Signup error", err);
       return new Response(JSON.stringify({ error: String(err) }), {
-        status: err instanceof Error && err.message.includes("exists") ? 409 : 500,
+        status: err instanceof Error && err.message.includes("exists")
+          ? 409
+          : 500,
       });
     }
   },

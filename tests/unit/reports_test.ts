@@ -14,7 +14,7 @@ Deno.test({
     const tempDir = await Deno.makeTempDir({ prefix: "mou-report-test-" });
 
     connMod.setMockConnectionOverride(
-      (query: unknown, ..._args: unknown[]) => {
+      ((query: unknown, ..._args: unknown[]) => {
         const text = String((query as { text?: string }).text ?? query)
           .toLowerCase();
 
@@ -62,7 +62,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      },
+      }) as any,
     );
 
     try {

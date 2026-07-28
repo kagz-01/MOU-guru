@@ -79,7 +79,7 @@ export const handler: Handlers<unknown, UserState> = {
         status: 303,
         headers: { Location: `/mou/${mouId}/attachments` },
       });
-    } catch (_) {
+    } catch (error) {
       console.error("Error uploading file:", error);
       return new Response("Error uploading file", { status: 500 });
     }

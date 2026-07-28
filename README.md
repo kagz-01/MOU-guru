@@ -1,47 +1,77 @@
 # MOU-Guru: Cross-Protocol AI Synthesis Engine
 
-**Final Year Computer Science Project** A hybrid Web3 + AI platform designed to transform how institutions draft, negotiate, execute, and monitor Memoranda of Understanding (MOUs) in Kenya.
+**Final Year Computer Science Project** A hybrid Web3 + AI platform designed to
+transform how institutions draft, negotiate, execute, and monitor Memoranda of
+Understanding (MOUs) in Kenya.
 
 ## 🚀 The Problem & Market Gap
 
-Currently, Kenyan institutions (universities, government bodies, private sector) manage MOUs using fragmented, manual processes (Word documents, emails, filing cabinets). This leads to:
+Currently, Kenyan institutions (universities, government bodies, private sector)
+manage MOUs using fragmented, manual processes (Word documents, emails, filing
+cabinets). This leads to:
 
-1. **Zero Visibility:** Institutions cannot see cross-protocol risks (e.g., exposing the same IP to multiple competing entities).
-2. **Compliance Failures:** Milestone and obligation tracking is manual, leading to lapsed agreements.
+1. **Zero Visibility:** Institutions cannot see cross-protocol risks (e.g.,
+   exposing the same IP to multiple competing entities).
+2. **Compliance Failures:** Milestone and obligation tracking is manual, leading
+   to lapsed agreements.
 3. **Lack of Trust:** Once signed, paper documents can be tampered with.
 
 ## 💡 The Solution
 
-MOU-Guru bridges traditional legal workflows with **Web3 verification technologies** and **Generative AI**.
+MOU-Guru bridges traditional legal workflows with **Web3 verification
+technologies** and **Generative AI**.
 
-- **AI Synthesis Engine (Gemini 1.5 Flash):** Analyzes the entire network of active MOUs to identify thematic legal risks, strategic trends, and institutional health insights.
-- **Template Library & Rich-Text Editor:** Draft, edit, and manage MOUs directly in-browser with real-time M-Guru AI assistance, progressive clause consensus, and built-in version history.
-- **Semantic RAG Search:** Allows users to query the MOU database using natural language (e.g., "show data sharing agreements with government bodies") via Gemini Embeddings and cosine similarity.
-- **Hybrid Blockchain Anchoring (Polygon Amoy):** Hashes finalized MOUs and anchors them to a smart contract to guarantee tamper-proof cryptographic verification without exposing PII.
-- **Dynamic E-Signature Engine:** Dual-mode Canvas (Draw) and Font (Type) signature capture stored securely as Base64 metadata mapped to clause hashes.
-- **Autonomous Notification Engine & Reminders:** Centralized In-App bell alerts, Cron-driven email/SMS dispatches (Resend, Africa's Talking), and direct Calendar integrations (ICS/Google Calendar) to track obligations.
-- **Daraja M-PESA Pay-Per-Document Billing:** Integrated STK Push for Kenyan mobile payments with pay-per-document and premium feature gating.
+- **AI Synthesis Engine (Gemini 1.5 Flash):** Analyzes the entire network of
+  active MOUs to identify thematic legal risks, strategic trends, and
+  institutional health insights.
+- **Template Library & Rich-Text Editor:** Draft, edit, and manage MOUs directly
+  in-browser with real-time M-Guru AI assistance, progressive clause consensus,
+  and built-in version history.
+- **Semantic RAG Search:** Allows users to query the MOU database using natural
+  language (e.g., "show data sharing agreements with government bodies") via
+  Gemini Embeddings and cosine similarity.
+- **Hybrid Blockchain Anchoring (Polygon Amoy):** Hashes finalized MOUs and
+  anchors them to a smart contract to guarantee tamper-proof cryptographic
+  verification without exposing PII.
+- **Dynamic E-Signature Engine:** Dual-mode Canvas (Draw) and Font (Type)
+  signature capture stored securely as Base64 metadata mapped to clause hashes.
+- **Autonomous Notification Engine & Reminders:** Centralized In-App bell
+  alerts, Cron-driven email/SMS dispatches (Resend, Africa's Talking), and
+  direct Calendar integrations (ICS/Google Calendar) to track obligations.
+- **Daraja M-PESA Pay-Per-Document Billing:** Integrated STK Push for Kenyan
+  mobile payments with pay-per-document and premium feature gating.
 
 ## 🏛️ Architecture Index
 
-To enforce a "One Document = One Architectural Domain" structure, deep-dive documentation is split into the following references:
+To enforce a "One Document = One Architectural Domain" structure, deep-dive
+documentation is split into the following references:
 
-1. **[USER-FLOW.md](./USER-FLOW.md)** – The end-to-end journey (Invites, E-Signatures, Verification).
-2. **[BLOCKCHAIN.md](./BLOCKCHAIN.md)** – The Trust Layer (Polygon anchoring, payload hashing, `/verify-chain`).
-3. **[MULTITENANT.md](./MULTITENANT.md)** – The Access Layer (RBAC, Tenant isolation, Invite token mappings).
-4. **[BILLING.md](./BILLING.md)** – The Monetization Layer (Daraja M-Pesa API integrations and finalization gating).
-5. **[KENYA_MARKET_IMPLEMENTATION_PLAN.md](./KENYA_MARKET_IMPLEMENTATION_PLAN.md)** – The regional market and product strategy.
-6. **[MOU-GAE.md](./MOU-GAE.md)** & **[LEGAL-FACTOR.md](./LEGAL-FACTOR.md)** – The AI Intelligence & Legal RAG constraints.
-7. **[OPERATIONS.md](./OPERATIONS.md)** – DevSecOps, environment setup, check-listing, and deployment.
-8. **[BUSINESS.md](./BUSINESS.md)** – SaaS monetization, business modeling, and target demographics.
+1. **[USER-FLOW.md](./USER-FLOW.md)** – The end-to-end journey (Invites,
+   E-Signatures, Verification).
+2. **[BLOCKCHAIN.md](./BLOCKCHAIN.md)** – The Trust Layer (Polygon anchoring,
+   payload hashing, `/verify-chain`).
+3. **[MULTITENANT.md](./MULTITENANT.md)** – The Access Layer (RBAC, Tenant
+   isolation, Invite token mappings).
+4. **[BILLING.md](./BILLING.md)** – The Monetization Layer (Daraja M-Pesa API
+   integrations and finalization gating).
+5. **[KENYA_MARKET_IMPLEMENTATION_PLAN.md](./KENYA_MARKET_IMPLEMENTATION_PLAN.md)**
+   – The regional market and product strategy.
+6. **[MOU-GAE.md](./MOU-GAE.md)** & **[LEGAL-FACTOR.md](./LEGAL-FACTOR.md)** –
+   The AI Intelligence & Legal RAG constraints.
+7. **[OPERATIONS.md](./OPERATIONS.md)** – DevSecOps, environment setup,
+   check-listing, and deployment.
+8. **[BUSINESS.md](./BUSINESS.md)** – SaaS monetization, business modeling, and
+   target demographics.
 
 ## 🛠 Tech Stack
 
 - **Framework:** Deno + Fresh (Edge-native, minimal overhead)
 - **Database:** CockroachDB (Distributed SQL, resilient)
 - **Blockchain:** Polygon Amoy Testnet (Smart Contracts via Solidity, Ethers.js)
-- **AI/ML:** Gemini API (1.5 Flash for context parsing, text-embedding-004 for Semantic Search)
-- **Design System:** Brutalist "Trust & Authority" (Navy, Slate, Bronze) using Tailwind CSS v4.
+- **AI/ML:** Gemini API (1.5 Flash for context parsing, text-embedding-004 for
+  Semantic Search)
+- **Design System:** Brutalist "Trust & Authority" (Navy, Slate, Bronze) using
+  Tailwind CSS v4.
 
 ## 📁 Project Architecture
 
@@ -54,7 +84,8 @@ To enforce a "One Document = One Architectural Domain" structure, deep-dive docu
 
 ## 🚦 Getting Started
 
-1. **Environment Setup:** Copy `.env.example` to `.env` and fill in the required keys.
+1. **Environment Setup:** Copy `.env.example` to `.env` and fill in the required
+   keys.
 2. **Initialize the Database:**
    ```bash
    deno task db:setup
@@ -63,8 +94,9 @@ To enforce a "One Document = One Architectural Domain" structure, deep-dive docu
    ```bash
    ENABLE_CRON=false deno task start
    ```
-4. **Operational Runbook:** See [OPERATIONS.md](./OPERATIONS.md) for startup, troubleshooting, env var, and deployment guidance.
+4. **Operational Runbook:** See [OPERATIONS.md](./OPERATIONS.md) for startup,
+   troubleshooting, env var, and deployment guidance.
 
 ---
 
-*Built with precision and robust design thinking. Ready for final presentation.*
+_Built with precision and robust design thinking. Ready for final presentation._

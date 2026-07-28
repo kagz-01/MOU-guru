@@ -68,16 +68,21 @@ payments/notifications integrations.
 
 ### Smile ID (Biometric & Document Verification)
 
-- Purpose: high-trust verification of signatories using government-issued IDs and biometric liveness checks (Selfies).
-- Endpoint used: `https://api.smileidentity.com/v1/verify` (sandbox and production modes supported).
+- Purpose: high-trust verification of signatories using government-issued IDs
+  and biometric liveness checks (Selfies).
+- Endpoint used: `https://api.smileidentity.com/v1/verify` (sandbox and
+  production modes supported).
 - Implementation: `backend/services/identity.ts` -> `SmileIDAdapter`.
-- Notes: Returns a comprehensive KYC profile, which is logged alongside the signature. Uses `SMILE_ID_PARTNER_ID` and `SMILE_ID_API_KEY`.
+- Notes: Returns a comprehensive KYC profile, which is logged alongside the
+  signature. Uses `SMILE_ID_PARTNER_ID` and `SMILE_ID_API_KEY`.
 
 ### Government Database KYC (IPRS & KRA PIN)
 
-- Purpose: validation of Kenyan citizens and businesses without requiring full biometric onboarding.
+- Purpose: validation of Kenyan citizens and businesses without requiring full
+  biometric onboarding.
 - Implementation: `backend/services/identity.ts` -> `IPRSAdapter`, `KRAAdapter`.
-- Notes: these run through the unified `/api/identity/verify` route, allowing tenants to configure the required level of KYC for their specific MOU.
+- Notes: these run through the unified `/api/identity/verify` route, allowing
+  tenants to configure the required level of KYC for their specific MOU.
 
 ## 3. Kenyan Billing / Payments API
 
@@ -110,12 +115,14 @@ payments/notifications integrations.
 
 ### WhatsApp Business API (Meta)
 
-- Purpose: delivery of interactive MOU invitations and real-time delivery status tracking (Sent, Delivered, Read, Failed).
+- Purpose: delivery of interactive MOU invitations and real-time delivery status
+  tracking (Sent, Delivered, Read, Failed).
 - Endpoints used: `https://graph.facebook.com/v19.0/{PHONE_ID}/messages`
-- Implementation: 
+- Implementation:
   - `backend/services/delivery.ts` -> `WhatsAppBusinessAdapter`
   - `backend/routes/api/webhooks/whatsapp.ts` (Meta webhook receiver)
-- Notes: Uses pre-approved templates (e.g., `mou_guru_invite_v1`). Requires a verified Meta Developer Account and Permanent Access Token.
+- Notes: Uses pre-approved templates (e.g., `mou_guru_invite_v1`). Requires a
+  verified Meta Developer Account and Permanent Access Token.
 
 ### Resend Email
 

@@ -45,7 +45,7 @@ export async function generateThematicSynthesis(
   if (GEMINI_API_KEY) {
     try {
       return await synthesiseWithGemini(mous);
-    } catch (_) {
+    } catch (err) {
       console.error(
         "[Synthesis] Gemini synthesis failed, using local fallback:",
         err,
@@ -268,7 +268,7 @@ export async function analyzeMOU(
   if (OLLAMA_URL) {
     try {
       return await analyzeWithOllama(mou, local);
-    } catch (_) {
+    } catch (error) {
       console.error(
         "Ollama analysis failed, falling back to local parser:",
         error,
@@ -279,7 +279,7 @@ export async function analyzeMOU(
   if (GEMINI_API_KEY) {
     try {
       return await analyzeWithGemini(mou, local);
-    } catch (_) {
+    } catch (error) {
       console.error(
         "Gemini analysis failed, falling back to local parser:",
         error,

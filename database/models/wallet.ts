@@ -31,7 +31,7 @@ export async function addTokens(
 ): Promise<number> {
   if (amount <= 0) throw new Error("Amount must be positive");
   const conn = await getConnection();
-  
+
   try {
     await conn.queryObject("BEGIN");
 
@@ -43,7 +43,7 @@ export async function addTokens(
        RETURNING wallet_balance`,
       [amount, tenantId],
     );
-    
+
     if (updateRes.rows.length === 0) {
       throw new Error("Tenant not found");
     }
@@ -72,7 +72,7 @@ export async function deductTokens(
 ): Promise<number> {
   if (amount <= 0) throw new Error("Amount must be positive");
   const conn = await getConnection();
-  
+
   try {
     await conn.queryObject("BEGIN");
 
@@ -81,13 +81,17 @@ export async function deductTokens(
       `SELECT wallet_balance FROM tenants WHERE tenant_id = $1 FOR UPDATE`,
       [tenantId],
     );
-    
+
     if (balanceRes.rows.length === 0) {
       throw new Error("Tenant not found");
     }
-    
+
     if (balanceRes.rows[0].wallet_balance < amount) {
-      throw new Error(`Insufficient tokens. Requires ${amount}, but balance is ${balanceRes.rows[0].wallet_balance}.`);
+      throw new Error(
+        `Insufficient tokens. Requires ${amount}, but balance is ${
+          balanceRes.rows[0].wallet_balance
+        }.`,
+      );
     }
 
     // Update the balance
@@ -116,7 +120,10 @@ export async function deductTokens(
   }
 }
 
-export async function getRecentTransactions(tenantId: string, limit = 10): Promise<WalletTransaction[]> {
+export async function getRecentTransactions(
+  tenantId: string,
+  limit = 10,
+): Promise<WalletTransaction[]> {
   const conn = await getConnection();
   try {
     const res = await conn.queryObject<WalletTransaction>(

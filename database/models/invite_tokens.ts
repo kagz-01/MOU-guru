@@ -13,8 +13,8 @@ export type MOUInvite = {
   token: string;
   status: "pending" | "sent" | "failed" | "accepted";
   delivery_id?: string | null;
-  wa_message_id?: string | null;     // Meta API message ID for webhook correlation
-  delivery_status?: DeliveryStatus;  // 'sent' | 'delivered' | 'read' | 'failed'
+  wa_message_id?: string | null; // Meta API message ID for webhook correlation
+  delivery_status?: DeliveryStatus; // 'sent' | 'delivered' | 'read' | 'failed'
   message?: string | null;
   invited_user_id?: string | null;
   created_at: string;
@@ -63,7 +63,9 @@ export async function createInviteRecord(
   return record;
 }
 
-export async function getInviteByToken(token: string): Promise<MOUInvite | null> {
+export async function getInviteByToken(
+  token: string,
+): Promise<MOUInvite | null> {
   try {
     const rows = await queryObject<MOUInvite>(
       `SELECT invite_id, mou_id, party_id, channel, recipient,
@@ -118,7 +120,13 @@ export async function markInviteStatus(
       `UPDATE mou_invites
        SET status = $1, delivery_id = $2, wa_message_id = $3, updated_at = $4
        WHERE token = $5`,
-      [updated.status, updated.delivery_id, updated.wa_message_id, updated.updated_at, token],
+      [
+        updated.status,
+        updated.delivery_id,
+        updated.wa_message_id,
+        updated.updated_at,
+        token,
+      ],
     );
   } catch (_) {
     // ignore

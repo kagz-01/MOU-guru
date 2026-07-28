@@ -12,14 +12,15 @@
 import { Handlers } from "$fresh/server.ts";
 import { updateDeliveryStatus } from "../../../../database/models/invite_tokens.ts";
 
-const VERIFY_TOKEN = Deno.env.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN") || "mouguru_wh_token";
+const VERIFY_TOKEN = Deno.env.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN") ||
+  "mouguru_wh_token";
 
 // ---------------------------------------------------------------------------
 // Types matching Meta's webhook payload schema
 // ---------------------------------------------------------------------------
 
 type WAStatusUpdate = {
-  id: string;         // wa_message_id
+  id: string; // wa_message_id
   status: "sent" | "delivered" | "read" | "failed";
   timestamp: string;
   recipient_id: string;
@@ -118,16 +119,24 @@ async function processStatuses(payload: WAWebhookPayload) {
       // --- Status updates (delivery receipts) ---
       for (const status of change.value.statuses ?? []) {
         const waId = status.id;
-        const deliveryStatus = status.status as "sent" | "delivered" | "read" | "failed";
+        const deliveryStatus = status.status as
+          | "sent"
+          | "delivered"
+          | "read"
+          | "failed";
 
-        console.log(`[WhatsApp Webhook] msgId=${waId} status=${deliveryStatus}`);
+        console.log(
+          `[WhatsApp Webhook] msgId=${waId} status=${deliveryStatus}`,
+        );
 
         await updateDeliveryStatus(waId, deliveryStatus);
 
         // If it's a hard failure, log the error codes for debugging
         if (deliveryStatus === "failed" && status.errors?.length) {
           for (const err of status.errors) {
-            console.error(`[WhatsApp Webhook] Delivery error code=${err.code}: ${err.title}`);
+            console.error(
+              `[WhatsApp Webhook] Delivery error code=${err.code}: ${err.title}`,
+            );
           }
         }
       }
@@ -135,7 +144,9 @@ async function processStatuses(payload: WAWebhookPayload) {
       // --- Incoming messages (optional: auto-acknowledge) ---
       for (const msg of change.value.messages ?? []) {
         console.log(
-          `[WhatsApp Webhook] Incoming message from ${msg.from}: ${msg.text?.body ?? "(non-text)"}`,
+          `[WhatsApp Webhook] Incoming message from ${msg.from}: ${
+            msg.text?.body ?? "(non-text)"
+          }`,
         );
         // Future: route inbound messages to a support queue or auto-reply flow
       }

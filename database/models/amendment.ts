@@ -46,7 +46,7 @@ export async function createAmendment(
         a.changes_json ?? null,
       ],
     );
-    return result.rows[0].amendment_id;
+    return (result.rows[0] as Record<string, unknown>).amendment_id;
   } finally {
     conn.release();
   }

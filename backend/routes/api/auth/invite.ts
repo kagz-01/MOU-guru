@@ -43,7 +43,12 @@ export const handler: Handlers = {
       await createUser({
         email,
         full_name,
-        role: role as unknown,
+        role: role as
+          | "admin"
+          | "editor"
+          | "viewer"
+          | "signatory"
+          | "superadmin",
         tenant_id: userState.tenant_id,
         password_hash,
         is_active: true,
@@ -62,9 +67,9 @@ export const handler: Handlers = {
           headers: { "Content-Type": "application/json" },
         },
       );
-    } catch (_) {
-      console.error("Invite error", e);
-      return new Response(JSON.stringify({ error: String(e) }), {
+    } catch (err) {
+      console.error("Invite error", err);
+      return new Response(JSON.stringify({ error: String(err) }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });

@@ -17,7 +17,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
     <div class="min-h-screen bg-background text-foreground flex font-sans selection:bg-primary selection:text-primary-foreground relative overflow-hidden">
       {/* Background glow */}
       <div class="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] pointer-events-none -translate-x-1/3 -translate-y-1/3" />
-      <div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-[150px] pointer-events-none translate-x-1/3 translate-y-1/3" />
+      <div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] pointer-events-none translate-x-1/3 translate-y-1/3" />
 
       <div class="w-full flex">
         {/* Left Form Area */}
@@ -44,7 +44,9 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                 Exit
               </a>
               <a
-                href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}
+                href={redirect
+                  ? `/login?redirect=${encodeURIComponent(redirect)}`
+                  : "/login"}
                 class="text-xs font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
               >
                 &larr; Return to Login
@@ -108,15 +110,33 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                         required
                         class="block w-full px-4 py-4 bg-background/50 border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner appearance-none"
                       >
-                        <option value="" disabled selected>Select Organization Type</option>
-                        <option value="government">Government / Public Sector</option>
-                        <option value="university">University / Academic</option>
-                        <option value="corporate">Corporate / Enterprise</option>
+                        <option value="" disabled selected>
+                          Select Organization Type
+                        </option>
+                        <option value="government">
+                          Government / Public Sector
+                        </option>
+                        <option value="university">
+                          University / Academic
+                        </option>
+                        <option value="corporate">
+                          Corporate / Enterprise
+                        </option>
                         <option value="ngo">NGO / Non-Profit</option>
                       </select>
                       <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-muted-foreground">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <svg
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M19 9l-7 7-7-7"
+                          />
                         </svg>
                       </div>
                     </div>
@@ -193,13 +213,13 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
             animation="scale-up"
             class="w-full max-w-lg aspect-square relative flex items-center justify-center"
           >
-            <div class="absolute inset-0 border border-emerald-500/20 rounded-full animate-[spin_40s_linear_infinite]" />
+            <div class="absolute inset-0 border border-primary/20 rounded-full animate-[spin_40s_linear_infinite]" />
             <div class="absolute inset-8 border border-primary/20 rounded-full animate-[spin_25s_linear_infinite_reverse]" />
-            <div class="absolute inset-16 bg-emerald-500/5 backdrop-blur-3xl rounded-full border border-emerald-500/30 shadow-[0_0_80px_rgba(16,185,129,0.2)] animate-pulse flex items-center justify-center">
+            <div class="absolute inset-16 bg-primary/5 backdrop-blur-3xl rounded-full border border-primary/30 shadow-[0_0_80px_hsl(var(--primary)/0.2)] animate-pulse flex items-center justify-center">
               <div class="text-center space-y-4">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 flex items-center justify-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-primary/20 flex items-center justify-center">
                   <svg
-                    class="w-8 h-8 text-emerald-500"
+                    class="w-8 h-8 text-primary"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -212,7 +232,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                     />
                   </svg>
                 </div>
-                <div class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-500">
+                <div class="text-xs font-bold uppercase tracking-[0.25em] text-primary">
                   New Node
                 </div>
               </div>

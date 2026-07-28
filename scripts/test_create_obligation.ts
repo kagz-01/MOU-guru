@@ -10,14 +10,14 @@ async function main() {
       obligation_type: "delivery",
       due_date: new Date("2026-12-31"),
       due_date_type: "fixed",
-      recurring_pattern: null,
+      recurring_pattern: undefined,
       status: "Pending",
       extracted_by_ai: false,
       ai_confidence_score: 0.9,
       reminder_days_before: 7,
     });
     console.log("Inserted obligation:", ob);
-  } catch (_) {
+  } catch (e) {
     console.error("Failed to insert obligation:", e);
     Deno.exit(1);
   }

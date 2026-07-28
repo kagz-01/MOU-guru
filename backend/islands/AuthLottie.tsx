@@ -31,13 +31,14 @@ export default function AuthLottie(
     }).catch(() => setAvailable(false));
 
     // Load lottie-player web component if not already present
-    if (!(window as unknown).LottiePlayerLoaded) {
+    if (!(window as unknown as Record<string, unknown>).LottiePlayerLoaded) {
       const s = document.createElement("script");
       s.src =
         "https://unpkg.com/@lottiefiles/lottie-player@1.5.7/dist/lottie-player.js";
       s.async = true;
       s.onload = () => {
-        (window as unknown).LottiePlayerLoaded = true;
+        (window as unknown as Record<string, unknown>).LottiePlayerLoaded =
+          true;
         setPlayerLoaded(true);
       };
       s.onerror = () => setPlayerLoaded(false);
@@ -51,6 +52,7 @@ export default function AuthLottie(
     <div ref={ref} class={cls}>
       {available && playerLoaded
         ? (
+          // @ts-ignore lottie-player is a custom web component
           <lottie-player
             src={src}
             background="transparent"

@@ -75,7 +75,7 @@ export const handler: Handlers = {
         JSON.stringify({ message: "Party approval status updated" }),
         { status: 200 },
       );
-    } catch (_) {
+    } catch (err) {
       const message = err instanceof Error
         ? err.message
         : "Failed to update approval status";

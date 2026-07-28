@@ -162,15 +162,19 @@ Name**. The API:
 
 ### 2. User Invitation Flow
 
-Organization admins do not ask their staff or external counterparties to sign up blindly. Instead:
+Organization admins do not ask their staff or external counterparties to sign up
+blindly. Instead:
 
 1. Admin clicks **Invite Party** on the MOU dashboard.
 2. The system generates an `invite_token` bound to that MOU and Role.
 3. The invitee clicks the secure link.
-4. If unauthenticated, the system securely redirects them to `/signup`, preserving the token via a URL `redirect` query parameter.
-5. Once the account is created, the newly authenticated user is automatically routed back to the MOU and assigned to their isolated Party Role securely.
+4. If unauthenticated, the system securely redirects them to `/signup`,
+   preserving the token via a URL `redirect` query parameter.
+5. Once the account is created, the newly authenticated user is automatically
+   routed back to the MOU and assigned to their isolated Party Role securely.
 
-This ensures that external collaborators are always routed into the exact isolated context they were invited to, without manual tenant assignment.
+This ensures that external collaborators are always routed into the exact
+isolated context they were invited to, without manual tenant assignment.
 
 ---
 

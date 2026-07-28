@@ -202,7 +202,7 @@ export const handler: Handlers = {
         }),
         { status: 201, headers: { "Content-Type": "application/json" } },
       );
-    } catch (_) {
+    } catch (e) {
       console.error("[Stamp Route Error]:", e);
       return new Response(
         JSON.stringify({ error: "Internal server error" }),

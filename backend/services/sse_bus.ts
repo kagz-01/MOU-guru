@@ -17,7 +17,10 @@ type MouEvent = {
 };
 
 // Map: mou_id → Set of active SSE stream controllers
-const _subscribers = new Map<string, Set<ReadableStreamDefaultController<Uint8Array>>>();
+const _subscribers = new Map<
+  string,
+  Set<ReadableStreamDefaultController<Uint8Array>>
+>();
 
 /** Subscribe to events for a given MOU. Returns cleanup function. */
 export function subscribeMouEvents(

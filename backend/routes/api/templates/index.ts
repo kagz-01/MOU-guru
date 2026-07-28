@@ -43,7 +43,7 @@ export const handler: Handlers = {
          ${category ? `AND t.category = '${category}'` : ""}
          ORDER BY t.updated_at DESC
          LIMIT 100`,
-        [decoded.user_id, decoded.tenant_id ?? null]
+        [decoded.user_id, decoded.tenant_id ?? null],
       );
 
       return new Response(JSON.stringify({ success: true, templates }), {
@@ -63,9 +63,18 @@ export const handler: Handlers = {
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
-      const { title, description, category, content_html, visibility, source_template_id } = await req.json();
+      const {
+        title,
+        description,
+        category,
+        content_html,
+        visibility,
+        source_template_id,
+      } = await req.json();
 
-      if (!title?.trim()) return new Response("Title is required", { status: 400 });
+      if (!title?.trim()) {
+        return new Response("Title is required", { status: 400 });
+      }
 
       const result = await queryObject(
         `INSERT INTO templates (owner_id, tenant_id, title, description, category, content_html, visibility, source_template_id)
@@ -80,13 +89,16 @@ export const handler: Handlers = {
           content_html || "",
           visibility || "private",
           source_template_id || null,
-        ]
+        ],
       ) as { template_id: string }[];
 
-      return new Response(JSON.stringify({ success: true, template_id: result[0].template_id }), {
-        headers: { "Content-Type": "application/json" },
-        status: 201,
-      });
+      return new Response(
+        JSON.stringify({ success: true, template_id: result[0].template_id }),
+        {
+          headers: { "Content-Type": "application/json" },
+          status: 201,
+        },
+      );
     } catch (err) {
       console.error("Failed to create template", err);
       return new Response("Internal Error", { status: 500 });

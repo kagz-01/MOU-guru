@@ -24,7 +24,7 @@ Deno.test({
     };
 
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = fetchStub as typeof fetch;
+    globalThis.fetch = fetchStub as unknown as typeof fetch;
 
     try {
       const mod = await import("../../backend/engine/llm.ts");

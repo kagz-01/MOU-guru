@@ -11,7 +11,7 @@ export const handler: Handlers = {
     try {
       const parties = await getPartiesByMOU(ctx.params.id);
       return new Response(JSON.stringify(parties), { status: 200 });
-    } catch (_) {
+    } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       return new Response(JSON.stringify({ error: msg }), { status: 500 });
     }
@@ -53,7 +53,7 @@ export const handler: Handlers = {
         status: 201,
         headers: { "Content-Type": "application/json" },
       });
-    } catch (_) {
+    } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       return new Response(JSON.stringify({ error: msg }), { status: 500 });
     }

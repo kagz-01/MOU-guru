@@ -25,7 +25,7 @@ export const handler: Handlers = {
         JSON.stringify({ query, results, total: allMOUs.length }),
         { headers: { "Content-Type": "application/json" } },
       );
-    } catch (_) {
+    } catch (err) {
       console.error("[Search API] Failed:", err);
       return new Response(
         JSON.stringify({ error: "Search failed. Please try again." }),

@@ -50,7 +50,7 @@ export async function createDisputeSimulation(
         simulation.estimated_impact_financial ?? null,
       ],
     });
-    return result.rows[0]!;
+    return result.rows[0] as DisputeSimulation;
   } finally {
     conn.release();
   }

@@ -19,118 +19,121 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
   let approvalStatus = "Pending";
   let mouFinalized = false;
 
-  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
-    const text = typeof query === "string"
-      ? query
-      : (query as unknown).text ?? "";
-    const rawParams = typeof query === "object" && query !== null
-      ? (query as unknown).args ?? args
-      : args;
-    const params = Array.isArray(rawParams) && rawParams.length === 1 &&
-        Array.isArray(rawParams[0])
-      ? rawParams[0]
-      : rawParams;
+  setMockConnectionOverride(
+    ((query: unknown, ...args: unknown[]) => {
+      const text = typeof query === "string"
+        ? query
+        : String((query as Record<string, unknown>).text ?? "");
+      const rawParams: unknown[] = typeof query === "object" && query !== null
+        ? ((query as Record<string, unknown>).args ?? args) as unknown[]
+        : args;
+      const params: unknown[] =
+        Array.isArray(rawParams) && rawParams.length === 1 &&
+          Array.isArray(rawParams[0])
+          ? rawParams[0] as unknown[]
+          : rawParams;
 
-    if (text.includes("FROM mou_parties")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          party_id: DEMO_PARTY_ID,
-          role: "Approver",
-          name: "Approver Org",
-          address: null,
-          type: "Organization",
-          verification_status: "verified",
-          verification_updated_at: new Date().toISOString(),
-          approval_role: "Approver",
-          approval_status: approvalStatus,
-          review_comments: null,
-          reviewed_at: null,
-        }],
-      };
-    }
+      if (text.includes("FROM mou_parties")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            party_id: DEMO_PARTY_ID,
+            role: "Approver",
+            name: "Approver Org",
+            address: null,
+            type: "Organization",
+            verification_status: "verified",
+            verification_updated_at: new Date().toISOString(),
+            approval_role: "Approver",
+            approval_status: approvalStatus,
+            review_comments: null,
+            reviewed_at: null,
+          }],
+        };
+      }
 
-    if (text.includes("FROM mous") && text.includes("WHERE")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          reference_no: "REF-APPROVAL-001",
-          title: "Approval Flow MOU",
-          description: "A test MOU for approval gating",
-          start_date: new Date(),
-          end_date: new Date(Date.now() + 1000 * 60 * 60 * 24),
-          status: "Draft",
-          governing_law: "Testland",
-          confidentiality_level: "internal",
-          ip_terms: "Standard",
-          renewal_terms: "None",
-          termination_clause: "Standard",
-          tenant_id: DEMO_TENANT_ID,
-          owning_department_id: "dept-approval",
-          created_by: DEMO_USER_ID,
-          created_at: new Date(),
-          updated_at: new Date(),
-          binding_metadata: {},
-          is_finalized: mouFinalized,
-          signed_state: { parties: [] },
-        }],
-      };
-    }
+      if (text.includes("FROM mous") && text.includes("WHERE")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            reference_no: "REF-APPROVAL-001",
+            title: "Approval Flow MOU",
+            description: "A test MOU for approval gating",
+            start_date: new Date(),
+            end_date: new Date(Date.now() + 1000 * 60 * 60 * 24),
+            status: "Draft",
+            governing_law: "Testland",
+            confidentiality_level: "internal",
+            ip_terms: "Standard",
+            renewal_terms: "None",
+            termination_clause: "Standard",
+            tenant_id: DEMO_TENANT_ID,
+            owning_department_id: "dept-approval",
+            created_by: DEMO_USER_ID,
+            created_at: new Date(),
+            updated_at: new Date(),
+            binding_metadata: {},
+            is_finalized: mouFinalized,
+            signed_state: { parties: [] },
+          }],
+        };
+      }
 
-    if (text.startsWith("UPDATE mou_parties SET approval_status")) {
-      approvalStatus = params[0] as string;
-      return { rows: [], rowCount: 1 };
-    }
+      if (text.startsWith("UPDATE mou_parties SET approval_status")) {
+        approvalStatus = params[0] as string;
+        return { rows: [], rowCount: 1 };
+      }
 
-    if (text.startsWith("SELECT payload_hash")) {
+      if (text.startsWith("SELECT payload_hash")) {
+        return { rows: [] };
+      }
+
+      if (text.includes("INSERT INTO audit_logs")) {
+        return { rows: [] };
+      }
+
+      if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
+        mouFinalized = true;
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            status: "Active",
+            signed_state: { parties: [] },
+            pqc_hash: "mocked-pqc-hash",
+            blockchain_tx_hash: "0xmockedhash",
+          }],
+        };
+      }
+
+      if (text.startsWith("UPDATE mous") && text.includes("status =")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            status: "Active",
+            signed_state: { parties: [] },
+            pqc_hash: "mocked-pqc-hash",
+            blockchain_tx_hash: "0xmockedhash",
+          }],
+        };
+      }
+
+      if (text.includes("FROM contacts")) {
+        return { rows: [] };
+      }
+
+      if (text.includes("FROM tenants")) {
+        return { rows: [{ billing_model: "free" }] };
+      }
+
+      if (text.includes("FROM mou_stamps")) {
+        return { rows: [] };
+      }
+
       return { rows: [] };
-    }
-
-    if (text.includes("INSERT INTO audit_logs")) {
-      return { rows: [] };
-    }
-
-    if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-      mouFinalized = true;
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          is_finalized: true,
-          status: "Active",
-          signed_state: { parties: [] },
-          pqc_hash: "mocked-pqc-hash",
-          blockchain_tx_hash: "0xmockedhash",
-        }],
-      };
-    }
-
-    if (text.startsWith("UPDATE mous") && text.includes("status =")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          is_finalized: true,
-          status: "Active",
-          signed_state: { parties: [] },
-          pqc_hash: "mocked-pqc-hash",
-          blockchain_tx_hash: "0xmockedhash",
-        }],
-      };
-    }
-
-    if (text.includes("FROM contacts")) {
-      return { rows: [] };
-    }
-
-    if (text.includes("FROM tenants")) {
-      return { rows: [{ billing_model: "free" }] };
-    }
-
-    if (text.includes("FROM mou_stamps")) {
-      return { rows: [] };
-    }
-
-    return { rows: [] };
-  });
+    }) as any,
+  );
 
   const token = await createJWT({
     user_id: DEMO_USER_ID,
@@ -141,9 +144,9 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as unknown);
+  } as any);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
 
   const blockedFinalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,
@@ -226,118 +229,121 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
   let approvalStatus = "Pending";
   let mouFinalized = false;
 
-  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
-    const text = typeof query === "string"
-      ? query
-      : (query as unknown).text ?? "";
-    const rawParams = typeof query === "object" && query !== null
-      ? (query as unknown).args ?? args
-      : args;
-    const params = Array.isArray(rawParams) && rawParams.length === 1 &&
-        Array.isArray(rawParams[0])
-      ? rawParams[0]
-      : rawParams;
+  setMockConnectionOverride(
+    ((query: unknown, ...args: unknown[]) => {
+      const text = typeof query === "string"
+        ? query
+        : String((query as Record<string, unknown>).text ?? "");
+      const rawParams: unknown[] = typeof query === "object" && query !== null
+        ? ((query as Record<string, unknown>).args ?? args) as unknown[]
+        : args;
+      const params: unknown[] =
+        Array.isArray(rawParams) && rawParams.length === 1 &&
+          Array.isArray(rawParams[0])
+          ? rawParams[0] as unknown[]
+          : rawParams;
 
-    if (text.includes("FROM mou_parties")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          party_id: DEMO_PARTY_ID,
-          role: "Approver",
-          name: "Rejector Org",
-          address: null,
-          type: "Organization",
-          verification_status: "verified",
-          verification_updated_at: new Date().toISOString(),
-          approval_role: "Approver",
-          approval_status: approvalStatus,
-          review_comments: null,
-          reviewed_at: null,
-        }],
-      };
-    }
+      if (text.includes("FROM mou_parties")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            party_id: DEMO_PARTY_ID,
+            role: "Approver",
+            name: "Rejector Org",
+            address: null,
+            type: "Organization",
+            verification_status: "verified",
+            verification_updated_at: new Date().toISOString(),
+            approval_role: "Approver",
+            approval_status: approvalStatus,
+            review_comments: null,
+            reviewed_at: null,
+          }],
+        };
+      }
 
-    if (text.includes("FROM mous") && text.includes("WHERE")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          reference_no: "REF-REJECT-001",
-          title: "Rejected Approval MOU",
-          description: "A rejection gating test",
-          start_date: new Date(),
-          end_date: new Date(Date.now() + 1000 * 60 * 60 * 24),
-          status: "Draft",
-          governing_law: "Testland",
-          confidentiality_level: "internal",
-          ip_terms: "Standard",
-          renewal_terms: "None",
-          termination_clause: "Standard",
-          tenant_id: DEMO_TENANT_ID,
-          owning_department_id: "dept-reject",
-          created_by: DEMO_USER_ID,
-          created_at: new Date(),
-          updated_at: new Date(),
-          binding_metadata: {},
-          is_finalized: mouFinalized,
-          signed_state: { parties: [] },
-        }],
-      };
-    }
+      if (text.includes("FROM mous") && text.includes("WHERE")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            reference_no: "REF-REJECT-001",
+            title: "Rejected Approval MOU",
+            description: "A rejection gating test",
+            start_date: new Date(),
+            end_date: new Date(Date.now() + 1000 * 60 * 60 * 24),
+            status: "Draft",
+            governing_law: "Testland",
+            confidentiality_level: "internal",
+            ip_terms: "Standard",
+            renewal_terms: "None",
+            termination_clause: "Standard",
+            tenant_id: DEMO_TENANT_ID,
+            owning_department_id: "dept-reject",
+            created_by: DEMO_USER_ID,
+            created_at: new Date(),
+            updated_at: new Date(),
+            binding_metadata: {},
+            is_finalized: mouFinalized,
+            signed_state: { parties: [] },
+          }],
+        };
+      }
 
-    if (text.startsWith("UPDATE mou_parties SET approval_status")) {
-      approvalStatus = params[0] as string;
-      return { rows: [], rowCount: 1 };
-    }
+      if (text.startsWith("UPDATE mou_parties SET approval_status")) {
+        approvalStatus = params[0] as string;
+        return { rows: [], rowCount: 1 };
+      }
 
-    if (text.startsWith("SELECT payload_hash")) {
+      if (text.startsWith("SELECT payload_hash")) {
+        return { rows: [] };
+      }
+
+      if (text.includes("INSERT INTO audit_logs")) {
+        return { rows: [] };
+      }
+
+      if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
+        mouFinalized = true;
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            status: "Active",
+            signed_state: { parties: [] },
+            pqc_hash: "mocked-pqc-hash",
+            blockchain_tx_hash: "0xmockedhash",
+          }],
+        };
+      }
+
+      if (text.startsWith("UPDATE mous") && text.includes("status =")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            status: "Active",
+            signed_state: { parties: [] },
+            pqc_hash: "mocked-pqc-hash",
+            blockchain_tx_hash: "0xmockedhash",
+          }],
+        };
+      }
+
+      if (text.includes("FROM contacts")) {
+        return { rows: [] };
+      }
+
+      if (text.includes("FROM tenants")) {
+        return { rows: [{ billing_model: "free" }] };
+      }
+
+      if (text.includes("FROM mou_stamps")) {
+        return { rows: [] };
+      }
+
       return { rows: [] };
-    }
-
-    if (text.includes("INSERT INTO audit_logs")) {
-      return { rows: [] };
-    }
-
-    if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-      mouFinalized = true;
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          is_finalized: true,
-          status: "Active",
-          signed_state: { parties: [] },
-          pqc_hash: "mocked-pqc-hash",
-          blockchain_tx_hash: "0xmockedhash",
-        }],
-      };
-    }
-
-    if (text.startsWith("UPDATE mous") && text.includes("status =")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          is_finalized: true,
-          status: "Active",
-          signed_state: { parties: [] },
-          pqc_hash: "mocked-pqc-hash",
-          blockchain_tx_hash: "0xmockedhash",
-        }],
-      };
-    }
-
-    if (text.includes("FROM contacts")) {
-      return { rows: [] };
-    }
-
-    if (text.includes("FROM tenants")) {
-      return { rows: [{ billing_model: "free" }] };
-    }
-
-    if (text.includes("FROM mou_stamps")) {
-      return { rows: [] };
-    }
-
-    return { rows: [] };
-  });
+    }) as any,
+  );
 
   const token = await createJWT({
     user_id: DEMO_USER_ID,
@@ -348,9 +354,9 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as unknown);
+  } as any);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
 
   const rejectReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/approve-party`,
@@ -404,118 +410,121 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
   let approvalStatus = "Pending";
   let mouFinalized = false;
 
-  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
-    const text = typeof query === "string"
-      ? query
-      : (query as unknown).text ?? "";
-    const rawParams = typeof query === "object" && query !== null
-      ? (query as unknown).args ?? args
-      : args;
-    const params = Array.isArray(rawParams) && rawParams.length === 1 &&
-        Array.isArray(rawParams[0])
-      ? rawParams[0]
-      : rawParams;
+  setMockConnectionOverride(
+    ((query: unknown, ...args: unknown[]) => {
+      const text = typeof query === "string"
+        ? query
+        : String((query as Record<string, unknown>).text ?? "");
+      const rawParams: unknown[] = typeof query === "object" && query !== null
+        ? ((query as Record<string, unknown>).args ?? args) as unknown[]
+        : args;
+      const params: unknown[] =
+        Array.isArray(rawParams) && rawParams.length === 1 &&
+          Array.isArray(rawParams[0])
+          ? rawParams[0] as unknown[]
+          : rawParams;
 
-    if (text.includes("FROM mou_parties")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          party_id: DEMO_PARTY_ID,
-          role: "Reviewer",
-          name: "Reviewer Org",
-          address: null,
-          type: "Organization",
-          verification_status: "verified",
-          verification_updated_at: new Date().toISOString(),
-          approval_role: "Reviewer",
-          approval_status: approvalStatus,
-          review_comments: null,
-          reviewed_at: null,
-        }],
-      };
-    }
+      if (text.includes("FROM mou_parties")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            party_id: DEMO_PARTY_ID,
+            role: "Reviewer",
+            name: "Reviewer Org",
+            address: null,
+            type: "Organization",
+            verification_status: "verified",
+            verification_updated_at: new Date().toISOString(),
+            approval_role: "Reviewer",
+            approval_status: approvalStatus,
+            review_comments: null,
+            reviewed_at: null,
+          }],
+        };
+      }
 
-    if (text.includes("FROM mous") && text.includes("WHERE")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          reference_no: "REF-REVIEWER-001",
-          title: "Reviewer Approval MOU",
-          description: "A reviewer approval gating test",
-          start_date: new Date(),
-          end_date: new Date(Date.now() + 1000 * 60 * 60 * 24),
-          status: "Draft",
-          governing_law: "Testland",
-          confidentiality_level: "internal",
-          ip_terms: "Standard",
-          renewal_terms: "None",
-          termination_clause: "Standard",
-          tenant_id: DEMO_TENANT_ID,
-          owning_department_id: "dept-reviewer",
-          created_by: DEMO_USER_ID,
-          created_at: new Date(),
-          updated_at: new Date(),
-          binding_metadata: {},
-          is_finalized: mouFinalized,
-          signed_state: { parties: [] },
-        }],
-      };
-    }
+      if (text.includes("FROM mous") && text.includes("WHERE")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            reference_no: "REF-REVIEWER-001",
+            title: "Reviewer Approval MOU",
+            description: "A reviewer approval gating test",
+            start_date: new Date(),
+            end_date: new Date(Date.now() + 1000 * 60 * 60 * 24),
+            status: "Draft",
+            governing_law: "Testland",
+            confidentiality_level: "internal",
+            ip_terms: "Standard",
+            renewal_terms: "None",
+            termination_clause: "Standard",
+            tenant_id: DEMO_TENANT_ID,
+            owning_department_id: "dept-reviewer",
+            created_by: DEMO_USER_ID,
+            created_at: new Date(),
+            updated_at: new Date(),
+            binding_metadata: {},
+            is_finalized: mouFinalized,
+            signed_state: { parties: [] },
+          }],
+        };
+      }
 
-    if (text.startsWith("UPDATE mou_parties SET approval_status")) {
-      approvalStatus = params[0] as string;
-      return { rows: [], rowCount: 1 };
-    }
+      if (text.startsWith("UPDATE mou_parties SET approval_status")) {
+        approvalStatus = params[0] as string;
+        return { rows: [], rowCount: 1 };
+      }
 
-    if (text.startsWith("SELECT payload_hash")) {
+      if (text.startsWith("SELECT payload_hash")) {
+        return { rows: [] };
+      }
+
+      if (text.includes("INSERT INTO audit_logs")) {
+        return { rows: [] };
+      }
+
+      if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
+        mouFinalized = true;
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            status: "Active",
+            signed_state: { parties: [] },
+            pqc_hash: "mocked-pqc-hash",
+            blockchain_tx_hash: "0xmockedhash",
+          }],
+        };
+      }
+
+      if (text.startsWith("UPDATE mous") && text.includes("status =")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            status: "Active",
+            signed_state: { parties: [] },
+            pqc_hash: "mocked-pqc-hash",
+            blockchain_tx_hash: "0xmockedhash",
+          }],
+        };
+      }
+
+      if (text.includes("FROM contacts")) {
+        return { rows: [] };
+      }
+
+      if (text.includes("FROM tenants")) {
+        return { rows: [{ billing_model: "free" }] };
+      }
+
+      if (text.includes("FROM mou_stamps")) {
+        return { rows: [] };
+      }
+
       return { rows: [] };
-    }
-
-    if (text.includes("INSERT INTO audit_logs")) {
-      return { rows: [] };
-    }
-
-    if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-      mouFinalized = true;
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          is_finalized: true,
-          status: "Active",
-          signed_state: { parties: [] },
-          pqc_hash: "mocked-pqc-hash",
-          blockchain_tx_hash: "0xmockedhash",
-        }],
-      };
-    }
-
-    if (text.startsWith("UPDATE mous") && text.includes("status =")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          is_finalized: true,
-          status: "Active",
-          signed_state: { parties: [] },
-          pqc_hash: "mocked-pqc-hash",
-          blockchain_tx_hash: "0xmockedhash",
-        }],
-      };
-    }
-
-    if (text.includes("FROM contacts")) {
-      return { rows: [] };
-    }
-
-    if (text.includes("FROM tenants")) {
-      return { rows: [{ billing_model: "free" }] };
-    }
-
-    if (text.includes("FROM mou_stamps")) {
-      return { rows: [] };
-    }
-
-    return { rows: [] };
-  });
+    }) as any,
+  );
 
   const token = await createJWT({
     user_id: DEMO_USER_ID,
@@ -526,9 +535,9 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as unknown);
+  } as any);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
 
   const blockedFinalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,
@@ -609,113 +618,116 @@ Deno.test("MOU finalize succeeds when only participant approval roles are pendin
 
   let mouFinalized = false;
 
-  setMockConnectionOverride((query: unknown, ...args: unknown[]) => {
-    const text = typeof query === "string"
-      ? query
-      : (query as unknown).text ?? "";
-    const rawParams = typeof query === "object" && query !== null
-      ? (query as unknown).args ?? args
-      : args;
-    const _params = Array.isArray(rawParams) && rawParams.length === 1 &&
-        Array.isArray(rawParams[0])
-      ? rawParams[0]
-      : rawParams;
+  setMockConnectionOverride(
+    ((query: unknown, ...args: unknown[]) => {
+      const text = typeof query === "string"
+        ? query
+        : String((query as Record<string, unknown>).text ?? "");
+      const rawParams: unknown[] = typeof query === "object" && query !== null
+        ? ((query as Record<string, unknown>).args ?? args) as unknown[]
+        : args;
+      const params: unknown[] =
+        Array.isArray(rawParams) && rawParams.length === 1 &&
+          Array.isArray(rawParams[0])
+          ? rawParams[0] as unknown[] as unknown[]
+          : rawParams;
 
-    if (text.includes("FROM mou_parties")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          party_id: DEMO_PARTY_ID,
-          role: "Participant",
-          name: "Participant Org",
-          address: null,
-          type: "Organization",
-          verification_status: "verified",
-          verification_updated_at: new Date().toISOString(),
-          approval_role: "Participant",
-          approval_status: "Pending",
-          review_comments: null,
-          reviewed_at: null,
-        }],
-      };
-    }
+      if (text.includes("FROM mou_parties")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            party_id: DEMO_PARTY_ID,
+            role: "Participant",
+            name: "Participant Org",
+            address: null,
+            type: "Organization",
+            verification_status: "verified",
+            verification_updated_at: new Date().toISOString(),
+            approval_role: "Participant",
+            approval_status: "Pending",
+            review_comments: null,
+            reviewed_at: null,
+          }],
+        };
+      }
 
-    if (text.includes("FROM mous") && text.includes("WHERE")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          reference_no: "REF-PARTICIPANT-001",
-          title: "Participant Approval MOU",
-          description: "A participant approval bypass test",
-          start_date: new Date(),
-          end_date: new Date(Date.now() + 1000 * 60 * 60 * 24),
-          status: "Draft",
-          governing_law: "Testland",
-          confidentiality_level: "internal",
-          ip_terms: "Standard",
-          renewal_terms: "None",
-          termination_clause: "Standard",
-          tenant_id: DEMO_TENANT_ID,
-          owning_department_id: "dept-participant",
-          created_by: DEMO_USER_ID,
-          created_at: new Date(),
-          updated_at: new Date(),
-          binding_metadata: {},
-          is_finalized: mouFinalized,
-          signed_state: { parties: [] },
-        }],
-      };
-    }
+      if (text.includes("FROM mous") && text.includes("WHERE")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            reference_no: "REF-PARTICIPANT-001",
+            title: "Participant Approval MOU",
+            description: "A participant approval bypass test",
+            start_date: new Date(),
+            end_date: new Date(Date.now() + 1000 * 60 * 60 * 24),
+            status: "Draft",
+            governing_law: "Testland",
+            confidentiality_level: "internal",
+            ip_terms: "Standard",
+            renewal_terms: "None",
+            termination_clause: "Standard",
+            tenant_id: DEMO_TENANT_ID,
+            owning_department_id: "dept-participant",
+            created_by: DEMO_USER_ID,
+            created_at: new Date(),
+            updated_at: new Date(),
+            binding_metadata: {},
+            is_finalized: mouFinalized,
+            signed_state: { parties: [] },
+          }],
+        };
+      }
 
-    if (text.startsWith("SELECT payload_hash")) {
+      if (text.startsWith("SELECT payload_hash")) {
+        return { rows: [] };
+      }
+
+      if (text.includes("INSERT INTO audit_logs")) {
+        return { rows: [] };
+      }
+
+      if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
+        mouFinalized = true;
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            status: "Active",
+            signed_state: { parties: [] },
+            pqc_hash: "mocked-pqc-hash",
+            blockchain_tx_hash: "0xmockedhash",
+          }],
+        };
+      }
+
+      if (text.startsWith("UPDATE mous") && text.includes("status =")) {
+        return {
+          rows: [{
+            mou_id: DEMO_MOU_ID,
+            is_finalized: true,
+            status: "Active",
+            signed_state: { parties: [] },
+            pqc_hash: "mocked-pqc-hash",
+            blockchain_tx_hash: "0xmockedhash",
+          }],
+        };
+      }
+
+      if (text.includes("FROM contacts")) {
+        return { rows: [] };
+      }
+
+      if (text.includes("FROM tenants")) {
+        return { rows: [{ billing_model: "free" }] };
+      }
+
+      if (text.includes("FROM mou_stamps")) {
+        return { rows: [] };
+      }
+
       return { rows: [] };
-    }
-
-    if (text.includes("INSERT INTO audit_logs")) {
-      return { rows: [] };
-    }
-
-    if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-      mouFinalized = true;
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          is_finalized: true,
-          status: "Active",
-          signed_state: { parties: [] },
-          pqc_hash: "mocked-pqc-hash",
-          blockchain_tx_hash: "0xmockedhash",
-        }],
-      };
-    }
-
-    if (text.startsWith("UPDATE mous") && text.includes("status =")) {
-      return {
-        rows: [{
-          mou_id: DEMO_MOU_ID,
-          is_finalized: true,
-          status: "Active",
-          signed_state: { parties: [] },
-          pqc_hash: "mocked-pqc-hash",
-          blockchain_tx_hash: "0xmockedhash",
-        }],
-      };
-    }
-
-    if (text.includes("FROM contacts")) {
-      return { rows: [] };
-    }
-
-    if (text.includes("FROM tenants")) {
-      return { rows: [{ billing_model: "free" }] };
-    }
-
-    if (text.includes("FROM mou_stamps")) {
-      return { rows: [] };
-    }
-
-    return { rows: [] };
-  });
+    }) as any,
+  );
 
   const token = await createJWT({
     user_id: DEMO_USER_ID,
@@ -726,9 +738,9 @@ Deno.test("MOU finalize succeeds when only participant approval roles are pendin
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as unknown);
+  } as any);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
 
   const finalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,

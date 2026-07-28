@@ -43,7 +43,7 @@ export const handler: Handlers = {
           "Content-Disposition": `attachment; filename="${filename}"`,
         },
       });
-    } catch (_) {
+    } catch (error) {
       console.error("Report download failed:", error);
       return new Response(JSON.stringify({ error: "Report not found" }), {
         status: 404,

@@ -72,7 +72,9 @@ export const handler: Handlers<
     if (inviteToken) {
       if (!user) {
         // Not logged in → redirect to signup, preserving the full URL as the redirect target
-        const redirectUrl = encodeURIComponent(`/mou/${id}?invite_token=${inviteToken}`);
+        const redirectUrl = encodeURIComponent(
+          `/mou/${id}?invite_token=${inviteToken}`,
+        );
         return new Response("", {
           status: 302,
           headers: { Location: `/signup?redirect=${redirectUrl}` },
@@ -134,7 +136,9 @@ export const handler: Handlers<
     const contact = stateUser.user?.email
       ? await getContactByEmail(stateUser.user.email)
       : null;
-    const currentUserPartyId = contact?.party_id ? Number(contact.party_id) : undefined;
+    const currentUserPartyId = contact?.party_id
+      ? Number(contact.party_id)
+      : undefined;
     const auditLogs = await getAuditTrailForRecord(id, "mou");
     const latestPayment = await getLatestPaymentForMou(id);
     const paymentStatus = tenantId
@@ -168,7 +172,9 @@ export const handler: Handlers<
       parties,
       experience,
       auditLogs,
-      currentUserPartyId: currentUserPartyId ? Number(currentUserPartyId) : undefined,
+      currentUserPartyId: currentUserPartyId
+        ? Number(currentUserPartyId)
+        : undefined,
       latestPayment,
       paymentStatus,
       stamp,
@@ -398,8 +404,18 @@ export default function MOUOperativeDossier(
                           : "bg-muted/30 text-muted-foreground border-border/40 hover:bg-muted/50"
                       }`}
                     >
-                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      <svg
+                        class="w-3.5 h-3.5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width={2}
+                          d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
                       </svg>
                       Download PDF
                     </a>
@@ -511,7 +527,7 @@ export default function MOUOperativeDossier(
                   </div>
                   <div class="h-2 w-full overflow-hidden rounded-full bg-white/10 mt-2">
                     <div
-                      class="h-full rounded-full bg-gradient-to-r from-primary to-emerald-400"
+                      class="h-full rounded-full bg-gradient-to-r from-primary to-foreground/80"
                       style={{ width: `${stats?.completion_percentage || 0}%` }}
                     />
                   </div>
@@ -536,7 +552,7 @@ export default function MOUOperativeDossier(
                   <div
                     class={`w-12 h-12 rounded-xl flex items-center justify-center shadow-inner ${
                       mou.is_finalized
-                        ? "bg-emerald-500/20 text-emerald-400 shadow-emerald-500/20"
+                        ? "bg-primary/20 text-primary shadow-primary/20"
                         : "bg-white/5 text-muted-foreground"
                     }`}
                   >
@@ -579,7 +595,7 @@ export default function MOUOperativeDossier(
                     <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                       TX Hash
                     </p>
-                    <p class="text-xs font-mono text-emerald-400 break-all">
+                    <p class="text-xs font-mono text-primary break-all">
                       {mou.blockchain_tx_hash}
                     </p>
                   </div>

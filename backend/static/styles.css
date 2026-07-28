@@ -457,14 +457,14 @@ video {
   /* #080808 — near-OLED black */
   --foreground: 0 0% 96%;
   /* #f5f5f5 — crisp off-white */
-  --primary: 158 64% 42%;
-  /* #25a06a — MOU emerald */
-  --primary-foreground: 0 0% 100%;
+  --primary: 0 0% 90%;
+  /* #e5e5e5 — light gray for contrast */
+  --primary-foreground: 0 0% 3%;
   --secondary: 0 0% 8%;
   /* #141414 — subtle card lift */
   --secondary-foreground: 0 0% 96%;
-  --accent: 162 54% 60%;
-  /* lighter emerald tint */
+  --accent: 0 0% 75%;
+  /* #bfbfbf — medium-light gray */
   --accent-foreground: 0 0% 3%;
   --border: 0 0% 12%;
   /* #1e1e1e */
@@ -483,14 +483,15 @@ video {
   /* #1c1c1c — charcoal */
   --foreground: 0 0% 94%;
   /* #f0f0f0 */
-  --primary: 158 64% 42%;
-  /* MOU emerald */
-  --primary-foreground: 0 0% 100%;
+  --primary: 0 0% 85%;
+  /* #d9d9d9 — light gray */
+  --primary-foreground: 0 0% 5%;
   --secondary: 0 0% 15%;
   /* #262626 */
   --secondary-foreground: 0 0% 94%;
-  --accent: 162 54% 55%;
-  --accent-foreground: 0 0% 11%;
+  --accent: 0 0% 70%;
+  /* #b3b3b3 */
+  --accent-foreground: 0 0% 5%;
   --border: 0 0% 20%;
   /* #333 */
   --muted: 0 0% 14%;
@@ -505,17 +506,18 @@ video {
 
 [data-theme="semi-light"] {
   --background: 40 18% 95%;
-  /* #f2f0eb — warm stone */
+  /* #f2f0eb — warm stone (cream) */
   --foreground: 0 0% 10%;
   /* #1a1a1a */
-  --primary: 158 54% 32%;
-  /* deeper emerald for contrast */
-  --primary-foreground: 0 0% 100%;
+  --primary: 0 0% 18%;
+  /* #2e2e2e — dark gray */
+  --primary-foreground: 0 0% 98%;
   --secondary: 40 12% 90%;
   /* #e8e5df */
   --secondary-foreground: 0 0% 10%;
-  --accent: 158 44% 42%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 0 0% 30%;
+  /* #4d4d4d */
+  --accent-foreground: 0 0% 98%;
   --border: 40 10% 82%;
   /* #d4d0c8 */
   --muted: 40 12% 92%;
@@ -533,14 +535,15 @@ video {
   /* #ffffff — pure white */
   --foreground: 0 0% 8%;
   /* #141414 — near-black */
-  --primary: 158 54% 30%;
-  /* richest emerald for light bg */
-  --primary-foreground: 0 0% 100%;
+  --primary: 0 0% 15%;
+  /* #262626 — dark gray */
+  --primary-foreground: 0 0% 98%;
   --secondary: 0 0% 96%;
   /* #f5f5f5 */
   --secondary-foreground: 0 0% 8%;
-  --accent: 158 44% 40%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 0 0% 28%;
+  /* #474747 */
+  --accent-foreground: 0 0% 98%;
   --border: 0 0% 88%;
   /* #e0e0e0 */
   --muted: 0 0% 97%;
@@ -794,13 +797,13 @@ video {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y))
     rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y))
     scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-  --tw-shadow-color: rgb(6 78 59 / 0.2);
+  --tw-shadow-color: rgb(0 0 0 / 0.1);
   --tw-shadow: var(--tw-shadow-colored);
 }
 
 :is(.dark .glass-card) {
   border-color: rgb(255 255 255 / 0.05);
-  --tw-shadow-color: rgb(6 78 59 / 0.1);
+  --tw-shadow-color: rgb(0 0 0 / 0.1);
   --tw-shadow: var(--tw-shadow-colored);
 }
 

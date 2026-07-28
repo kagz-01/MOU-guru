@@ -22,19 +22,27 @@ export const handler: Handlers = {
       const { id: mouId } = ctx.params;
       const { clause_ref, clause_snippet, reason } = await req.json();
 
-      if (!reason?.trim()) return new Response("Reason is required", { status: 400 });
+      if (!reason?.trim()) {
+        return new Response("Reason is required", { status: 400 });
+      }
 
       const result = await queryObject(
         `INSERT INTO clause_flags (mou_id, flagged_by, clause_ref, clause_snippet, reason)
          VALUES ($1, $2, $3, $4, $5)
          RETURNING flag_id`,
-        [mouId, decoded.user_id, clause_ref || `flag-${Date.now()}`, clause_snippet || null, reason]
+        [
+          mouId,
+          decoded.user_id,
+          clause_ref || `flag-${Date.now()}`,
+          clause_snippet || null,
+          reason,
+        ],
       ) as { flag_id: string }[];
 
       // Notify MOU creator & all parties about the new flag
       const mouRes = await queryObject(
         `SELECT created_by FROM mous WHERE mou_id = $1`,
-        [mouId]
+        [mouId],
       ) as { created_by: string }[];
 
       if (mouRes.length > 0 && mouRes[0].created_by !== decoded.user_id) {
@@ -43,16 +51,21 @@ export const handler: Handlers = {
            VALUES ($1, '⚑ Clause Flagged in Your MOU', $2, 'warning', 'mou', $3)`,
           [
             mouRes[0].created_by,
-            `A party has flagged a clause: "${(clause_snippet || "").substring(0, 80)}"`,
+            `A party has flagged a clause: "${
+              (clause_snippet || "").substring(0, 80)
+            }"`,
             mouId,
-          ]
+          ],
         );
       }
 
-      return new Response(JSON.stringify({ success: true, flag_id: result[0].flag_id }), {
-        headers: { "Content-Type": "application/json" },
-        status: 201,
-      });
+      return new Response(
+        JSON.stringify({ success: true, flag_id: result[0].flag_id }),
+        {
+          headers: { "Content-Type": "application/json" },
+          status: 201,
+        },
+      );
     } catch (err) {
       console.error("Failed to create clause flag", err);
       return new Response("Internal Error", { status: 500 });
@@ -77,7 +90,7 @@ export const handler: Handlers = {
       await queryObject(
         `UPDATE clause_flags SET status = $1, updated_at = NOW()
          WHERE flag_id = $2 AND mou_id = $3`,
-        [status, flag_id, mouId]
+        [status, flag_id, mouId],
       );
 
       return new Response(JSON.stringify({ success: true }), {

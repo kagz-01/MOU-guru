@@ -161,7 +161,11 @@ export function createInMemoryRateLimiter(config: RateLimiterConfig) {
       const entry = entries.get(key);
       if (entry && entry.resetAt > now) {
         if (entry.count >= config.maxRequests) {
-          return jsonError(429, "rate_limited", "Too many requests. Please retry shortly.");
+          return jsonError(
+            429,
+            "rate_limited",
+            "Too many requests. Please retry shortly.",
+          );
         }
         entry.count += 1;
         return null;

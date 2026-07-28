@@ -13,7 +13,7 @@ export const handler: Handlers = {
     try {
       const parties = await getPartiesByMOU(id);
       return new Response(JSON.stringify(parties), { status: 200 });
-    } catch (_) {
+    } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       return new Response(JSON.stringify({ error: msg }), {
         status: 500,
@@ -52,7 +52,7 @@ export const handler: Handlers = {
         JSON.stringify({ message: "Party added successfully" }),
         { status: 201 },
       );
-    } catch (_) {
+    } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       return new Response(JSON.stringify({ error: msg }), {
         status: 500,
@@ -88,7 +88,7 @@ export const handler: Handlers = {
         JSON.stringify({ message: "Party removed successfully" }),
         { status: 200 },
       );
-    } catch (_) {
+    } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       return new Response(JSON.stringify({ error: msg }), {
         status: 500,

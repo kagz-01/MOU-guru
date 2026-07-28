@@ -11,7 +11,8 @@ function getToken(req: Request): string | null {
   return m ? m[1] : null;
 }
 
-const SYSTEM_PROMPT = `You are M-Guru, an expert legal document drafter specializing in Memoranda of Understanding (MOUs) under Kenyan and East African law.
+const SYSTEM_PROMPT =
+  `You are M-Guru, an expert legal document drafter specializing in Memoranda of Understanding (MOUs) under Kenyan and East African law.
 
 Your job is to generate a complete, professional MOU in valid HTML format (using <h2>, <h3>, <p>, <ul>, <li>, <strong> tags).
 
@@ -40,47 +41,72 @@ export const handler: Handlers = {
 
       const { prompt, mouId: _mouId } = await req.json();
 
-      if (!prompt?.trim()) return new Response("Prompt is required", { status: 400 });
+      if (!prompt?.trim()) {
+        return new Response("Prompt is required", { status: 400 });
+      }
 
       if (!OPENAI_KEY) {
         // Return a realistic placeholder so the editor still works without AI key
         const placeholderHtml = generatePlaceholderMOU(prompt);
-        return new Response(JSON.stringify({ success: true, content_html: placeholderHtml, ai_generated: false }), {
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            success: true,
+            content_html: placeholderHtml,
+            ai_generated: false,
+          }),
+          {
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
-      const openaiRes = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_KEY}`,
+      const openaiRes = await fetch(
+        "https://api.openai.com/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${OPENAI_KEY}`,
+          },
+          body: JSON.stringify({
+            model: "gpt-4o-mini",
+            max_tokens: 3000,
+            messages: [
+              { role: "system", content: SYSTEM_PROMPT },
+              { role: "user", content: prompt },
+            ],
+          }),
         },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          max_tokens: 3000,
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: prompt },
-          ],
-        }),
-      });
+      );
 
       if (!openaiRes.ok) {
         const err = await openaiRes.text();
         console.error("OpenAI error:", err);
         const fallbackHtml = generatePlaceholderMOU(prompt);
-        return new Response(JSON.stringify({ success: true, content_html: fallbackHtml, ai_generated: false }), {
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            success: true,
+            content_html: fallbackHtml,
+            ai_generated: false,
+          }),
+          {
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
-      const aiData = await openaiRes.json() as { choices: { message: { content: string } }[] };
-      const content_html = aiData.choices[0]?.message?.content || generatePlaceholderMOU(prompt);
+      const aiData = await openaiRes.json() as {
+        choices: { message: { content: string } }[];
+      };
+      const content_html = aiData.choices[0]?.message?.content ||
+        generatePlaceholderMOU(prompt);
 
-      return new Response(JSON.stringify({ success: true, content_html, ai_generated: true }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ success: true, content_html, ai_generated: true }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     } catch (err) {
       console.error("AI generation failed", err);
       return new Response("Internal Error", { status: 500 });

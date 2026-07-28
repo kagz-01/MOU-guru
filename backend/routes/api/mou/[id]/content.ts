@@ -24,10 +24,12 @@ export const handler: Handlers = {
       const mouResult = await queryObject(
         `SELECT mou_id, title, status, content_html, edit_locked, created_by, is_finalized
          FROM mous WHERE mou_id = $1`,
-        [id]
+        [id],
       ) as Record<string, unknown>[];
 
-      if (mouResult.length === 0) return new Response("MOU not found", { status: 404 });
+      if (mouResult.length === 0) {
+        return new Response("MOU not found", { status: 404 });
+      }
 
       // Fetch clause flags for this MOU
       const flags = await queryObject(
@@ -38,7 +40,7 @@ export const handler: Handlers = {
          JOIN app_users u ON cf.flagged_by = u.user_id
          WHERE cf.mou_id = $1 AND cf.status = 'open'
          ORDER BY cf.created_at DESC`,
-        [id]
+        [id],
       );
 
       // Fetch last 10 versions
@@ -50,17 +52,20 @@ export const handler: Handlers = {
          WHERE mv.mou_id = $1
          ORDER BY mv.created_at DESC
          LIMIT 10`,
-        [id]
+        [id],
       );
 
-      return new Response(JSON.stringify({
-        success: true,
-        mou: mouResult[0],
-        flags,
-        versions,
-      }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          success: true,
+          mou: mouResult[0],
+          flags,
+          versions,
+        }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     } catch (err) {
       console.error("Failed to load MOU content", err);
       return new Response("Internal Error", { status: 500 });
@@ -78,15 +83,23 @@ export const handler: Handlers = {
       const { id } = ctx.params;
       const { content_html, version_label } = await req.json();
 
-      if (!content_html) return new Response("content_html is required", { status: 400 });
+      if (!content_html) {
+        return new Response("content_html is required", { status: 400 });
+      }
 
       // Check if MOU is locked
       const check = await queryObject(
         `SELECT edit_locked, is_finalized, created_by FROM mous WHERE mou_id = $1`,
-        [id]
-      ) as { edit_locked: boolean; is_finalized: boolean; created_by: string }[];
+        [id],
+      ) as {
+        edit_locked: boolean;
+        is_finalized: boolean;
+        created_by: string;
+      }[];
 
-      if (check.length === 0) return new Response("MOU not found", { status: 404 });
+      if (check.length === 0) {
+        return new Response("MOU not found", { status: 404 });
+      }
       if (check[0].edit_locked || check[0].is_finalized) {
         return new Response("This MOU is locked for editing.", { status: 403 });
       }
@@ -94,14 +107,19 @@ export const handler: Handlers = {
       // Save content to mous table
       await queryObject(
         `UPDATE mous SET content_html = $1, updated_at = NOW() WHERE mou_id = $2`,
-        [content_html, id]
+        [content_html, id],
       );
 
       // Snapshot to version history
       await queryObject(
         `INSERT INTO mou_versions (mou_id, content_html, version_label, saved_by)
          VALUES ($1, $2, $3, $4)`,
-        [id, content_html, version_label || `Draft saved ${new Date().toLocaleString("en-KE")}`, decoded.user_id]
+        [
+          id,
+          content_html,
+          version_label || `Draft saved ${new Date().toLocaleString("en-KE")}`,
+          decoded.user_id,
+        ],
       );
 
       return new Response(JSON.stringify({ success: true }), {

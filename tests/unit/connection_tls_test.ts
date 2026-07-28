@@ -10,12 +10,17 @@ Deno.test("createParams keeps CA certificates for TLS validation", () => {
     tls: {
       enabled: true,
       enforce: true,
-      caCertificates: ["-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n"],
+      caCertificates: [
+        "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n",
+      ],
     },
   });
 
   assertEquals(params.tls.enabled, true);
   assertEquals(params.tls.enforce, true);
   assertEquals(params.tls.caCertificates.length, 1);
-  assertEquals(params.tls.caCertificates[0].includes("BEGIN CERTIFICATE"), true);
+  assertEquals(
+    params.tls.caCertificates[0].includes("BEGIN CERTIFICATE"),
+    true,
+  );
 });

@@ -2,10 +2,12 @@ import { useState } from "preact/hooks";
 import TemplateGallery from "./TemplateGallery.tsx";
 import MouWizard from "./MouWizard.tsx";
 import TemplateLibrary from "./TemplateLibrary.tsx";
-import { MouFormData, emptyTemplateData } from "../utils/templates.ts";
+import { emptyTemplateData, MouFormData } from "../utils/templates.ts";
 
 export default function MouFlow() {
-  const [selectedTemplate, setSelectedTemplate] = useState<MouFormData | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<MouFormData | null>(
+    null,
+  );
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
 
   if (selectedTemplate) {
@@ -13,7 +15,7 @@ export default function MouFlow() {
       <div class="animate-in slide-in-from-right-4 duration-500">
         <button
           type="button"
-          onClick={() => setSelectedTemplate(null)} 
+          onClick={() => setSelectedTemplate(null)}
           class="mb-6 text-sm text-primary hover:underline flex items-center gap-2 font-medium"
         >
           <span>←</span> Back to Templates
@@ -25,14 +27,14 @@ export default function MouFlow() {
 
   return (
     <>
-      <TemplateGallery 
+      <TemplateGallery
         onSelectTemplate={(data) => {
           if (data === emptyTemplateData) {
             setIsLibraryOpen(true);
           } else {
             setSelectedTemplate(data);
           }
-        }} 
+        }}
       />
       <TemplateLibrary
         isOpen={isLibraryOpen}
@@ -53,4 +55,3 @@ export default function MouFlow() {
     </>
   );
 }
-

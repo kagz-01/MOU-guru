@@ -82,7 +82,7 @@ async function main() {
     console.log(`   RELAYER_PRIVATE_KEY=${privateKey}`);
     console.log("\n🔍 Verify on Polygonscan:");
     console.log(`   https://amoy.polygonscan.com/address/${contractAddress}`);
-  } catch (_) {
+  } catch (error) {
     console.error("\n❌ Deployment failed:", error);
     Deno.exit(1);
   }

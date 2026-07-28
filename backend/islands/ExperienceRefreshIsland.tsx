@@ -82,7 +82,7 @@ export default function ExperienceRefreshIsland(props: {
       const updated = await res.json() as ExperienceProfile;
       setExperience(updated);
       props.onRefresh?.(updated);
-    } catch (_) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);

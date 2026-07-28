@@ -66,7 +66,7 @@ async function readExtractableText(file: File): Promise<string> {
           .replace(/\s+/g, " ")
           .trim();
       }
-    } catch (_) {
+    } catch (error) {
       console.warn("DOCX text extraction failed", error);
     }
   }
@@ -319,7 +319,7 @@ export const handler: Handlers = {
       return new Response(JSON.stringify(payload), {
         headers: { "Content-Type": "application/json" },
       });
-    } catch (_) {
+    } catch (error) {
       console.error("Extraction error:", error);
       return new Response(JSON.stringify({ error: "Extraction failed" }), {
         status: 500,

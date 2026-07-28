@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { MouFormData, emptyTemplateData } from "../utils/templates.ts";
+import { emptyTemplateData, MouFormData } from "../utils/templates.ts";
 
 type FlaggedRisk = {
   field: string;
@@ -14,7 +14,9 @@ interface MouWizardProps {
 
 export default function MouWizard({ initialData }: MouWizardProps) {
   const [step, setStep] = useState(1);
-  const [data, setData] = useState<MouFormData>(initialData || emptyTemplateData);
+  const [data, setData] = useState<MouFormData>(
+    initialData || emptyTemplateData,
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 

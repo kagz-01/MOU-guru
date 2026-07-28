@@ -126,14 +126,20 @@ export const handler: Handlers = {
       // 6. Deduct Tokens from Wallet
       // 1 Token = 100 KES.
       const tokensRequired = Math.max(1, Math.ceil(amount / 100));
-      const descPrefix = payment_type === "premium_feature" ? "Premium: " : "Fee: ";
-      const description = `${descPrefix}${mou.title || mouId} (Party ${party_id})`;
+      const descPrefix = payment_type === "premium_feature"
+        ? "Premium: "
+        : "Fee: ";
+      const description = `${descPrefix}${
+        mou.title || mouId
+      } (Party ${party_id})`;
 
       let newBalance = 0;
       try {
         newBalance = await deductTokens(tenantId, tokensRequired, description);
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Insufficient tokens or wallet error";
+        const msg = err instanceof Error
+          ? err.message
+          : "Insufficient tokens or wallet error";
         return new Response(
           JSON.stringify({ error: msg }),
           { status: 402 },
@@ -152,7 +158,11 @@ export const handler: Handlers = {
         phone_number,
         checkoutRequestId,
         payment_type || "pay_per_document",
-        { ...metadata, tokens_deducted: tokensRequired, wallet_balance: newBalance }
+        {
+          ...metadata,
+          tokens_deducted: tokensRequired,
+          wallet_balance: newBalance,
+        },
       );
 
       if (!payment) {

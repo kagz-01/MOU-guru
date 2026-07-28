@@ -18,7 +18,7 @@ Deno.test({
     );
 
     connMod.setMockConnectionOverride(
-      (query: unknown, ..._args: unknown[]) => {
+      ((query: unknown, ..._args: unknown[]) => {
         const text = String((query as { text?: string }).text ?? query)
           .toLowerCase();
 
@@ -70,7 +70,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      },
+      }) as any,
     );
 
     try {
@@ -91,7 +91,7 @@ Deno.test({
           }),
       } as unknown;
 
-      const dashboardRes = await (dashboardMod.handler as unknown).GET(
+      const dashboardRes = await (dashboardMod.handler as any).GET(
         dashboardReq,
         dashboardCtx,
       );
@@ -109,7 +109,7 @@ Deno.test({
         },
       );
       const reportCtx = { state: { user } } as unknown;
-      const reportRes = await (reportsMod.handler as unknown).POST(
+      const reportRes = await (reportsMod.handler as any).POST(
         reportReq,
         reportCtx,
       );

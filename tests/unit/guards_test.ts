@@ -1,4 +1,7 @@
-import { assert, assertEquals } from "https://deno.land/std@0.201.0/testing/asserts.ts";
+import {
+  assert,
+  assertEquals,
+} from "https://deno.land/std@0.201.0/testing/asserts.ts";
 import {
   applySecurityHeaders,
   buildSecurityHeaders,
@@ -10,7 +13,9 @@ Deno.test("buildSecurityHeaders includes basic hardening headers", () => {
   const headers = buildSecurityHeaders();
   assertEquals(headers.get("X-Content-Type-Options"), "nosniff");
   assertEquals(headers.get("X-Frame-Options"), "DENY");
-  assert(headers.get("Content-Security-Policy")?.includes("default-src 'self'"));
+  assert(
+    headers.get("Content-Security-Policy")?.includes("default-src 'self'"),
+  );
 });
 
 Deno.test("applySecurityHeaders preserves status and adds security headers", async () => {
@@ -27,7 +32,10 @@ Deno.test("jsonError returns JSON payload for guard failures", async () => {
 });
 
 Deno.test("createInMemoryRateLimiter blocks excess requests", async () => {
-  const limiter = createInMemoryRateLimiter({ windowMs: 60_000, maxRequests: 2 });
+  const limiter = createInMemoryRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 2,
+  });
   const req = new Request("https://example.com/api/test");
 
   assertEquals(limiter.check(req, "tenant-a"), null);

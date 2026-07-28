@@ -11,27 +11,29 @@ Deno.test({
     const conn = await import("../../database/connection.ts");
 
     let insertCount = 0;
-    conn.setMockConnectionOverride((query: unknown) => {
-      const text = String((query as { text?: string }).text ?? "");
-      if (!text.includes("INSERT INTO obligations")) {
-        return { rows: [], rowCount: 0 };
-      }
+    conn.setMockConnectionOverride(
+      ((query: unknown) => {
+        const text = String((query as { text?: string }).text ?? "");
+        if (!text.includes("INSERT INTO obligations")) {
+          return { rows: [], rowCount: 0 };
+        }
 
-      insertCount += 1;
-      const args = (query as { args?: unknown[] }).args ?? [];
-      const row = {
-        obligation_id: `mock-obligation-${insertCount}`,
-        mou_id: args[0],
-        responsible_party_id: args[1],
-        title: args[2],
-        description: args[3],
-        due_date: args[5],
-        status: args[8],
-        created_at: new Date(),
-        updated_at: new Date(),
-      };
-      return { rows: [row], rowCount: 1 };
-    });
+        insertCount += 1;
+        const args = (query as { args?: unknown[] }).args ?? [];
+        const row = {
+          obligation_id: `mock-obligation-${insertCount}`,
+          mou_id: args[0],
+          responsible_party_id: args[1],
+          title: args[2],
+          description: args[3],
+          due_date: args[5],
+          status: args[8],
+          created_at: new Date(),
+          updated_at: new Date(),
+        };
+        return { rows: [row], rowCount: 1 };
+      }) as any,
+    );
 
     try {
       const sample = [{

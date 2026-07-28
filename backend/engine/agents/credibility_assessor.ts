@@ -39,14 +39,17 @@ export class CredibilityAssessorAgent implements Agent {
           continue;
         }
 
-        const reviewed = await Promise.all(parties.map(async (party: Party) => {
-          const summary = await buildPartnerCredibilitySummary({
-            name: party.name,
-            address: party.address,
-            type: party.type,
-          });
-          return { party, summary };
-        }));
+        const reviewed = await Promise.all(
+          parties.map(async (value: unknown) => {
+            const party = value as Party;
+            const summary = await buildPartnerCredibilitySummary({
+              name: party.name,
+              address: party.address,
+              type: party.type,
+            });
+            return { party, summary };
+          }),
+        );
 
         const lowScore = reviewed.filter((
           item: {
@@ -137,7 +140,7 @@ ${partnerIssues.map((line: string) => `- ${line}`).join("\n")}
         log.info(
           `Dispatched partner credibility alert for tenant ${tenant.name}`,
         );
-      } catch (_) {
+      } catch (error) {
         log.error(
           `Credibility assessment failed for tenant ${tenant.tenant_id}:`,
           error,

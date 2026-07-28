@@ -54,7 +54,7 @@ export default function ThematicSynthesis() {
       if (!res.ok) throw new Error("Failed to fetch synthesis report.");
       const data: SynthesisReport = await res.json();
       setReport(data);
-    } catch (_) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
       clearInterval(stepInterval);

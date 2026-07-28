@@ -27,7 +27,7 @@ export const handler: Handlers = {
       const obligations = await queryObject(
         `SELECT obligation_id, title, due_date, status 
          FROM obligations WHERE mou_id = $1 ORDER BY due_date ASC`,
-        [mou_id]
+        [mou_id],
       );
 
       // Fetch existing reminders for this MOU
@@ -38,12 +38,15 @@ export const handler: Handlers = {
          JOIN obligations o ON r.obligation_id = o.obligation_id
          WHERE r.mou_id = $1
          ORDER BY r.scheduled_for ASC`,
-        [mou_id]
+        [mou_id],
       );
 
-      return new Response(JSON.stringify({ success: true, obligations, reminders }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ success: true, obligations, reminders }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     } catch (err) {
       console.error("Failed to fetch reminders", err);
       return new Response("Internal Error", { status: 500 });
@@ -65,7 +68,14 @@ export const handler: Handlers = {
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
-      const { mou_id, obligation_id, reminder_type, scheduled_for, message_body, contact_id } = await req.json();
+      const {
+        mou_id,
+        obligation_id,
+        reminder_type,
+        scheduled_for,
+        message_body,
+        contact_id,
+      } = await req.json();
 
       if (!mou_id || !obligation_id || !reminder_type || !scheduled_for) {
         return new Response("Missing required fields", { status: 400 });
@@ -77,9 +87,10 @@ export const handler: Handlers = {
       if (!recipientContactId) {
         const contactRes = await queryObject(
           `SELECT contact_id FROM contacts WHERE user_id = $1 LIMIT 1`,
-          [decoded.user_id]
+          [decoded.user_id],
         );
-        recipientContactId = (contactRes[0] as { contact_id?: string })?.contact_id;
+        recipientContactId = (contactRes[0] as { contact_id?: string })
+          ?.contact_id;
       }
 
       if (!recipientContactId) {
@@ -91,12 +102,25 @@ export const handler: Handlers = {
          (obligation_id, mou_id, recipient_contact_id, reminder_type, scheduled_for, message_body, status)
          VALUES ($1, $2, $3, $4, $5, $6, 'Scheduled')
          RETURNING reminder_id`,
-        [obligation_id, mou_id, recipientContactId, reminder_type, scheduled_for, message_body || null]
+        [
+          obligation_id,
+          mou_id,
+          recipientContactId,
+          reminder_type,
+          scheduled_for,
+          message_body || null,
+        ],
       );
 
-      return new Response(JSON.stringify({ success: true, reminder_id: (result[0] as { reminder_id: string }).reminder_id }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          success: true,
+          reminder_id: (result[0] as { reminder_id: string }).reminder_id,
+        }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     } catch (err) {
       console.error("Failed to create reminder", err);
       return new Response("Internal Error", { status: 500 });
@@ -121,12 +145,14 @@ export const handler: Handlers = {
       const url = new URL(req.url);
       const reminder_id = url.searchParams.get("reminder_id");
 
-      if (!reminder_id) return new Response("reminder_id required", { status: 400 });
+      if (!reminder_id) {
+        return new Response("reminder_id required", { status: 400 });
+      }
 
       await queryObject(
         `UPDATE reminders SET status = 'Cancelled' 
          WHERE reminder_id = $1`,
-        [reminder_id]
+        [reminder_id],
       );
 
       return new Response(JSON.stringify({ success: true }), {
@@ -136,5 +162,5 @@ export const handler: Handlers = {
       console.error("Failed to cancel reminder", err);
       return new Response("Internal Error", { status: 500 });
     }
-  }
+  },
 };

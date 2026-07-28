@@ -33,7 +33,7 @@ export const handler: Handlers<PageData | null> = {
     }
 
     const milestones = await getMilestonesByMOU(mouId);
-    const parties = await getAllParties();
+    const parties = (await getAllParties()) as Party[];
 
     return ctx.render({
       mou,

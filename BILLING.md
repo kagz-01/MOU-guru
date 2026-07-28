@@ -54,14 +54,25 @@ sequenceDiagram
 
 ## Pay-Per-Document Billing (Token Wallet System)
 
-Beyond subscription tier upgrades, MOU-Guru supports **per-MOU payment gating** using a Token Wallet system:
+Beyond subscription tier upgrades, MOU-Guru supports **per-MOU payment gating**
+using a Token Wallet system:
 
-- **1 Token = 100 KES.** Organizations purchase tokens in bulk (or one-off) to fund their wallet.
-- **Tenant Wallet:** The `tenants` table contains a `wallet_balance` field, and all additions/deductions are recorded in an immutable `wallet_transactions` ledger table.
+- **1 Token = 100 KES.** Organizations purchase tokens in bulk (or one-off) to
+  fund their wallet.
+- **Tenant Wallet:** The `tenants` table contains a `wallet_balance` field, and
+  all additions/deductions are recorded in an immutable `wallet_transactions`
+  ledger table.
 - **Top-up Route:** `POST /api/settings/wallet` allows users to purchase tokens.
-- **Payment Route:** `POST /api/mou/[id]/pay` initiates a per-MOU payment. Instead of triggering a Daraja STK push per document, it deducts 1 Token directly from the tenant's wallet.
-- **Finalization Gating (The Seal Blocker):** `POST /api/mou/[id]/finalize` rigorously enforces payment completion. If a tenant is on the `pay_per_document` tier and the MOU is unpaid, the cryptographic sealing process is hard-blocked and returns a `402 Payment Required` status.
-- **Execution UI Modal:** The payment modal in the MOU execution hub prompts the user to "Finalize with Tokens." It shows the live token balance and calculates the token cost.
+- **Payment Route:** `POST /api/mou/[id]/pay` initiates a per-MOU payment.
+  Instead of triggering a Daraja STK push per document, it deducts 1 Token
+  directly from the tenant's wallet.
+- **Finalization Gating (The Seal Blocker):** `POST /api/mou/[id]/finalize`
+  rigorously enforces payment completion. If a tenant is on the
+  `pay_per_document` tier and the MOU is unpaid, the cryptographic sealing
+  process is hard-blocked and returns a `402 Payment Required` status.
+- **Execution UI Modal:** The payment modal in the MOU execution hub prompts the
+  user to "Finalize with Tokens." It shows the live token balance and calculates
+  the token cost.
 
 ### Payment Flow (Wallet Deduction)
 

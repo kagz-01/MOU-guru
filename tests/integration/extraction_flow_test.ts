@@ -26,36 +26,38 @@ Deno.test({
     );
     const insertedRows: unknown[][] = [];
 
-    setMockConnectionOverride((query: unknown) => {
-      const text = String((query as { text?: string }).text ?? "");
-      if (
-        text.includes("BEGIN") || text.includes("COMMIT") ||
-        text.includes("ROLLBACK")
-      ) {
+    setMockConnectionOverride(
+      ((query: unknown) => {
+        const text = String((query as { text?: string }).text ?? "");
+        if (
+          text.includes("BEGIN") || text.includes("COMMIT") ||
+          text.includes("ROLLBACK")
+        ) {
+          return { rows: [], rowCount: 0 };
+        }
+
+        if (text.includes("INSERT INTO obligations")) {
+          const args = (query as { args?: unknown[] }).args ?? [];
+          insertedRows.push(args);
+          return {
+            rows: [{
+              obligation_id: "mock-obligation-id",
+              mou_id: args[0],
+              responsible_party_id: args[1],
+              title: args[2],
+              description: args[3],
+              due_date: args[5],
+              status: args[8],
+              created_at: new Date(),
+              updated_at: new Date(),
+            }],
+            rowCount: 1,
+          };
+        }
+
         return { rows: [], rowCount: 0 };
-      }
-
-      if (text.includes("INSERT INTO obligations")) {
-        const args = (query as { args?: unknown[] }).args ?? [];
-        insertedRows.push(args);
-        return {
-          rows: [{
-            obligation_id: "mock-obligation-id",
-            mou_id: args[0],
-            responsible_party_id: args[1],
-            title: args[2],
-            description: args[3],
-            due_date: args[5],
-            status: args[8],
-            created_at: new Date(),
-            updated_at: new Date(),
-          }],
-          rowCount: 1,
-        };
-      }
-
-      return { rows: [], rowCount: 0 };
-    });
+      }) as any,
+    );
 
     const { handler } = await import("../../backend/routes/api/mou/analyze.ts");
     const postHandler = handler.POST;

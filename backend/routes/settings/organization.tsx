@@ -76,7 +76,7 @@ export const handler: Handlers<OrganizationData> = {
         credibility,
         success: true,
       });
-    } catch (_) {
+    } catch (error) {
       const tenant = await getTenantById(userState.tenant_id);
       const credibility = tenant
         ? await buildTenantCredibilitySummary(tenant)

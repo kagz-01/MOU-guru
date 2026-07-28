@@ -126,7 +126,9 @@ not yet been simulated. **Operation:**
 3. Autonomously drafts a **1-Year Renewal Addendum** using the LLM.
 4. Formats the changes into a structured JSON payload.
 5. Saves the draft as `Proposed` and alerts Legal Editors.
-6. Once the human editor approves, the new clauses are injected directly into the E-Signature pipeline, where they are signed and **cryptographically sealed** onto the blockchain.
+6. Once the human editor approves, the new clauses are injected directly into
+   the E-Signature pipeline, where they are signed and **cryptographically
+   sealed** onto the blockchain.
 
 ### 4.3. The Obligation Miner
 

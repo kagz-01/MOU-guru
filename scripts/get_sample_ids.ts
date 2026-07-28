@@ -10,7 +10,7 @@ async function main() {
     );
     console.log("MOU:", mouRows[0]?.mou_id || "NONE");
     console.log("PARTY:", partyRows[0]?.party_id || "NONE");
-  } catch (_) {
+  } catch (e) {
     console.error("Error querying sample IDs:", e);
     Deno.exit(1);
   }

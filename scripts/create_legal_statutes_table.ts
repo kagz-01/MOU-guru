@@ -71,7 +71,7 @@ $do$;
   try {
     await execute(sql);
     console.log("✅ legal_statutes table and triggers ensured");
-  } catch (_) {
+  } catch (e) {
     console.error("❌ Failed to ensure legal_statutes table:", e);
     Deno.exit(1);
   }

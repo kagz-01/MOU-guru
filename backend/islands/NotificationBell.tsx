@@ -22,14 +22,16 @@ export default function NotificationBell() {
     fetchNotifications();
     // Optional: Setup polling or SSE here for real-time updates
     const interval = setInterval(fetchNotifications, 60000); // Poll every minute
-    
+
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current && !dropdownRef.current.contains(e.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    
+
     return () => {
       clearInterval(interval);
       document.removeEventListener("mousedown", handleClickOutside);
@@ -53,9 +55,9 @@ export default function NotificationBell() {
       await fetch("/api/notifications", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "mark_all_read" })
+        body: JSON.stringify({ action: "mark_all_read" }),
       });
-      setNotifications(notifications.map(n => ({ ...n, is_read: true })));
+      setNotifications(notifications.map((n) => ({ ...n, is_read: true })));
     } catch (err) {
       console.error(err);
     }
@@ -76,9 +78,18 @@ export default function NotificationBell() {
         await fetch("/api/notifications", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "mark_read", notification_id: notif.notification_id })
+          body: JSON.stringify({
+            action: "mark_read",
+            notification_id: notif.notification_id,
+          }),
         });
-        setNotifications(notifications.map(n => n.notification_id === notif.notification_id ? { ...n, is_read: true } : n));
+        setNotifications(
+          notifications.map((n) =>
+            n.notification_id === notif.notification_id
+              ? { ...n, is_read: true }
+              : n
+          ),
+        );
       } catch (err) {
         console.error(err);
       }
@@ -97,7 +108,7 @@ export default function NotificationBell() {
 
   return (
     <div class="relative" ref={dropdownRef}>
-      <button 
+      <button
         onClick={() => setIsOpen(!isOpen)}
         class="relative p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors border border-white/10 flex items-center justify-center"
       >
@@ -114,42 +125,66 @@ export default function NotificationBell() {
           <div class="p-4 border-b border-white/10 bg-white/5 flex justify-between items-center">
             <h3 class="font-serif font-bold text-white">Notifications</h3>
             <div class="flex gap-3 text-xs">
-              <button onClick={handleMarkAllRead} class="text-primary hover:text-primary/80 transition-colors">Mark all read</button>
-              <button onClick={handleClearAll} class="text-muted-foreground hover:text-red-400 transition-colors">Clear</button>
+              <button
+                onClick={handleMarkAllRead}
+                class="text-primary hover:text-primary/80 transition-colors"
+              >
+                Mark all read
+              </button>
+              <button
+                onClick={handleClearAll}
+                class="text-muted-foreground hover:text-red-400 transition-colors"
+              >
+                Clear
+              </button>
             </div>
           </div>
-          
+
           <div class="max-h-[400px] overflow-y-auto">
-            {notifications.length === 0 ? (
-              <div class="p-8 text-center text-sm text-muted-foreground italic">
-                You're all caught up!
-              </div>
-            ) : (
-              <ul class="divide-y divide-white/5">
-                {notifications.map((notif) => (
-                  <li 
-                    key={notif.notification_id}
-                    onClick={() => handleNotificationClick(notif)}
-                    class={`p-4 cursor-pointer hover:bg-white/5 transition-colors flex gap-3 ${!notif.is_read ? 'bg-primary/5' : ''}`}
-                  >
-                    <div class="text-2xl mt-1">
-                      {notif.type === 'critical' ? '🔴' : notif.type === 'success' ? '🟢' : notif.type === 'warning' ? '🟠' : '🔵'}
-                    </div>
-                    <div>
-                      <h4 class={`text-sm font-semibold ${!notif.is_read ? 'text-white' : 'text-foreground/80'}`}>
-                        {notif.title}
-                      </h4>
-                      <p class="text-xs text-muted-foreground mt-1 line-clamp-2">
-                        {notif.body}
-                      </p>
-                      <p class="text-[10px] text-muted-foreground/60 mt-2">
-                        {new Date(notif.created_at).toLocaleString()}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {notifications.length === 0
+              ? (
+                <div class="p-8 text-center text-sm text-muted-foreground italic">
+                  You're all caught up!
+                </div>
+              )
+              : (
+                <ul class="divide-y divide-white/5">
+                  {notifications.map((notif) => (
+                    <li
+                      key={notif.notification_id}
+                      onClick={() => handleNotificationClick(notif)}
+                      class={`p-4 cursor-pointer hover:bg-white/5 transition-colors flex gap-3 ${
+                        !notif.is_read ? "bg-primary/5" : ""
+                      }`}
+                    >
+                      <div class="text-2xl mt-1">
+                        {notif.type === "critical"
+                          ? "🔴"
+                          : notif.type === "success"
+                          ? "🟢"
+                          : notif.type === "warning"
+                          ? "🟠"
+                          : "🔵"}
+                      </div>
+                      <div>
+                        <h4
+                          class={`text-sm font-semibold ${
+                            !notif.is_read ? "text-white" : "text-foreground/80"
+                          }`}
+                        >
+                          {notif.title}
+                        </h4>
+                        <p class="text-xs text-muted-foreground mt-1 line-clamp-2">
+                          {notif.body}
+                        </p>
+                        <p class="text-[10px] text-muted-foreground/60 mt-2">
+                          {new Date(notif.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
           </div>
         </div>
       )}

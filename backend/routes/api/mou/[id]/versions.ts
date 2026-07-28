@@ -10,7 +10,7 @@ export const handler: Handlers = {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
-    } catch (_) {
+    } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       return new Response(JSON.stringify({ error: msg }), { status: 500 });
     }

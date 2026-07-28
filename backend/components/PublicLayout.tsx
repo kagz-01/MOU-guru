@@ -15,7 +15,7 @@ function BrandMark() {
       <img
         src="/logo.png"
         alt="MOU-Guru"
-        class="h-16 w-16 object-contain rounded-xl shadow-lg shadow-emerald-900/10 mb-1"
+        class="h-16 w-16 object-contain rounded-xl shadow-lg shadow-black/10 mb-1"
       />
       <span class="text-[8px] font-bold uppercase tracking-widest text-primary group-hover:text-foreground transition-colors">
         Protocol. Precision. Partnership.

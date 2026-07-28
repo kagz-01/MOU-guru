@@ -80,7 +80,8 @@ const getPool = () => {
       connectionPool = new Pool(
         {
           hostname: parsedUrl.hostname,
-          port: Number(parsedUrl.port) || Number(Deno.env.get("DB_PORT")) || 5432,
+          port: Number(parsedUrl.port) || Number(Deno.env.get("DB_PORT")) ||
+            5432,
           database,
           user: parsedUrl.username || Deno.env.get("DB_USER") || "root",
           password: parsedUrl.password || Deno.env.get("DB_PASSWORD") || "",

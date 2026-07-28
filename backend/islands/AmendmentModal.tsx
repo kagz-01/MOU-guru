@@ -6,7 +6,9 @@ interface AmendmentModalProps {
   onClose: () => void;
 }
 
-export default function AmendmentModal({ mouId, isOpen, onClose }: AmendmentModalProps) {
+export default function AmendmentModal(
+  { mouId, isOpen, onClose }: AmendmentModalProps,
+) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -20,7 +22,7 @@ export default function AmendmentModal({ mouId, isOpen, onClose }: AmendmentModa
       setError("Please fill out both title and description.");
       return;
     }
-    
+
     setIsSubmitting(true);
     setError(null);
 
@@ -31,8 +33,8 @@ export default function AmendmentModal({ mouId, isOpen, onClose }: AmendmentModa
         body: JSON.stringify({
           title,
           description,
-          content_changes: { notes: "Draft amendment created." } // Simplified for MVP
-        })
+          content_changes: { notes: "Draft amendment created." }, // Simplified for MVP
+        }),
       });
 
       if (res.ok) {
@@ -56,23 +58,34 @@ export default function AmendmentModal({ mouId, isOpen, onClose }: AmendmentModa
       <div class="bg-background border border-white/10 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
         <div class="p-6 border-b border-white/10 bg-black/20 flex justify-between items-center">
           <div>
-            <h3 class="text-xl font-serif font-bold text-white">Propose Amendment</h3>
-            <p class="text-sm text-muted-foreground mt-1">Draft a formal addendum to this MOU.</p>
+            <h3 class="text-xl font-serif font-bold text-white">
+              Propose Amendment
+            </h3>
+            <p class="text-sm text-muted-foreground mt-1">
+              Draft a formal addendum to this MOU.
+            </p>
           </div>
-          <button onClick={onClose} class="text-muted-foreground hover:text-white">✕</button>
+          <button
+            onClick={onClose}
+            class="text-muted-foreground hover:text-white"
+          >
+            ✕
+          </button>
         </div>
-        
+
         <form onSubmit={handleSubmit} class="p-6 space-y-4">
           {error && (
             <div class="bg-red-500/10 border border-red-500/50 text-red-500 text-sm p-3 rounded-lg">
               {error}
             </div>
           )}
-          
+
           <div>
-            <label class="block text-sm font-medium text-white mb-1">Amendment Title</label>
-            <input 
-              type="text" 
+            <label class="block text-sm font-medium text-white mb-1">
+              Amendment Title
+            </label>
+            <input
+              type="text"
               value={title}
               onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
               placeholder="e.g., Extension of Term (Addendum 1)"
@@ -82,10 +95,13 @@ export default function AmendmentModal({ mouId, isOpen, onClose }: AmendmentModa
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-white mb-1">Proposed Changes</label>
-            <textarea 
+            <label class="block text-sm font-medium text-white mb-1">
+              Proposed Changes
+            </label>
+            <textarea
               value={description}
-              onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)}
+              onInput={(e) =>
+                setDescription((e.target as HTMLTextAreaElement).value)}
               placeholder="Describe exactly what sections are changing and why..."
               rows={5}
               class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-primary transition-colors resize-none"
@@ -94,16 +110,16 @@ export default function AmendmentModal({ mouId, isOpen, onClose }: AmendmentModa
           </div>
 
           <div class="pt-4 flex justify-end gap-3">
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={onClose}
               disabled={isSubmitting}
               class="px-4 py-2 text-sm text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors border border-white/10"
             >
               Cancel
             </button>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               class="px-4 py-2 text-sm text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg transition-colors shadow-lg shadow-primary/20 disabled:opacity-50"
             >

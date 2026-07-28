@@ -16,35 +16,49 @@ export const handler: Handlers = {
       // Fetch the MOU details to construct calendar events
       const mouRes = await queryObject(
         `SELECT title, effective_date, expiration_date FROM mous WHERE mou_id = $1`,
-        [mou_id]
+        [mou_id],
       );
       if (mouRes.length === 0) {
         return new Response("MOU not found", { status: 404 });
       }
-      const mou = mouRes[0];
+      const mou = mouRes[0] as Record<string, unknown>;
 
       // Also fetch obligations/milestones
       const obsRes = await queryObject(
         `SELECT description, due_date FROM obligations WHERE mou_id = $1 AND status != 'Completed'`,
-        [mou_id]
+        [mou_id],
       );
 
       // We'll generate a single event for the MOU expiration, or the next milestone.
       // For this MVP, let's create a calendar event for the MOU Expiration.
       const eventTitle = `MOU Expiration: ${mou.title}`;
-      const eventDescription = `The MOU "${mou.title}" is set to expire on ${mou.expiration_date || 'TBD'}. \n\nPending Milestones:\n${obsRes.map(o => `- ${o.description} (Due: ${o.due_date})`).join('\n')}`;
-      
-      const startDate = new Date(mou.expiration_date as string || Date.now() + 30 * 24 * 60 * 60 * 1000);
+      const eventDescription = `The MOU "${mou.title}" is set to expire on ${
+        mou.expiration_date || "TBD"
+      }. \n\nPending Milestones:\n${
+        obsRes.map((o: unknown) => {
+          const rec = o as Record<string, unknown>;
+          return `- ${rec.description} (Due: ${rec.due_date})`;
+        }).join("\n")
+      }`;
+
+      const startDate = new Date(
+        mou.expiration_date as string || Date.now() + 30 * 24 * 60 * 60 * 1000,
+      );
       const endDate = new Date(startDate.getTime() + 60 * 60 * 1000); // 1 hour event
 
       if (type === "gcal") {
         const startStr = startDate.toISOString().replace(/-|:|\.\d\d\d/g, "");
         const endStr = endDate.toISOString().replace(/-|:|\.\d\d\d/g, "");
-        const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventTitle)}&dates=${startStr}/${endStr}&details=${encodeURIComponent(eventDescription)}&sf=true&output=xml`;
-        
+        const gcalUrl =
+          `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${
+            encodeURIComponent(eventTitle)
+          }&dates=${startStr}/${endStr}&details=${
+            encodeURIComponent(eventDescription)
+          }&sf=true&output=xml`;
+
         return new Response(null, {
           status: 302,
-          headers: { Location: gcalUrl }
+          headers: { Location: gcalUrl },
         });
       } else if (type === "ics") {
         const startStr = startDate.toISOString().replace(/-|:|\.\d\d\d/g, "");
@@ -65,8 +79,9 @@ END:VCALENDAR`;
         return new Response(icsContent, {
           headers: {
             "Content-Type": "text/calendar; charset=utf-8",
-            "Content-Disposition": `attachment; filename="mou_reminder_${mou_id}.ics"`
-          }
+            "Content-Disposition":
+              `attachment; filename="mou_reminder_${mou_id}.ics"`,
+          },
         });
       }
 
@@ -75,5 +90,5 @@ END:VCALENDAR`;
       console.error("Failed to generate calendar event", err);
       return new Response("Internal Error", { status: 500 });
     }
-  }
+  },
 };

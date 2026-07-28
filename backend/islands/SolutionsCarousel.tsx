@@ -82,7 +82,7 @@ const SOLUTIONS = [
       "Grant disbursements are heavily tied to performance milestones. MOU-Guru ingests grant agreements and autonomously tracks the recipient's reporting obligations, ensuring complete cryptographic transparency for institutional donors.",
     icon: (
       <svg
-        class="w-8 h-8 text-emerald-500"
+        class="w-8 h-8 text-primary"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -97,10 +97,10 @@ const SOLUTIONS = [
     ),
     visual: (
       <div class="relative w-full h-full flex items-center justify-center">
-        <div class="absolute inset-0 bg-emerald-500/10 rounded-full animate-pulse blur-3xl" />
-        <div class="relative w-48 h-48 border-2 border-emerald-500/30 rotate-45 flex items-center justify-center shadow-[0_0_40px_rgba(16,185,129,0.3)] animate-pulse">
-          <div class="w-32 h-32 border border-emerald-500/50 flex items-center justify-center -rotate-45">
-            <div class="text-emerald-500 font-mono font-bold text-xs tracking-widest uppercase">
+        <div class="absolute inset-0 bg-primary/10 rounded-full animate-pulse blur-3xl" />
+        <div class="relative w-48 h-48 border-2 border-primary/30 rotate-45 flex items-center justify-center shadow-[0_0_40px_hsl(var(--primary)/0.3)] animate-pulse">
+          <div class="w-32 h-32 border border-primary/50 flex items-center justify-center -rotate-45">
+            <div class="text-primary font-mono font-bold text-xs tracking-widest uppercase">
               Validated
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function SolutionsCarousel() {
                     : "hover:bg-primary/5 text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <span>{s.title}</span>
+                <span>{_s.title}</span>
                 {i === activeIndex && <span>&rarr;</span>}
               </button>
             ))}

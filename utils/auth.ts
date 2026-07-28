@@ -27,7 +27,10 @@ export function getAuthRuntimeConfig(
   const jwtSecret = (env.JWT_SECRET || "").trim();
   if (!jwtSecret) {
     errors.push("JWT_SECRET is required for authentication.");
-  } else if (isProduction && /change_this|your-secret|example|placeholder/i.test(jwtSecret)) {
+  } else if (
+    isProduction &&
+    /change_this|your-secret|example|placeholder/i.test(jwtSecret)
+  ) {
     errors.push("JWT_SECRET still contains a placeholder value.");
   }
 
@@ -36,10 +39,14 @@ export function getAuthRuntimeConfig(
     if (isProduction) {
       errors.push("DEFAULT_LOGIN_PASSWORD must be set in production.");
     } else {
-      warnings.push("DEFAULT_LOGIN_PASSWORD is not set; using local-only fallback behavior.");
+      warnings.push(
+        "DEFAULT_LOGIN_PASSWORD is not set; using local-only fallback behavior.",
+      );
     }
   } else if (isProduction && defaultLoginPassword === "password123") {
-    errors.push("DEFAULT_LOGIN_PASSWORD must not use the default development password in production.");
+    errors.push(
+      "DEFAULT_LOGIN_PASSWORD must not use the default development password in production.",
+    );
   }
 
   return { isValid: errors.length === 0, errors, warnings };
@@ -50,7 +57,9 @@ export function ensureAuthRuntimeConfig(
 ): AuthConfigResult {
   const result = getAuthRuntimeConfig(env);
   if (!result.isValid) {
-    throw new Error(`Invalid authentication configuration: ${result.errors.join(" ")}`);
+    throw new Error(
+      `Invalid authentication configuration: ${result.errors.join(" ")}`,
+    );
   }
   return result;
 }

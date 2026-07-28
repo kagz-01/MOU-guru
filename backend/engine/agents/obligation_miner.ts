@@ -36,9 +36,9 @@ export class ObligationMinerAgent implements Agent {
       log.info(`Mining obligations for MOU: ${mou.title}`);
 
       const legalContext = await getLegalContextForJurisdiction(
-        mou.governing_law,
-        `${mou.description || ""} ${mou.ip_terms || ""} ${
-          mou.termination_clause || ""
+        mou.governing_law as string,
+        `${mou.description as string || ""} ${mou.ip_terms as string || ""} ${
+          mou.termination_clause as string || ""
         }`,
       );
 
@@ -72,7 +72,8 @@ Return ONLY a valid JSON array of obligations. For each one, reference the appli
           title: "Initial Protocol Review",
           description: "Review the signed protocol for operational readiness.",
           due_date: new Date(
-            new Date(mou.start_date).getTime() + 14 * 24 * 60 * 60 * 1000,
+            new Date(mou.start_date as string).getTime() +
+              14 * 24 * 60 * 60 * 1000,
           ).toISOString().split("T")[0], // +14 days
           obligation_type: "compliance",
         },
@@ -84,8 +85,8 @@ Return ONLY a valid JSON array of obligations. For each one, reference the appli
           prompt,
           fallback,
         );
-      } catch (_) {
-        log.error(`Failed to mine obligations for MOU ${mou.mou_id}:`, e);
+      } catch (err) {
+        log.error(`Failed to mine obligations for MOU ${mou.mou_id}:`, err);
         extracted = fallback;
       }
 
@@ -95,13 +96,13 @@ Return ONLY a valid JSON array of obligations. For each one, reference the appli
 
       // We need a system user or the tenant's admin to act as responsible_party for auto-generated ones
       // For now we'll fetch a system user, or just use the first admin of the tenant
-      const sysUser = await getSystemUserForTenant(mou.tenant_id);
+      const sysUser = await getSystemUserForTenant(mou.tenant_id as string);
 
       const obligationsToInsert: Omit<
         Obligation,
         "obligation_id" | "created_at" | "updated_at"
       >[] = extracted.map((ext) => ({
-        mou_id: mou.mou_id,
+        mou_id: mou.mou_id as string,
         responsible_party_id: sysUser
           ? sysUser.user_id
           : "00000000-0000-0000-0000-000000000000",
@@ -109,10 +110,10 @@ Return ONLY a valid JSON array of obligations. For each one, reference the appli
         description: ext.description,
         obligation_type: ext.obligation_type,
         due_date: new Date(ext.due_date),
-        status: "Pending",
-        extracted_by_ai: true,
-        ai_confidence_score: 0.85,
-        reminder_days_before: 7,
+        status: "Pending" as const,
+        extracted_by_ai: true as const,
+        ai_confidence_score: 0.85 as const,
+        reminder_days_before: 7 as const,
       }));
 
       await createObligationsBatch(obligationsToInsert);

@@ -143,12 +143,17 @@ export default function MOUExecution({
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
   const [txHash, setTxHash] = useState<string | null>(blockchainTxHash ?? null);
   const [showCelebration, setShowCelebration] = useState(false);
-  
-  const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; mins: number } | null>(null);
+
+  const [timeLeft, setTimeLeft] = useState<
+    { days: number; hours: number; mins: number } | null
+  >(null);
   const [showEditor, setShowEditor] = useState(false);
 
   useEffect(() => {
-    if (!endDate || status === "Active" || status === "Expired" || status === "Terminated") return;
+    if (
+      !endDate || status === "Active" || status === "Expired" ||
+      status === "Terminated"
+    ) return;
 
     const calculateTimeLeft = () => {
       const targetDate = new Date(endDate);
@@ -179,7 +184,10 @@ export default function MOUExecution({
         const data = JSON.parse(event.data);
         if (data.type === "signature" && data.party_id && data.clause) {
           setSignedParties((prev) => {
-            const exists = prev.find(p => String(p.party_id) === String(data.party_id) && p.clause === data.clause);
+            const exists = prev.find((p) =>
+              String(p.party_id) === String(data.party_id) &&
+              p.clause === data.clause
+            );
             if (exists) return prev;
             return [...prev, {
               party_id: data.party_id,
@@ -216,14 +224,20 @@ export default function MOUExecution({
   const [signingField, setSigningField] = useState<string | null>(null);
   const [isSigning, setIsSigning] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [signatureMethod, setSignatureMethod] = useState<"draw" | "type">("draw");
+  const [signatureMethod, setSignatureMethod] = useState<"draw" | "type">(
+    "draw",
+  );
   const [isDrawing, setIsDrawing] = useState(false);
   const [signatureData, setSignatureData] = useState<string | null>(null);
-  const [providedVariables, setProvidedVariables] = useState<Record<string, string>>({});
+  const [providedVariables, setProvidedVariables] = useState<
+    Record<string, string>
+  >({});
   const [isSealing, setIsSealing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [verificationResult, setVerificationResult] = useState<{ message: string; is_hash_matched: boolean } | null>(null);
+  const [verificationResult, setVerificationResult] = useState<
+    { message: string; is_hash_matched: boolean } | null
+  >(null);
   const [isVerifyingChain, setIsVerifyingChain] = useState(false);
   const [pendingFinalizeParties, setPendingFinalizeParties] = useState<
     Array<{
@@ -270,12 +284,22 @@ export default function MOUExecution({
   const [isSendingInvite, setIsSendingInvite] = useState(false);
   // In-App search state
   const [userSearchQuery, setUserSearchQuery] = useState("");
-  const [userSearchResults, setUserSearchResults] = useState<Array<{
-    user_id: string; full_name: string; email: string; initials: string;
-  }>>([]);
-  const [selectedInAppUser, setSelectedInAppUser] = useState<{
-    user_id: string; full_name: string; email: string; initials: string;
-  } | null>(null);
+  const [userSearchResults, setUserSearchResults] = useState<
+    Array<{
+      user_id: string;
+      full_name: string;
+      email: string;
+      initials: string;
+    }>
+  >([]);
+  const [selectedInAppUser, setSelectedInAppUser] = useState<
+    {
+      user_id: string;
+      full_name: string;
+      email: string;
+      initials: string;
+    } | null
+  >(null);
   const [isSearching, setIsSearching] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentPhoneNumber, setPaymentPhoneNumber] = useState("");
@@ -294,7 +318,9 @@ export default function MOUExecution({
 
   // Chat Drawer State
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [lastChatEvent, setLastChatEvent] = useState<Record<string, unknown> | null>(null);
+  const [lastChatEvent, setLastChatEvent] = useState<
+    Record<string, unknown> | null
+  >(null);
 
   // Post-Signature Modals
   const [isAmendmentModalOpen, setIsAmendmentModalOpen] = useState(false);
@@ -528,26 +554,29 @@ export default function MOUExecution({
     e.preventDefault(); // Prevent scrolling on touch
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    
+
     ctx.lineWidth = 3;
     ctx.lineCap = "round";
     // Get computed foreground color
-    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim() || "#000";
-    
+    ctx.strokeStyle =
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "--foreground",
+      ).trim() || "#000";
+
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
-    
+
     // Support mouse and touch events
     let clientX, clientY;
-    if ('touches' in e) {
+    if ("touches" in e) {
       clientX = (e as TouchEvent).touches[0].clientX;
       clientY = (e as TouchEvent).touches[0].clientY;
     } else {
       clientX = (e as MouseEvent).clientX;
       clientY = (e as MouseEvent).clientY;
     }
-    
+
     ctx.beginPath();
     ctx.moveTo((clientX - rect.left) * scaleX, (clientY - rect.top) * scaleY);
     setIsDrawing(true);
@@ -560,20 +589,20 @@ export default function MOUExecution({
     e.preventDefault(); // Prevent scrolling on touch
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    
+
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
-    
+
     let clientX, clientY;
-    if ('touches' in e) {
+    if ("touches" in e) {
       clientX = (e as TouchEvent).touches[0].clientX;
       clientY = (e as TouchEvent).touches[0].clientY;
     } else {
       clientX = (e as MouseEvent).clientX;
       clientY = (e as MouseEvent).clientY;
     }
-    
+
     ctx.lineTo((clientX - rect.left) * scaleX, (clientY - rect.top) * scaleY);
     ctx.stroke();
   };
@@ -603,7 +632,10 @@ export default function MOUExecution({
       const data = await response.json();
       setVerificationResult(data);
     } catch (_err) {
-      setVerificationResult({ message: "Failed to connect to blockchain node or verification server.", is_hash_matched: false });
+      setVerificationResult({
+        message: "Failed to connect to blockchain node or verification server.",
+        is_hash_matched: false,
+      });
     } finally {
       setIsVerifyingChain(false);
     }
@@ -733,12 +765,19 @@ export default function MOUExecution({
   };
 
   const searchUsers = async (q: string) => {
-    if (q.length < 2) { setUserSearchResults([]); return; }
+    if (q.length < 2) {
+      setUserSearchResults([]);
+      return;
+    }
     setIsSearching(true);
     try {
       const res = await fetch(`/api/users/search?q=${encodeURIComponent(q)}`);
       if (res.ok) setUserSearchResults(await res.json());
-    } catch (_) { /* silent */ } finally { setIsSearching(false); }
+    } catch (_) {
+      /* silent */
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   const sendInvite = async () => {
@@ -747,7 +786,9 @@ export default function MOUExecution({
       return;
     }
     if (inviteChannel === "in_app" && !selectedInAppUser) {
-      setInviteStatusText("Please search and select a platform user to invite.");
+      setInviteStatusText(
+        "Please search and select a platform user to invite.",
+      );
       return;
     }
     setIsSendingInvite(true);
@@ -779,12 +820,13 @@ export default function MOUExecution({
         whatsapp: "✅ WhatsApp invite sent",
         sms: "✅ SMS invite sent",
         email: "✅ Email invite sent",
-        in_app: `✅ In-app notification sent to ${selectedInAppUser?.full_name}`,
+        in_app:
+          `✅ In-app notification sent to ${selectedInAppUser?.full_name}`,
       };
       const waId = body?.invite?.wa_message_id;
       const fallbackUsed = body?.invite?.delivery_status === "sms";
       let statusMsg = channelIcon[inviteChannel] || "✅ Invite sent.";
-      if (waId) statusMsg += ` (Meta ID: ${waId.substring(0, 12)}...)` ;
+      if (waId) statusMsg += ` (Meta ID: ${waId.substring(0, 12)}...)`;
       if (fallbackUsed) statusMsg += " — SMS fallback used.";
 
       setInviteStatusText(statusMsg);
@@ -842,7 +884,9 @@ export default function MOUExecution({
       }
       setPaymentCheckoutId(body.checkout_request_id);
       setPaymentStatusText(
-        `✅ Payment successful! Deducted ${Math.ceil(paymentAmount / 100)} Token(s).`,
+        `✅ Payment successful! Deducted ${
+          Math.ceil(paymentAmount / 100)
+        } Token(s).`,
       );
       setTimeout(() => {
         setPaymentModalOpen(false);
@@ -887,11 +931,15 @@ export default function MOUExecution({
       // We will pass the text, and let the UI render it in cursive when reading it back.
       // But passing an image is safer for irreversible sealing. Let's create an off-screen canvas.
       const canvas = document.createElement("canvas");
-      canvas.width = 400; canvas.height = 100;
+      canvas.width = 400;
+      canvas.height = 100;
       const ctx = canvas.getContext("2d");
       if (ctx) {
         ctx.font = "italic 48px serif";
-        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim() || "#000";
+        ctx.fillStyle =
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--foreground",
+          ).trim() || "#000";
         ctx.textBaseline = "middle";
         ctx.fillText(signerName, 20, 50);
         finalSignatureData = canvas.toDataURL("image/png");
@@ -925,7 +973,11 @@ export default function MOUExecution({
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (result.missing && Array.isArray(result.missing)) {
-          throw new Error(`Please provide required variables: ${result.missing.map((v: { label: string }) => v.label).join(", ")}`);
+          throw new Error(
+            `Please provide required variables: ${
+              result.missing.map((v: { label: string }) => v.label).join(", ")
+            }`,
+          );
         }
         throw new Error(result.message || "Failed to record party signature");
       }
@@ -1056,12 +1108,15 @@ export default function MOUExecution({
     setIsExportingPDF(true);
     try {
       // 1. Dynamically load html2pdf.js from CDN to avoid huge bundle
+      // @ts-ignore html2pdf is attached to window/globalThis
       if (!globalThis.html2pdf) {
         await new Promise<void>((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+          script.src =
+            "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
           script.onload = () => resolve();
-          script.onerror = () => reject(new Error("Failed to load PDF library"));
+          script.onerror = () =>
+            reject(new Error("Failed to load PDF library"));
           document.head.appendChild(script);
         });
       }
@@ -1076,12 +1131,14 @@ export default function MOUExecution({
       printContainer.style.backgroundColor = "#fff";
       printContainer.style.color = "#000";
       printContainer.style.fontFamily = "serif";
-      
+
       // 3. Construct the HTML
       let html = `
         <div style="position: relative; z-index: 1;">
           <h1 style="text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px;">MEMORANDUM OF UNDERSTANDING</h1>
-          <h2 style="text-align: center; font-size: 18px; margin-bottom: 40px;">${mouId.split('-')[0].toUpperCase()}</h2>
+          <h2 style="text-align: center; font-size: 18px; margin-bottom: 40px;">${
+        mouId.split("-")[0].toUpperCase()
+      }</h2>
           <div style="font-size: 14px; line-height: 1.6; margin-bottom: 40px;">
             ${contentHtml || clauses.description || "No content provided."}
           </div>
@@ -1104,13 +1161,17 @@ export default function MOUExecution({
           <h2 style="font-size: 18px; border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 20px;">CRYPTOGRAPHIC AUDIT TRAIL</h2>
           <p><strong>MOU ID:</strong> ${mouId}</p>
           <p><strong>Status:</strong> ${status}</p>
-          ${blockchainTxHash ? `<p><strong>Polygon Anchor Hash:</strong> ${blockchainTxHash}</p>` : ''}
+          ${
+        blockchainTxHash
+          ? `<p><strong>Polygon Anchor Hash:</strong> ${blockchainTxHash}</p>`
+          : ""
+      }
           <h3 style="margin-top: 30px; font-size: 14px;">Signatures Log</h3>
           <ul style="list-style: none; padding: 0;">
       `;
 
       if (signedParties.length > 0) {
-        signedParties.forEach(sig => {
+        signedParties.forEach((sig) => {
           html += `
             <li style="margin-bottom: 15px; padding: 10px; background: #f9f9f9; border: 1px solid #eee;">
               <strong>${sig.name} (${sig.role})</strong><br/>
@@ -1131,14 +1192,14 @@ export default function MOUExecution({
       const opt = {
         margin: 10,
         filename: `MOU_${mouId}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
+        image: { type: "jpeg", quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       };
 
       // @ts-ignore html2pdf is attached to window/globalThis
       await globalThis.html2pdf().set(opt).from(printContainer).save();
-      
+
       // Cleanup
       document.body.removeChild(printContainer);
     } catch (err) {
@@ -1177,7 +1238,10 @@ export default function MOUExecution({
           ← Back to Execution Hub
         </button>
         <div class="pt-12 h-full">
-          <MOUEditor mouId={mouId} isLocked={status !== "Draft" && status !== "Pending Approval"} />
+          <MOUEditor
+            mouId={mouId}
+            isLocked={status !== "Draft" && status !== "Pending Approval"}
+          />
         </div>
       </div>
     );
@@ -1189,9 +1253,12 @@ export default function MOUExecution({
       {(status === "Draft" || status === "Pending Approval") && (
         <div class="bg-primary/10 border border-primary/30 rounded-2xl p-6 flex items-center justify-between gap-4">
           <div>
-            <h3 class="text-lg font-serif font-bold text-primary">Document Editor</h3>
+            <h3 class="text-lg font-serif font-bold text-primary">
+              Document Editor
+            </h3>
             <p class="text-sm text-primary/80 mt-1">
-              Draft the actual contents of the MOU. Add clauses, use M-Guru AI, and manage versions before final sign-off.
+              Draft the actual contents of the MOU. Add clauses, use M-Guru AI,
+              and manage versions before final sign-off.
             </p>
           </div>
           <button
@@ -1207,14 +1274,38 @@ export default function MOUExecution({
       {/* Celebration Overlay */}
       {showCelebration && (
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm pointer-events-none">
-          <div class="animate-stampDrop text-emerald-500 transform drop-shadow-[0_0_30px_rgba(16,185,129,0.7)]">
+          <div class="animate-stampDrop text-primary transform drop-shadow-[0_0_30px_hsl(var(--primary)/0.7)]">
             <svg viewBox="0 0 400 200" class="w-[300px] md:w-[500px]">
-              <path d="M20 100 L100 20 L380 20 L300 180 L20 180 Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" />
-              <path d="M40 100 L110 40 L360 40 L290 160 L40 160 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.5" />
-              <text x="200" y="118" font-family="serif" font-weight="900" font-size="64" text-anchor="middle" fill="currentColor" letter-spacing="4">SEALED</text>
+              <path
+                d="M20 100 L100 20 L380 20 L300 180 L20 180 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M40 100 L110 40 L360 40 L290 160 L40 160 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-opacity="0.5"
+              />
+              <text
+                x="200"
+                y="118"
+                font-family="serif"
+                font-weight="900"
+                font-size="64"
+                text-anchor="middle"
+                fill="currentColor"
+                letter-spacing="4"
+              >
+                SEALED
+              </text>
             </svg>
           </div>
-          <style>{`
+          <style>
+            {`
             @keyframes stampDrop {
               0%   { transform: translateY(-200px) rotate(-15deg) scale(2); opacity: 0; }
               60%  { transform: translateY(0) rotate(3deg) scale(0.9); opacity: 1; }
@@ -1224,18 +1315,30 @@ export default function MOUExecution({
             .animate-stampDrop {
               animation: stampDrop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
             }
-          `}</style>
+          `}
+          </style>
         </div>
       )}
 
       {/* Offline Warning Banner */}
       {isOffline && (
         <div class="flex items-center gap-3 bg-amber-500/15 border border-amber-500/40 text-amber-200 rounded-lg px-4 py-3 text-sm font-semibold">
-          <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          <svg
+            class="w-5 h-5 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width={2}
+              d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+            />
           </svg>
           <span>
-            You are offline — signing, sealing, and verification actions are disabled until your connection is restored.
+            You are offline — signing, sealing, and verification actions are
+            disabled until your connection is restored.
           </span>
         </div>
       )}
@@ -1248,10 +1351,21 @@ export default function MOUExecution({
                 Split Sign-Off Console
                 {timeLeft && (
                   <span class="inline-flex items-center gap-2 rounded-full bg-rose-500/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-rose-500 border border-rose-500/20">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
-                    {timeLeft.days}d {timeLeft.hours}h {timeLeft.mins}m Remaining
+                    {timeLeft.days}d {timeLeft.hours}h{" "}
+                    {timeLeft.mins}m Remaining
                   </span>
                 )}
               </h3>
@@ -1282,7 +1396,7 @@ export default function MOUExecution({
           )}
 
           {success && (
-            <div class="p-4 bg-emerald-950/20 text-emerald-500 border border-emerald-500 text-xs font-bold uppercase tracking-widest animate-pulse">
+            <div class="p-4 bg-primary/10 text-primary border border-primary text-xs font-bold uppercase tracking-widest animate-pulse">
               {success}
             </div>
           )}
@@ -1303,13 +1417,23 @@ export default function MOUExecution({
                 onClick={openInviteModal}
                 class="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring gap-2 group"
               >
-                <svg class="h-4 w-4 transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                <svg
+                  class="h-4 w-4 transition-transform group-hover:scale-110"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
                 </svg>
                 Invite Counterparty
               </button>
             </div>
-            
+
             <div class="grid gap-4 sm:grid-cols-2 relative z-10">
               {Array.from(partySignatureSummary.values()).map((summary) => {
                 const { party, signedClauses, latestStatus } = summary;
@@ -1317,17 +1441,21 @@ export default function MOUExecution({
                 const completionPercent = totalBindingClauses
                   ? Math.round((signedClauses / totalBindingClauses) * 100)
                   : 0;
-                  
+
                 // Smart Variables Logic
-                const requiredVars = (bindingMetadata?.variables as Record<string, { key: string; label: string }[]>)?.[String(party.party_id)] || [];
-                const isCurrentUserParty = String(party.party_id) === String(currentUserPartyId);
-                
+                const requiredVars = (bindingMetadata?.variables as Record<
+                  string,
+                  { key: string; label: string }[]
+                >)?.[String(party.party_id)] || [];
+                const isCurrentUserParty =
+                  String(party.party_id) === String(currentUserPartyId);
+
                 return (
                   <div
                     key={`${party.party_id}-${party.name}`}
                     class={`flex flex-col gap-4 rounded-xl border p-4 backdrop-blur-sm transition-all duration-300 hover:shadow-lg ${
                       isSigned
-                        ? "border-emerald-500/50 bg-emerald-950/20"
+                        ? "border-primary/50 bg-primary/10"
                         : "border-white/10 bg-white/5 hover:border-white/20"
                     }`}
                   >
@@ -1343,46 +1471,68 @@ export default function MOUExecution({
                       <span
                         class={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
                           isSigned
-                            ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                            ? "bg-primary/20 text-primary border border-primary/30"
                             : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
                         }`}
                       >
                         {isSigned ? "Signed" : "Pending"}
                       </span>
                     </div>
-                    
+
                     {requiredVars.length > 0 && (
                       <div class="pt-2 border-t border-white/5">
                         <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1">
-                          <svg class="w-3 h-3 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          <svg
+                            class="w-3 h-3 text-amber-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                            />
                           </svg>
                           Required Variables
                         </p>
-                        {isCurrentUserParty ? (
-                          <div class="space-y-2">
-                            {requiredVars.map((v) => (
-                              <div key={v.key} class="flex flex-col gap-1">
-                                <label class="text-[9px] font-bold text-muted-foreground">{v.label}</label>
-                                <input
-                                  type="text"
-                                  placeholder={`Enter ${v.label}`}
-                                  value={providedVariables[v.key] || ""}
-                                  onInput={(e) => setProvidedVariables(prev => ({ ...prev, [v.key]: (e.target as HTMLInputElement).value }))}
-                                  class="w-full bg-black/50 border border-white/10 rounded-md px-2 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div class="flex flex-wrap gap-1">
-                            {requiredVars.map((v) => (
-                              <span key={v.key} class="text-[9px] px-1.5 py-0.5 rounded bg-black/30 border border-white/5 text-muted-foreground">
-                                {v.label}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                        {isCurrentUserParty
+                          ? (
+                            <div class="space-y-2">
+                              {requiredVars.map((v) => (
+                                <div key={v.key} class="flex flex-col gap-1">
+                                  <label class="text-[9px] font-bold text-muted-foreground">
+                                    {v.label}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    placeholder={`Enter ${v.label}`}
+                                    value={providedVariables[v.key] || ""}
+                                    onInput={(e) =>
+                                      setProvidedVariables((prev) => ({
+                                        ...prev,
+                                        [v.key]:
+                                          (e.target as HTMLInputElement).value,
+                                      }))}
+                                    class="w-full bg-black/50 border border-white/10 rounded-md px-2 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          )
+                          : (
+                            <div class="flex flex-wrap gap-1">
+                              {requiredVars.map((v) => (
+                                <span
+                                  key={v.key}
+                                  class="text-[9px] px-1.5 py-0.5 rounded bg-black/30 border border-white/5 text-muted-foreground"
+                                >
+                                  {v.label}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                       </div>
                     )}
 
@@ -1399,7 +1549,7 @@ export default function MOUExecution({
                         <div
                           class={`h-full rounded-full transition-all duration-500 ease-out ${
                             completionPercent === 100
-                              ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"
+                              ? "bg-primary shadow-[0_0_10px_hsl(var(--primary)/0.5)]"
                               : "bg-amber-500"
                           }`}
                           style={{ width: `${completionPercent}%` }}
@@ -1412,7 +1562,8 @@ export default function MOUExecution({
             </div>
             {pendingParties.length > 0 && (
               <p class="mt-4 text-[10px] uppercase tracking-widest text-muted-foreground text-center relative z-10">
-                Awaiting signature from {pendingParties.length} party{pendingParties.length === 1 ? "" : "ies"}.
+                Awaiting signature from {pendingParties.length}{" "}
+                party{pendingParties.length === 1 ? "" : "ies"}.
               </p>
             )}
           </div>
@@ -1490,7 +1641,7 @@ export default function MOUExecution({
                       key={field}
                       class={`p-6 border-2 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
                         isSigned
-                          ? "border-emerald-500 bg-emerald-500/5"
+                            ? "border-primary bg-primary/5"
                           : "border-rose-500/30"
                       }`}
                     >
@@ -1510,7 +1661,7 @@ export default function MOUExecution({
                         {activePartySignedClauses.has(field)
                           ? (
                             <div class="flex flex-col gap-2">
-                              <span class="text-xs font-black uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-3 py-2 border border-emerald-500/20 inline-flex items-center gap-2">
+                              <span class="text-xs font-black uppercase tracking-widest text-primary bg-primary/10 px-3 py-2 border border-primary/20 inline-flex items-center gap-2">
                                 {activeParty.name}{" "}
                                 has already signed this clause
                               </span>
@@ -1532,32 +1683,57 @@ export default function MOUExecution({
                         {clauseSignatures(field).length > 0 && (
                           <div class="mt-4 space-y-3 border-t border-white/5 pt-4">
                             <p class="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
-                              Recorded Signatures ({clauseSignatures(field).length})
+                              Recorded Signatures ({clauseSignatures(field)
+                                .length})
                             </p>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                               {clauseSignatures(field).map((sig, i) => (
-                                <div key={i} class="bg-black/40 rounded-xl p-4 border border-white/5 flex flex-col gap-3">
+                                <div
+                                  key={i}
+                                  class="bg-black/40 rounded-xl p-4 border border-white/5 flex flex-col gap-3"
+                                >
                                   <div class="flex items-center justify-between">
-                                    <p class="text-sm font-bold text-foreground truncate">{sig.name}</p>
-                                    <span class="text-[10px] text-emerald-500 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex-shrink-0">
+                                    <p class="text-sm font-bold text-foreground truncate">
+                                      {sig.name}
+                                    </p>
+                                    <span class="text-[10px] text-primary font-bold bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20 flex-shrink-0">
                                       Verified Seal
                                     </span>
                                   </div>
-                                  
-                                  {sig.signature_metadata?.signature_data ? (
-                                    <div class="h-16 w-full bg-white/5 rounded-lg border border-white/10 flex items-center justify-center p-2 overflow-hidden pointer-events-none">
-                                      {/* Some canvas signatures might be black, we invert them if the theme is dark. We just use CSS invert for now. */}
-                                      <img src={sig.signature_metadata.signature_data as string} alt="Signature" class="max-h-full max-w-full object-contain filter invert opacity-90" />
-                                    </div>
-                                  ) : (
-                                    <div class="h-16 w-full bg-white/5 rounded-lg border border-white/10 flex items-center justify-center px-4 overflow-hidden pointer-events-none">
-                                      <span class="text-2xl font-serif italic text-foreground opacity-90 truncate">{sig.signer_name}</span>
-                                    </div>
-                                  )}
+
+                                  {sig.signature_metadata?.signature_data
+                                    ? (
+                                      <div class="h-16 w-full bg-white/5 rounded-lg border border-white/10 flex items-center justify-center p-2 overflow-hidden pointer-events-none">
+                                        {/* Some canvas signatures might be black, we invert them if the theme is dark. We just use CSS invert for now. */}
+                                        <img
+                                          src={sig.signature_metadata
+                                            .signature_data as string}
+                                          alt="Signature"
+                                          class="max-h-full max-w-full object-contain filter invert opacity-90"
+                                        />
+                                      </div>
+                                    )
+                                    : (
+                                      <div class="h-16 w-full bg-white/5 rounded-lg border border-white/10 flex items-center justify-center px-4 overflow-hidden pointer-events-none">
+                                        <span class="text-2xl font-serif italic text-foreground opacity-90 truncate">
+                                          {sig.signer_name}
+                                        </span>
+                                      </div>
+                                    )}
 
                                   <div class="flex justify-between items-center text-[10px] text-muted-foreground">
-                                    <span class="truncate pr-2">{sig.role}</span>
-                                    <span class="flex-shrink-0">{new Date(sig.signed_at).toLocaleDateString()} {new Date(sig.signed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    <span class="truncate pr-2">
+                                      {sig.role}
+                                    </span>
+                                    <span class="flex-shrink-0">
+                                      {new Date(sig.signed_at)
+                                        .toLocaleDateString()}{" "}
+                                      {new Date(sig.signed_at)
+                                        .toLocaleTimeString([], {
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                        })}
+                                    </span>
                                   </div>
                                 </div>
                               ))}
@@ -1579,7 +1755,10 @@ export default function MOUExecution({
                   Sign & Authorize
                 </h4>
                 <p class="text-xs text-muted-foreground mt-1">
-                  Cryptographically sign: <strong class="text-foreground">{getFieldLabel(signingField)}</strong>
+                  Cryptographically sign:{" "}
+                  <strong class="text-foreground">
+                    {getFieldLabel(signingField)}
+                  </strong>
                 </p>
               </div>
 
@@ -1591,7 +1770,10 @@ export default function MOUExecution({
                   </label>
                   <select
                     value={selectedPartyId ?? 0}
-                    onChange={(e) => setSelectedPartyId(Number((e.currentTarget as HTMLSelectElement).value))}
+                    onChange={(e) =>
+                      setSelectedPartyId(
+                        Number((e.currentTarget as HTMLSelectElement).value),
+                      )}
                     disabled={hasBoundParty}
                     class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors disabled:opacity-50"
                   >
@@ -1631,71 +1813,80 @@ export default function MOUExecution({
                     </button>
                   </div>
 
-                  {signatureMethod === "draw" ? (
-                    <div class="space-y-2">
-                      <div class="relative w-full h-40 bg-white/5 border border-white/10 rounded-xl overflow-hidden cursor-crosshair">
-                        <canvas
-                          ref={canvasRef}
-                          width={400}
-                          height={160}
-                          class="w-full h-full touch-none"
-                          onMouseDown={startDrawing}
-                          onMouseMove={draw}
-                          onMouseUp={stopDrawing}
-                          onMouseOut={stopDrawing}
-                          onTouchStart={startDrawing}
-                          onTouchMove={draw}
-                          onTouchEnd={stopDrawing}
-                        />
-                        {!signatureData && !isDrawing && (
-                          <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 text-foreground font-serif text-2xl italic select-none">
-                            Sign here
-                          </div>
-                        )}
+                  {signatureMethod === "draw"
+                    ? (
+                      <div class="space-y-2">
+                        <div class="relative w-full h-40 bg-white/5 border border-white/10 rounded-xl overflow-hidden cursor-crosshair">
+                          <canvas
+                            ref={canvasRef}
+                            width={400}
+                            height={160}
+                            class="w-full h-full touch-none"
+                            onMouseDown={startDrawing}
+                            onMouseMove={draw}
+                            onMouseUp={stopDrawing}
+                            onMouseOut={stopDrawing}
+                            onTouchStart={startDrawing}
+                            onTouchMove={draw}
+                            onTouchEnd={stopDrawing}
+                          />
+                          {!signatureData && !isDrawing && (
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 text-foreground font-serif text-2xl italic select-none">
+                              Sign here
+                            </div>
+                          )}
+                        </div>
+                        <div class="flex justify-between items-center px-1">
+                          <button
+                            type="button"
+                            onClick={clearSignature}
+                            class="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            Clear Pad
+                          </button>
+                          {signatureData && (
+                            <span class="text-[10px] text-primary uppercase tracking-widest flex items-center gap-1">
+                              <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                              {" "}
+                              Valid Captured
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div class="flex justify-between items-center px-1">
-                        <button
-                          type="button"
-                          onClick={clearSignature}
-                          class="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          Clear Pad
-                        </button>
-                        {signatureData && (
-                          <span class="text-[10px] text-emerald-500 uppercase tracking-widest flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Valid Captured
+                    )
+                    : (
+                      <div class="space-y-4">
+                        <div>
+                          <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
+                            Full Name to Sign
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Jane Doe"
+                            value={signerName}
+                            onInput={(e) =>
+                              setSignerName(
+                                (e.target as HTMLInputElement).value,
+                              )}
+                            class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
+                          />
+                        </div>
+                        <div class="w-full h-32 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center overflow-hidden">
+                          <span class="font-serif italic text-4xl text-foreground opacity-90 truncate px-4">
+                            {signerName || "Signature Preview"}
                           </span>
-                        )}
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div class="space-y-4">
-                      <div>
-                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
-                          Full Name to Sign
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Jane Doe"
-                          value={signerName}
-                          onInput={(e) => setSignerName((e.target as HTMLInputElement).value)}
-                          class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
-                        />
-                      </div>
-                      <div class="w-full h-32 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center overflow-hidden">
-                        <span class="font-serif italic text-4xl text-foreground opacity-90 truncate px-4">
-                          {signerName || "Signature Preview"}
-                        </span>
-                      </div>
-                    </div>
-                  )}
+                    )}
                 </div>
 
                 <div class="flex gap-3 pt-2 border-t border-white/5 mt-6">
                   <button
                     type="button"
                     onClick={executeSignClause}
-                    disabled={isSigning || (signatureMethod === 'draw' && !signatureData) || (signatureMethod === 'type' && signerName.length < 2)}
+                    disabled={isSigning ||
+                      (signatureMethod === "draw" && !signatureData) ||
+                      (signatureMethod === "type" && signerName.length < 2)}
                     class="flex-1 inline-flex items-center justify-center py-3 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest transition-colors hover:bg-primary/90 disabled:opacity-50"
                   >
                     {isSigning ? "Anchoring..." : "Apply E-Signature"}
@@ -1715,9 +1906,12 @@ export default function MOUExecution({
           {verificationModalOpen && (
             <div class="p-6 border-4 border-foreground bg-background shadow-[6px_6px_0px_0px_currentColor] space-y-5 animate-slide-up">
               <div>
-                <h4 class="font-black font-serif text-xl uppercase">Confirm Party Identity</h4>
+                <h4 class="font-black font-serif text-xl uppercase">
+                  Confirm Party Identity
+                </h4>
                 <p class="text-xs text-muted-foreground leading-relaxed mt-1">
-                  Select a verification method to confirm this party's identity before signing.
+                  Select a verification method to confirm this party's identity
+                  before signing.
                 </p>
               </div>
 
@@ -1731,7 +1925,11 @@ export default function MOUExecution({
                     data-method={m}
                     class="py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all text-muted-foreground hover:text-foreground hover:bg-white/5"
                   >
-                    {m === "otp" ? "📱 OTP" : m === "smile_id" ? "🪪 Smile ID" : "🧾 KRA PIN"}
+                    {m === "otp"
+                      ? "📱 OTP"
+                      : m === "smile_id"
+                      ? "🪪 Smile ID"
+                      : "🧾 KRA PIN"}
                   </button>
                 ))}
               </div>
@@ -1747,18 +1945,25 @@ export default function MOUExecution({
                     inputMode="numeric"
                     maxLength={6}
                     value={verificationOtp}
-                    onInput={(e) => setVerificationOtp((e.target as HTMLInputElement).value)}
+                    onInput={(e) =>
+                      setVerificationOtp((e.target as HTMLInputElement).value)}
                     placeholder="6-digit code"
                     class="w-full px-4 py-3 border-2 border-border focus:border-foreground focus:outline-none transition-colors font-mono text-lg tracking-[0.4em]"
                   />
-                  <p class="text-[9px] text-muted-foreground mt-1">Enter the OTP sent to the party's registered phone.</p>
+                  <p class="text-[9px] text-muted-foreground mt-1">
+                    Enter the OTP sent to the party's registered phone.
+                  </p>
                 </div>
 
                 <div class="border-t border-border/20 pt-4">
-                  <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">Or verify via Document Identity</p>
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
+                    Or verify via Document Identity
+                  </p>
                   <div class="grid gap-3">
                     <div>
-                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">National ID / Passport No. (Smile ID)</label>
+                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                        National ID / Passport No. (Smile ID)
+                      </label>
                       <input
                         type="text"
                         id="verify-id-number"
@@ -1768,19 +1973,25 @@ export default function MOUExecution({
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                       <div>
-                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">ID Type</label>
+                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                          ID Type
+                        </label>
                         <select
                           id="verify-id-type"
                           class="w-full px-3 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none appearance-none"
                         >
                           <option value="NATIONAL_ID">National ID</option>
                           <option value="PASSPORT">Passport</option>
-                          <option value="DRIVERS_LICENSE">Driver's Licence</option>
+                          <option value="DRIVERS_LICENSE">
+                            Driver's Licence
+                          </option>
                           <option value="VOTER_ID">Voter ID</option>
                         </select>
                       </div>
                       <div>
-                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">KRA PIN</label>
+                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                          KRA PIN
+                        </label>
                         <input
                           type="text"
                           id="verify-kra-pin"
@@ -1790,7 +2001,9 @@ export default function MOUExecution({
                       </div>
                     </div>
                     <div>
-                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">Full Name (for Smile ID)</label>
+                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
+                        Full Name (for Smile ID)
+                      </label>
                       <input
                         type="text"
                         id="verify-full-name"
@@ -1802,11 +2015,14 @@ export default function MOUExecution({
                 </div>
 
                 {verificationMessage && (
-                  <div class={`text-sm px-4 py-3 rounded-xl border ${
-                    verificationMessage.includes("success") || verificationMessage.includes("verified")
-                      ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-400"
-                      : "bg-amber-950/20 border-amber-500/30 text-amber-300"
-                  }`}>
+                  <div
+                    class={`text-sm px-4 py-3 rounded-xl border ${
+                      verificationMessage.includes("success") ||
+                        verificationMessage.includes("verified")
+                        ? "bg-primary/10 border-primary/30 text-primary"
+                        : "bg-amber-950/20 border-amber-500/30 text-amber-300"
+                    }`}
+                  >
                     {verificationMessage}
                   </div>
                 )}
@@ -1822,18 +2038,33 @@ export default function MOUExecution({
                   <button
                     type="button"
                     onClick={async () => {
-                      const idNumber = (document.getElementById("verify-id-number") as HTMLInputElement)?.value?.trim();
-                      const idType = (document.getElementById("verify-id-type") as HTMLSelectElement)?.value || "NATIONAL_ID";
-                      const kraPin = (document.getElementById("verify-kra-pin") as HTMLInputElement)?.value?.trim();
-                      const fullName = (document.getElementById("verify-full-name") as HTMLInputElement)?.value?.trim();
+                      const idNumber = (document.getElementById(
+                        "verify-id-number",
+                      ) as HTMLInputElement)?.value?.trim();
+                      const idType = (document.getElementById(
+                        "verify-id-type",
+                      ) as HTMLSelectElement)?.value || "NATIONAL_ID";
+                      const kraPin = (document.getElementById(
+                        "verify-kra-pin",
+                      ) as HTMLInputElement)?.value?.trim();
+                      const fullName = (document.getElementById(
+                        "verify-full-name",
+                      ) as HTMLInputElement)?.value?.trim();
 
                       const adapter = kraPin ? "kra_pin" : "smile_id";
-                      const payload: Record<string, string> = { verification_id: verificationId ?? "" };
-                      if (adapter === "smile_id") { payload.id_number = idNumber; payload.id_type = idType; payload.full_name = fullName ?? ""; }
-                      else { payload.kra_pin = kraPin; }
+                      const payload: Record<string, string> = {
+                        verification_id: verificationId ?? "",
+                      };
+                      if (adapter === "smile_id") {
+                        payload.id_number = idNumber;
+                        payload.id_type = idType;
+                        payload.full_name = fullName ?? "";
+                      } else payload.kra_pin = kraPin;
 
                       try {
-                        setVerificationMessage("Verifying with identity registry...");
+                        setVerificationMessage(
+                          "Verifying with identity registry...",
+                        );
                         const res = await fetch("/api/identity/verify", {
                           method: "POST",
                           headers: { "Content-Type": "application/json" },
@@ -1841,15 +2072,31 @@ export default function MOUExecution({
                         });
                         const body = await res.json().catch(() => ({}));
                         if (body.status === "verified") {
-                          setVerificationMessage("✅ Identity verified successfully.");
-                          setPartyVerificationStatuses((prev) => ({ ...prev, [String(verificationPartyId)]: "verified" }));
-                          setTimeout(() => { setVerificationModalOpen(false); setVerificationMessage(null); }, 1600);
+                          setVerificationMessage(
+                            "✅ Identity verified successfully.",
+                          );
+                          setPartyVerificationStatuses((prev) => ({
+                            ...prev,
+                            [String(verificationPartyId)]: "verified",
+                          }));
+                          setTimeout(() => {
+                            setVerificationModalOpen(false);
+                            setVerificationMessage(null);
+                          }, 1600);
                           await refreshMOUState();
                         } else {
-                          setVerificationMessage("❌ " + (body.message || "Verification failed. Check details and retry."));
+                          setVerificationMessage(
+                            "❌ " +
+                              (body.message ||
+                                "Verification failed. Check details and retry."),
+                          );
                         }
                       } catch (err) {
-                        setVerificationMessage("❌ " + (err instanceof Error ? err.message : "Network error"));
+                        setVerificationMessage(
+                          "❌ " + (err instanceof Error
+                            ? err.message
+                            : "Network error"),
+                        );
                       }
                     }}
                     class="flex-1 btn-outline text-xs py-3 border-primary text-primary"
@@ -1858,7 +2105,11 @@ export default function MOUExecution({
                   </button>
                   <button
                     type="button"
-                    onClick={() => { setVerificationModalOpen(false); setVerificationOtp(""); setVerificationMessage(null); }}
+                    onClick={() => {
+                      setVerificationModalOpen(false);
+                      setVerificationOtp("");
+                      setVerificationMessage(null);
+                    }}
                     class="px-4 py-3 rounded-xl border border-white/10 text-muted-foreground text-xs font-bold uppercase hover:bg-white/5 transition-colors"
                   >
                     Cancel
@@ -1875,37 +2126,63 @@ export default function MOUExecution({
                   Invite Counterparty
                 </h4>
                 <p class="text-xs text-muted-foreground mt-1">
-                  Choose a channel. Counterparties are always redirected to the MOU Execution Hub.
+                  Choose a channel. Counterparties are always redirected to the
+                  MOU Execution Hub.
                 </p>
               </div>
 
               <div class="p-6 space-y-5">
                 {/* Channel Tabs */}
                 <div class="flex gap-2 p-1 rounded-xl bg-black/40 border border-white/5">
-                  {(["whatsapp", "sms", "email", "in_app"] as const).map((ch) => (
+                  {(["whatsapp", "sms", "email", "in_app"] as const).map((
+                    ch,
+                  ) => (
                     <button
                       key={ch}
                       type="button"
-                      onClick={() => { setInviteChannel(ch); setSelectedInAppUser(null); setUserSearchQuery(""); setUserSearchResults([]); }}
+                      onClick={() => {
+                        setInviteChannel(ch);
+                        setSelectedInAppUser(null);
+                        setUserSearchQuery("");
+                        setUserSearchResults([]);
+                      }}
                       class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
                         inviteChannel === ch
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground hover:bg-white/5"
                       }`}
                     >
-                      {ch === "in_app" ? "In-App" : ch === "whatsapp" ? "WhatsApp" : ch === "sms" ? "SMS" : "Email"}
+                      {ch === "in_app"
+                        ? "In-App"
+                        : ch === "whatsapp"
+                        ? "WhatsApp"
+                        : ch === "sms"
+                        ? "SMS"
+                        : "Email"}
                     </button>
                   ))}
                 </div>
 
                 {/* WhatsApp template notice */}
                 {inviteChannel === "whatsapp" && (
-                  <div class="flex items-start gap-2 bg-emerald-950/20 border border-emerald-500/20 rounded-xl px-3 py-2.5">
-                    <svg class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <div class="flex items-start gap-2 bg-primary/10 border border-primary/20 rounded-xl px-3 py-2.5">
+                    <svg
+                      class="w-4 h-4 text-primary mt-0.5 shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
-                    <p class="text-[10px] text-emerald-400 leading-relaxed">
-                      Uses Meta-approved template <strong>mou_guru_invite_v1</strong>. Falls back to SMS automatically if delivery fails.
+                    <p class="text-[10px] text-primary leading-relaxed">
+                      Uses Meta-approved template{" "}
+                      <strong>mou_guru_invite_v1</strong>. Falls back to SMS
+                      automatically if delivery fails.
                     </p>
                   </div>
                 )}
@@ -1918,7 +2195,8 @@ export default function MOUExecution({
                   <select
                     class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
                     value={invitePartyId}
-                    onChange={(e) => setInvitePartyId(Number(e.currentTarget.value))}
+                    onChange={(e) =>
+                      setInvitePartyId(Number(e.currentTarget.value))}
                   >
                     {partyOptions.map((party) => (
                       <option key={party.party_id} value={party.party_id}>
@@ -1929,76 +2207,110 @@ export default function MOUExecution({
                 </div>
 
                 {/* Channel-specific Input */}
-                {inviteChannel === "in_app" ? (
-                  <div>
-                    <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
-                      Search MOU-Guru User
-                    </label>
-                    <div class="relative">
-                      <input
-                        type="text"
-                        value={userSearchQuery}
-                        onInput={(e) => {
-                          const q = (e.target as HTMLInputElement).value;
-                          setUserSearchQuery(q);
-                          setSelectedInAppUser(null);
-                          searchUsers(q);
-                        }}
-                        placeholder="Search by name or email..."
-                        class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none pr-8"
-                      />
-                      {isSearching && (
-                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">...</span>
+                {inviteChannel === "in_app"
+                  ? (
+                    <div>
+                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
+                        Search MOU-Guru User
+                      </label>
+                      <div class="relative">
+                        <input
+                          type="text"
+                          value={userSearchQuery}
+                          onInput={(e) => {
+                            const q = (e.target as HTMLInputElement).value;
+                            setUserSearchQuery(q);
+                            setSelectedInAppUser(null);
+                            searchUsers(q);
+                          }}
+                          placeholder="Search by name or email..."
+                          class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none pr-8"
+                        />
+                        {isSearching && (
+                          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                            ...
+                          </span>
+                        )}
+                      </div>
+                      {userSearchResults.length > 0 && !selectedInAppUser && (
+                        <div class="mt-2 rounded-xl border border-white/10 bg-black/60 overflow-hidden divide-y divide-white/5">
+                          {userSearchResults.map((u) => (
+                            <button
+                              key={u.user_id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedInAppUser(u);
+                                setUserSearchQuery(u.full_name);
+                                setUserSearchResults([]);
+                              }}
+                              class="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition-colors text-left"
+                            >
+                              <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-black text-primary flex-shrink-0">
+                                {u.initials}
+                              </div>
+                              <div class="min-w-0">
+                                <p class="text-sm font-bold text-foreground truncate">
+                                  {u.full_name}
+                                </p>
+                                <p class="text-[10px] text-muted-foreground truncate">
+                                  {u.email}
+                                </p>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {selectedInAppUser && (
+                        <div class="mt-2 flex items-center gap-3 p-3 rounded-xl bg-primary/10 border border-primary/20">
+                          <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-black text-primary flex-shrink-0">
+                            {selectedInAppUser.initials}
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-foreground">
+                              {selectedInAppUser.full_name}
+                            </p>
+                            <p class="text-[10px] text-muted-foreground">
+                              {selectedInAppUser.email}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedInAppUser(null);
+                              setUserSearchQuery("");
+                            }}
+                            class="text-xs text-muted-foreground hover:text-foreground"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       )}
                     </div>
-                    {userSearchResults.length > 0 && !selectedInAppUser && (
-                      <div class="mt-2 rounded-xl border border-white/10 bg-black/60 overflow-hidden divide-y divide-white/5">
-                        {userSearchResults.map((u) => (
-                          <button
-                            key={u.user_id}
-                            type="button"
-                            onClick={() => { setSelectedInAppUser(u); setUserSearchQuery(u.full_name); setUserSearchResults([]); }}
-                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition-colors text-left"
-                          >
-                            <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-black text-primary flex-shrink-0">
-                              {u.initials}
-                            </div>
-                            <div class="min-w-0">
-                              <p class="text-sm font-bold text-foreground truncate">{u.full_name}</p>
-                              <p class="text-[10px] text-muted-foreground truncate">{u.email}</p>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {selectedInAppUser && (
-                      <div class="mt-2 flex items-center gap-3 p-3 rounded-xl bg-primary/10 border border-primary/20">
-                        <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-black text-primary flex-shrink-0">
-                          {selectedInAppUser.initials}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                          <p class="text-sm font-bold text-foreground">{selectedInAppUser.full_name}</p>
-                          <p class="text-[10px] text-muted-foreground">{selectedInAppUser.email}</p>
-                        </div>
-                        <button type="button" onClick={() => { setSelectedInAppUser(null); setUserSearchQuery(""); }} class="text-xs text-muted-foreground hover:text-foreground">✕</button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div>
-                    <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
-                      {inviteChannel === "email" ? "Email Address" : "Phone Number"}
-                    </label>
-                    <input
-                      type="text"
-                      value={inviteRecipient}
-                      onInput={(e) => setInviteRecipient((e.target as HTMLInputElement).value)}
-                      placeholder={inviteChannel === "email" ? "party@company.com" : "+254 7XX XXX XXX"}
-                      class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none"
-                    />
-                    <p class="mt-1 text-[9px] text-muted-foreground">Leave blank to use the party's default contact on file.</p>
-                  </div>
-                )}
+                  )
+                  : (
+                    <div>
+                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
+                        {inviteChannel === "email"
+                          ? "Email Address"
+                          : "Phone Number"}
+                      </label>
+                      <input
+                        type="text"
+                        value={inviteRecipient}
+                        onInput={(e) =>
+                          setInviteRecipient(
+                            (e.target as HTMLInputElement).value,
+                          )}
+                        placeholder={inviteChannel === "email"
+                          ? "party@company.com"
+                          : "+254 7XX XXX XXX"}
+                        class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none"
+                      />
+                      <p class="mt-1 text-[9px] text-muted-foreground">
+                        Leave blank to use the party's default contact on file.
+                      </p>
+                    </div>
+                  )}
 
                 {/* Custom Message */}
                 {inviteChannel !== "in_app" && (
@@ -2009,7 +2321,10 @@ export default function MOUExecution({
                     <textarea
                       rows={2}
                       value={inviteMessage ?? ""}
-                      onInput={(e) => setInviteMessage((e.target as HTMLTextAreaElement).value)}
+                      onInput={(e) =>
+                        setInviteMessage(
+                          (e.target as HTMLTextAreaElement).value,
+                        )}
                       class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none resize-none"
                       placeholder="Add a personal note..."
                     />
@@ -2017,11 +2332,13 @@ export default function MOUExecution({
                 )}
 
                 {inviteStatusText && (
-                  <div class={`text-sm px-4 py-3 rounded-xl border ${
-                    inviteStatusText.startsWith("✅")
-                      ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-400"
-                      : "bg-red-950/20 border-red-500/30 text-red-400"
-                  }`}>
+                  <div
+                    class={`text-sm px-4 py-3 rounded-xl border ${
+                      inviteStatusText.startsWith("✅")
+                        ? "bg-primary/10 border-primary/30 text-primary"
+                        : "bg-red-950/20 border-red-500/30 text-red-400"
+                    }`}
+                  >
                     {inviteStatusText}
                   </div>
                 )}
@@ -2034,16 +2351,36 @@ export default function MOUExecution({
                     class="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest transition-colors hover:bg-primary/90 disabled:opacity-50"
                   >
                     {isSendingInvite
-                      ? <>
-                          <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                      ? (
+                        <>
+                          <svg
+                            class="animate-spin w-4 h-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              class="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              stroke-width="4"
+                            />
+                            <path
+                              class="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v8H4z"
+                            />
                           </svg>
                           Sending...
                         </>
-                      : inviteChannel === "in_app" ? "Send In-App Invite"
-                      : inviteChannel === "whatsapp" ? "📲 Send WhatsApp"
-                      : inviteChannel === "sms" ? "💬 Send SMS"
+                      )
+                      : inviteChannel === "in_app"
+                      ? "Send In-App Invite"
+                      : inviteChannel === "whatsapp"
+                      ? "📲 Send WhatsApp"
+                      : inviteChannel === "sms"
+                      ? "💬 Send SMS"
                       : "✉ Send Email"}
                   </button>
                   <button
@@ -2064,7 +2401,8 @@ export default function MOUExecution({
                 💳 Finalize with Tokens
               </h4>
               <p class="text-xs text-muted-foreground leading-relaxed">
-                Unlock finalization and sealing. This action deducts tokens from your organization's wallet. (1 Token = 100 KES).
+                Unlock finalization and sealing. This action deducts tokens from
+                your organization's wallet. (1 Token = 100 KES).
               </p>
               <div class="space-y-4">
                 <div>
@@ -2099,7 +2437,9 @@ export default function MOUExecution({
                     placeholder="e.g. 0712345678"
                     class="w-full px-4 py-3 border-2 border-border focus:border-amber-500 focus:outline-none transition-colors"
                   />
-                  <p class="text-[9px] text-muted-foreground mt-1">For record keeping only.</p>
+                  <p class="text-[9px] text-muted-foreground mt-1">
+                    For record keeping only.
+                  </p>
                 </div>
                 <div>
                   <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">
@@ -2114,7 +2454,9 @@ export default function MOUExecution({
                       )}
                     class="w-full px-4 py-3 border-2 border-border focus:border-amber-500 focus:outline-none transition-colors"
                   />
-                  <p class="text-[9px] text-amber-500 mt-1 font-bold">Requires {Math.ceil(paymentAmount / 100)} Token(s)</p>
+                  <p class="text-[9px] text-amber-500 mt-1 font-bold">
+                    Requires {Math.ceil(paymentAmount / 100)} Token(s)
+                  </p>
                 </div>
                 {paymentStatusText && (
                   <div class="text-sm text-amber-500 font-semibold">
@@ -2247,7 +2589,7 @@ export default function MOUExecution({
               Immutable Timeline of Signatures & Approvals
             </p>
           </div>
-          
+
           {/* Post-Signature Actions */}
           {status === "Active" && (
             <div class="flex flex-wrap gap-2">
@@ -2276,8 +2618,8 @@ export default function MOUExecution({
           )}
         </div>
         <p class="text-sm font-medium text-foreground/80 leading-relaxed">
-          Tamper-proof history of agreement transactions verified via
-          ML-DSA-65 signature chain.
+          Tamper-proof history of agreement transactions verified via ML-DSA-65
+          signature chain.
         </p>
 
         {auditLogs.length === 0
@@ -2317,15 +2659,19 @@ export default function MOUExecution({
                         </span>
                       </div>
 
-                      {hasPqc ? (
-                        <span class="text-[9px] font-black uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/20">
-                          VERIFIED: ML-DSA-65 SEALED
-                        </span>
-                      ) : log.action === "FINALIZE" && txHash ? (
-                        <span class="text-[9px] font-black uppercase tracking-widest text-teal-400 bg-teal-900/20 px-2 py-0.5 border border-teal-500/30 shadow-[0_0_10px_rgba(20,184,166,0.2)]">
-                          POLYGON ANCHORED
-                        </span>
-                      ) : null}
+                      {hasPqc
+                        ? (
+                          <span class="text-[9px] font-black uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 border border-primary/20">
+                            VERIFIED: ML-DSA-65 SEALED
+                          </span>
+                        )
+                        : log.action === "FINALIZE" && txHash
+                        ? (
+                          <span class="text-[9px] font-black uppercase tracking-widest text-teal-400 bg-teal-900/20 px-2 py-0.5 border border-teal-500/30 shadow-[0_0_10px_rgba(20,184,166,0.2)]">
+                            POLYGON ANCHORED
+                          </span>
+                        )
+                        : null}
                     </div>
 
                     {log.payload_hash && (
@@ -2346,7 +2692,7 @@ export default function MOUExecution({
                             <div class="font-mono text-xs font-bold bg-teal-950/20 text-teal-400 p-3 border border-teal-500/30 break-all select-all">
                               {txHash}
                             </div>
-                            
+
                             <div class="mt-4 pt-4 border-t border-border">
                               <div class="flex flex-wrap gap-3">
                                 <button
@@ -2355,7 +2701,9 @@ export default function MOUExecution({
                                   disabled={isVerifyingChain}
                                   class="btn text-xs px-6 bg-teal-600 hover:bg-teal-700 border-teal-500 text-white disabled:opacity-50"
                                 >
-                                  {isVerifyingChain ? "Querying Polygon..." : "Verify Cryptographic Integrity"}
+                                  {isVerifyingChain
+                                    ? "Querying Polygon..."
+                                    : "Verify Cryptographic Integrity"}
                                 </button>
                                 <button
                                   type="button"
@@ -2363,16 +2711,20 @@ export default function MOUExecution({
                                   disabled={isExportingPDF}
                                   class="btn text-xs px-6 bg-amber-600 hover:bg-amber-700 border-amber-500 text-white disabled:opacity-50"
                                 >
-                                  {isExportingPDF ? "Generating PDF..." : "⬇ Export Sealed PDF"}
+                                  {isExportingPDF
+                                    ? "Generating PDF..."
+                                    : "⬇ Export Sealed PDF"}
                                 </button>
                               </div>
-                              
+
                               {verificationResult && (
-                                <div class={`mt-3 p-4 border rounded-xl text-xs font-bold leading-relaxed ${
-                                  verificationResult.is_hash_matched 
-                                    ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-400" 
-                                    : "bg-rose-950/20 border-rose-500/30 text-rose-400"
-                                }`}>
+                                <div
+                                  class={`mt-3 p-4 border rounded-xl text-xs font-bold leading-relaxed ${
+                                    verificationResult.is_hash_matched
+                        ? "bg-primary/10 border-primary/30 text-primary"
+                                      : "bg-rose-950/20 border-rose-500/30 text-rose-400"
+                                  }`}
+                                >
                                   {verificationResult.message}
                                 </div>
                               )}
@@ -2431,17 +2783,21 @@ export default function MOUExecution({
           )}
       </section>
       {/* Negotiation Drawer */}
-      <NegotiationDrawer 
+      <NegotiationDrawer
         mouId={mouId}
         isOpen={isChatOpen}
         onClose={() => setIsChatOpen(false)}
         currentPartyId={currentUserPartyId ? Number(currentUserPartyId) : null}
-        parties={parties.map(p => ({ party_id: Number(p.party_id), name: String(p.name), role: String(p.role) }))}
+        parties={parties.map((p) => ({
+          party_id: Number(p.party_id),
+          name: String(p.name),
+          role: String(p.role),
+        }))}
         sseEvent={lastChatEvent}
       />
 
       {/* Post-Signature Modals */}
-      <AmendmentModal 
+      <AmendmentModal
         mouId={mouId}
         isOpen={isAmendmentModalOpen}
         onClose={() => setIsAmendmentModalOpen(false)}
@@ -2450,7 +2806,10 @@ export default function MOUExecution({
         mouId={mouId}
         isOpen={isBreachModalOpen}
         onClose={() => setIsBreachModalOpen(false)}
-        parties={parties.map(p => ({ party_id: Number(p.party_id), name: String(p.name) }))}
+        parties={parties.map((p) => ({
+          party_id: Number(p.party_id),
+          name: String(p.name),
+        }))}
       />
       <RemindersManager
         mouId={mouId}
@@ -2460,7 +2819,7 @@ export default function MOUExecution({
 
       {/* Floating Chat Button */}
       {!isChatOpen && (
-        <button 
+        <button
           onClick={() => setIsChatOpen(true)}
           type="button"
           class="fixed bottom-6 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-2xl shadow-primary/40 flex items-center justify-center text-2xl hover:scale-105 transition-transform z-30"
@@ -2469,7 +2828,6 @@ export default function MOUExecution({
           💬
         </button>
       )}
-
     </div>
   );
 }

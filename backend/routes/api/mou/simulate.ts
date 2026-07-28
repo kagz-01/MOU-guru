@@ -118,7 +118,7 @@ export const handler: Handlers = {
             scenario_description,
           );
         }
-      } catch (_) {
+      } catch (err) {
         console.error("  Dispute analysis failed:", err);
         analysis = simulateDisputeLocally(
           mou,
@@ -168,7 +168,7 @@ export const handler: Handlers = {
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
-    } catch (_) {
+    } catch (error) {
       console.error("❌ Simulation failed:", error);
       return new Response(
         JSON.stringify({

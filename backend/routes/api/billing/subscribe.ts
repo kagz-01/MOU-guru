@@ -49,6 +49,7 @@ export const handler: Handlers = {
         formattedPhone,
         amount,
         `Upgrade-${tier}`,
+        `Subscription upgrade - ${tier === "pro" ? "Pro Tier" : "Free Tier"}`,
       );
       const checkoutId = response.CheckoutRequestID;
       const merchantId = response.MerchantRequestID;
@@ -75,12 +76,14 @@ export const handler: Handlers = {
           headers: { "Content-Type": "application/json" },
         },
       );
-    } catch (e: unknown) {
+    } catch (e) {
       console.error("[Billing API Error]:", e);
       return new Response(
         JSON.stringify({
           success: false,
-          error: e.message || "Failed to initiate payment",
+          error: typeof e === "object" && e && "message" in e
+            ? (e as Error).message
+            : "Failed to initiate payment",
         }),
         {
           status: 500,

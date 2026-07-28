@@ -39,7 +39,9 @@ const STATUS_STYLES: Record<string, string> = {
 
 type TabId = "set" | "existing" | "calendar";
 
-export default function RemindersManager({ mouId, isOpen, onClose }: RemindersManagerProps) {
+export default function RemindersManager(
+  { mouId, isOpen, onClose }: RemindersManagerProps,
+) {
   const [activeTab, setActiveTab] = useState<TabId>("set");
   const [obligations, setObligations] = useState<Obligation[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -50,7 +52,9 @@ export default function RemindersManager({ mouId, isOpen, onClose }: RemindersMa
 
   // Form state
   const [selectedObligation, setSelectedObligation] = useState("");
-  const [reminderType, setReminderType] = useState<"in_app" | "email" | "sms">("in_app");
+  const [reminderType, setReminderType] = useState<"in_app" | "email" | "sms">(
+    "in_app",
+  );
   const [scheduledFor, setScheduledFor] = useState("");
   const [messageBody, setMessageBody] = useState("");
 
@@ -120,10 +124,14 @@ export default function RemindersManager({ mouId, isOpen, onClose }: RemindersMa
 
   const handleCancelReminder = async (reminderId: string) => {
     try {
-      await fetch(`/api/reminders?reminder_id=${reminderId}`, { method: "DELETE" });
-      setReminders(reminders.map(r =>
-        r.reminder_id === reminderId ? { ...r, status: "Cancelled" } : r
-      ));
+      await fetch(`/api/reminders?reminder_id=${reminderId}`, {
+        method: "DELETE",
+      });
+      setReminders(
+        reminders.map((r) =>
+          r.reminder_id === reminderId ? { ...r, status: "Cancelled" } : r
+        ),
+      );
     } catch {
       console.error("Failed to cancel reminder");
     }
@@ -133,12 +141,21 @@ export default function RemindersManager({ mouId, isOpen, onClose }: RemindersMa
 
   const TABS: { id: TabId; label: string; icon: string }[] = [
     { id: "set", label: "Set Reminder", icon: "⏰" },
-    { id: "existing", label: `Active (${reminders.filter(r => r.status === "Scheduled").length})`, icon: "📋" },
+    {
+      id: "existing",
+      label: `Active (${
+        reminders.filter((r) => r.status === "Scheduled").length
+      })`,
+      icon: "📋",
+    },
     { id: "calendar", label: "Export", icon: "📅" },
   ];
 
   return (
-    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div class="bg-background border border-white/10 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div class="flex items-center justify-between p-6 border-b border-white/10 bg-black/20 shrink-0">
@@ -150,7 +167,13 @@ export default function RemindersManager({ mouId, isOpen, onClose }: RemindersMa
               Set alerts, track obligations, export to your calendar.
             </p>
           </div>
-          <button type="button" onClick={onClose} class="text-muted-foreground hover:text-white text-xl transition-colors">✕</button>
+          <button
+            type="button"
+            onClick={onClose}
+            class="text-muted-foreground hover:text-white text-xl transition-colors"
+          >
+            ✕
+          </button>
         </div>
 
         {/* Tabs */}
@@ -174,200 +197,267 @@ export default function RemindersManager({ mouId, isOpen, onClose }: RemindersMa
 
         {/* Body */}
         <div class="flex-1 overflow-y-auto p-6">
-          {isLoading ? (
-            <div class="flex items-center justify-center h-40 text-muted-foreground text-sm">
-              Loading...
-            </div>
-          ) : (
-            <>
-              {/* --- SET REMINDER TAB --- */}
-              {activeTab === "set" && (
-                <form onSubmit={handleCreateReminder} class="space-y-5">
-                  {error && <div class="bg-red-500/10 border border-red-500/30 text-red-400 text-sm p-3 rounded-lg">{error}</div>}
-                  {successMsg && <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm p-3 rounded-lg">{successMsg}</div>}
-
-                  <div>
-                    <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-                      Obligation / Milestone
-                    </label>
-                    {obligations.length === 0 ? (
-                      <p class="text-sm text-muted-foreground italic">No pending obligations found for this MOU.</p>
-                    ) : (
-                      <select
-                        value={selectedObligation}
-                        onChange={(e) => {
-                          const ob = obligations.find(o => o.obligation_id === (e.target as HTMLSelectElement).value);
-                          setSelectedObligation((e.target as HTMLSelectElement).value);
-                          if (ob) {
-                            const d = new Date(ob.due_date);
-                            d.setDate(d.getDate() - 7);
-                            setScheduledFor(d.toISOString().slice(0, 16));
-                          }
-                        }}
-                        class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors"
-                      >
-                        {obligations.map(ob => (
-                          <option key={ob.obligation_id} value={ob.obligation_id}>
-                            {ob.title} — Due {new Date(ob.due_date).toLocaleDateString("en-KE")} [{ob.status}]
-                          </option>
-                        ))}
-                      </select>
+          {isLoading
+            ? (
+              <div class="flex items-center justify-center h-40 text-muted-foreground text-sm">
+                Loading...
+              </div>
+            )
+            : (
+              <>
+                {/* --- SET REMINDER TAB --- */}
+                {activeTab === "set" && (
+                  <form onSubmit={handleCreateReminder} class="space-y-5">
+                    {error && (
+                      <div class="bg-red-500/10 border border-red-500/30 text-red-400 text-sm p-3 rounded-lg">
+                        {error}
+                      </div>
                     )}
-                  </div>
+                    {successMsg && (
+                      <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm p-3 rounded-lg">
+                        {successMsg}
+                      </div>
+                    )}
 
-                  <div>
-                    <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-                      Reminder Channel
-                    </label>
-                    <div class="grid grid-cols-3 gap-3">
-                      {(["in_app", "email", "sms"] as const).map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() => setReminderType(t)}
-                          class={`p-3 rounded-xl border text-sm font-semibold text-center transition-all ${
-                            reminderType === t
-                              ? "border-primary bg-primary/10 text-primary"
-                              : "border-white/10 bg-white/5 text-muted-foreground hover:border-white/20"
-                          }`}
-                        >
-                          {REMINDER_TYPE_LABELS[t]}
-                        </button>
-                      ))}
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                        Obligation / Milestone
+                      </label>
+                      {obligations.length === 0
+                        ? (
+                          <p class="text-sm text-muted-foreground italic">
+                            No pending obligations found for this MOU.
+                          </p>
+                        )
+                        : (
+                          <select
+                            value={selectedObligation}
+                            onChange={(e) => {
+                              const ob = obligations.find((o) =>
+                                o.obligation_id ===
+                                  (e.target as HTMLSelectElement).value
+                              );
+                              setSelectedObligation(
+                                (e.target as HTMLSelectElement).value,
+                              );
+                              if (ob) {
+                                const d = new Date(ob.due_date);
+                                d.setDate(d.getDate() - 7);
+                                setScheduledFor(d.toISOString().slice(0, 16));
+                              }
+                            }}
+                            class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors"
+                          >
+                            {obligations.map((ob) => (
+                              <option
+                                key={ob.obligation_id}
+                                value={ob.obligation_id}
+                              >
+                                {ob.title} — Due{" "}
+                                {new Date(ob.due_date).toLocaleDateString(
+                                  "en-KE",
+                                )} [{ob.status}]
+                              </option>
+                            ))}
+                          </select>
+                        )}
                     </div>
-                  </div>
 
-                  <div>
-                    <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-                      Remind Me At
-                    </label>
-                    <input
-                      type="datetime-local"
-                      value={scheduledFor}
-                      onInput={(e) => setScheduledFor((e.target as HTMLInputElement).value)}
-                      class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-                      Custom Message <span class="normal-case font-normal">(optional)</span>
-                    </label>
-                    <textarea
-                      value={messageBody}
-                      onInput={(e) => setMessageBody((e.target as HTMLTextAreaElement).value)}
-                      placeholder="e.g., Final payment of KES 500,000 is due in one week."
-                      rows={3}
-                      class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors resize-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSaving || obligations.length === 0}
-                    class="w-full py-3 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm rounded-xl transition-all shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSaving ? "Scheduling..." : "Schedule Reminder"}
-                  </button>
-                </form>
-              )}
-
-              {/* --- EXISTING REMINDERS TAB --- */}
-              {activeTab === "existing" && (
-                <div class="space-y-3">
-                  {reminders.length === 0 ? (
-                    <div class="text-center py-12 text-muted-foreground text-sm italic">
-                      No reminders scheduled yet. Set one in the first tab.
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                        Reminder Channel
+                      </label>
+                      <div class="grid grid-cols-3 gap-3">
+                        {(["in_app", "email", "sms"] as const).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() =>
+                              setReminderType(t)}
+                            class={`p-3 rounded-xl border text-sm font-semibold text-center transition-all ${
+                              reminderType === t
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "border-white/10 bg-white/5 text-muted-foreground hover:border-white/20"
+                            }`}
+                          >
+                            {REMINDER_TYPE_LABELS[t]}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  ) : (
-                    reminders.map((r) => (
-                      <div
-                        key={r.reminder_id}
-                        class="flex items-start justify-between gap-4 p-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/[0.07] transition-colors"
-                      >
-                        <div class="flex-1 min-w-0">
-                          <div class="flex items-center gap-2 mb-1">
-                            <span class={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${STATUS_STYLES[r.status] || STATUS_STYLES.Scheduled}`}>
-                              {r.status}
-                            </span>
-                            <span class="text-[10px] text-muted-foreground font-mono">{REMINDER_TYPE_LABELS[r.reminder_type]}</span>
-                          </div>
-                          <p class="text-sm font-semibold text-white truncate">{r.obligation_title}</p>
-                          {r.message_body && (
-                            <p class="text-xs text-muted-foreground mt-1 line-clamp-2">{r.message_body}</p>
+
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                        Remind Me At
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={scheduledFor}
+                        onInput={(e) =>
+                          setScheduledFor((e.target as HTMLInputElement).value)}
+                        class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors"
+                      />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                        Custom Message{" "}
+                        <span class="normal-case font-normal">(optional)</span>
+                      </label>
+                      <textarea
+                        value={messageBody}
+                        onInput={(e) =>
+                          setMessageBody(
+                            (e.target as HTMLTextAreaElement).value,
                           )}
-                          <p class="text-[10px] text-muted-foreground/60 mt-2 font-mono">
-                            ⏰ {new Date(r.scheduled_for).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}
+                        placeholder="e.g., Final payment of KES 500,000 is due in one week."
+                        rows={3}
+                        class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors resize-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSaving || obligations.length === 0}
+                      class="w-full py-3 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm rounded-xl transition-all shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isSaving ? "Scheduling..." : "Schedule Reminder"}
+                    </button>
+                  </form>
+                )}
+
+                {/* --- EXISTING REMINDERS TAB --- */}
+                {activeTab === "existing" && (
+                  <div class="space-y-3">
+                    {reminders.length === 0
+                      ? (
+                        <div class="text-center py-12 text-muted-foreground text-sm italic">
+                          No reminders scheduled yet. Set one in the first tab.
+                        </div>
+                      )
+                      : (
+                        reminders.map((r) => (
+                          <div
+                            key={r.reminder_id}
+                            class="flex items-start justify-between gap-4 p-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/[0.07] transition-colors"
+                          >
+                            <div class="flex-1 min-w-0">
+                              <div class="flex items-center gap-2 mb-1">
+                                <span
+                                  class={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${
+                                    STATUS_STYLES[r.status] ||
+                                    STATUS_STYLES.Scheduled
+                                  }`}
+                                >
+                                  {r.status}
+                                </span>
+                                <span class="text-[10px] text-muted-foreground font-mono">
+                                  {REMINDER_TYPE_LABELS[r.reminder_type]}
+                                </span>
+                              </div>
+                              <p class="text-sm font-semibold text-white truncate">
+                                {r.obligation_title}
+                              </p>
+                              {r.message_body && (
+                                <p class="text-xs text-muted-foreground mt-1 line-clamp-2">
+                                  {r.message_body}
+                                </p>
+                              )}
+                              <p class="text-[10px] text-muted-foreground/60 mt-2 font-mono">
+                                ⏰ {new Date(r.scheduled_for).toLocaleString(
+                                  "en-KE",
+                                  { dateStyle: "medium", timeStyle: "short" },
+                                )}
+                              </p>
+                            </div>
+                            {r.status === "Scheduled" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleCancelReminder(r.reminder_id)}
+                                class="text-xs text-muted-foreground hover:text-red-400 transition-colors shrink-0 mt-1"
+                                title="Cancel reminder"
+                              >
+                                ✕
+                              </button>
+                            )}
+                          </div>
+                        ))
+                      )}
+                  </div>
+                )}
+
+                {/* --- CALENDAR EXPORT TAB --- */}
+                {activeTab === "calendar" && (
+                  <div class="space-y-4">
+                    <p class="text-sm text-muted-foreground leading-relaxed">
+                      Export this MOU's key deadlines directly to your external
+                      calendar. The export includes all pending obligations and
+                      milestones.
+                    </p>
+
+                    <div class="grid gap-3">
+                      {/* Google Calendar */}
+                      <a
+                        href={`/api/reminders/calendar?mou_id=${mouId}&type=gcal`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all group cursor-pointer"
+                      >
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-green-500 flex items-center justify-center text-2xl shrink-0">
+                          📆
+                        </div>
+                        <div>
+                          <h4 class="font-bold text-white group-hover:text-primary transition-colors">
+                            Add to Google Calendar
+                          </h4>
+                          <p class="text-xs text-muted-foreground mt-0.5">
+                            Opens Google Calendar in a new tab with the MOU
+                            deadline pre-filled.
                           </p>
                         </div>
-                        {r.status === "Scheduled" && (
-                          <button
-                            type="button"
-                            onClick={() => handleCancelReminder(r.reminder_id)}
-                            class="text-xs text-muted-foreground hover:text-red-400 transition-colors shrink-0 mt-1"
-                            title="Cancel reminder"
-                          >
-                            ✕
-                          </button>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              )}
+                        <span class="ml-auto text-muted-foreground group-hover:text-primary transition-colors">
+                          →
+                        </span>
+                      </a>
 
-              {/* --- CALENDAR EXPORT TAB --- */}
-              {activeTab === "calendar" && (
-                <div class="space-y-4">
-                  <p class="text-sm text-muted-foreground leading-relaxed">
-                    Export this MOU's key deadlines directly to your external calendar. The export includes all pending obligations and milestones.
-                  </p>
+                      {/* ICS Download */}
+                      <a
+                        href={`/api/reminders/calendar?mou_id=${mouId}&type=ics`}
+                        class="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all group cursor-pointer"
+                      >
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-600 to-slate-400 flex items-center justify-center text-2xl shrink-0">
+                          📁
+                        </div>
+                        <div>
+                          <h4 class="font-bold text-white group-hover:text-primary transition-colors">
+                            Download .ICS File
+                          </h4>
+                          <p class="text-xs text-muted-foreground mt-0.5">
+                            Universal format for Apple Calendar, Outlook, and
+                            Thunderbird.
+                          </p>
+                        </div>
+                        <span class="ml-auto text-muted-foreground group-hover:text-primary transition-colors">
+                          ↓
+                        </span>
+                      </a>
 
-                  <div class="grid gap-3">
-                    {/* Google Calendar */}
-                    <a
-                      href={`/api/reminders/calendar?mou_id=${mouId}&type=gcal`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all group cursor-pointer"
-                    >
-                      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-green-500 flex items-center justify-center text-2xl shrink-0">
-                        📆
+                      {/* Apple Calendar hint */}
+                      <div class="flex items-start gap-3 p-4 rounded-xl border border-amber-500/20 bg-amber-500/5">
+                        <span class="text-amber-400 text-lg mt-0.5">💡</span>
+                        <p class="text-xs text-amber-400/80">
+                          <strong>Tip:</strong>{" "}
+                          For Apple Calendar or Outlook, download the .ICS file
+                          and double-click it. It will be imported into your
+                          default calendar automatically.
+                        </p>
                       </div>
-                      <div>
-                        <h4 class="font-bold text-white group-hover:text-primary transition-colors">Add to Google Calendar</h4>
-                        <p class="text-xs text-muted-foreground mt-0.5">Opens Google Calendar in a new tab with the MOU deadline pre-filled.</p>
-                      </div>
-                      <span class="ml-auto text-muted-foreground group-hover:text-primary transition-colors">→</span>
-                    </a>
-
-                    {/* ICS Download */}
-                    <a
-                      href={`/api/reminders/calendar?mou_id=${mouId}&type=ics`}
-                      class="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all group cursor-pointer"
-                    >
-                      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-600 to-slate-400 flex items-center justify-center text-2xl shrink-0">
-                        📁
-                      </div>
-                      <div>
-                        <h4 class="font-bold text-white group-hover:text-primary transition-colors">Download .ICS File</h4>
-                        <p class="text-xs text-muted-foreground mt-0.5">Universal format for Apple Calendar, Outlook, and Thunderbird.</p>
-                      </div>
-                      <span class="ml-auto text-muted-foreground group-hover:text-primary transition-colors">↓</span>
-                    </a>
-
-                    {/* Apple Calendar hint */}
-                    <div class="flex items-start gap-3 p-4 rounded-xl border border-amber-500/20 bg-amber-500/5">
-                      <span class="text-amber-400 text-lg mt-0.5">💡</span>
-                      <p class="text-xs text-amber-400/80">
-                        <strong>Tip:</strong> For Apple Calendar or Outlook, download the .ICS file and double-click it. It will be imported into your default calendar automatically.
-                      </p>
                     </div>
                   </div>
-                </div>
-              )}
-            </>
-          )}
+                )}
+              </>
+            )}
         </div>
       </div>
     </div>

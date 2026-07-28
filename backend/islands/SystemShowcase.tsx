@@ -76,7 +76,7 @@ function PrecisionUI() {
           {
             label: "BLOCK HEIGHT",
             val: "18,493,201",
-            color: "text-emerald-400",
+            color: "text-primary",
           },
         ].map((item, i) => (
           <div
@@ -101,13 +101,13 @@ function PrecisionUI() {
 function TrustUI() {
   return (
     <div class="flex flex-col gap-4 p-6 h-full animate-fade-in font-sans">
-      <div class="flex items-center gap-2 mb-2 text-emerald-400 text-xs font-mono font-bold uppercase tracking-widest">
-        <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+      <div class="flex items-center gap-2 mb-2 text-primary text-xs font-mono font-bold uppercase tracking-widest">
+        <div class="w-2 h-2 bg-primary rounded-full animate-pulse" />
         <span>Operations Dashboard</span>
       </div>
 
       <div class="grid grid-cols-2 gap-4">
-        <div class="glass-card p-4 rounded-xl bg-black/40 border-emerald-500/20">
+        <div class="glass-card p-4 rounded-xl bg-black/40 border-primary/20">
           <div class="text-[10px] text-muted-foreground uppercase font-bold mb-1">
             Active MOUs
           </div>
@@ -127,7 +127,7 @@ function TrustUI() {
         </div>
         <div class="p-4 flex flex-col gap-3 text-xs">
           <div class="flex items-center gap-3">
-            <div class="w-2 h-2 rounded-full bg-emerald-400" />
+            <div class="w-2 h-2 rounded-full bg-primary" />
             <div class="flex-1 text-muted-foreground">
               Supplier Alpha{" "}
               <span class="text-foreground">fulfilled Q3 Delivery</span>
@@ -210,10 +210,10 @@ function PrecisionAnimation() {
 function TrustAnimation() {
   return (
     <div class="relative w-16 h-16 shrink-0 flex items-center justify-center overflow-hidden">
-      <div class="absolute inset-0 bg-emerald-500/10 rounded-2xl animate-pulse" />
+      <div class="absolute inset-0 bg-primary/10 rounded-2xl animate-pulse" />
       <div class="relative w-10 h-10">
-        <div class="absolute inset-0 rounded-full border border-emerald-500/30 border-dashed animate-[spin_6s_linear_infinite]" />
-        <div class="absolute top-1/2 left-0 -translate-y-1/2 w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-[ping_2s_ease-out_infinite]" />
+        <div class="absolute inset-0 rounded-full border border-primary/30 border-dashed animate-[spin_6s_linear_infinite]" />
+        <div class="absolute top-1/2 left-0 -translate-y-1/2 w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.8)] animate-[ping_2s_ease-out_infinite]" />
         <div class="absolute top-1/2 right-0 -translate-y-1/2 w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_var(--primary)] animate-[ping_2s_ease-out_0.6s_infinite]" />
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white/80" />
       </div>
@@ -242,7 +242,7 @@ export default function SystemShowcase() {
             <div class="flex gap-2.5">
               <div class="w-3 h-3 bg-rose-500/80 rounded-full" />
               <div class="w-3 h-3 bg-amber-500/80 rounded-full" />
-              <div class="w-3 h-3 bg-emerald-500/80 rounded-full" />
+              <div class="w-3 h-3 bg-primary/80 rounded-full" />
             </div>
             <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
               MOU-GAE Core Intelligence
@@ -313,12 +313,12 @@ export default function SystemShowcase() {
           </div>
 
           {/* Card 3 */}
-          <div class="glass-card p-8 rounded-[2rem] border border-border/40 hover:border-emerald-500/30 transition-all duration-300 ml-0 mr-8">
+          <div class="glass-card p-8 rounded-[2rem] border border-border/40 hover:border-primary/30 transition-all duration-300 ml-0 mr-8">
             <div class="flex flex-col sm:flex-row items-start gap-6">
               <TrustAnimation />
               <div class="space-y-3">
                 <div class="flex items-center gap-3">
-                  <span class="text-sm font-black uppercase text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full">
+                  <span class="text-sm font-black uppercase text-primary bg-primary/10 px-3 py-1 rounded-full">
                     03
                   </span>
                   <h3 class="text-2xl font-serif font-black text-foreground">

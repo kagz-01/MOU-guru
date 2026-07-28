@@ -118,14 +118,27 @@ export const handler: Handlers = {
 
       // Smart Variables Validation
       const variablesProvided = body?.variables || {};
-      const bindingMetadata = (mou.binding_metadata || {}) as Record<string, unknown>;
-      const requiredVarsForParty = (bindingMetadata?.variables as Record<string, { key: string; label: string }[]>)?.[String(partyId)] || [];
-      
-      const missingVars = requiredVarsForParty.filter((v: { key: string; label: string }) => !variablesProvided[v.key] || String(variablesProvided[v.key]).trim() === "");
+      const bindingMetadata = (mou.binding_metadata || {}) as Record<
+        string,
+        unknown
+      >;
+      const requiredVarsForParty = (bindingMetadata?.variables as Record<
+        string,
+        { key: string; label: string }[]
+      >)?.[String(partyId)] || [];
+
+      const missingVars = requiredVarsForParty.filter((
+        v: { key: string; label: string },
+      ) =>
+        !variablesProvided[v.key] ||
+        String(variablesProvided[v.key]).trim() === ""
+      );
       if (missingVars.length > 0) {
         return new Response(
           JSON.stringify({
-            message: `Missing required variables: ${missingVars.map((v: { label: string }) => v.label).join(", ")}`,
+            message: `Missing required variables: ${
+              missingVars.map((v: { label: string }) => v.label).join(", ")
+            }`,
             missing: missingVars,
           }),
           { status: 400 },
@@ -174,9 +187,10 @@ export const handler: Handlers = {
             args: [mou.mou_id],
           },
         );
-        const latestState = (freshMouRows.rows[0] as Record<string, unknown>)?.signed_state as
-          | MOUSignedState
-          | undefined;
+        const latestState = (freshMouRows.rows[0] as Record<string, unknown>)
+          ?.signed_state as
+            | MOUSignedState
+            | undefined;
         const latestParties = Array.isArray(latestState?.parties)
           ? latestState.parties as MOUPartySignature[]
           : [];
@@ -211,10 +225,10 @@ export const handler: Handlers = {
 
         const updatedMetadata = { ...bindingMetadata };
         if (Object.keys(variablesProvided).length > 0) {
-           updatedMetadata.provided_variables = {
-             ...(updatedMetadata.provided_variables || {}),
-             [String(partyId)]: variablesProvided
-           };
+          updatedMetadata.provided_variables = {
+            ...(updatedMetadata.provided_variables || {}),
+            [String(partyId)]: variablesProvided,
+          };
         }
 
         await conn.queryObject({

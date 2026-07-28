@@ -8,7 +8,10 @@ import {
   assertEquals,
   assertExists,
 } from "https://deno.land/std@0.201.0/testing/asserts.ts";
-import { MockQueryResult, setMockConnectionOverride } from "../../database/connection.ts";
+import {
+  MockQueryResult,
+  setMockConnectionOverride,
+} from "../../database/connection.ts";
 import { createJWT } from "../../utils/auth.ts";
 import * as paymentRoute from "../../backend/routes/api/mou/[id]/pay.ts";
 

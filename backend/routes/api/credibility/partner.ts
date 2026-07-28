@@ -57,15 +57,15 @@ export const handler: Handlers = {
 
     try {
       const summary = await buildPartnerCredibilitySummary({
-        name: party.name,
-        address: party.address,
-        type: party.type,
+        name: (party as { name: string }).name,
+        address: (party as { address?: string }).address,
+        type: (party as { type?: string }).type,
       });
       return new Response(JSON.stringify({ success: true, summary }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
-    } catch (_) {
+    } catch (err) {
       console.error("[Partner Credibility API]", err);
       return new Response(
         JSON.stringify({
