@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 type Comment = {
   comment_id: string;
@@ -6,16 +6,31 @@ type Comment = {
   comment_text: string;
   clause_reference: string;
   created_at: string;
+  status?: string;
+  author_party_id?: string | null;
+  recipient_party_ids?: string[] | null;
+  parent_comment_id?: string | null;
+  parent?: Comment | null;
 };
 
 export default function MouComments(
-  { mouId, currentUserId }: { mouId: string; currentUserId?: string },
+  { mouId, currentUserId, currentPartyId }: {
+    mouId: string;
+    currentUserId?: string;
+    currentPartyId?: string;
+  },
 ) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [newText, setNewText] = useState("");
   const [selectedClause, setSelectedClause] = useState("general");
   const [isLoading, setIsLoading] = useState(true);
+  const [sseConnected, setSseConnected] = useState(false);
+  const sseRef = useRef<EventSource | null>(null);
+  const [resolvedFilter, setResolvedFilter] = useState<
+    "all" | "open" | "resolved"
+  >("all");
 
+  // ── Fetch initial comments ────────────────────────────────────────────
   useEffect(() => {
     fetchComments();
   }, [mouId]);
@@ -24,7 +39,8 @@ export default function MouComments(
     try {
       const res = await fetch(`/api/mou/${mouId}/comments`);
       if (res.ok) {
-        setComments(await res.json());
+        const data: Comment[] = await res.json();
+        setComments(data);
       }
     } catch (err) {
       console.error(err);
@@ -33,107 +49,344 @@ export default function MouComments(
     }
   };
 
+  // ── Real-time SSE listener for chat events ───────────────────────────
+  useEffect(() => {
+    // Close any existing connection
+    if (sseRef.current) {
+      sseRef.current.close();
+      sseRef.current = null;
+    }
+
+    const sseUrl = `/api/mou/${mouId}/sign_sse`;
+    const es = new EventSource(sseUrl);
+    sseRef.current = es;
+
+    es.addEventListener("message", (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === "chat_message") {
+          setComments((prev) => {
+            const exists = prev.some((c) => c.comment_id === data.comment_id);
+            if (exists) return prev;
+            return [
+              ...prev,
+              {
+                comment_id: data.comment_id || "",
+                user_name: data.party_name || "User",
+                comment_text: data.comment_text || "",
+                clause_reference: data.clause || selectedClause,
+                created_at: data.created_at || new Date().toISOString(),
+                status: "open",
+                author_party_id: data.author_party_id ?? null,
+                recipient_party_ids: data.recipient_party_ids ?? null,
+                parent_comment_id: null,
+                parent: null,
+              } as Comment,
+            ];
+          });
+        }
+      } catch {
+        // Ignore malformed SSE events
+      }
+    });
+
+    es.addEventListener("open", () => {
+      setSseConnected(true);
+    });
+
+    es.addEventListener("error", () => {
+      setSseConnected(false);
+    });
+
+    return () => {
+      es.close();
+      sseRef.current = null;
+    };
+  }, [mouId]);
+
+  // ── Post a new comment ───────────────────────────────────────────────
   const submitComment = async (e: Event) => {
     e.preventDefault();
     if (!newText.trim()) return;
 
-    // Use a mock user ID if none is provided for testing purposes
-    const userIdToUse = currentUserId || "00000000-0000-0000-0000-000000000000";
+    const trySubmit = async (
+      attemptId: number,
+    ): Promise<boolean> => {
+      // Try with party_id (new authoritative approach)
+      const partyId = currentPartyId || null;
 
+      try {
+        const res = await fetch(`/api/mou/${mouId}/comments`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: newText,
+            clause_reference: selectedClause,
+            party_id: partyId,
+          }),
+        });
+
+        if (res.ok) {
+          setNewText("");
+          return true;
+        }
+        if (res.status === 403) {
+          console.warn("Not a party on this MOU — comment blocked");
+          return false;
+        }
+        if (res.status === 429) {
+          // Rate limited — back off and retry once after delay
+          if (attemptId === 0) {
+            await new Promise((r) => setTimeout(r, 2000));
+            return trySubmit(1);
+          }
+          return false;
+        }
+        return false;
+      } catch (err) {
+        console.error(err);
+        return false;
+      }
+    };
+
+    await trySubmit(0);
+  };
+
+  // ── Resolve a comment ─────────────────────────────────────────────────
+  const toggleResolve = async (commentId: string) => {
     try {
       const res = await fetch(`/api/mou/${mouId}/comments`, {
-        method: "POST",
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: newText,
-          clause_reference: selectedClause,
-          user_id: userIdToUse,
+          action: "resolve",
+          comment_id: commentId,
         }),
       });
-
       if (res.ok) {
-        setNewText("");
-        fetchComments();
+        setComments((prev) =>
+          prev.map((c) =>
+            c.comment_id === commentId
+              ? { ...c, status: c.status === "resolved" ? "open" : "resolved" }
+              : c
+          )
+        );
       }
     } catch (err) {
       console.error(err);
     }
   };
 
+  // ── Filter comments ───────────────────────────────────────────────────
+  const filteredComments = comments.filter((c) => {
+    if (resolvedFilter === "resolved") return c.status === "resolved";
+    if (resolvedFilter === "open") return c.status !== "resolved";
+    return true; // "all"
+  });
+
+  // ── Build threaded view ───────────────────────────────────────────────
+  const topLevelComments = filteredComments.filter(
+    (c) => !c.parent_comment_id || c.parent_comment_id === c.comment_id,
+  );
+  const repliesByParent: Record<string, Comment[]> = {};
+  for (const c of filteredComments) {
+    if (c.parent_comment_id && c.parent_comment_id !== c.comment_id) {
+      if (!repliesByParent[c.parent_comment_id]) {
+        repliesByParent[c.parent_comment_id] = [];
+      }
+      repliesByParent[c.parent_comment_id].push(c);
+    }
+  }
+
+  const escapeHtml = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
   return (
     <div class="bg-background border-4 border-foreground p-8 shadow-[8px_8px_0px_0px_currentColor] mt-8">
-      <h3 class="text-2xl font-black font-serif uppercase tracking-tighter mb-6 border-b-2 border-border pb-2">
-        Collaboration Hub
-      </h3>
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-2xl font-black font-serif uppercase tracking-tighter border-b-2 border-border pb-2">
+          Collaboration Hub
+        </h3>
+        <div class="flex items-center gap-2">
+          <span
+            class={`text-[10px] px-2 py-0.5 border uppercase font-mono ${
+              sseConnected
+                ? "border-green-600 text-green-600"
+                : "border-red-600 text-red-600"
+            }`}
+          >
+            {sseConnected ? "● LIVE" : "○ OFFLINE"}
+          </span>
+        </div>
+      </div>
 
-      <div class="space-y-6 mb-8 max-h-[400px] overflow-y-auto pr-2">
+      {/* ── Filter bar ───────────────────────────────────────────── */}
+      <div class="flex gap-2 mb-4">
+        {(["all", "open", "resolved"] as const).map((f) => (
+          <button
+            key={f}
+            onClick={() => setResolvedFilter(f)}
+            class={`text-[10px] px-3 py-1 border-2 uppercase font-bold border-border ${
+              resolvedFilter === f
+                ? "bg-primary text-background"
+                : "bg-transparent"
+            }`}
+          >
+            {f === "all" ? "All" : f === "open" ? "Open" : "Resolved"}
+            {f !== "all" && (
+              <span class="ml-1 opacity-60">
+                ({f === "all"
+                  ? comments.length
+                  : comments.filter((c) =>
+                    f === "resolved"
+                      ? c.status === "resolved"
+                      : c.status !== "resolved"
+                  ).length})
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* ── Comments list ────────────────────────────────────────── */}
+      <div class="space-y-4 mb-6 max-h-[500px] overflow-y-auto pr-2">
         {isLoading
           ? (
             <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground animate-pulse">
-              Loading Commmunications...
+              Loading Messages...
             </p>
           )
-          : comments.length === 0
+          : filteredComments.length === 0
           ? (
             <p class="text-xs italic text-muted-foreground">
-              No active discussions for this protocol.
+              No messages yet. Start the conversation.
             </p>
           )
           : (
-            comments.map((c) => (
-              <div
-                key={c.comment_id}
-                class="p-4 border-2 border-border bg-muted/30"
-              >
-                <div class="flex justify-between items-center mb-2">
-                  <span class="text-[10px] font-black uppercase tracking-widest text-primary">
-                    {c.user_name || "Unknown User"}
-                  </span>
-                  <span class="text-[9px] px-2 py-0.5 border border-border bg-background uppercase font-mono">
-                    REF: {c.clause_reference}
-                  </span>
+            <>
+              {topLevelComments.map((c) => (
+                <div key={c.comment_id} class="space-y-2">
+                  <CommentBubble comment={c} onResolve={toggleResolve} />
+                  {repliesByParent[c.comment_id]?.map((reply) => (
+                    <div
+                      key={reply.comment_id}
+                      class="ml-8 pl-4 border-l-2 border-border"
+                    >
+                      <CommentBubble
+                        comment={reply}
+                        onResolve={toggleResolve}
+                      />
+                    </div>
+                  ))}
                 </div>
-                <p class="text-sm font-medium">{c.comment_text}</p>
-                <div class="text-[9px] text-muted-foreground mt-2 text-right">
-                  {new Date(c.created_at).toLocaleString()}
-                </div>
-              </div>
-            ))
+              ))}
+            </>
           )}
       </div>
 
+      {/* ── Input form ───────────────────────────────────────────── */}
       <form
         onSubmit={submitComment}
-        class="border-t-2 border-border pt-6 space-y-4"
+        class="border-t-2 border-border pt-4 space-y-3"
       >
-        <div class="flex gap-4">
+        <div class="flex gap-3">
           <select
             value={selectedClause}
             onChange={(e) =>
               setSelectedClause((e.target as HTMLSelectElement).value)}
-            class="text-xs p-3 bg-transparent border-2 border-border focus:border-primary outline-none uppercase font-bold"
+            class="text-xs p-2 bg-transparent border-2 border-border focus:border-primary outline-none uppercase font-bold shrink-0"
           >
-            <option value="general">General Agreement</option>
+            <option value="general">General</option>
             <option value="description">Overview & Intent</option>
             <option value="governing_law">Governing Law</option>
             <option value="ip_terms">IP Directives</option>
-            <option value="renewal_terms">Renewal Conditions</option>
-            <option value="termination_clause">Termination Trigger</option>
+            <option value="renewal_terms">Renewal</option>
+            <option value="termination_clause">Termination</option>
           </select>
         </div>
-        <div class="flex gap-4">
+        <div class="flex gap-3">
           <input
             type="text"
             value={newText}
-            onChange={(e) => setNewText((e.target as HTMLInputElement).value)}
-            placeholder="Transmit observation..."
-            class="flex-1 px-4 py-3 bg-transparent border-2 border-border focus:border-primary outline-none transition-colors"
+            onInput={(e) => {
+              const target = e.target as HTMLInputElement;
+              setNewText(target.value);
+            }}
+            placeholder="Type a message... (@name to mention)"
+            maxLength={5000}
+            class="flex-1 px-4 py-3 bg-transparent border-2 border-border focus:border-primary outline-none transition-colors text-sm"
           />
-          <button type="submit" class="btn shrink-0">
-            Transmit
+          <button
+            type="submit"
+            class="btn shrink-0"
+            disabled={!newText.trim()}
+          >
+            Send
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function CommentBubble({
+  comment,
+  onResolve,
+}: {
+  comment: Comment;
+  onResolve: (id: string) => void;
+}) {
+  return (
+    <div class="p-4 border-2 border-border bg-muted/20">
+      <div class="flex justify-between items-center mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-black uppercase tracking-widest text-primary">
+            {comment.user_name || "Unknown"}
+          </span>
+          {comment.author_party_id && (
+            <span class="text-[9px] px-1.5 py-0.5 border border-border bg-background uppercase font-mono">
+              Party #{comment.author_party_id.slice(0, 8)}
+            </span>
+          )}
+          {comment.status === "resolved" && (
+            <span class="text-[9px] px-1.5 py-0.5 border border-green-600 bg-green-100 text-green-800 uppercase font-mono">
+              resolved
+            </span>
+          )}
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[9px] text-muted-foreground">
+            {new Date(comment.created_at).toLocaleString()}
+          </span>
+          <button
+            onClick={() => onResolve(comment.comment_id)}
+            class="text-[9px] px-2 py-0.5 border border-border bg-background hover:bg-muted uppercase font-mono cursor-pointer"
+            title="Toggle resolved"
+          >
+            {comment.status === "resolved" ? "Reopen" : "Resolve"}
+          </button>
+        </div>
+      </div>
+      {comment.status !== "resolved" || true
+        ? (
+          <p class="text-sm font-medium whitespace-pre-wrap">
+            {escapeHtml(comment.comment_text)}
+          </p>
+        )
+        : (
+          <p class="text-sm font-medium italic text-muted-foreground line-through">
+            [resolved] {escapeHtml(comment.comment_text)}
+          </p>
+        )}
+      {comment.clause_reference && (
+        <span class="text-[9px] px-2 py-0.5 border border-border bg-background uppercase font-mono mt-2 inline-block">
+          REF: {comment.clause_reference}
+        </span>
+      )}
     </div>
   );
 }
