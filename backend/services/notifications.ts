@@ -5,8 +5,11 @@ import { execute } from "../../database/connection.ts";
 import type { Obligation as _Obligation } from "../../database/models/obligation.ts";
 import type { MOU as _MOU } from "../../database/models/mou.ts";
 import type { Reminder as _Reminder } from "../../database/models/reminder.ts";
+import type { NotificationPreferences } from "../../database/models/notification_preference.ts";
+import { isInQuietHours } from "../../database/models/notification_preference.ts";
 import { createLogger } from "../../utils/logger.ts";
 import { withRetry } from "../../utils/circuit_breaker.ts";
+import { notifyUser } from "../routes/api/notifications/stream.ts";
 
 const log = createLogger("Notifications");
 
@@ -39,16 +42,41 @@ export type DispatchResult = {
 /**
  * Dispatches a notification across all enabled channels.
  * Gracefully degrades — a failed channel doesn't block the others.
+ * If preferences are provided, respects quiet hours and channel toggles.
  */
 export async function dispatchNotification(
   channels: ("email" | "sms" | "in_app")[],
   payload: NotificationPayload,
-  extras: { email?: string; phone?: string } = {},
+  extras: { email?: string; phone?: string; preferences?: NotificationPreferences } = {},
 ): Promise<DispatchResult> {
   const result: DispatchResult = { email: false, sms: false, inApp: false };
+  const prefs = extras.preferences;
+
+  // Filter channels based on user preferences
+  const enabledChannels = channels.filter((ch) => {
+    if (prefs) {
+      if (ch === "email" && !prefs.email_enabled) return false;
+      if (ch === "sms" && !prefs.sms_enabled) return false;
+      if (ch === "in_app" && !prefs.in_app_enabled) return false;
+    }
+    return true;
+  });
+
+  // Check quiet hours — only allow critical notifications through
+  const quietHours = prefs ? isInQuietHours(prefs) : false;
+  if (quietHours && payload.type !== "critical") {
+    log.info(`Quiet hours active — suppressing non-critical notification: ${payload.title}`);
+    // Still create in-app notification so it's visible when user checks
+    if (enabledChannels.includes("in_app")) {
+      await createInAppNotification(payload).then((ok) => {
+        result.inApp = ok;
+      });
+    }
+    return result;
+  }
 
   await Promise.allSettled([
-    channels.includes("email") && extras.email
+    enabledChannels.includes("email") && extras.email
       ? sendEmail(extras.email, payload.title, buildEmailBody(payload)).then(
         (ok) => {
           result.email = ok;
@@ -56,7 +84,7 @@ export async function dispatchNotification(
       )
       : Promise.resolve(),
 
-    channels.includes("sms") && extras.phone
+    enabledChannels.includes("sms") && extras.phone
       ? sendSMS(extras.phone, buildSMSMessage(payload)).then(
         (ok) => {
           result.sms = ok;
@@ -64,7 +92,7 @@ export async function dispatchNotification(
       )
       : Promise.resolve(),
 
-    channels.includes("in_app")
+    enabledChannels.includes("in_app")
       ? createInAppNotification(payload).then(
         (ok) => {
           result.inApp = ok;
@@ -196,6 +224,23 @@ export async function createInAppNotification(
       ],
     );
     log.info(`Notification stored for user ${payload.userId}`);
+
+    // Notify via SSE for real-time update
+    notifyUser(payload.userId, {
+      type: "new_notification",
+      notification: {
+        notification_id: crypto.randomUUID(),
+        user_id: payload.userId,
+        title: payload.title,
+        body: payload.body,
+        type: payload.type ?? "info",
+        entity_type: payload.entityType ?? null,
+        entity_id: payload.entityId ?? null,
+        is_read: false,
+        created_at: new Date().toISOString(),
+      },
+    });
+
     return true;
   } catch (err) {
     log.error("Failed to store in-app notification:", err);

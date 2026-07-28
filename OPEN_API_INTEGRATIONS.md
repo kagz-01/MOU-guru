@@ -103,15 +103,35 @@ payments/notifications integrations.
 - Notes: the service uses the sandbox Daraja base URL by default. For
   production, the base URL should switch to `https://api.safaricom.co.ke`.
 
-## 3. Notifications API
+## 4. Notifications API
+
+### Unified Notification Dispatcher
+
+- Purpose: route notifications across multiple channels (email, SMS, in-app).
+- Implementation: `backend/services/notifications.ts` -> `dispatchNotification`.
+- Flow:
+  1. Caller provides channel list, payload (title, body, urgency), and optional
+     contact info + user preferences.
+  2. Dispatcher filters channels based on user preferences (`notification_preferences`).
+  3. Checks quiet hours — suppresses non-critical notifications during quiet hours.
+  4. Dispatches via all enabled channels in parallel (Promise.allSettled).
+  5. Returns per-channel success/failure result.
+- Notes: graceful degradation — a failed channel doesn't block others.
 
 ### Africa's Talking SMS
 
 - Purpose: send SMS notifications for reminders, alerts, and tenant messages.
 - Endpoint used: `https://api.africastalking.com/version1/messaging`
 - Implementation: `backend/services/notifications.ts` -> `sendSMS`.
-- Notes: the service normalizes phone numbers to Kenyan E.164 format and sends
-  the SMS payload using a username + API key.
+- Notes: normalizes phone numbers to Kenyan E.164 format. Includes retry logic
+  via `withRetry` wrapper.
+
+### Resend Email
+
+- Purpose: email delivery for notifications and reminders.
+- Endpoint used: `https://api.resend.com/emails`
+- Implementation: `backend/services/notifications.ts` -> `sendEmail`.
+- Notes: includes retry logic. Disabled when `RESEND_API_KEY` is not set.
 
 ### WhatsApp Business API (Meta)
 
@@ -124,13 +144,26 @@ payments/notifications integrations.
 - Notes: Uses pre-approved templates (e.g., `mou_guru_invite_v1`). Requires a
   verified Meta Developer Account and Permanent Access Token.
 
-### Resend Email
+### In-App Notifications (CockroachDB + SSE)
 
-- Purpose: optional email delivery for notifications.
-- Endpoint used: `https://api.resend.com/emails`
-- Implementation: `backend/services/notifications.ts` -> `sendEmail`.
-- Notes: this is an additional channel used by the notification dispatcher. It
-  is optional and disabled when `RESEND_API_KEY` is not set.
+- Purpose: real-time in-app alerts stored in the database.
+- Implementation:
+  - `database/models/notification.ts` — CRUD model
+  - `backend/routes/api/notifications/index.ts` — REST API (GET/PUT/DELETE)
+  - `backend/routes/api/notifications/stream.ts` — SSE endpoint for real-time push
+  - `backend/islands/NotificationBell.tsx` — Bell UI with SSE connection
+- Notes: notifications are pushed to the browser via SSE immediately after
+  creation. No polling required.
+
+### Notification Preferences API
+
+- Purpose: per-user notification settings (channel toggles, quiet hours, timezone).
+- Implementation:
+  - `database/models/notification_preference.ts` — CRUD model with upsert
+  - `backend/routes/api/notifications/preferences.ts` — REST API (GET/POST)
+  - `backend/routes/settings/notifications.tsx` — Settings UI
+- Notes: preferences are read by the scheduler at dispatch time to respect
+  channel toggles and quiet hours.
 
 ## 5. Environment Variables
 
@@ -164,10 +197,16 @@ payments/notifications integrations.
 - Daraja and Africa's Talking are the key Kenyan platform integrations for
   payments and SMS notifications.
 
-## 6. Files to review
+## 7. Files to review
 
 - `backend/services/credibility.ts`
 - `backend/routes/api/billing/subscribe.ts`
 - `backend/routes/api/billing/mpesa-callback.ts`
 - `backend/services/daraja.ts`
 - `backend/services/notifications.ts`
+- `backend/services/delivery.ts`
+- `backend/routes/api/notifications/index.ts`
+- `backend/routes/api/notifications/stream.ts`
+- `backend/routes/api/notifications/preferences.ts`
+- `database/models/notification.ts`
+- `database/models/notification_preference.ts`

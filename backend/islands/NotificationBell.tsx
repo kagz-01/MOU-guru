@@ -14,14 +14,13 @@ interface Notification {
 export default function NotificationBell() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const eventSourceRef = useRef<EventSource | null>(null);
 
   useEffect(() => {
     fetchNotifications();
-    // Optional: Setup polling or SSE here for real-time updates
-    const interval = setInterval(fetchNotifications, 60000); // Poll every minute
+    connectSSE();
 
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -33,17 +32,44 @@ export default function NotificationBell() {
     document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
-      clearInterval(interval);
+      eventSourceRef.current?.close();
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  const connectSSE = () => {
+    const source = new EventSource("/api/notifications/stream");
+    eventSourceRef.current = source;
+
+    source.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === "unread_count") {
+          setUnreadCount(data.count);
+        } else if (data.type === "new_notification") {
+          setNotifications((prev) => [data.notification, ...prev]);
+          setUnreadCount((prev) => prev + 1);
+        }
+      } catch {
+        // Ignore malformed SSE payloads
+      }
+    };
+
+    source.onerror = () => {
+      source.close();
+      // Reconnect after 5s
+      setTimeout(connectSSE, 5000);
+    };
+  };
 
   const fetchNotifications = async () => {
     try {
       const res = await fetch("/api/notifications");
       if (res.ok) {
         const data = await res.json();
-        setNotifications(data.notifications || []);
+        const notifs = data.notifications || [];
+        setNotifications(notifs);
+        setUnreadCount(notifs.filter((n: Notification) => !n.is_read).length);
       }
     } catch (err) {
       console.error("Failed to fetch notifications", err);
@@ -58,6 +84,7 @@ export default function NotificationBell() {
         body: JSON.stringify({ action: "mark_all_read" }),
       });
       setNotifications(notifications.map((n) => ({ ...n, is_read: true })));
+      setUnreadCount(0);
     } catch (err) {
       console.error(err);
     }
@@ -67,6 +94,7 @@ export default function NotificationBell() {
     try {
       await fetch("/api/notifications?action=clear_all", { method: "DELETE" });
       setNotifications([]);
+      setUnreadCount(0);
     } catch (err) {
       console.error(err);
     }
@@ -90,6 +118,7 @@ export default function NotificationBell() {
               : n
           ),
         );
+        setUnreadCount((prev) => Math.max(0, prev - 1));
       } catch (err) {
         console.error(err);
       }
@@ -99,17 +128,18 @@ export default function NotificationBell() {
 
     // Smart Routing Logic
     if (notif.entity_type === "mou" && notif.entity_id) {
-      window.location.href = `/mou/${notif.entity_id}`;
+      globalThis.location.href = `/mou/${notif.entity_id}`;
     } else if (notif.entity_type === "milestone" && notif.entity_id) {
-      window.location.href = `/mou/${notif.entity_id}/milestones`;
+      globalThis.location.href = `/mou/${notif.entity_id}/milestones`;
     } else if (notif.entity_type === "obligation" && notif.entity_id) {
-      window.location.href = `/mou/${notif.entity_id}/milestones`;
+      globalThis.location.href = `/mou/${notif.entity_id}/milestones`;
     }
   };
 
   return (
     <div class="relative" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
         class="relative p-2 rounded-full bg-background/5 hover:bg-background/10 transition-colors border border-border/10 flex items-center justify-center"
       >
@@ -127,12 +157,14 @@ export default function NotificationBell() {
             <h3 class="font-serif font-bold text-foreground">Notifications</h3>
             <div class="flex gap-3 text-xs">
               <button
+                type="button"
                 onClick={handleMarkAllRead}
                 class="text-primary hover:text-primary/80 transition-colors"
               >
                 Mark all read
               </button>
               <button
+                type="button"
                 onClick={handleClearAll}
                 class="text-muted-foreground hover:text-red-400 transition-colors"
               >

@@ -10,14 +10,13 @@ export type NotificationType =
 
 export type Notification = {
   notification_id: string;
-  recipient_user_id: string;
-  sender_user_id: string | null;
+  user_id: string;
   type: NotificationType;
   title: string;
   body: string;
-  action_url: string | null;
+  entity_type: string | null;
+  entity_id: string | null;
   is_read: boolean;
-  metadata: Record<string, unknown> | null;
   created_at: string;
 };
 
@@ -36,19 +35,18 @@ export async function createNotification(
   try {
     await execute(
       `INSERT INTO notifications (
-        notification_id, recipient_user_id, sender_user_id, type,
-        title, body, action_url, is_read, metadata, created_at
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        notification_id, user_id, type, title, body,
+        entity_type, entity_id, is_read, created_at
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
       [
         record.notification_id,
-        record.recipient_user_id,
-        record.sender_user_id,
+        record.user_id,
         record.type,
         record.title,
         record.body,
-        record.action_url,
+        record.entity_type,
+        record.entity_id,
         record.is_read,
-        record.metadata ? JSON.stringify(record.metadata) : null,
         record.created_at,
       ],
     );
@@ -66,10 +64,10 @@ export async function getNotificationsForUser(
 ): Promise<Notification[]> {
   try {
     const rows = await queryObject<Notification>(
-      `SELECT notification_id, recipient_user_id, sender_user_id, type,
-              title, body, action_url, is_read, metadata, created_at
+      `SELECT notification_id, user_id, type, title, body,
+              entity_type, entity_id, is_read, created_at
        FROM notifications
-       WHERE recipient_user_id = $1
+       WHERE user_id = $1
        ORDER BY created_at DESC
        LIMIT $2`,
       [userId, limit],
@@ -79,7 +77,7 @@ export async function getNotificationsForUser(
     // fallback to cache
   }
   return Array.from(notificationsCache.values())
-    .filter((n) => n.recipient_user_id === userId)
+    .filter((n) => n.user_id === userId)
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .slice(0, limit);
 }

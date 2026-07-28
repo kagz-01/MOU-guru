@@ -1,69 +1,62 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
-
-interface NotificationPrefs {
-  emailEnabled: boolean;
-  smsEnabled: boolean;
-  whatsappEnabled: boolean;
-  inAppEnabled: boolean;
-  quietHoursStart: string;
-  quietHoursEnd: string;
-  timezone: string;
-  reminderDaysBefore: number;
-  calendarSync: boolean;
-}
+import {
+  getPreferences,
+  upsertPreferences,
+} from "../../../database/models/notification_preference.ts";
 
 interface NotificationsData {
   user: { name: string; role: string } | undefined;
-  prefs: NotificationPrefs;
-  success?: boolean;
+  prefs: {
+    email_enabled: boolean;
+    sms_enabled: boolean;
+    whatsapp_enabled: boolean;
+    in_app_enabled: boolean;
+    quiet_hours_start: string;
+    quiet_hours_end: string;
+    timezone: string;
+    reminder_days_before: number;
+    calendar_sync: boolean;
+  };
 }
-
-const defaultPrefs: NotificationPrefs = {
-  emailEnabled: true,
-  smsEnabled: true,
-  whatsappEnabled: false,
-  inAppEnabled: true,
-  quietHoursStart: "22:00",
-  quietHoursEnd: "07:00",
-  timezone: "Africa/Nairobi",
-  reminderDaysBefore: 14,
-  calendarSync: false,
-};
 
 export const handler: Handlers<NotificationsData> = {
   async GET(_req, ctx) {
-    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    const user = ctx.state.user as { name: string; role: string; tenant_id: string; id: string } | undefined;
     if (!user) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
-    return ctx.render({ user, prefs: defaultPrefs });
+    const prefs = await getPreferences(user.id);
+    return ctx.render({ user, prefs });
   },
 
   async POST(req, ctx) {
-    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    const user = ctx.state.user as { name: string; role: string; tenant_id: string; id: string } | undefined;
     if (!user) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
 
     const form = await req.formData();
-    const prefs: NotificationPrefs = {
-      emailEnabled: form.get("emailEnabled") === "on",
-      smsEnabled: form.get("smsEnabled") === "on",
-      whatsappEnabled: form.get("whatsappEnabled") === "on",
-      inAppEnabled: form.get("inAppEnabled") === "on",
-      quietHoursStart: form.get("quietHoursStart")?.toString() || "22:00",
-      quietHoursEnd: form.get("quietHoursEnd")?.toString() || "07:00",
+    await upsertPreferences({
+      user_id: user.id,
+      email_enabled: form.get("emailEnabled") === "on",
+      sms_enabled: form.get("smsEnabled") === "on",
+      whatsapp_enabled: form.get("whatsappEnabled") === "on",
+      in_app_enabled: form.get("inAppEnabled") === "on",
+      quiet_hours_start: form.get("quietHoursStart")?.toString() || "22:00",
+      quiet_hours_end: form.get("quietHoursEnd")?.toString() || "07:00",
       timezone: form.get("timezone")?.toString() || "Africa/Nairobi",
-      reminderDaysBefore: Number(form.get("reminderDaysBefore")) || 14,
-      calendarSync: form.get("calendarSync") === "on",
-    };
+      reminder_days_before: Number(form.get("reminderDaysBefore")) || 14,
+      calendar_sync: form.get("calendarSync") === "on",
+    });
 
+    // Re-fetch and re-render with saved prefs
+    const prefs = await getPreferences(user.id);
     return ctx.render({ user, prefs, success: true });
   },
 };
 
-export default function NotificationsSettings({ data }: PageProps<NotificationsData>) {
+export default function NotificationsSettings({ data }: PageProps<NotificationsData & { success?: boolean }>) {
   const { user, prefs, success } = data;
 
   return (
@@ -97,25 +90,25 @@ export default function NotificationsSettings({ data }: PageProps<NotificationsD
                 name="emailEnabled"
                 label="Email Notifications"
                 description="Receive agreement alerts and reminders via email (Resend)"
-                defaultChecked={prefs.emailEnabled}
+                defaultChecked={prefs.email_enabled}
               />
               <ToggleCard
                 name="smsEnabled"
                 label="SMS Notifications"
                 description="Get critical alerts via SMS (Africa's Talking)"
-                defaultChecked={prefs.smsEnabled}
+                defaultChecked={prefs.sms_enabled}
               />
               <ToggleCard
                 name="whatsappEnabled"
                 label="WhatsApp Notifications"
                 description="Receive updates via WhatsApp Business API"
-                defaultChecked={prefs.whatsappEnabled}
+                defaultChecked={prefs.whatsapp_enabled}
               />
               <ToggleCard
                 name="inAppEnabled"
                 label="In-App Notifications"
                 description="Bell icon alerts within the platform"
-                defaultChecked={prefs.inAppEnabled}
+                defaultChecked={prefs.in_app_enabled}
               />
             </div>
           </section>
@@ -136,7 +129,7 @@ export default function NotificationsSettings({ data }: PageProps<NotificationsD
                 <input
                   type="time"
                   name="quietHoursStart"
-                  value={prefs.quietHoursStart}
+                  value={prefs.quiet_hours_start}
                   class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
@@ -147,7 +140,7 @@ export default function NotificationsSettings({ data }: PageProps<NotificationsD
                 <input
                   type="time"
                   name="quietHoursEnd"
-                  value={prefs.quietHoursEnd}
+                  value={prefs.quiet_hours_end}
                   class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
@@ -159,10 +152,10 @@ export default function NotificationsSettings({ data }: PageProps<NotificationsD
                   name="timezone"
                   class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
-                  <option value="Africa/Nairobi">East Africa Time (EAT)</option>
-                  <option value="UTC">UTC</option>
-                  <option value="Europe/London">GMT</option>
-                  <option value="America/New_York">EST</option>
+                  <option value="Africa/Nairobi" selected={prefs.timezone === "Africa/Nairobi"}>East Africa Time (EAT)</option>
+                  <option value="UTC" selected={prefs.timezone === "UTC"}>UTC</option>
+                  <option value="Europe/London" selected={prefs.timezone === "Europe/London"}>GMT</option>
+                  <option value="America/New_York" selected={prefs.timezone === "America/New_York"}>EST</option>
                 </select>
               </div>
             </div>
@@ -182,16 +175,16 @@ export default function NotificationsSettings({ data }: PageProps<NotificationsD
                   name="reminderDaysBefore"
                   class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
-                  <option value="7" selected={prefs.reminderDaysBefore === 7}>7 days</option>
-                  <option value="14" selected={prefs.reminderDaysBefore === 14}>14 days</option>
-                  <option value="30" selected={prefs.reminderDaysBefore === 30}>30 days</option>
+                  <option value="7" selected={prefs.reminder_days_before === 7}>7 days</option>
+                  <option value="14" selected={prefs.reminder_days_before === 14}>14 days</option>
+                  <option value="30" selected={prefs.reminder_days_before === 30}>30 days</option>
                 </select>
               </div>
               <ToggleCard
                 name="calendarSync"
                 label="Calendar Sync"
                 description="Auto-add obligation deadlines to Google Calendar (ICS)"
-                defaultChecked={prefs.calendarSync}
+                defaultChecked={prefs.calendar_sync}
               />
             </div>
           </section>

@@ -53,7 +53,64 @@
 - Review `.env.example` before deploying to ensure placeholders are used.
 - Keep `JWT_SECRET` and private keys unique per environment.
 
-## 6. DevSecOps & Quality Assurance
+## 6. Notification System
+
+### Architecture
+
+The notification system has three layers:
+
+1. **Cron Scheduler** (`automation/cron/scheduler.ts`) — runs every 6 hours:
+   - Creates reminders for obligations due within 14 days
+   - Sends scheduled reminders via email, SMS, and in-app
+   - Retries failed reminders (max 3 attempts)
+   - Detects and marks overdue obligations
+   - Cleans up old processed reminders
+
+2. **Backend Services** (`backend/services/`):
+   - `notifications.ts` — Unified dispatcher (Resend email, Africa's Talking SMS, in-app DB)
+   - `delivery.ts` — WhatsApp Business API adapter with SMS fallback
+
+3. **Frontend Islands**:
+   - `NotificationBell.tsx` — Real-time SSE-powered bell with unread count
+   - Settings page at `/settings/notifications` — per-user channel toggles, quiet hours, timezone
+
+### Notification Flow
+
+```
+Scheduler fires → Looks up obligation & contact info
+                → Reads tenant admin's notification preferences
+                → Dispatches via all enabled channels (email, SMS, in-app)
+                → Respects quiet hours (suppresses non-critical)
+                → Pushes real-time update via SSE
+```
+
+### User Preferences
+
+Users configure notification settings at `/settings/notifications`:
+
+- **Channel Toggles:** Email, SMS, WhatsApp, In-App (independently togglable)
+- **Quiet Hours:** Start/end time + timezone — non-critical notifications suppressed
+- **Reminder Defaults:** Days before obligation due (7, 14, or 30 days)
+- **Calendar Sync:** Auto-add obligation deadlines to Google Calendar
+
+Preferences are stored in the `notification_preferences` table and read by the
+scheduler at dispatch time.
+
+### Real-Time Updates
+
+The `NotificationBell` connects to `/api/notifications/stream` (SSE) for
+real-time push. When a notification is created, it's immediately pushed to the
+user's browser without polling.
+
+### Environment Variables
+
+Required for notifications:
+
+- `RESEND_API_KEY` — Email delivery (Resend)
+- `AFRICAS_TALKING_API_KEY` / `AFRICAS_TALKING_USERNAME` — SMS delivery
+- `WHATSAPP_BUSINESS_PHONE_NUMBER_ID` / `WHATSAPP_BUSINESS_ACCESS_TOKEN` — WhatsApp (optional)
+
+## 7. DevSecOps & Quality Assurance
 
 MOU-Guru uses a specialized Python-based DevSecOps pipeline located in
 `.agent/scripts/`.

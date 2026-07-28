@@ -113,20 +113,25 @@ Relevant files:
 
 ### F. Notification and delivery resilience
 
-**Current gap:** the delivery layer is present, but production reliability is
-still incomplete.
+**Status:** Core delivery layer is functional and wired to the scheduler.
 
-What needs to be done:
+What has been done:
 
-- Add retries, dead-letter handling, and delivery status reconciliation for SMS
-  and WhatsApp.
-- Add fallback logic when providers fail.
-- Persist notification attempts and clearly surface delivery failures to users.
+- Scheduler now dispatches via the real `dispatchNotification` function (Resend
+  email, Africa's Talking SMS, in-app DB) instead of stubs.
+- User notification preferences are persisted in `notification_preferences` and
+  respected at dispatch time (channel toggles, quiet hours, timezone).
+- Real-time push via SSE replaces 60s polling in the NotificationBell.
+- In-app notifications are created in CockroachDB and pushed via SSE.
+- Schema-model alignment fixed (`user_id` column, contact model fields).
 
-Relevant files:
+Remaining work:
 
-- [backend/services/notifications.ts](backend/services/notifications.ts)
-- [backend/services/delivery.ts](backend/services/delivery.ts)
+- Add delivery receipt reconciliation for SMS/WhatsApp (confirm delivery status).
+- Add dead-letter queue for permanently failed notifications.
+- Add notification batching for high-volume periods.
+- Per-user (not per-tenant) quiet hours — currently uses the tenant admin's
+  preferences as a default for all notifications to that tenant.
 
 ### G. Test coverage and CI/CD
 

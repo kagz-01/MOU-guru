@@ -129,7 +129,33 @@ Key design goals:
 ### `notifications`
 
 - In-app user notifications.
+- Fields:
+  - `notification_id` (UUID, PK)
+  - `user_id` (FK -> `app_users`)
+  - `title`, `body`
+  - `type`: `info | warning | critical | success`
+  - `entity_type`: `mou | obligation | milestone` (for smart routing)
+  - `entity_id` (UUID, nullable)
+  - `is_read` (boolean, default false)
+  - `created_at`
 - Indexed for unread/read filtering and fast user feed retrieval.
+
+### `notification_preferences`
+
+- Per-user notification settings (channel toggles, quiet hours, timezone).
+- Fields:
+  - `user_id` (UUID, PK, FK -> `app_users`)
+  - `email_enabled` (boolean, default true)
+  - `sms_enabled` (boolean, default true)
+  - `whatsapp_enabled` (boolean, default false)
+  - `in_app_enabled` (boolean, default true)
+  - `quiet_hours_start` (TIME, default '22:00')
+  - `quiet_hours_end` (TIME, default '07:00')
+  - `timezone` (VARCHAR, default 'Africa/Nairobi')
+  - `reminder_days_before` (INT, default 14)
+  - `calendar_sync` (boolean, default false)
+  - `created_at`, `updated_at`
+- The scheduler reads these preferences to respect channel toggles and quiet hours before dispatching notifications.
 
 ### `audit_logs`, `mou_comments`, `notifications`, `user_sessions`
 
@@ -273,6 +299,8 @@ Key design goals:
 - Canonical schema: `database/schema/schema.sql`
 - Connection and migration bootstrap: `database/bootstrap.ts`
 - DB model types and queries: `database/models/*.ts`
+- Notification models: `database/models/notification.ts`,
+  `database/models/notification_preference.ts`, `database/models/reminder.ts`
 
 ## Recommended next step
 

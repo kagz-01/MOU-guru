@@ -4,11 +4,11 @@ import * as obligationModel from "../../database/models/obligation.ts";
 import * as reminderModel from "../../database/models/reminder.ts";
 import * as contactModel from "../../database/models/contact.ts";
 import * as mouModel from "../../database/models/mou.ts";
-import { sendReminderNotification } from "../../utils/notifications.ts";
+import { dispatchNotification } from "../../backend/services/notifications.ts";
+import { getPreferences } from "../../database/models/notification_preference.ts";
+import { queryObject } from "../../database/connection.ts";
 import { runEngineCycle } from "../../backend/engine/orchestrator.ts";
 import { createLogger } from "../../utils/logger.ts";
-
-const ENABLE_GOOGLE_CALENDAR_REMINDERS = true;
 
 const log = createLogger("Scheduler");
 
@@ -16,6 +16,22 @@ const log = createLogger("Scheduler");
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
 let schedulerTimer: ReturnType<typeof setTimeout> | undefined;
 let isShuttingDown = false;
+
+/**
+ * Get the first admin user for a tenant to use their notification preferences.
+ * Falls back to default preferences if no admin found.
+ */
+async function getTenantAdminUserId(tenantId: string): Promise<string | null> {
+  try {
+    const rows = await queryObject<{ user_id: string }>(
+      `SELECT user_id FROM app_users WHERE tenant_id = $1 AND role = 'admin' AND is_active = true LIMIT 1`,
+      [tenantId],
+    );
+    return rows[0]?.user_id ?? null;
+  } catch {
+    return null;
+  }
+}
 
 function scheduleNextRun() {
   if (isShuttingDown) {
@@ -105,17 +121,13 @@ async function createUpcomingObligationReminders() {
           scheduledFor.getDate() - (obligation.reminder_days_before || 7),
         );
 
-        const reminderType = ENABLE_GOOGLE_CALENDAR_REMINDERS
-          ? "google_calendar"
-          : "email";
-
         if (scheduledFor > new Date()) {
           try {
             await reminderModel.createReminder({
               obligation_id: obligation.obligation_id,
               mou_id: obligation.mou_id,
               recipient_contact_id: recipientContact.contact_id,
-              reminder_type: reminderType,
+              reminder_type: "email",
               scheduled_for: scheduledFor,
               message_template: "obligation_reminder",
               message_body: `Reminder: ${obligation.title} is due on ${
@@ -125,7 +137,7 @@ async function createUpcomingObligationReminders() {
               retry_count: 0,
             });
             log.info(
-              `Created ${reminderType} reminder for obligation: ${obligation.title}`,
+              `Created reminder for obligation: ${obligation.title}`,
             );
           } catch (err) {
             log.error(
@@ -163,26 +175,62 @@ async function sendScheduledReminders() {
           continue;
         }
 
-        // Send notification based on reminder type
-        const success = await sendReminderNotification(
-          reminder,
-          obligation,
-          mou,
+        // Look up contact info for the recipient
+        const contact = await contactModel.getPrimaryContactByParty(
+          obligation.responsible_party_id,
         );
 
+        // Look up user preferences for quiet hours / channel toggles
+        const adminUserId = mou.tenant_id
+          ? await getTenantAdminUserId(mou.tenant_id)
+          : null;
+        const preferences = adminUserId
+          ? await getPreferences(adminUserId)
+          : undefined;
+
+        const daysUntilDue = Math.ceil(
+          (new Date(obligation.due_date).getTime() - Date.now()) /
+            (1000 * 60 * 60 * 24),
+        );
+        const urgency = daysUntilDue <= 3
+          ? "critical"
+          : daysUntilDue <= 7
+          ? "warning"
+          : "info";
+
+        // Dispatch via all enabled channels
+        const result = await dispatchNotification(
+          ["email", "sms", "in_app"],
+          {
+            userId: obligation.responsible_party_id,
+            title: daysUntilDue <= 0
+              ? `OVERDUE: ${obligation.title}`
+              : `Due in ${daysUntilDue}d: ${obligation.title}`,
+            body: `${mou.reference_no} — ${obligation.title}\nDue: ${new Date(obligation.due_date).toLocaleDateString()}\n${obligation.description}`,
+            type: urgency,
+            entityType: "obligation",
+            entityId: obligation.obligation_id,
+          },
+          {
+            email: contact?.email ?? undefined,
+            phone: contact?.phone ?? undefined,
+            preferences,
+          },
+        );
+
+        const success = result.email || result.sms || result.inApp;
+
         if (success) {
-          // Mark as sent
           await reminderModel.updateReminderStatus(
             reminder.reminder_id,
             "Sent",
           );
-          log.info(`Sent reminder for: ${obligation.title}`);
+          log.info(`Sent reminder for: ${obligation.title} (email=${result.email}, sms=${result.sms}, inApp=${result.inApp})`);
         } else {
-          // Mark as failed but don't give up immediately
           await reminderModel.updateReminderStatus(
             reminder.reminder_id,
             "Failed",
-            "Initial send attempt failed",
+            "All channels failed",
           );
           log.warn(`Failed to send reminder for: ${obligation.title}`);
         }
@@ -212,12 +260,48 @@ async function retryFailedReminders() {
 
         if (!obligation || !mou) continue;
 
-        // Retry sending
-        const success = await sendReminderNotification(
-          reminder,
-          obligation,
-          mou,
+        const contact = await contactModel.getPrimaryContactByParty(
+          obligation.responsible_party_id,
         );
+
+        // Look up user preferences for quiet hours / channel toggles
+        const adminUserId = mou.tenant_id
+          ? await getTenantAdminUserId(mou.tenant_id)
+          : null;
+        const preferences = adminUserId
+          ? await getPreferences(adminUserId)
+          : undefined;
+
+        const daysUntilDue = Math.ceil(
+          (new Date(obligation.due_date).getTime() - Date.now()) /
+            (1000 * 60 * 60 * 24),
+        );
+        const urgency = daysUntilDue <= 3
+          ? "critical"
+          : daysUntilDue <= 7
+          ? "warning"
+          : "info";
+
+        const result = await dispatchNotification(
+          ["email", "sms", "in_app"],
+          {
+            userId: obligation.responsible_party_id,
+            title: daysUntilDue <= 0
+              ? `OVERDUE: ${obligation.title}`
+              : `Due in ${daysUntilDue}d: ${obligation.title}`,
+            body: `${mou.reference_no} — ${obligation.title}\nDue: ${new Date(obligation.due_date).toLocaleDateString()}\n${obligation.description}`,
+            type: urgency,
+            entityType: "obligation",
+            entityId: obligation.obligation_id,
+          },
+          {
+            email: contact?.email ?? undefined,
+            phone: contact?.phone ?? undefined,
+            preferences,
+          },
+        );
+
+        const success = result.email || result.sms || result.inApp;
 
         if (success) {
           await reminderModel.updateReminderStatus(
@@ -226,7 +310,6 @@ async function retryFailedReminders() {
           );
           log.info(`Retry successful for: ${obligation.title}`);
         } else {
-          // Retry again next time
           await reminderModel.retryFailedReminder(reminder.reminder_id);
           log.warn(`Retrying next cycle for: ${obligation.title}`);
         }

@@ -146,14 +146,18 @@ Once an MOU is finalized (status `Active`), a green **"Download e-Stamped PDF"**
 Post-signature, MOU-Guru ensures obligations are met through automated lifecycle
 tracking.
 
-1. **In-App Notification Center:** A universal real-time bell alerts users to
-   new invites, clause flags, signatures, and impending deadlines.
-2. **Automated Reminders:** A serverless background Cron job periodically scans
-   the database for approaching MOU milestones (e.g., 30 days until expiration).
-3. **Multi-Channel Dispatch:** Reminders and alerts are automatically routed via
-   In-App notifications, SMS, or Email depending on user preferences and
-   urgency.
-4. **Calendar Integration:** Users can export their MOU obligations and
+1. **In-App Notification Center:** A universal real-time bell (SSE-powered) alerts
+   users to new invites, clause flags, signatures, and impending deadlines.
+2. **Automated Reminders:** A background Cron job (every 6 hours) scans the
+   database for approaching obligation due dates and creates scheduled reminders.
+3. **Multi-Channel Dispatch:** Reminders are dispatched via Email (Resend), SMS
+   (Africa's Talking), and In-App notifications. The scheduler respects per-user
+   channel toggles and quiet hours from `notification_preferences`.
+4. **Real-Time Push:** New in-app notifications are pushed to the browser via
+   Server-Sent Events — no polling required.
+5. **Retry Logic:** Failed reminders are retried up to 3 times before being
+   marked as failed.
+6. **Calendar Integration:** Users can export their MOU obligations and
    deadlines as `.ics` files or sync directly with Google Calendar to ensure
    they never miss a critical date.
 
@@ -170,5 +174,5 @@ This flow protects legal agreements while minimizing friction:
   sealed, it cannot be silently altered.
 - **Printable e-Stamp PDF:** The watermarked PDF download provides an offline,
   court-admissible record with embedded cryptographic proof.
-- **Proactive Compliance:** Automated reminders shift contract management from
-  reactive to proactive.
+- **Proactive Compliance:** Automated reminders with retry logic and quiet hours
+  shift contract management from reactive to proactive.

@@ -510,6 +510,25 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user_id_is_read_created_at_DESC ON notifications (user_id, is_read, created_at DESC);
 
+-- ============================================================================
+-- NOTIFICATION PREFERENCES (per-user channel toggles, quiet hours, timezone)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS notification_preferences (
+  user_id             UUID PRIMARY KEY REFERENCES app_users(user_id) ON DELETE CASCADE,
+  email_enabled       BOOLEAN NOT NULL DEFAULT TRUE,
+  sms_enabled         BOOLEAN NOT NULL DEFAULT TRUE,
+  whatsapp_enabled    BOOLEAN NOT NULL DEFAULT FALSE,
+  in_app_enabled      BOOLEAN NOT NULL DEFAULT TRUE,
+  quiet_hours_start   TIME DEFAULT '22:00',
+  quiet_hours_end     TIME DEFAULT '07:00',
+  timezone            VARCHAR(50) NOT NULL DEFAULT 'Africa/Nairobi',
+  reminder_days_before INT NOT NULL DEFAULT 14,
+  calendar_sync       BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Persisted AI experience state for MOUs
 CREATE TABLE IF NOT EXISTS experience_states (
   mou_id UUID PRIMARY KEY REFERENCES mous(mou_id) ON DELETE CASCADE,

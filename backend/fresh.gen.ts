@@ -50,6 +50,8 @@ import * as $api_mou_create from "./routes/api/mou/create.ts";
 import * as $api_mou_extract from "./routes/api/mou/extract.ts";
 import * as $api_mou_simulate from "./routes/api/mou/simulate.ts";
 import * as $api_notifications_index from "./routes/api/notifications/index.ts";
+import * as $api_notifications_preferences from "./routes/api/notifications/preferences.ts";
+import * as $api_notifications_stream from "./routes/api/notifications/stream.ts";
 import * as $api_parties from "./routes/api/parties.ts";
 import * as $api_reminders_calendar from "./routes/api/reminders/calendar.ts";
 import * as $api_reminders_index from "./routes/api/reminders/index.ts";
@@ -175,6 +177,8 @@ const manifest = {
     "./routes/api/mou/extract.ts": $api_mou_extract,
     "./routes/api/mou/simulate.ts": $api_mou_simulate,
     "./routes/api/notifications/index.ts": $api_notifications_index,
+    "./routes/api/notifications/preferences.ts": $api_notifications_preferences,
+    "./routes/api/notifications/stream.ts": $api_notifications_stream,
     "./routes/api/parties.ts": $api_parties,
     "./routes/api/reminders/calendar.ts": $api_reminders_calendar,
     "./routes/api/reminders/index.ts": $api_reminders_index,
