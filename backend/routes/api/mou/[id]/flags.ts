@@ -1,6 +1,7 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../../database/connection.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
+import { requireMOUAccess } from "../../../../../utils/mou_guard.ts";
 
 function getToken(req: Request): string | null {
   const auth = req.headers.get("Authorization");
@@ -20,6 +21,11 @@ export const handler: Handlers = {
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
       const { id: mouId } = ctx.params;
+
+      const tenantId = (decoded as { tenant_id: string }).tenant_id;
+      const access = await requireMOUAccess(mouId, tenantId);
+      if ("error" in access) return access.error;
+
       const { clause_ref, clause_snippet, reason } = await req.json();
 
       if (!reason?.trim()) {
@@ -81,6 +87,11 @@ export const handler: Handlers = {
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
       const { id: mouId } = ctx.params;
+
+      const tenantId = (decoded as { tenant_id: string }).tenant_id;
+      const access = await requireMOUAccess(mouId, tenantId);
+      if ("error" in access) return access.error;
+
       const { flag_id, status } = await req.json();
 
       if (!["resolved", "withdrawn"].includes(status)) {

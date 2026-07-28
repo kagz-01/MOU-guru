@@ -3,6 +3,7 @@
 import { Handlers } from "$fresh/server.ts";
 import { getMOUById } from "../../../../../database/models/mou.ts";
 import { verifyMouOnChain } from "../../../../services/blockchain.ts";
+import { verifyJWT } from "../../../../../utils/auth.ts";
 
 function isSimulationMode(): boolean {
   const contractAddress = Deno.env.get("MOU_REGISTRY_ADDRESS");
@@ -12,10 +13,30 @@ function isSimulationMode(): boolean {
 }
 
 export const handler: Handlers = {
-  async GET(_req, ctx) {
+  async GET(req, ctx) {
     const { id } = ctx.params;
 
-    const mou = await getMOUById(id);
+    // Authenticate
+    const cookies = req.headers.get("cookie") || "";
+    const tokenMatch = cookies.match(/auth_token=([^;]+)/);
+    const token = tokenMatch ? tokenMatch[1] : null;
+
+    if (!token) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const user = await verifyJWT(token) as { tenant_id: string } | null;
+    if (!user?.tenant_id) {
+      return new Response(JSON.stringify({ error: "Invalid session" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const mou = await getMOUById(id, user.tenant_id);
     if (!mou) {
       return new Response(JSON.stringify({ error: "MOU not found" }), {
         status: 404,

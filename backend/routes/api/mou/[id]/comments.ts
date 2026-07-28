@@ -2,6 +2,7 @@ import { Handlers } from "$fresh/server.ts";
 import { execute, queryObject } from "../../../../../database/connection.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 import { broadcastMouEvent } from "../../../../services/sse_bus.ts";
+import { requireMOUAccess } from "../../../../../utils/mou_guard.ts";
 
 export const handler: Handlers = {
   async GET(req, ctx) {
@@ -30,6 +31,11 @@ export const handler: Handlers = {
           status: 401,
         });
       }
+
+      // Verify tenant ownership
+      const tenantId = (decoded as { tenant_id: string }).tenant_id;
+      const access = await requireMOUAccess(mouId, tenantId);
+      if ("error" in access) return access.error;
 
       const url = new URL(req.url);
       const partyIdParam = url.searchParams.get("party_id");

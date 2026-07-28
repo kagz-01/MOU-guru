@@ -9,6 +9,12 @@ import {
 } from "../../utils/guards.ts";
 import { createLogger } from "../../utils/logger.ts";
 
+// Cache for user active status (60s TTL) to avoid DB hit per request
+const _activeCache = new Map<
+  string,
+  { isActive: boolean; expiresAt: number }
+>();
+
 interface State {
   user?: {
     id: string;
@@ -82,8 +88,11 @@ export async function handler(
     return applySecurityHeaders(res);
   }
 
-  // If dev endpoints are explicitly enabled, allow some API paths to bypass auth
-  if (Deno.env.get("ALLOW_DEV_ENDPOINTS") === "true") {
+  // Dev endpoints only available in development mode — NEVER in production
+  if (
+    Deno.env.get("ALLOW_DEV_ENDPOINTS") === "true" &&
+    Deno.env.get("DENO_ENV") !== "production"
+  ) {
     if (
       url.pathname.startsWith("/api/dev") ||
       url.pathname === "/api/reports/generate" ||
@@ -191,6 +200,57 @@ export async function handler(
     role: typeof payload.role === "string" ? payload.role : "",
     tenant_id: tenantId,
   };
+
+  // Verify user is still active (cached for 60s to avoid DB hit per request)
+  const userId = ctx.state.user.id as string;
+  if (userId) {
+    const activeCacheKey = `user_active:${userId}`;
+    const cachedActive = _activeCache.get(activeCacheKey);
+    const now = Date.now();
+
+    if (cachedActive !== undefined && cachedActive.expiresAt > now) {
+      if (!cachedActive.isActive) {
+        return applySecurityHeaders(
+          new Response("", {
+            status: 303,
+            headers: {
+              Location: "/login",
+              "Set-Cookie":
+                "auth_token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict",
+            },
+          }),
+        );
+      }
+    } else {
+      try {
+        const { getUserById } = await import(
+          "../../database/models/user.ts"
+        );
+        const dbUser = await getUserById(userId, tenantId);
+        const isActive = !!dbUser?.is_active;
+        _activeCache.set(activeCacheKey, { isActive, expiresAt: now + 60000 });
+
+        if (!isActive) {
+          logger.warn("deactivated user blocked", {
+            ...requestMeta,
+            userId,
+          });
+          return applySecurityHeaders(
+            new Response("", {
+              status: 303,
+              headers: {
+                Location: "/login",
+                "Set-Cookie":
+                  "auth_token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict",
+              },
+            }),
+          );
+        }
+      } catch {
+        // If DB check fails, allow the request (fail open for availability)
+      }
+    }
+  }
 
   // Now that ctx.state.user is set, run the guest-write guard with the verified user
   const forbiddenResponse = forbidGuestWrites(req, ctx.state.user ?? null);

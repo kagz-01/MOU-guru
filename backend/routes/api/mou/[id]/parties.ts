@@ -6,11 +6,36 @@ import {
   removePartyFromMOU,
 } from "../../../../../database/models/mou_parties.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
+import { requireMOUAccess } from "../../../../../utils/mou_guard.ts";
 
 export const handler: Handlers = {
-  async GET(_, ctx) {
+  async GET(req, ctx) {
     const { id } = ctx.params;
     try {
+      // Authenticate
+      const cookies = req.headers.get("cookie") || "";
+      const tokenMatch = cookies.match(/auth_token=([^;]+)/);
+      const token = tokenMatch ? tokenMatch[1] : null;
+
+      if (!token) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      const decoded = await verifyJWT(token) as { tenant_id: string } | null;
+      if (!decoded?.tenant_id) {
+        return new Response(JSON.stringify({ error: "Invalid session" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      // Verify tenant ownership
+      const access = await requireMOUAccess(id, decoded.tenant_id);
+      if ("error" in access) return access.error;
+
       const parties = await getPartiesByMOU(id);
       return new Response(JSON.stringify(parties), { status: 200 });
     } catch (err) {

@@ -1,6 +1,7 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../../database/connection.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
+import { requireMOUAccess } from "../../../../../utils/mou_guard.ts";
 
 /** Dispatches an in-app notification to all other parties in an MOU */
 async function dispatchMouNotification(
@@ -49,6 +50,10 @@ export const handler: Handlers = {
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
+
+      const tenantId = (decoded as { tenant_id: string }).tenant_id;
+      const access = await requireMOUAccess(mouId, tenantId);
+      if ("error" in access) return access.error;
 
       const {
         scenario_title,
