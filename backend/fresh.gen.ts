@@ -8,6 +8,8 @@ import * as $_middleware from "./routes/_middleware.ts";
 import * as $about from "./routes/about.tsx";
 import * as $admin_users from "./routes/admin/users.tsx";
 import * as $analytics from "./routes/analytics.tsx";
+import * as $api_analytics_activity from "./routes/api/analytics/activity.ts";
+import * as $api_analytics_kpi from "./routes/api/analytics/kpi.ts";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
 import * as $api_auth_invite from "./routes/api/auth/invite.ts";
 import * as $api_auth_signup from "./routes/api/auth/signup.ts";
@@ -95,6 +97,7 @@ import * as $solutions from "./routes/solutions.tsx";
 import * as $synthesis from "./routes/synthesis.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
 import * as $AmendmentModal from "./islands/AmendmentModal.tsx";
+import * as $AnalyticsRefreshIsland from "./islands/AnalyticsRefreshIsland.tsx";
 import * as $AuthLottie from "./islands/AuthLottie.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
@@ -135,6 +138,8 @@ const manifest = {
     "./routes/about.tsx": $about,
     "./routes/admin/users.tsx": $admin_users,
     "./routes/analytics.tsx": $analytics,
+    "./routes/api/analytics/activity.ts": $api_analytics_activity,
+    "./routes/api/analytics/kpi.ts": $api_analytics_kpi,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
     "./routes/api/auth/invite.ts": $api_auth_invite,
     "./routes/api/auth/signup.ts": $api_auth_signup,
@@ -224,6 +229,7 @@ const manifest = {
   islands: {
     "./islands/Accordion.tsx": $Accordion,
     "./islands/AmendmentModal.tsx": $AmendmentModal,
+    "./islands/AnalyticsRefreshIsland.tsx": $AnalyticsRefreshIsland,
     "./islands/AuthLottie.tsx": $AuthLottie,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,

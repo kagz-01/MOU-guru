@@ -1,6 +1,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../components/AppLayout.tsx";
 import { queryObject } from "../../database/connection.ts";
+import AnalyticsRefreshIsland from "../islands/AnalyticsRefreshIsland.tsx";
 
 // ── Data Types ──────────────────────────────────────────────────────────────
 
@@ -72,6 +73,14 @@ type AnalyticsData = {
   departmentMOUs: DepartmentMOUs[];
   reminderStats: ReminderStats;
   heatmap: HeatmapDay[];
+  trends: {
+    mousThisMonth: number;
+    mousLastMonth: number;
+    obligationsThisMonth: number;
+    obligationsLastMonth: number;
+    completedThisMonth: number;
+    completedLastMonth: number;
+  };
 };
 
 // ── Handler ─────────────────────────────────────────────────────────────────
@@ -99,6 +108,7 @@ export const handler: Handlers<AnalyticsData> = {
       reminderRows,
       kpiRows,
       heatmapRows,
+      trendRows,
     ] = await Promise.all([
       // 1. MOUs by status
       queryObject<MOUStatus>(
@@ -225,6 +235,22 @@ export const handler: Handlers<AnalyticsData> = {
          GROUP BY o.due_date ORDER BY o.due_date`,
         tid,
       ),
+
+      // 13. Trend data (this month vs last month)
+      queryObject<{
+        mous_this: number; mous_last: number;
+        obls_this: number; obls_last: number;
+        completed_this: number; completed_last: number;
+      }>(
+        `SELECT
+           (SELECT COUNT(*)::int FROM mous ${tenantId ? "WHERE tenant_id = $1 AND" : "WHERE"} created_at >= DATE_TRUNC('month', CURRENT_DATE)) as mous_this,
+           (SELECT COUNT(*)::int FROM mous ${tenantId ? "WHERE tenant_id = $1 AND" : "WHERE"} created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND created_at < DATE_TRUNC('month', CURRENT_DATE)) as mous_last,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE)) as obls_this,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.created_at < DATE_TRUNC('month', CURRENT_DATE)) as obls_last,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE)) as completed_this,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.completion_date < DATE_TRUNC('month', CURRENT_DATE)) as completed_last`,
+        tid,
+      ),
     ]);
 
     const kpiBase: KPIData = {
@@ -274,6 +300,14 @@ export const handler: Handlers<AnalyticsData> = {
         in_app_sent: 0,
       },
       heatmap: heatmapRows,
+      trends: {
+        mousThisMonth: trendRows[0]?.mous_this || 0,
+        mousLastMonth: trendRows[0]?.mous_last || 0,
+        obligationsThisMonth: trendRows[0]?.obls_this || 0,
+        obligationsLastMonth: trendRows[0]?.obls_last || 0,
+        completedThisMonth: trendRows[0]?.completed_this || 0,
+        completedLastMonth: trendRows[0]?.completed_last || 0,
+      },
     });
   },
 };
@@ -534,6 +568,7 @@ export default function AnalyticsHub(
     departmentMOUs,
     reminderStats,
     heatmap,
+    trends,
   } = data;
 
   const heatmapStart = new Date();
@@ -568,14 +603,19 @@ export default function AnalyticsHub(
                 scoring — updated in real time.
               </p>
             </div>
-            <a
-              href="/dashboard"
-              class="px-6 py-3 border-4 border-foreground bg-background text-sm font-black uppercase tracking-[0.28em] shadow-[6px_6px_0px_0px_currentColor] shadow-foreground hover:shadow-[3px_3px_0px_0px_currentColor] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
-            >
-              Dashboard
-            </a>
+            <div class="flex items-center gap-3">
+              <a
+                href="/dashboard"
+                class="px-6 py-3 border-4 border-foreground bg-background text-sm font-black uppercase tracking-[0.28em] shadow-[6px_6px_0px_0px_currentColor] shadow-foreground hover:shadow-[3px_3px_0px_0px_currentColor] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+              >
+                Dashboard
+              </a>
+            </div>
           </div>
         </header>
+
+        {/* ── Live Refresh Island ── */}
+        <AnalyticsRefreshIsland initialKpi={kpi} />
 
         {/* ── KPI Row ── */}
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
@@ -584,18 +624,21 @@ export default function AnalyticsHub(
             value={kpi.totalMOUs}
             sub={`${kpi.activeMOUs} active`}
             color="text-foreground"
+            trend={trends.mousThisMonth - trends.mousLastMonth}
           />
           <KPICard
             label="Obligations"
             value={kpi.totalObligations}
             sub={`${kpi.completedObligations} completed`}
             color="text-primary"
+            trend={trends.obligationsThisMonth - trends.obligationsLastMonth}
           />
           <KPICard
             label="Completion"
             value={`${kpi.completionRate}%`}
             sub="of all obligations"
             color={kpi.completionRate >= 70 ? "text-green-500" : "text-amber-500"}
+            trend={trends.completedThisMonth - trends.completedLastMonth}
           />
           <KPICard
             label="Overdue"
@@ -1101,11 +1144,12 @@ export default function AnalyticsHub(
 // ── Sub-Components ──────────────────────────────────────────────────────────
 
 function KPICard(
-  { label, value, sub, color }: {
+  { label, value, sub, color, trend }: {
     label: string;
     value: string | number;
     sub: string;
     color: string;
+    trend?: number;
   },
 ) {
   return (
@@ -1113,7 +1157,18 @@ function KPICard(
       <p class="text-[9px] font-black uppercase tracking-[0.25em] text-muted-foreground mb-2">
         {label}
       </p>
-      <div class={`text-2xl font-serif font-black ${color}`}>{value}</div>
+      <div class="flex items-end gap-2">
+        <div class={`text-2xl font-serif font-black ${color}`}>{value}</div>
+        {trend !== undefined && trend !== 0 && (
+          <span
+            class={`text-[10px] font-bold mb-1 ${
+              trend > 0 ? "text-green-500" : "text-red-500"
+            }`}
+          >
+            {trend > 0 ? "↑" : "↓"}{Math.abs(trend)}
+          </span>
+        )}
+      </div>
       <p class="text-[10px] text-muted-foreground mt-1">{sub}</p>
     </div>
   );
