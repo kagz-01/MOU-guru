@@ -23,10 +23,30 @@ export const handler: Handlers = {
       const visibility = url.searchParams.get("visibility"); // private|workspace|public
       const category = url.searchParams.get("category");
 
+      // Whitelist valid values to prevent SQL injection
+      const validVisibility = ["private", "workspace", "public"];
+      const safeVisibility = visibility && validVisibility.includes(visibility) ? visibility : null;
+      const safeCategory = category && /^[a-zA-Z0-9_-]{1,50}$/.test(category) ? category : null;
+
       // Build a query that shows:
       // - All 'public' templates from anyone
       // - 'workspace' templates from same tenant
       // - 'private' templates belonging to current user
+      const conditions = [
+        "(t.visibility = 'public' OR (t.visibility = 'workspace' AND t.tenant_id = $2) OR (t.visibility = 'private' AND t.owner_id = $1))",
+      ];
+      const params: unknown[] = [decoded.user_id, decoded.tenant_id ?? null];
+      let paramIdx = 3;
+
+      if (safeVisibility) {
+        conditions.push(`t.visibility = $${paramIdx++}`);
+        params.push(safeVisibility);
+      }
+      if (safeCategory) {
+        conditions.push(`t.category = $${paramIdx++}`);
+        params.push(safeCategory);
+      }
+
       const templates = await queryObject(
         `SELECT t.template_id, t.title, t.description, t.category, t.visibility,
                 t.is_ai_generated, t.fork_count, t.created_at, t.updated_at,
@@ -34,16 +54,10 @@ export const handler: Handlers = {
                 CASE WHEN t.owner_id = $1 THEN true ELSE false END AS is_mine
          FROM templates t
          JOIN app_users u ON t.owner_id = u.user_id
-         WHERE (
-           t.visibility = 'public'
-           OR (t.visibility = 'workspace' AND t.tenant_id = $2)
-           OR (t.visibility = 'private' AND t.owner_id = $1)
-         )
-         ${visibility ? `AND t.visibility = '${visibility}'` : ""}
-         ${category ? `AND t.category = '${category}'` : ""}
+         WHERE ${conditions.join(" AND ")}
          ORDER BY t.updated_at DESC
          LIMIT 100`,
-        [decoded.user_id, decoded.tenant_id ?? null],
+        params,
       );
 
       return new Response(JSON.stringify({ success: true, templates }), {

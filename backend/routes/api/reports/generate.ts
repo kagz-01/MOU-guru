@@ -4,6 +4,7 @@ import {
   REPORT_FORMATS,
   reportDownloadPath,
   saveMOUReport,
+  type ReportFilters,
 } from "../../../../utils/reports.ts";
 import { forbidGuestWrites } from "../../../../utils/guards.ts";
 
@@ -42,7 +43,8 @@ export const handler: Handlers<unknown, UserState> = {
         | "csv"
         | "md"
         | "txt"
-        | "html";
+        | "html"
+        | "pdf";
 
       if (!REPORT_FORMATS.includes(requestedFormat)) {
         return new Response(
@@ -57,9 +59,24 @@ export const handler: Handlers<unknown, UserState> = {
         );
       }
 
+      // Parse optional filters
+      const filters: ReportFilters = {};
+      const status = url.searchParams.get("status");
+      const startDate = url.searchParams.get("startDate");
+      const endDate = url.searchParams.get("endDate");
+      const department = url.searchParams.get("department");
+
+      if (status) filters.status = status;
+      if (startDate) filters.startDate = startDate;
+      if (endDate) filters.endDate = endDate;
+      if (department) filters.department = department;
+
+      const hasFilters = Object.keys(filters).length > 0;
+
       const { filename } = await saveMOUReport({
         format: requestedFormat,
         tenantId,
+        filters: hasFilters ? filters : undefined,
       });
 
       const downloadUrl = reportDownloadPath(tenantId, filename);
@@ -68,6 +85,7 @@ export const handler: Handlers<unknown, UserState> = {
           path: downloadUrl,
           filename,
           format: requestedFormat,
+          filtered: hasFilters,
         }),
         {
           status: 201,

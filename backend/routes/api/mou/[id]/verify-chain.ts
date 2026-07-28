@@ -1,8 +1,15 @@
 // routes/api/mou/[id]/verify-chain.ts
-// Public-ish endpoint — verifies MOU existence directly from the smart contract.
+// Verifies MOU existence directly from the smart contract.
 import { Handlers } from "$fresh/server.ts";
 import { getMOUById } from "../../../../../database/models/mou.ts";
 import { verifyMouOnChain } from "../../../../services/blockchain.ts";
+
+function isSimulationMode(): boolean {
+  const contractAddress = Deno.env.get("MOU_REGISTRY_ADDRESS");
+  return !contractAddress ||
+    contractAddress === "0x0000000000000000000000000000000000000000" ||
+    contractAddress.includes("deployed_contract_address");
+}
 
 export const handler: Handlers = {
   async GET(_req, ctx) {
@@ -16,6 +23,7 @@ export const handler: Handlers = {
       });
     }
 
+    const simulationMode = isSimulationMode();
     const chainHash = await verifyMouOnChain(id);
     const isAnchored = !!chainHash && chainHash.length > 0;
     const isHashMatched = isAnchored && !!mou.pqc_hash &&
@@ -30,10 +38,13 @@ export const handler: Handlers = {
         chain_hash: chainHash || null,
         is_anchored: isAnchored,
         is_hash_matched: isHashMatched,
-        explorer_url: mou.blockchain_tx_hash
+        simulation_mode: simulationMode,
+        explorer_url: mou.blockchain_tx_hash && !simulationMode
           ? `https://amoy.polygonscan.com/tx/${mou.blockchain_tx_hash}`
           : null,
-        message: isHashMatched
+        message: simulationMode
+          ? "⚡ Running in simulation mode. Deploy the MouRegistry contract and set MOU_REGISTRY_ADDRESS to enable real on-chain verification."
+          : isHashMatched
           ? "✅ This MOU's integrity is cryptographically proven on the Polygon blockchain and matches the platform's local audit seal."
           : isAnchored
           ? "⚠️ The MOU is anchored on-chain, but the stored chain hash does not match the local PQC seal."

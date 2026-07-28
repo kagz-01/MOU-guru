@@ -1,16 +1,25 @@
 // utils/reports.ts
 import { getAllMOUs, type MOU } from "../database/models/mou.ts";
 import { getTenantStats } from "../database/models/engine_views.ts";
+import { execute } from "../database/connection.ts";
 
 export const REPORTS_DIR = "reports";
-export type ReportFormat = "json" | "csv" | "md" | "txt" | "html";
+export type ReportFormat = "json" | "csv" | "md" | "txt" | "html" | "pdf";
 export const REPORT_FORMATS: ReportFormat[] = [
   "json",
   "csv",
   "md",
   "txt",
   "html",
+  "pdf",
 ];
+
+export interface ReportFilters {
+  status?: string;
+  startDate?: string;
+  endDate?: string;
+  department?: string;
+}
 
 export async function ensureReportsDir(path = REPORTS_DIR) {
   try {
@@ -32,7 +41,6 @@ export function reportDownloadPath(tenantId: string, filename: string) {
 }
 
 export function timestampForFilename(d = new Date()) {
-  // use ISO-like timestamp with timezone (Z for UTC)
   return d.toISOString().replace(/:/g, "-");
 }
 
@@ -49,6 +57,38 @@ function formatValue(value: unknown) {
   if (value === null || value === undefined) return "";
   if (value instanceof Date) return value.toISOString();
   return String(value);
+}
+
+async function getFilteredMOUs(
+  tenantId: string,
+  filters: ReportFilters,
+): Promise<MOU[]> {
+  const conditions = ["m.tenant_id = $1"];
+  const params: unknown[] = [tenantId];
+  let idx = 2;
+
+  if (filters.status) {
+    conditions.push(`m.status = $${idx++}`);
+    params.push(filters.status);
+  }
+  if (filters.startDate) {
+    conditions.push(`m.start_date >= $${idx++}`);
+    params.push(filters.startDate);
+  }
+  if (filters.endDate) {
+    conditions.push(`m.end_date <= $${idx++}`);
+    params.push(filters.endDate);
+  }
+  if (filters.department) {
+    conditions.push(`m.department = $${idx++}`);
+    params.push(filters.department);
+  }
+
+  const result = await execute(
+    `SELECT * FROM mous m WHERE ${conditions.join(" AND ")} ORDER BY m.created_at DESC`,
+    params,
+  );
+  return result.rows as MOU[];
 }
 
 function renderSummaryHeader(
@@ -223,8 +263,134 @@ function renderReport(
   return [summaryHeader, body].filter(Boolean).join("\n\n");
 }
 
+async function renderPdfReport(
+  mous: MOU[],
+  stats: Record<string, unknown> | null,
+): Promise<Uint8Array> {
+  const { PDFDocument, rgb, StandardFonts } = await import(
+    "https://esm.sh/pdf-lib@1.17.1"
+  );
+
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const boldFont = await pdf.embedFont(StandardFonts.HelveticaBold);
+
+  const page = pdf.addPage([612, 792]);
+  const { width } = page.getSize();
+  const margin = 50;
+  let y = 742;
+
+  // Title
+  page.drawText("MOU Report", {
+    x: margin,
+    y,
+    size: 24,
+    font: boldFont,
+    color: rgb(0.047, 0.616, 0.467),
+  });
+  y -= 30;
+
+  page.drawText(`Generated: ${new Date().toLocaleDateString()}`, {
+    x: margin,
+    y,
+    size: 10,
+    font,
+    color: rgb(0.45, 0.45, 0.45),
+  });
+  y -= 40;
+
+  // Stats summary
+  if (stats) {
+    page.drawText("Tenant Summary", {
+      x: margin,
+      y,
+      size: 14,
+      font: boldFont,
+      color: rgb(0, 0, 0),
+    });
+    y -= 20;
+
+    for (const [key, value] of Object.entries(stats)) {
+      if (y < margin) {
+        y = 742;
+        pdf.addPage([612, 792]);
+      }
+      page.drawText(`${key}: ${formatValue(value)}`, {
+        x: margin,
+        y,
+        size: 9,
+        font,
+        color: rgb(0.2, 0.2, 0.2),
+      });
+      y -= 14;
+    }
+    y -= 20;
+  }
+
+  // Table header
+  const headers = ["Reference", "Title", "Status", "Start", "End"];
+  const colWidths = [80, 200, 60, 80, 80];
+  let x = margin;
+
+  page.drawRectangle({
+    x: margin - 5,
+    y: y - 5,
+    width: width - margin * 2 + 10,
+    height: 20,
+    color: rgb(0.95, 0.95, 0.95),
+  });
+
+  for (let i = 0; i < headers.length; i++) {
+    page.drawText(headers[i], {
+      x,
+      y,
+      size: 9,
+      font: boldFont,
+      color: rgb(0, 0, 0),
+    });
+    x += colWidths[i];
+  }
+  y -= 20;
+
+  // Table rows
+  for (const mou of mous) {
+    if (y < margin + 20) {
+      y = 742;
+      pdf.addPage([612, 792]);
+    }
+
+    x = margin;
+    const rowData = [
+      formatValue(mou.reference_no),
+      (formatValue(mou.title)).slice(0, 35),
+      formatValue(mou.status),
+      formatValue(mou.start_date),
+      formatValue(mou.end_date),
+    ];
+
+    for (let i = 0; i < rowData.length; i++) {
+      page.drawText(rowData[i], {
+        x,
+        y,
+        size: 8,
+        font,
+        color: rgb(0.2, 0.2, 0.2),
+      });
+      x += colWidths[i];
+    }
+    y -= 16;
+  }
+
+  return pdf.save();
+}
+
 export async function saveMOUReport(
-  opts: { format?: ReportFormat; tenantId: string; path?: string },
+  opts: {
+    format?: ReportFormat;
+    tenantId: string;
+    path?: string;
+    filters?: ReportFilters;
+  },
 ) {
   const format: ReportFormat = (opts.format ?? "json") as ReportFormat;
   if (!REPORT_FORMATS.includes(format)) {
@@ -234,12 +400,23 @@ export async function saveMOUReport(
   const dir = await ensureReportsDir(
     opts.path ?? tenantReportsDir(opts.tenantId),
   );
-  const mous = await getAllMOUs(opts.tenantId);
+
+  const mous = opts.filters
+    ? await getFilteredMOUs(opts.tenantId, opts.filters)
+    : await getAllMOUs(opts.tenantId);
   const stats = await getTenantStats(opts.tenantId);
   const ts = timestampForFilename(new Date());
+
+  if (format === "pdf") {
+    const pdfBytes = await renderPdfReport(mous, stats ? { ...stats } : null);
+    const filename = `mou-report-${ts}.pdf`;
+    const fullpath = `${dir}/${filename}`;
+    await Deno.writeFile(fullpath, pdfBytes);
+    return { fullpath, filename, format };
+  }
+
   const filename = `mou-report-${ts}.${format}`;
   const fullpath = `${dir}/${filename}`;
-
   const content = renderReport(format, mous, stats ? { ...stats } : null);
   await Deno.writeTextFile(fullpath, content);
 

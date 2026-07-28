@@ -93,19 +93,36 @@ export default function TemplateGallery(
                   const file = (e.target as HTMLInputElement).files?.[0];
                   if (!file) return;
                   
-                  // For MVP, we can read text files directly or just set the title
                   let content = "";
+                  
                   if (file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+                    // Text files can be read client-side
                     content = await file.text();
                   } else {
-                    // For PDF/Word, ideally we'd upload to a parser backend, but for now we'll put a placeholder
-                    content = `[Imported from ${file.name}]\n\nPlease review and adjust formatting as needed.`;
+                    // PDF/DOCX: upload to server-side parser
+                    try {
+                      const formData = new FormData();
+                      formData.append("file", file);
+                      const res = await fetch("/api/templates/parse", {
+                        method: "POST",
+                        body: formData,
+                      });
+                      const data = await res.json();
+                      if (!res.ok) {
+                        alert(data.error || "Failed to parse file");
+                        return;
+                      }
+                      content = data.content;
+                    } catch {
+                      alert("Failed to parse file. Please try again.");
+                      return;
+                    }
                   }
                   
                   onSelectTemplate({
                     ...emptyTemplateData,
                     title: `Imported: ${file.name.replace(/\.[^/.]+$/, "")}`,
-                    content_html: `<pre>${content}</pre>`,
+                    content_html: content,
                   });
                 }}
               />

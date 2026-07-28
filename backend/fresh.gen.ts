@@ -68,6 +68,7 @@ import * as $api_synthesis_index from "./routes/api/synthesis/index.ts";
 import * as $api_team_id_manage from "./routes/api/team/[id]/manage.ts";
 import * as $api_templates_id_ from "./routes/api/templates/[id].ts";
 import * as $api_templates_index from "./routes/api/templates/index.ts";
+import * as $api_templates_parse from "./routes/api/templates/parse.ts";
 import * as $api_users_search from "./routes/api/users/search.ts";
 import * as $api_webhooks_whatsapp from "./routes/api/webhooks/whatsapp.ts";
 import * as $contact from "./routes/contact.tsx";
@@ -98,6 +99,7 @@ import * as $settings_wallet from "./routes/settings/wallet.tsx";
 import * as $signup from "./routes/signup.tsx";
 import * as $solutions from "./routes/solutions.tsx";
 import * as $synthesis from "./routes/synthesis.tsx";
+import * as $verify from "./routes/verify.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
 import * as $AmendmentManager from "./islands/AmendmentManager.tsx";
 import * as $AmendmentModal from "./islands/AmendmentModal.tsx";
@@ -206,6 +208,7 @@ const manifest = {
     "./routes/api/team/[id]/manage.ts": $api_team_id_manage,
     "./routes/api/templates/[id].ts": $api_templates_id_,
     "./routes/api/templates/index.ts": $api_templates_index,
+    "./routes/api/templates/parse.ts": $api_templates_parse,
     "./routes/api/users/search.ts": $api_users_search,
     "./routes/api/webhooks/whatsapp.ts": $api_webhooks_whatsapp,
     "./routes/contact.tsx": $contact,
@@ -236,6 +239,7 @@ const manifest = {
     "./routes/signup.tsx": $signup,
     "./routes/solutions.tsx": $solutions,
     "./routes/synthesis.tsx": $synthesis,
+    "./routes/verify.tsx": $verify,
   },
   islands: {
     "./islands/Accordion.tsx": $Accordion,
