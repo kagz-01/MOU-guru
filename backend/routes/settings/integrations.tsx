@@ -1,5 +1,6 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
+import { getSettingsByCategory, upsertSettingsBulk } from "../../../database/models/tenant_setting.ts";
 
 interface IntegrationStatus {
   provider: string;
@@ -24,8 +25,8 @@ interface IntegrationsData {
 
 export const handler: Handlers<IntegrationsData> = {
   async GET(_req, ctx) {
-    const user = ctx.state.user as { name: string; role: string } | undefined;
-    if (!user) {
+    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    if (!user?.tenant_id) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
 
@@ -34,40 +35,51 @@ export const handler: Handlers<IntegrationsData> = {
     const hasWhatsApp = !!Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
     const hasGemini = !!Deno.env.get("GEMINI_API_KEY");
 
+    const stored = await getSettingsByCategory(user.tenant_id, "integrations");
+
     return ctx.render({
       user,
       emailStatus: { provider: "Resend", connected: hasResendKey },
       smsStatus: { provider: "Africa's Talking", connected: hasAtKey },
       whatsappStatus: { provider: "WhatsApp Business API", connected: hasWhatsApp },
-      aiProvider: hasGemini ? "gemini" : "ollama",
+      aiProvider: (stored.aiProvider as string) || (hasGemini ? "gemini" : "ollama"),
       aiFeatures: {
-        synthesis: true,
-        riskAnalysis: true,
-        obligationExtraction: true,
-        semanticSearch: true,
+        synthesis: (stored.aiSynthesis as boolean) ?? true,
+        riskAnalysis: (stored.aiRiskAnalysis as boolean) ?? true,
+        obligationExtraction: (stored.aiObligationExtraction as boolean) ?? true,
+        semanticSearch: (stored.aiSemanticSearch as boolean) ?? true,
       },
     });
   },
 
   async POST(req, ctx) {
-    const user = ctx.state.user as { name: string; role: string } | undefined;
-    if (!user) {
+    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    if (!user?.tenant_id) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
 
     const form = await req.formData();
+    const settings: Record<string, unknown> = {
+      aiProvider: form.get("aiProvider")?.toString() || "gemini",
+      aiSynthesis: form.get("aiSynthesis") === "on",
+      aiRiskAnalysis: form.get("aiRiskAnalysis") === "on",
+      aiObligationExtraction: form.get("aiObligationExtraction") === "on",
+      aiSemanticSearch: form.get("aiSemanticSearch") === "on",
+    };
+
+    await upsertSettingsBulk(user.tenant_id, "integrations", settings);
 
     return ctx.render({
       user,
       emailStatus: { provider: "Resend", connected: !!Deno.env.get("RESEND_API_KEY") },
       smsStatus: { provider: "Africa's Talking", connected: !!Deno.env.get("AT_API_KEY") },
       whatsappStatus: { provider: "WhatsApp Business API", connected: !!Deno.env.get("WHATSAPP_PHONE_NUMBER_ID") },
-      aiProvider: form.get("aiProvider")?.toString() || "gemini",
+      aiProvider: settings.aiProvider as string,
       aiFeatures: {
-        synthesis: form.get("aiSynthesis") === "on",
-        riskAnalysis: form.get("aiRiskAnalysis") === "on",
-        obligationExtraction: form.get("aiObligationExtraction") === "on",
-        semanticSearch: form.get("aiSemanticSearch") === "on",
+        synthesis: settings.aiSynthesis as boolean,
+        riskAnalysis: settings.aiRiskAnalysis as boolean,
+        obligationExtraction: settings.aiObligationExtraction as boolean,
+        semanticSearch: settings.aiSemanticSearch as boolean,
       },
       success: true,
     });

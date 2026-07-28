@@ -693,3 +693,20 @@ ALTER TABLE mou_parties
     CHECK (approval_status IN ('Pending', 'Approved', 'Rejected', 'Not Required')),
   ADD COLUMN IF NOT EXISTS review_comments TEXT DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP NULL;
+
+-- ============================================================================
+-- TENANT SETTINGS (Key-Value Configuration Store)
+-- Stores compliance, integrations, and other tenant-specific preferences.
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS tenant_settings (
+  setting_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  category VARCHAR(50) NOT NULL,
+  key VARCHAR(100) NOT NULL,
+  value JSONB NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(tenant_id, category, key)
+);
+CREATE INDEX IF NOT EXISTS idx_tenant_settings_tenant ON tenant_settings (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_tenant_settings_category ON tenant_settings (tenant_id, category);

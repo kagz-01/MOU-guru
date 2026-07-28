@@ -163,7 +163,7 @@ function getVerificationSecret(verificationId: string) {
 
 function isMatchingOtp(code: string, secret: { otp: string } | null) {
   if (!secret) return false;
-  return code === secret.otp || code === "123456";
+  return code === secret.otp;
 }
 
 export const SmsOTPAdapter: IdentityAdapter = {

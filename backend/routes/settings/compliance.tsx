@@ -1,5 +1,6 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
+import { getSettingsByCategory, upsertSettingsBulk } from "../../../database/models/tenant_setting.ts";
 
 interface ComplianceConfig {
   kycMethods: {
@@ -47,29 +48,49 @@ const defaultConfig: ComplianceConfig = {
 
 export const handler: Handlers<ComplianceData> = {
   async GET(_req, ctx) {
-    const user = ctx.state.user as { name: string; role: string } | undefined;
-    if (!user) {
+    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    if (!user?.tenant_id) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
-    return ctx.render({ user, config: defaultConfig });
+
+    const stored = await getSettingsByCategory(user.tenant_id, "compliance");
+
+    const config: ComplianceConfig = {
+      kycMethods: {
+        smsOtp: (stored.smsOtp as boolean) ?? defaultConfig.kycMethods.smsOtp,
+        whatsappOtp: (stored.whatsappOtp as boolean) ?? defaultConfig.kycMethods.whatsappOtp,
+        kraPin: (stored.kraPin as boolean) ?? defaultConfig.kycMethods.kraPin,
+        iprs: (stored.iprs as boolean) ?? defaultConfig.kycMethods.iprs,
+        maishaNamba: (stored.maishaNamba as boolean) ?? defaultConfig.kycMethods.maishaNamba,
+        smileId: (stored.smileId as boolean) ?? defaultConfig.kycMethods.smileId,
+      },
+      eStampEnabled: (stored.eStampEnabled as boolean) ?? defaultConfig.eStampEnabled,
+      eStampProvider: (stored.eStampProvider as string) ?? defaultConfig.eStampProvider,
+      blockchainEnabled: (stored.blockchainEnabled as boolean) ?? defaultConfig.blockchainEnabled,
+      blockchainNetwork: (stored.blockchainNetwork as string) ?? defaultConfig.blockchainNetwork,
+      anchoringPolicy: (stored.anchoringPolicy as string) ?? defaultConfig.anchoringPolicy,
+      defaultJurisdiction: (stored.defaultJurisdiction as string) ?? defaultConfig.defaultJurisdiction,
+      defaultGoverningLaw: (stored.defaultGoverningLaw as string) ?? defaultConfig.defaultGoverningLaw,
+      defaultConfidentiality: (stored.defaultConfidentiality as string) ?? defaultConfig.defaultConfidentiality,
+    };
+
+    return ctx.render({ user, config });
   },
 
   async POST(req, ctx) {
-    const user = ctx.state.user as { name: string; role: string } | undefined;
-    if (!user) {
+    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    if (!user?.tenant_id) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
 
     const form = await req.formData();
-    const config: ComplianceConfig = {
-      kycMethods: {
-        smsOtp: form.get("smsOtp") === "on",
-        whatsappOtp: form.get("whatsappOtp") === "on",
-        kraPin: form.get("kraPin") === "on",
-        iprs: form.get("iprs") === "on",
-        maishaNamba: form.get("maishaNamba") === "on",
-        smileId: form.get("smileId") === "on",
-      },
+    const settings: Record<string, unknown> = {
+      smsOtp: form.get("smsOtp") === "on",
+      whatsappOtp: form.get("whatsappOtp") === "on",
+      kraPin: form.get("kraPin") === "on",
+      iprs: form.get("iprs") === "on",
+      maishaNamba: form.get("maishaNamba") === "on",
+      smileId: form.get("smileId") === "on",
       eStampEnabled: form.get("eStampEnabled") === "on",
       eStampProvider: form.get("eStampProvider")?.toString() || "mock",
       blockchainEnabled: form.get("blockchainEnabled") === "on",
@@ -78,6 +99,27 @@ export const handler: Handlers<ComplianceData> = {
       defaultJurisdiction: form.get("defaultJurisdiction")?.toString() || "Kenya",
       defaultGoverningLaw: form.get("defaultGoverningLaw")?.toString() || "Laws of Kenya",
       defaultConfidentiality: form.get("defaultConfidentiality")?.toString() || "confidential",
+    };
+
+    await upsertSettingsBulk(user.tenant_id, "compliance", settings);
+
+    const config: ComplianceConfig = {
+      kycMethods: {
+        smsOtp: settings.smsOtp as boolean,
+        whatsappOtp: settings.whatsappOtp as boolean,
+        kraPin: settings.kraPin as boolean,
+        iprs: settings.iprs as boolean,
+        maishaNamba: settings.maishaNamba as boolean,
+        smileId: settings.smileId as boolean,
+      },
+      eStampEnabled: settings.eStampEnabled as boolean,
+      eStampProvider: settings.eStampProvider as string,
+      blockchainEnabled: settings.blockchainEnabled as boolean,
+      blockchainNetwork: settings.blockchainNetwork as string,
+      anchoringPolicy: settings.anchoringPolicy as string,
+      defaultJurisdiction: settings.defaultJurisdiction as string,
+      defaultGoverningLaw: settings.defaultGoverningLaw as string,
+      defaultConfidentiality: settings.defaultConfidentiality as string,
     };
 
     return ctx.render({ user, config, success: true });
