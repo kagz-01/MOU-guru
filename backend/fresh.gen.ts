@@ -30,6 +30,7 @@ import * as $api_mou_id_accept_invite from "./routes/api/mou/[id]/accept-invite.
 import * as $api_mou_id_amend from "./routes/api/mou/[id]/amend.ts";
 import * as $api_mou_id_approve_party from "./routes/api/mou/[id]/approve-party.ts";
 import * as $api_mou_id_breach from "./routes/api/mou/[id]/breach.ts";
+import * as $api_mou_id_chat_metrics from "./routes/api/mou/[id]/chat-metrics.ts";
 import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
 import * as $api_mou_id_content from "./routes/api/mou/[id]/content.ts";
 import * as $api_mou_id_experience from "./routes/api/mou/[id]/experience.ts";
@@ -48,6 +49,7 @@ import * as $api_mou_id_refresh from "./routes/api/mou/[id]/refresh.ts";
 import * as $api_mou_id_sign from "./routes/api/mou/[id]/sign.ts";
 import * as $api_mou_id_sign_sse from "./routes/api/mou/[id]/sign_sse.ts";
 import * as $api_mou_id_stamp from "./routes/api/mou/[id]/stamp.ts";
+import * as $api_mou_id_translate from "./routes/api/mou/[id]/translate.ts";
 import * as $api_mou_id_verify_chain from "./routes/api/mou/[id]/verify-chain.ts";
 import * as $api_mou_id_verify_party from "./routes/api/mou/[id]/verify-party.ts";
 import * as $api_mou_id_versions from "./routes/api/mou/[id]/versions.ts";
@@ -108,6 +110,7 @@ import * as $AmendmentManager from "./islands/AmendmentManager.tsx";
 import * as $AmendmentModal from "./islands/AmendmentModal.tsx";
 import * as $AnalyticsRefreshIsland from "./islands/AnalyticsRefreshIsland.tsx";
 import * as $AuthLottie from "./islands/AuthLottie.tsx";
+import * as $ChatMetricsDashboard from "./islands/ChatMetricsDashboard.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
 import * as $DisputeResults from "./islands/DisputeResults.tsx";
@@ -173,6 +176,7 @@ const manifest = {
     "./routes/api/mou/[id]/amend.ts": $api_mou_id_amend,
     "./routes/api/mou/[id]/approve-party.ts": $api_mou_id_approve_party,
     "./routes/api/mou/[id]/breach.ts": $api_mou_id_breach,
+    "./routes/api/mou/[id]/chat-metrics.ts": $api_mou_id_chat_metrics,
     "./routes/api/mou/[id]/comments.ts": $api_mou_id_comments,
     "./routes/api/mou/[id]/content.ts": $api_mou_id_content,
     "./routes/api/mou/[id]/experience.ts": $api_mou_id_experience,
@@ -191,6 +195,7 @@ const manifest = {
     "./routes/api/mou/[id]/sign.ts": $api_mou_id_sign,
     "./routes/api/mou/[id]/sign_sse.ts": $api_mou_id_sign_sse,
     "./routes/api/mou/[id]/stamp.ts": $api_mou_id_stamp,
+    "./routes/api/mou/[id]/translate.ts": $api_mou_id_translate,
     "./routes/api/mou/[id]/verify-chain.ts": $api_mou_id_verify_chain,
     "./routes/api/mou/[id]/verify-party.ts": $api_mou_id_verify_party,
     "./routes/api/mou/[id]/versions.ts": $api_mou_id_versions,
@@ -253,6 +258,7 @@ const manifest = {
     "./islands/AmendmentModal.tsx": $AmendmentModal,
     "./islands/AnalyticsRefreshIsland.tsx": $AnalyticsRefreshIsland,
     "./islands/AuthLottie.tsx": $AuthLottie,
+    "./islands/ChatMetricsDashboard.tsx": $ChatMetricsDashboard,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
     "./islands/DisputeResults.tsx": $DisputeResults,
