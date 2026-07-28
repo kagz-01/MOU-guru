@@ -8,6 +8,7 @@ import * as $_middleware from "./routes/_middleware.ts";
 import * as $about from "./routes/about.tsx";
 import * as $admin_users from "./routes/admin/users.tsx";
 import * as $analytics from "./routes/analytics.tsx";
+import * as $api_amendments_id_review from "./routes/api/amendments/[id]/review.ts";
 import * as $api_analytics_activity from "./routes/api/analytics/activity.ts";
 import * as $api_analytics_kpi from "./routes/api/analytics/kpi.ts";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
@@ -62,7 +63,9 @@ import * as $api_search_index from "./routes/api/search/index.ts";
 import * as $api_settings_billing from "./routes/api/settings/billing.ts";
 import * as $api_settings_wallet_topup from "./routes/api/settings/wallet-topup.ts";
 import * as $api_settings_wallet from "./routes/api/settings/wallet.ts";
+import * as $api_stamps_id_verify from "./routes/api/stamps/[id]/verify.ts";
 import * as $api_synthesis_index from "./routes/api/synthesis/index.ts";
+import * as $api_team_id_manage from "./routes/api/team/[id]/manage.ts";
 import * as $api_templates_id_ from "./routes/api/templates/[id].ts";
 import * as $api_templates_index from "./routes/api/templates/index.ts";
 import * as $api_users_search from "./routes/api/users/search.ts";
@@ -96,6 +99,7 @@ import * as $signup from "./routes/signup.tsx";
 import * as $solutions from "./routes/solutions.tsx";
 import * as $synthesis from "./routes/synthesis.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
+import * as $AmendmentManager from "./islands/AmendmentManager.tsx";
 import * as $AmendmentModal from "./islands/AmendmentModal.tsx";
 import * as $AnalyticsRefreshIsland from "./islands/AnalyticsRefreshIsland.tsx";
 import * as $AuthLottie from "./islands/AuthLottie.tsx";
@@ -126,6 +130,7 @@ import * as $ScrollReveal from "./islands/ScrollReveal.tsx";
 import * as $SemanticSearch from "./islands/SemanticSearch.tsx";
 import * as $SolutionsCarousel from "./islands/SolutionsCarousel.tsx";
 import * as $SystemShowcase from "./islands/SystemShowcase.tsx";
+import * as $TeamManager from "./islands/TeamManager.tsx";
 import * as $TemplateGallery from "./islands/TemplateGallery.tsx";
 import * as $TemplateLibrary from "./islands/TemplateLibrary.tsx";
 import * as $ThematicSynthesis from "./islands/ThematicSynthesis.tsx";
@@ -141,6 +146,7 @@ const manifest = {
     "./routes/about.tsx": $about,
     "./routes/admin/users.tsx": $admin_users,
     "./routes/analytics.tsx": $analytics,
+    "./routes/api/amendments/[id]/review.ts": $api_amendments_id_review,
     "./routes/api/analytics/activity.ts": $api_analytics_activity,
     "./routes/api/analytics/kpi.ts": $api_analytics_kpi,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
@@ -195,7 +201,9 @@ const manifest = {
     "./routes/api/settings/billing.ts": $api_settings_billing,
     "./routes/api/settings/wallet-topup.ts": $api_settings_wallet_topup,
     "./routes/api/settings/wallet.ts": $api_settings_wallet,
+    "./routes/api/stamps/[id]/verify.ts": $api_stamps_id_verify,
     "./routes/api/synthesis/index.ts": $api_synthesis_index,
+    "./routes/api/team/[id]/manage.ts": $api_team_id_manage,
     "./routes/api/templates/[id].ts": $api_templates_id_,
     "./routes/api/templates/index.ts": $api_templates_index,
     "./routes/api/users/search.ts": $api_users_search,
@@ -231,6 +239,7 @@ const manifest = {
   },
   islands: {
     "./islands/Accordion.tsx": $Accordion,
+    "./islands/AmendmentManager.tsx": $AmendmentManager,
     "./islands/AmendmentModal.tsx": $AmendmentModal,
     "./islands/AnalyticsRefreshIsland.tsx": $AnalyticsRefreshIsland,
     "./islands/AuthLottie.tsx": $AuthLottie,
@@ -261,6 +270,7 @@ const manifest = {
     "./islands/SemanticSearch.tsx": $SemanticSearch,
     "./islands/SolutionsCarousel.tsx": $SolutionsCarousel,
     "./islands/SystemShowcase.tsx": $SystemShowcase,
+    "./islands/TeamManager.tsx": $TeamManager,
     "./islands/TemplateGallery.tsx": $TemplateGallery,
     "./islands/TemplateLibrary.tsx": $TemplateLibrary,
     "./islands/ThematicSynthesis.tsx": $ThematicSynthesis,

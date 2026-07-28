@@ -40,6 +40,8 @@ import {
 } from "../../engine/experience.ts";
 import MOUExecution from "../../islands/MOUExecution.tsx";
 import DisputeSimulationPanel from "../../islands/DisputeSimulationPanel.tsx";
+import AmendmentManager from "../../islands/AmendmentManager.tsx";
+import { getAmendmentsByMOU } from "../../../database/models/amendment.ts";
 
 type MOUViewData = {
   mou: MOU;
@@ -47,6 +49,7 @@ type MOUViewData = {
   parties: MOUPartyDetail[];
   stats: Awaited<ReturnType<typeof getCompletionStats>>;
   simulations: DisputeSimulation[];
+  amendments: Awaited<ReturnType<typeof getAmendmentsByMOU>>;
   experience: ExperienceProfile;
   auditLogs: Awaited<ReturnType<typeof getAuditTrailForRecord>>;
   currentUserPartyId?: number;
@@ -153,6 +156,8 @@ export const handler: Handlers<
       [id],
     );
 
+    const amendments = await getAmendmentsByMOU(id);
+
     const persistedExperience = await getExperienceStateByMOU(id);
     const experience = persistedExperience
       ? (persistedExperience as unknown as ExperienceProfile)
@@ -170,6 +175,7 @@ export const handler: Handlers<
       obligations,
       stats,
       simulations,
+      amendments,
       parties,
       experience,
       auditLogs,
@@ -192,6 +198,7 @@ export default function MOUOperativeDossier(
     obligations,
     stats,
     simulations,
+    amendments,
     parties,
     experience,
     auditLogs,
@@ -1101,6 +1108,31 @@ export default function MOUOperativeDossier(
                   created_at: s.created_at,
                 }))}
                 isFinalized={!!mou.is_finalized}
+              />
+            </section>
+
+            {/* Amendments */}
+            <section class="glass-card rounded-[2rem] p-6 border border-border/40">
+              <h2 class="text-lg font-bold text-primary flex items-center gap-2 mb-2">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Amendments
+              </h2>
+              <AmendmentManager
+                amendments={amendments.map((a) => ({
+                  amendment_id: String(a.amendment_id),
+                  amendment_no: a.amendment_no,
+                  title: a.title,
+                  description: a.description,
+                  status: a.status,
+                  proposed_by: String(a.proposed_by),
+                  changes_json: a.changes_json,
+                  review_comments: (a as Record<string, unknown>).review_comments as string | null,
+                  created_at: String(a.created_at),
+                }))}
+                isAdmin={["admin", "superadmin"].includes((ctx.state.user as { role?: string })?.role || "")}
+                onAmendmentReviewed={() => window.location.reload()}
               />
             </section>
 

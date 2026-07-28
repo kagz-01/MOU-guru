@@ -335,6 +335,9 @@ CREATE TABLE IF NOT EXISTS amendments (
   proposed_by UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
   status VARCHAR(50) NOT NULL CHECK (status IN ('Draft', 'Proposed', 'Accepted', 'Rejected')),
   changes_json JSONB,  -- Structured diff of changes
+  reviewed_by UUID REFERENCES app_users(user_id) ON DELETE SET NULL,
+  reviewed_at TIMESTAMP NULL,
+  review_comments TEXT DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(mou_id, amendment_no)
