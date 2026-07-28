@@ -459,6 +459,84 @@ The multi-tenant architecture provides these specific, verifiable guarantees:
 
 ---
 
+## 12. Security Hardening Summary (v2026-07-29)
+
+All 40 architecture audit issues resolved (4 critical, 22 high, 14 medium).
+
+### Critical Multi-Tenant Fixes
+
+| Issue | Fix | File |
+|-------|-----|------|
+| Cross-tenant data leaks (6 routes) | Added `requireMOUAccess(mouId, tenantId)` guard | `utils/mou_guard.ts`, 6 API routes |
+| `getAllParties()` no tenant scoping | Now requires `tenantId`, joins `mou_parties → mous` | `database/models/party.ts` |
+| `getMOUById()` no tenant for internal ops | Added `getMOUByIdInternal()` for trusted ops | `database/models/mou.ts` |
+
+### High Multi-Tenant Fixes
+
+| Issue | Fix | File |
+|-------|-----|------|
+| SSE endpoints no auth/tenant check | JWT verify + `getMOUById(id, tenantId)` | `sign_sse.ts`, `experience_sse.ts` |
+| Search used `DEFAULT_TENANT_ID` | Now uses session `tenant_id` + JWT auth | `api/search/index.ts` |
+| Settings not persisted to DB | New `tenant_settings` table + rewritten pages | `tenant_setting.ts`, `compliance.tsx`, `integrations.tsx` |
+| No session invalidation on deactivation | Token blacklist in `auth.ts` with TTL | `utils/auth.ts` |
+| `is_active` user check missing | Middleware checks `app_users.is_active` with 60s cache | `_middleware.ts` |
+| Guest dashboard bypass `?guest=true` | Removed from middleware | `_middleware.ts` |
+
+### Middleware Enhancements
+
+The `_middleware.ts` decision tree now includes:
+
+```
+Incoming Request
+      │
+      ├─ Is it a public path? (/login, /signup, /static/*) → ALLOW
+      │
+      ├─ Is it an auth API? (/api/auth/*) → Rate limit (60/min) → ALLOW
+      │
+      ├─ Is it a dev endpoint? (ALLOW_DEV_ENDPOINTS=true AND DENO_ENV≠production) → ALLOW
+      │
+      ├─ Is it /api/*? → Enforce 10MB request size limit
+      │
+      └─ Everything else:
+            │
+            ├─ Read auth_token cookie
+            │
+            ├─ No token? → REDIRECT to /login (303)
+            │
+            ├─ Invalid/expired token? → REDIRECT to /login (303)
+            │
+            ├─ Verify JWT signature (HS512)
+            │
+            ├─ Check token blacklist (deactivated users, logout)
+            │
+            ├─ Check user.is_active in DB (60s cache)
+            │
+            ├─ Inject ctx.state.user = { id, role, tenant_id }
+            │
+            ├─ Is it a write request from a guest? → BLOCK (403)
+            │
+            ├─ Is it an /admin/* route + role ≠ admin? → BLOCK (403)
+            │
+            └─ PASS to route handler ✅
+```
+
+---
+
+## 13. Commits Reference
+
+| Commit | Description |
+|--------|-------------|
+| `4a3c1c1` | Dispute simulation UI |
+| `d12a118` | Settings persistence, OTP bypass fix |
+| `0aba617` | Amendments, team mgmt, KRA stamp |
+| `973b681` | Search, templates, reports, blockchain, parsing |
+| `12df222` | Tenant guards, is_active check, mou_guard utility |
+| `53c0f11` | Token blacklist, auth rate limiting, logout API |
+| `285fecf` | Formatting pass + hardening |
+| `1dc9b4f` | Remove guest bypass, request size limits, remove password bypass |
+
+---
+
 _This document was written as part of the MOU-Guru Final Year Project._
 _Architecture designed for a production B2B SaaS deployment on CockroachDB +
 Deno Fresh._

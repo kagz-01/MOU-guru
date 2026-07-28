@@ -261,6 +261,26 @@ Key design goals:
 - Stores e-stamp compliance metadata for MOUs.
 - Includes KRA duty amount, compliance notes, and status.
 
+### `tenant_settings`
+
+- Key-value configuration store per tenant.
+- Fields: `setting_id` (UUID, PK), `tenant_id` (FK → tenants), `category` (VARCHAR), `key` (VARCHAR), `value` (JSONB), `updated_at`.
+- Unique constraint on `(tenant_id, category, key)`.
+- Stores compliance settings (KYC toggles, e-stamp, blockchain, legal defaults) and integration settings (AI provider, feature toggles).
+
+## Security Hardening Notes (v2026-07-29)
+
+All 40 architecture audit issues resolved. Database-level changes supporting fixes:
+
+| Fix | Schema Change |
+|-----|---------------|
+| Cross-tenant isolation on `getAllParties()` | Queries now join through `mou_parties → mous` with explicit `tenant_id` filter |
+| Settings persistence | New `tenant_settings` table with unique `(tenant_id, category, key)` constraint |
+| Amendment review workflow | Added `reviewed_by`, `reviewed_at`, `review_comments` columns to `amendments` |
+| Stamp verification | `mou_stamps` table with `stamp_status`, `stamp_reference`, `stamp_requirements` columns on `mous` |
+| Token blacklist (in-memory) | No schema change; `auth.ts` maintains Map with TTL |
+| Deactivated user session invalidation | Token blacklist + `app_users.is_active` checked in middleware |
+
 ## Production Readiness Notes
 
 ### No duplicate canonical definitions

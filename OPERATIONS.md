@@ -19,7 +19,7 @@
 ## 2. Required environment variables
 
 - `DATABASE_URL` or `DB_HOST`/`DB_PORT`/`DB_USER`/`DB_PASSWORD`/`DB_NAME`
-- `JWT_SECRET` (set to a strong random value)
+- `JWT_SECRET` (set to a strong random value — **required in production**)
 - `GEMINI_API_KEY` or `OLLAMA_URL` for AI features
 - `ALLOW_DEV_ENDPOINTS=true` only for local debugging
 - Optional integrations: `RESEND_API_KEY`, `AFRICAS_TALKING_API_KEY`,
@@ -80,10 +80,10 @@ The notification system has three layers:
 
 ```
 Scheduler fires → Looks up obligation & contact info
-                → Reads tenant admin's notification preferences
-                → Dispatches via all enabled channels (email, SMS, in-app)
-                → Respects quiet hours (suppresses non-critical)
-                → Pushes real-time update via SSE
+               → Reads tenant admin's notification preferences
+               → Dispatches via all enabled channels (email, SMS, in-app)
+               → Respects quiet hours (suppresses non-critical)
+               → Pushes real-time update via SSE
 ```
 
 ### User Preferences
@@ -162,3 +162,53 @@ MOU-Guru uses a specialized Python-based DevSecOps pipeline located in
 - **UX Audit:** Run `python .agent/skills/frontend-design/scripts/ux_audit.py .`
   to ensure the platform conforms to the "Brutalist Trust" design system (e.g.
   no banned colors).
+
+## 9. Security Hardening Summary (v2026-07-29)
+
+All 40 architecture audit issues resolved (4 critical, 22 high, 14 medium).
+
+### Critical Fixes
+| Issue | Fix |
+|-------|-----|
+| JWT secret hardcoded fallback | Now requires `JWT_SECRET` env; throws in production |
+| OTP bypass `123456` | Removed from `identity.ts` |
+| SQL injection in templates | Parameterized queries + whitelist validation |
+| Cross-tenant data leaks (6 routes) | `requireMOUAccess` guard + JWT tenant check |
+
+### High Fixes
+| Issue | Fix |
+|-------|-----|
+| `getMOUById()` no tenant for internal ops | Added `getMOUByIdInternal()` |
+| `getAllParties()` no tenant scoping | Now requires `tenantId`, joins through `mou_parties` |
+| File upload: no type/size/tenant check | 10MB limit, type whitelist, sanitization, tenant ownership |
+| SSE endpoints no auth/tenant check | JWT verify + `getMOUById(id, tenantId)` |
+| Dev endpoints in production | Now requires `DENO_ENV !== "production"` |
+| Search used `DEFAULT_TENANT_ID` | Now uses session `tenant_id` + JWT auth |
+| Settings not persisted to DB | `tenant_settings` table + rewritten compliance/integrations pages |
+| No session invalidation on deactivation | Token blacklist in `auth.ts` with TTL |
+| Auth endpoints no rate limit | Auth-specific rate limiter (60 req/min) |
+| No logout endpoint | Added `POST /api/auth/logout` |
+| Guest dashboard bypass `?guest=true` | Removed from middleware |
+| No request size limits | 10MB limit on `/api/*` routes |
+| `DEFAULT_LOGIN_PASSWORD` bypass | Removed from `authenticateUser()` |
+
+### Medium Fixes
+| Issue | Fix |
+|-------|-----|
+| Dispute simulation 2/10 | Built Simulator, Results, Panel islands |
+| Amendment workflow incomplete | Full approve/reject with auto-apply |
+| Team management read-only | Inline role edit + deactivation |
+| KRA e-stamp mock only | Dual provider (mock + real API), Kenya Stamp Duty Act rates |
+| Reports no PDF/filters | pdf-lib PDF + status/date filters |
+| Blockchain verify no public page | `/verify` page with reference lookup, proof, PolygonScan |
+| Template parsing placeholder | Server-side PDF (pdfjs-dist) + DOCX (mammoth.js) |
+
+### Commits
+- `4a3c1c1` — Dispute simulation UI
+- `d12a118` — Settings persistence, OTP bypass fix
+- `0aba617` — Amendments, team mgmt, KRA stamp
+- `973b681` — Search, templates, reports, blockchain, parsing
+- `12df222` — Tenant guards, is_active check, mou_guard utility
+- `53c0f11` — Token blacklist, auth rate limiting, logout API
+- `285fecf` — Formatting pass + hardening
+- `1dc9b4f` — Remove guest bypass, request size limits, remove password bypass

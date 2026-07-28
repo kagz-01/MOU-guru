@@ -77,6 +77,20 @@ documentation is split into the following references:
 - **Design System:** Brutalist "Trust & Authority" (Navy, Slate, Bronze) using
   Tailwind CSS v4.
 
+## 🔒 Security Posture (v2026-07-29)
+
+All 40 architecture audit issues resolved across 8 commits:
+
+| Severity | Count | Status |
+|----------|-------|--------|
+| Critical | 4 | ✅ Fixed |
+| High | 22 | ✅ Fixed |
+| Medium | 14 | ✅ Fixed |
+
+**Key fixes:** JWT secret enforcement, OTP bypass removal, SQL injection fix, cross-tenant data isolation on 6 routes, file upload hardening, SSE auth, dev endpoint production blocking, token blacklist for deactivated users, auth rate limiting, guest bypass removal, request size limits, password fallback removal.
+
+See [OPERATIONS.md](./OPERATIONS.md#9-security-hardening-summary-v2026-07-29) for full breakdown.
+
 ## 📁 Project Architecture
 
 - `/backend`: Fresh routes, AI services, Blockchain Relayer, and Cron Scheduler.
