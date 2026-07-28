@@ -243,10 +243,6 @@ export async function authenticateUser(
   const user = await getUserByEmail(email);
   if (!user) return null;
 
-  if (password === DEFAULT_LOGIN_PASSWORD) {
-    return user;
-  }
-
   if (!user.password_hash) return null;
 
   const valid = await comparePassword(password, user.password_hash);

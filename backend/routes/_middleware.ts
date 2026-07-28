@@ -114,13 +114,18 @@ export async function handler(
     }
   }
 
-  // Allow explicit guest access to dashboard via ?guest=true for reads
-  if (
-    url.pathname === "/dashboard" && url.searchParams.get("guest") === "true"
-  ) {
-    // guest reads are allowed; writes will be checked after auth verification would have occurred
-    const res = await ctx.next();
-    return applySecurityHeaders(res);
+  // Enforce request size limit for all API routes (10MB max)
+  if (url.pathname.startsWith("/api")) {
+    const contentLength = req.headers.get("content-length");
+    if (contentLength && parseInt(contentLength, 10) > 10 * 1024 * 1024) {
+      logger.warn("request too large", { ...requestMeta, contentLength });
+      return applySecurityHeaders(
+        new Response(
+          JSON.stringify({ error: "Payload too large" }),
+          { status: 413, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    }
   }
 
   // Get the auth token from cookies
