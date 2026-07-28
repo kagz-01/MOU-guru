@@ -26,6 +26,57 @@
   `RELAYER_PRIVATE_KEY`, `POLYGON_RPC_URL`, `MOU_REGISTRY_ADDRESS`,
   `SLACK_WEBHOOK_URL`
 
+### Translation (LibreTranslate)
+
+Multi-party MOUs may involve parties speaking different languages (English,
+Swahili, French, etc.). The translation service uses
+[LibreTranslate](https://libretranslate.com/) — an open-source, self-hostable
+translation engine.
+
+- `LIBRETRANSLATE_URL` — (optional) URL of self-hosted LibreTranslate instance.
+  If not set, the public `https://libretranslate.com/translate` endpoint is
+  used.
+- `LIBRETRANSLATE_API_KEY` — (optional) API key for self-hosted or paid
+  LibreTranslate instances. Sent as `Authorization: Bearer <key>` header.
+
+Default behavior:
+
+- If `LIBRETRANSLATE_URL` is set → use the self-hosted instance
+- If not set → use the public `https://libretranslate.com` instance
+- If both translation endpoints fail → original text is returned unchanged
+
+Example self-hosted setup:
+
+```bash
+# Self-host LibreTranslate (Docker)
+docker run -d -p 5000:5000 libretranslate/libretranslate
+
+# Point the app to it
+export LIBRETRANSLATE_URL=http://localhost:5000
+```
+
+### Quick curl test
+
+```bash
+# Translate English to Spanish
+curl -s -X POST "https://libretranslate.com/translate" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "q": "Hello, how are you?",
+    "source": "en",
+    "target": "es"
+  }' | jq -r '.translatedText'
+
+# Auto-detect language (Swahili to English)
+curl -s -X POST "https://libretranslate.com/translate" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "q": "Habari yako?",
+    "source": "auto",
+    "target": "en"
+  }' | jq -r '.translatedText'
+```
+
 ## 3. AI configuration notes
 
 - Gemini is preferred when `GEMINI_API_KEY` is configured.

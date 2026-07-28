@@ -263,6 +263,39 @@ User A posts comment
       (no full re-fetch needed)
 ```
 
+### Multi-Language Translation (LibreTranslate)
+
+For multi-party MOUs where parties speak different languages (e.g., English +
+Swahili across Kenyan institutions), the translation service provides on-demand
+translation using **[LibreTranslate](https://libretranslate.com/)** — an
+open-source, self-hostable translation engine.
+
+Architecture:
+
+```
+User clicks "Translate" on a comment
+      │
+      ▼
+  POST /api/mou/[id]/translate { text, source_lang, target_lang }
+      │
+      ▼
+  backend/services/translation.ts
+      ├── If LIBRETRANSLATE_URL env var set → use self-hosted instance
+      └── Otherwise → use public https://libretranslate.com/translate
+                │
+                ▼
+  Returns translated_text to the MouComments island
+  (rendered inline alongside original text)
+```
+
+Configuration:
+
+- `LIBRETRANSLATE_URL` — optional self-hosted instance URL
+- `LIBRETRANSLATE_API_KEY` — optional API key (Bearer auth)
+
+If translation is unavailable, the original text is returned and the UI shows
+"Translation unavailable."
+
 ## 8. e-Stamp PDF Download
 
 Once an MOU is finalized (status `Active`), a green **"Download e-Stamped PDF"**

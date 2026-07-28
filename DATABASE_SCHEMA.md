@@ -123,8 +123,79 @@ Key design goals:
 
 ### `mou_comments`
 
-- Collaboration comments tied to an MOU.
-- Supports hierarchical threads and clause references.
+- Collaboration comments tied to an MOU with full real-time chat support.
+- Enhanced columns (migration 010):
+  - `comment_id` (UUID, PK)
+  - `mou_id` (FK → `mous`)
+  - `user_id` (FK → `app_users`)
+  - `author_party_id` (UUID, FK to party — server-validated)
+  - `parent_comment_id` (UUID, FK → self for threaded replies)
+  - `recipient_party_ids` (UUID[], null = global chat)
+  - `clause_reference` (VARCHAR — logical clause name like "governing_law")
+  - `clause_anchor` (TEXT — XPath/position anchor)
+  - `comment_text` (TEXT — sanitized via PII filter)
+  - `status` (VARCHAR — `open`, `resolved`, `dismissed`)
+  - `is_edited` (BOOLEAN)
+  - `is_deleted` (BOOLEAN — soft delete)
+  - `edited_at` (TIMESTAMP)
+  - `read_by` (UUID[] — read receipts)
+  - `mentioned_user_ids` (UUID[] — @mentions)
+  - `mentioned_party_ids` (UUID[] — @mentions)
+  - `created_at`, `updated_at`
+- Indexes:
+  - `idx_mou_comments_mou_id` (tenant-scoped queries)
+  - `idx_mou_comments_mou_created` (mou + created_at DESC for ordering)
+  - `idx_mou_comments_parent` (threaded replies)
+  - `idx_mou_comments_recipients` (GIN index on recipient_party_ids)
+  - `idx_mou_comments_status` (filter by status)
+  - `idx_mou_comments_text_search` (GIN full-text search)
+
+### `comment_reactions`
+
+- Emoji reactions on comments (👍 ❤️ ✅ 🔥 💡 📝 etc.).
+- Fields:
+  - `reaction_id` (UUID, PK)
+  - `comment_id` (FK → `mou_comments`)
+  - `user_id` (FK → `app_users`)
+  - `emoji` (VARCHAR)
+  - `created_at`
+- UNIQUE (`comment_id`, `user_id`, `emoji`) — one reaction per user per emoji.
+
+### `comment_attachments`
+
+- Links `mou_comments` to `attachments` for file uploads in chat.
+- Composite PK: (`comment_id`, `attachment_id`).
+
+### `mou_comments_metrics`
+
+- Aggregate engagement stats per MOU.
+- Fields:
+  - `mou_id` (UUID, PK, FK → `mous`)
+  - `total_messages` (INT)
+  - `total_threads` (INT)
+  - `unresolved_count` (INT)
+  - `last_message_at` (TIMESTAMP)
+  - `last_message_by` (UUID)
+  - `most_active_clause` (VARCHAR)
+  - `party_response_times` (JSONB)
+  - `average_thread_depth` (DECIMAL)
+  - `updated_at`
+- Auto-updated by PostgreSQL trigger on `mou_comments` insert.
+
+### `user_comment_metrics`
+
+- Per-user engagement stats.
+- Composite PK: (`user_id`, `tenant_id`).
+- Fields: `messages_sent`, `messages_received`, `unresolved_questions_count`,
+  `avg_response_time_seconds`, `engagement_score`, `last_active_at`.
+
+### `mou_presence`
+
+- Online/typing status per user per MOU.
+- Fields: `mou_id`, `user_id`, `last_seen_at`, `is_typing`, `typing_at`.
+- Composite PK: (`mou_id`, `user_id`).
+
+### `notifications`
 
 ### `notifications`
 
@@ -283,6 +354,28 @@ fixes:
 | Stamp verification                          | `mou_stamps` table with `stamp_status`, `stamp_reference`, `stamp_requirements` columns on `mous` |
 | Token blacklist (in-memory)                 | No schema change; `auth.ts` maintains Map with TTL                                                |
 | Deactivated user session invalidation       | Token blacklist + `app_users.is_active` checked in middleware                                     |
+
+### Chat Communication Hardening (v2026-07-29)
+
+Database-level changes supporting the real-time chat layer:
+
+| Fix                                           | Schema Change                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `author_party_id` type mismatch (was INTEGER) | Migration `010_enhance_comments.sql` alters column to UUID; aligns with `parties.party_id`                          |
+| Cross-tenant comment leaks                    | Privacy filter moved server-side; `recipient_party_ids` switched from JSONB to UUID[] with GIN index                |
+| Server-authoritative party_id                 | `author_party_id` derived from JWT + `mou_parties` lookup — never from client                                       |
+| Read receipts                                 | New `read_by UUID[]` column on `mou_comments`                                                                       |
+| @mentions support                             | New `mentioned_user_ids` and `mentioned_party_ids` UUID[] columns                                                   |
+| Soft delete                                   | New `is_deleted BOOLEAN` + `edited_at TIMESTAMP` columns                                                            |
+| Edit tracking                                 | New `is_edited BOOLEAN` column                                                                                      |
+| Status filter                                 | New `clause_anchor TEXT` and `status` columns                                                                       |
+| Comment reactions                             | New `comment_reactions` table with UNIQUE `(comment_id, user_id, emoji)`                                            |
+| Comment attachments                           | New `comment_attachments` linking table                                                                             |
+| Engagement metrics                            | New `mou_comments_metrics` and `user_comment_metrics` tables; PostgreSQL trigger auto-updates MOU metrics on insert |
+| Online presence                               | New `mou_presence` table                                                                                            |
+| Full-text search                              | GIN index on `to_tsvector('english', comment_text)` for `searchComments()`                                          |
+| Rate limiting                                 | No schema change; in-memory `_rateLimits` Map keyed by `mou_id:user_id` with 60s window and 10 msg cap              |
+| Audit logging                                 | Every comment create/edit/delete writes to `audit_logs` with `action='comment_*'`                                   |
 
 ## Production Readiness Notes
 

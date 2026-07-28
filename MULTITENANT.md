@@ -18,6 +18,9 @@
 9. [Middleware Enforcement](#9-middleware-enforcement)
 10. [Commercial Subscription Tiers](#10-commercial-subscription-tiers)
 11. [Security Guarantees](#11-security-guarantees)
+12. [Real-Time Collaboration & Chat Metrics](#12-real-time-collaboration--chat-metrics)
+13. [Security Hardening Summary](#13-security-hardening-summary-v2026-07-29)
+14. [Commits Reference](#14-commits-reference)
 
 ---
 
@@ -457,9 +460,56 @@ The multi-tenant architecture provides these specific, verifiable guarantees:
 6. **Zero Cross-Tenant Data Leakage:** Even in the event of a logic bug, the
    database-level Row-Level Security policy acts as an ultimate backstop.
 
+## 12. Real-Time Collaboration & Chat Metrics
+
+The MOU chat layer enables parallel multi-party communication with strong tenant
+isolation. See [COMMUNICATION.md](./COMMUNICATION.md) for the full architecture.
+
+### Communication Modes
+
+- **Global chat** (no recipients): All parties on the MOU
+- **Private messaging** (1:1 or 1:many): Only sender + listed recipients
+- **Threaded replies** (`parent_comment_id`)
+- **Clause-scoped** (`clause_reference`, `clause_anchor`)
+
+### Engagement Metrics
+
+Per-MOU and per-user metrics are tracked in `mou_comments_metrics` and
+`user_comment_metrics` tables:
+
+- Message counts (sent/received)
+- Average response time
+- Unresolved questions count
+- Engagement score
+- Per-clause activity breakdown
+
+### Multi-Language Translation
+
+Multi-party MOUs spanning English, Swahili, and other languages get on-demand
+translation via **[LibreTranslate](https://libretranslate.com/)** (open-source,
+self-hostable). Default behavior:
+
+- `LIBRETRANSLATE_URL` env var set → use self-hosted instance
+- Otherwise → use public `https://libretranslate.com/translate`
+
+### Privacy & Security
+
+- **Server-authoritative**: `party_id` never from client — derived from JWT
+- **PII sanitization**: emails, phones, IDs masked before persistence
+- **Rate limiting**: 10 messages/min per user per MOU
+- **Audit logging**: every create/edit/delete logged to `audit_logs`
+
+### Dashboard
+
+The `ChatMetricsDashboard` island renders:
+
+- KPI cards (messages, threads, unresolved, avg depth)
+- Per-clause message density bar chart
+- User engagement table with response times + scores
+
 ---
 
-## 12. Security Hardening Summary (v2026-07-29)
+## 13. Security Hardening Summary (v2026-07-29)
 
 All 40 architecture audit issues resolved (4 critical, 22 high, 14 medium).
 
@@ -522,7 +572,7 @@ Incoming Request
 
 ---
 
-## 13. Commits Reference
+## 14. Commits Reference
 
 | Commit    | Description                                                      |
 | --------- | ---------------------------------------------------------------- |

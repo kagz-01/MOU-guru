@@ -44,6 +44,12 @@ technologies** and **Generative AI**.
 - **Real-Time Analytics Dashboard:** SVG donut charts, compliance scoring,
   obligation heatmap, party activity tracking, trend indicators, and live
   activity feed with auto-refresh via polling.
+- **Real-Time Collaboration Chat:** SSE-powered messaging with threads, emoji
+  reactions, @mentions, typing indicators, read receipts, and per-clause
+  discussions. Multi-language translation via LibreTranslate (open-source). See
+  [COMMUNICATION.md](./COMMUNICATION.md) for full architecture.
+- **Chat Engagement Metrics:** Dashboard with message counts, response times,
+  unresolved questions, engagement scores, and per-clause activity bars.
 
 ## 🏛️ Architecture Index
 
@@ -51,20 +57,22 @@ To enforce a "One Document = One Architectural Domain" structure, deep-dive
 documentation is split into the following references:
 
 1. **[USER-FLOW.md](./USER-FLOW.md)** – The end-to-end journey (Invites,
-   E-Signatures, Verification).
+   E-Signatures, Verification, Collaboration).
 2. **[BLOCKCHAIN.md](./BLOCKCHAIN.md)** – The Trust Layer (Polygon anchoring,
    payload hashing, `/verify-chain`).
 3. **[MULTITENANT.md](./MULTITENANT.md)** – The Access Layer (RBAC, Tenant
    isolation, Invite token mappings).
 4. **[BILLING.md](./BILLING.md)** – The Monetization Layer (Daraja M-Pesa API
    integrations and finalization gating).
-5. **[KENYA_MARKET_IMPLEMENTATION_PLAN.md](./KENYA_MARKET_IMPLEMENTATION_PLAN.md)**
+5. **[COMMUNICATION.md](./COMMUNICATION.md)** – The Collaboration Layer (chat,
+   threads, @mentions, reactions, translation, metrics).
+6. **[KENYA_MARKET_IMPLEMENTATION_PLAN.md](./KENYA_MARKET_IMPLEMENTATION_PLAN.md)**
    – The regional market and product strategy.
-6. **[MOU-GAE.md](./MOU-GAE.md)** & **[LEGAL-FACTOR.md](./LEGAL-FACTOR.md)** –
+7. **[MOU-GAE.md](./MOU-GAE.md)** & **[LEGAL-FACTOR.md](./LEGAL-FACTOR.md)** –
    The AI Intelligence & Legal RAG constraints.
-7. **[OPERATIONS.md](./OPERATIONS.md)** – DevSecOps, environment setup,
+8. **[OPERATIONS.md](./OPERATIONS.md)** – DevSecOps, environment setup,
    check-listing, and deployment.
-8. **[BUSINESS.md](./BUSINESS.md)** – SaaS monetization, business modeling, and
+9. **[BUSINESS.md](./BUSINESS.md)** – SaaS monetization, business modeling, and
    target demographics.
 
 ## 🛠 Tech Stack
