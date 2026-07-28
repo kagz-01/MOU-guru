@@ -13,6 +13,13 @@ type Comment = {
   parent?: Comment | null;
 };
 
+type PresenceUser = {
+  user_name: string;
+  party_id?: string | null;
+  is_typing: boolean;
+  last_seen_at: string;
+};
+
 export default function MouComments(
   { mouId, currentUserId, currentPartyId }: {
     mouId: string;
@@ -29,8 +36,10 @@ export default function MouComments(
   const [resolvedFilter, setResolvedFilter] = useState<
     "all" | "open" | "resolved"
   >("all");
+  const [typingUsers, setTypingUsers] = useState<PresenceUser[]>([]);
+  const [onlineUsers, setOnlineUsers] = useState<PresenceUser[]>([]);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Fetch initial comments ────────────────────────────────────────────
   useEffect(() => {
     fetchComments();
   }, [mouId]);
@@ -64,6 +73,54 @@ export default function MouComments(
     es.addEventListener("message", (event: MessageEvent) => {
       try {
         const data = JSON.parse(event.data);
+        if (data._reaction) {
+          // Reaction event — update reactions count (UI-only)
+          return;
+        }
+        if (data.type === "typing") {
+          setTypingUsers((prev) => {
+            const filtered = prev.filter((u) =>
+              u.user_name !== data.party_name
+            );
+            if (data.is_typing) {
+              return [
+                ...filtered,
+                {
+                  user_name: data.party_name || "User",
+                  party_id: data.party_id ?? null,
+                  is_typing: true,
+                  last_seen_at: data.created_at || new Date().toISOString(),
+                },
+              ];
+            }
+            return filtered;
+          });
+          return;
+        }
+        if (data.type === "presence") {
+          setOnlineUsers((prev) => {
+            const existing = prev.find(
+              (u) => u.user_name === data.party_name,
+            );
+            if (existing) {
+              return prev.map((u) =>
+                u.user_name === data.party_name
+                  ? { ...u, last_seen_at: data.created_at }
+                  : u
+              );
+            }
+            return [
+              ...prev,
+              {
+                user_name: data.party_name || "User",
+                party_id: data.party_id ?? null,
+                is_typing: false,
+                last_seen_at: data.created_at || new Date().toISOString(),
+              },
+            ];
+          });
+          return;
+        }
         if (data.type === "chat_message") {
           setComments((prev) => {
             const exists = prev.some((c) => c.comment_id === data.comment_id);
@@ -288,6 +345,18 @@ export default function MouComments(
           )}
       </div>
 
+      /* ── Typing indicator UI ────────────────────────────────────── */
+      {(typingUsers.length > 0 || onlineUsers.length > 0) && (
+        <div class="flex gap-3 mb-2 text-[10px] text-muted-foreground uppercase tracking-widest">
+          {typingUsers.length > 0 && (
+            <span class="text-primary animate-pulse">
+              {typingUsers.map((u) => u.user_name).join(", ")} typing...
+            </span>
+          )}
+          {onlineUsers.length > 0 && <span>· {onlineUsers.length} online</span>}
+        </div>
+      )}
+
       {/* ── Input form ───────────────────────────────────────────── */}
       <form
         onSubmit={submitComment}
@@ -315,6 +384,22 @@ export default function MouComments(
             onInput={(e) => {
               const target = e.target as HTMLInputElement;
               setNewText(target.value);
+              // Dispatch typing event
+              if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current);
+              }
+              fetch(`/api/mou/${mouId}/presence`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "typing", is_typing: true }),
+              }).catch(() => {});
+              typingTimeoutRef.current = setTimeout(() => {
+                fetch(`/api/mou/${mouId}/presence`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "typing", is_typing: false }),
+                }).catch(() => {});
+              }, 3000);
             }}
             placeholder="Type a message... (@name to mention)"
             maxLength={5000}

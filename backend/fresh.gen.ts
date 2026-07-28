@@ -42,6 +42,8 @@ import * as $api_mou_id_invite from "./routes/api/mou/[id]/invite.ts";
 import * as $api_mou_id_participants from "./routes/api/mou/[id]/participants.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
 import * as $api_mou_id_pay from "./routes/api/mou/[id]/pay.ts";
+import * as $api_mou_id_presence from "./routes/api/mou/[id]/presence.ts";
+import * as $api_mou_id_reactions from "./routes/api/mou/[id]/reactions.ts";
 import * as $api_mou_id_refresh from "./routes/api/mou/[id]/refresh.ts";
 import * as $api_mou_id_sign from "./routes/api/mou/[id]/sign.ts";
 import * as $api_mou_id_sign_sse from "./routes/api/mou/[id]/sign_sse.ts";
@@ -183,6 +185,8 @@ const manifest = {
     "./routes/api/mou/[id]/participants.ts": $api_mou_id_participants,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,
     "./routes/api/mou/[id]/pay.ts": $api_mou_id_pay,
+    "./routes/api/mou/[id]/presence.ts": $api_mou_id_presence,
+    "./routes/api/mou/[id]/reactions.ts": $api_mou_id_reactions,
     "./routes/api/mou/[id]/refresh.ts": $api_mou_id_refresh,
     "./routes/api/mou/[id]/sign.ts": $api_mou_id_sign,
     "./routes/api/mou/[id]/sign_sse.ts": $api_mou_id_sign_sse,
