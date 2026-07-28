@@ -125,7 +125,7 @@ export default function SolutionsCarousel() {
     <div class="w-full">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Visual Presentation Area */}
-        <div class="lg:col-span-7 h-[400px] md:h-[500px] glass-card rounded-[2.5rem] relative overflow-hidden border border-white/10 dark:border-white/5 shadow-2xl transition-colors duration-1000 p-8">
+        <div class="lg:col-span-7 h-[400px] md:h-[500px] glass-card rounded-[2.5rem] relative overflow-hidden border-border/10 dark:border-border/5 shadow-2xl transition-colors duration-1000 p-8">
           <div
             class="absolute inset-0 flex items-center justify-center opacity-100 transition-opacity duration-500"
             key={activeSolution.id}

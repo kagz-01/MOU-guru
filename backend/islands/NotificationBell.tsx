@@ -110,7 +110,7 @@ export default function NotificationBell() {
     <div class="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        class="relative p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors border border-white/10 flex items-center justify-center"
+        class="relative p-2 rounded-full bg-background/5 hover:bg-background/10 transition-colors border border-border/10 flex items-center justify-center"
       >
         <span class="text-xl">🔔</span>
         {unreadCount > 0 && (
@@ -121,9 +121,9 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div class="absolute right-0 mt-3 w-80 sm:w-96 bg-background border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden animate-slide-in-down origin-top-right">
-          <div class="p-4 border-b border-white/10 bg-white/5 flex justify-between items-center">
-            <h3 class="font-serif font-bold text-white">Notifications</h3>
+        <div class="absolute right-0 mt-3 w-80 sm:w-96 bg-background border border-border/10 rounded-xl shadow-2xl z-50 overflow-hidden animate-slide-in-down origin-top-right">
+          <div class="p-4 border-b border-border/10 bg-background/5 flex justify-between items-center">
+            <h3 class="font-serif font-bold text-foreground">Notifications</h3>
             <div class="flex gap-3 text-xs">
               <button
                 onClick={handleMarkAllRead}
@@ -148,12 +148,12 @@ export default function NotificationBell() {
                 </div>
               )
               : (
-                <ul class="divide-y divide-white/5">
+                <ul class="divide-y divide-border/5">
                   {notifications.map((notif) => (
                     <li
                       key={notif.notification_id}
                       onClick={() => handleNotificationClick(notif)}
-                      class={`p-4 cursor-pointer hover:bg-white/5 transition-colors flex gap-3 ${
+                      class={`p-4 cursor-pointer hover:bg-background/5 transition-colors flex gap-3 ${
                         !notif.is_read ? "bg-primary/5" : ""
                       }`}
                     >
@@ -169,7 +169,7 @@ export default function NotificationBell() {
                       <div>
                         <h4
                           class={`text-sm font-semibold ${
-                            !notif.is_read ? "text-white" : "text-foreground/80"
+                            !notif.is_read ? "text-foreground" : "text-foreground/80"
                           }`}
                         >
                           {notif.title}

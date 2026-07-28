@@ -171,6 +171,10 @@ export const handler: Handlers = {
         const partyId = String(entry.party_id || entry.party?.party_id || "");
         if (!partyId) continue;
         const clause = String(entry.clause || entry.field || "");
+        
+        const existingMeta = signatureMap.get(makeSignatureKey(partyId, clause))?.signature_metadata;
+        const incomingMeta = (entry as Record<string, unknown>).signature_metadata;
+        
         signatureMap.set(
           makeSignatureKey(partyId, clause),
           {
@@ -181,9 +185,7 @@ export const handler: Handlers = {
             signed_at: new Date().toISOString(),
             status: "Signed",
             clause,
-            signature_metadata: {
-              source: "finalize",
-            },
+            signature_metadata: (incomingMeta || existingMeta || { source: "finalize" }) as Record<string, unknown>,
           },
         );
       }

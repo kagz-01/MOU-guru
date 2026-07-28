@@ -3,11 +3,10 @@ import { type Config } from "tailwindcss";
 export default {
   darkMode: "class",
   content: [
-    "./backend/routes/**/*.{ts,tsx,js,jsx}",
-    "./backend/islands/**/*.{ts,tsx,js,jsx}",
-    "./backend/components/**/*.{ts,tsx,js,jsx}",
+    "./routes/**/*.{ts,tsx,js,jsx}",
+    "./islands/**/*.{ts,tsx,js,jsx}",
+    "./components/**/*.{ts,tsx,js,jsx}",
     "./static/**/*.css",
-    "./backend/static/**/*.css",
   ],
   theme: {
     extend: {
@@ -35,6 +34,10 @@ export default {
           foreground: "hsl(var(--muted-foreground))",
         },
         border: "hsl(var(--border))",
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
       },
       animation: {
         "fade-in": "fadeIn 0.4s ease-out forwards",

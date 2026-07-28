@@ -24,7 +24,7 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
 
   return (
     <div class="space-y-6">
-      <div class="rounded-[2rem] border border-border/40 bg-white/5 p-8 shadow-sm">
+      <div class="rounded-[2rem] border border-border/40 bg-background/5 p-8 shadow-sm">
         <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
           Live operations
         </p>
@@ -60,7 +60,7 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
       </div>
 
       <div class="glass-card rounded-[2rem] border border-border/40 overflow-hidden flex flex-col">
-        <div class="p-6 md:p-8 border-b border-border/40 flex flex-col md:flex-row gap-4 justify-between items-start bg-black/20">
+        <div class="p-6 md:p-8 border-b border-border/40 flex flex-col md:flex-row gap-4 justify-between items-start bg-foreground/20">
           <div>
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-2">
               Protocols
@@ -96,7 +96,7 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-white/5 border-b border-border/40 text-[10px] uppercase tracking-widest text-muted-foreground">
+              <tr class="bg-background/5 border-b border-border/40 text-[10px] uppercase tracking-widest text-muted-foreground">
                 <th class="px-6 py-4 font-bold">Protocol Details</th>
                 <th class="px-6 py-4 font-bold">Status</th>
                 <th class="px-6 py-4 font-bold hidden md:table-cell">
@@ -129,7 +129,7 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
                     return (
                       <tr
                         key={mou.mou_id}
-                        class="hover:bg-white/5 transition-colors group"
+                        class="hover:bg-background/5 transition-colors group"
                       >
                         <td class="px-6 py-4">
                           <div class="flex flex-col">

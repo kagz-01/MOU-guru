@@ -16,7 +16,7 @@ function ProtocolUI() {
         </svg>
         <span>AI PARSER ACTIVE // SCANNING DOCUMENT</span>
       </div>
-      <div class="glass-card p-4 rounded-lg bg-black/40 border-primary/20 space-y-3 relative overflow-hidden">
+      <div class="glass-card p-4 rounded-lg bg-foreground/40 border-primary/20 space-y-3 relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent animate-[slideDown_2s_ease-in-out_infinite]" />
         <p class="text-muted-foreground">
           ...The supplier agrees to deliver the materials no later than{" "}
@@ -29,7 +29,7 @@ function ProtocolUI() {
         </p>
       </div>
       <div class="space-y-2 mt-4">
-        <div class="flex justify-between items-center text-[10px] text-muted-foreground border-b border-white/5 pb-2">
+        <div class="flex justify-between items-center text-[10px] text-muted-foreground border-b border-border/5 pb-2">
           <span>EXTRACTED OBLIGATION</span>
           <span>CONFIDENCE: 98.4%</span>
         </div>
@@ -81,7 +81,7 @@ function PrecisionUI() {
         ].map((item, i) => (
           <div
             key={i}
-            class="glass-card p-3 rounded-lg bg-black/40 border-accent/20 flex justify-between items-center"
+            class="glass-card p-3 rounded-lg bg-foreground/40 border-accent/20 flex justify-between items-center"
           >
             <span class="text-muted-foreground">{item.label}</span>
             <span class={`${item.color} font-bold`}>{item.val}</span>
@@ -107,13 +107,13 @@ function TrustUI() {
       </div>
 
       <div class="grid grid-cols-2 gap-4">
-        <div class="glass-card p-4 rounded-xl bg-black/40 border-primary/20">
+        <div class="glass-card p-4 rounded-xl bg-foreground/40 border-primary/20">
           <div class="text-[10px] text-muted-foreground uppercase font-bold mb-1">
             Active MOUs
           </div>
           <div class="text-3xl font-black text-foreground">24</div>
         </div>
-        <div class="glass-card p-4 rounded-xl bg-black/40 border-amber-500/20">
+        <div class="glass-card p-4 rounded-xl bg-foreground/40 border-amber-500/20">
           <div class="text-[10px] text-muted-foreground uppercase font-bold mb-1">
             Pending Actions
           </div>
@@ -121,8 +121,8 @@ function TrustUI() {
         </div>
       </div>
 
-      <div class="mt-2 glass-card rounded-xl bg-black/40 border-white/5 overflow-hidden">
-        <div class="px-4 py-2 border-b border-white/5 text-[10px] uppercase font-bold text-muted-foreground bg-white/5">
+      <div class="mt-2 glass-card rounded-xl bg-foreground/40 border-border/5 overflow-hidden">
+        <div class="px-4 py-2 border-b border-border/5 text-[10px] uppercase font-bold text-muted-foreground bg-background/5">
           Recent Activity
         </div>
         <div class="p-4 flex flex-col gap-3 text-xs">
@@ -236,9 +236,9 @@ export default function SystemShowcase() {
     <section class="w-full max-w-7xl mx-auto py-24 px-4 sm:px-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
         {/* LEFT: Independent MOU-GAE Engine Window */}
-        <div class="sticky top-32 h-[500px] w-full glass-card border border-white/10 dark:border-white/5 rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl">
+        <div class="sticky top-32 h-[500px] w-full glass-card border border-border/10 rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl">
           {/* Mac-style Window Header */}
-          <div class="h-12 border-b border-white/5 bg-black/20 backdrop-blur-md flex items-center px-6 justify-between">
+          <div class="h-12 border-b border-border/5 bg-foreground/20 backdrop-blur-md flex items-center px-6 justify-between">
             <div class="flex gap-2.5">
               <div class="w-3 h-3 bg-rose-500/80 rounded-full" />
               <div class="w-3 h-3 bg-amber-500/80 rounded-full" />
@@ -250,7 +250,7 @@ export default function SystemShowcase() {
           </div>
 
           {/* Window Body */}
-          <div class="flex-1 bg-black/60 relative overflow-hidden">
+          <div class="flex-1 bg-foreground/60 relative overflow-hidden">
             {engineState === 0 && <ProtocolUI />}
             {engineState === 1 && <PrecisionUI />}
             {engineState === 2 && <TrustUI />}

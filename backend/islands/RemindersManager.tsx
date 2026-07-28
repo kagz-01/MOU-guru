@@ -31,10 +31,10 @@ const REMINDER_TYPE_LABELS: Record<string, string> = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  Scheduled: "bg-sky-500/10 text-sky-400 border-sky-500/20",
+  Scheduled: "bg-primary/10 text-primary border-primary/20",
   Sent: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
   Failed: "bg-red-500/10 text-red-400 border-red-500/20",
-  Cancelled: "bg-white/5 text-muted-foreground border-white/10 line-through",
+  Cancelled: "bg-foreground/5 text-muted-foreground border-border/10 line-through",
 };
 
 type TabId = "set" | "existing" | "calendar";
@@ -153,14 +153,14 @@ export default function RemindersManager(
 
   return (
     <div
-      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      class="fixed inset-0 bg-foreground/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div class="bg-background border border-white/10 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-background border border-border/10 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div class="flex items-center justify-between p-6 border-b border-white/10 bg-black/20 shrink-0">
+        <div class="flex items-center justify-between p-6 border-b border-border/10 bg-foreground/20 shrink-0">
           <div>
-            <h2 class="text-xl font-serif font-bold text-white flex items-center gap-2">
+            <h2 class="text-xl font-serif font-bold text-foreground flex items-center gap-2">
               <span>🗓️</span> Reminders & Scheduling
             </h2>
             <p class="text-xs text-muted-foreground mt-1">
@@ -170,14 +170,14 @@ export default function RemindersManager(
           <button
             type="button"
             onClick={onClose}
-            class="text-muted-foreground hover:text-white text-xl transition-colors"
+            class="text-muted-foreground hover:text-foreground text-xl transition-colors"
           >
             ✕
           </button>
         </div>
 
         {/* Tabs */}
-        <div class="flex border-b border-white/10 shrink-0">
+        <div class="flex border-b border-border/10 shrink-0">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -186,7 +186,7 @@ export default function RemindersManager(
               class={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
                 activeTab === tab.id
                   ? "border-b-2 border-primary text-primary"
-                  : "text-muted-foreground hover:text-white"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <span>{tab.icon}</span>
@@ -246,7 +246,7 @@ export default function RemindersManager(
                                 setScheduledFor(d.toISOString().slice(0, 16));
                               }
                             }}
-                            class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors"
+                            class="w-full bg-foreground/40 border border-border/10 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors"
                           >
                             {obligations.map((ob) => (
                               <option
@@ -277,7 +277,7 @@ export default function RemindersManager(
                             class={`p-3 rounded-xl border text-sm font-semibold text-center transition-all ${
                               reminderType === t
                                 ? "border-primary bg-primary/10 text-primary"
-                                : "border-white/10 bg-white/5 text-muted-foreground hover:border-white/20"
+                                : "border-border/10 bg-background/5 text-muted-foreground hover:border-border/20"
                             }`}
                           >
                             {REMINDER_TYPE_LABELS[t]}
@@ -295,7 +295,7 @@ export default function RemindersManager(
                         value={scheduledFor}
                         onInput={(e) =>
                           setScheduledFor((e.target as HTMLInputElement).value)}
-                        class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors"
+                        class="w-full bg-foreground/40 border border-border/10 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors"
                       />
                     </div>
 
@@ -312,7 +312,7 @@ export default function RemindersManager(
                           )}
                         placeholder="e.g., Final payment of KES 500,000 is due in one week."
                         rows={3}
-                        class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors resize-none"
+                        class="w-full bg-foreground/40 border border-border/10 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors resize-none"
                       />
                     </div>
 
@@ -339,7 +339,7 @@ export default function RemindersManager(
                         reminders.map((r) => (
                           <div
                             key={r.reminder_id}
-                            class="flex items-start justify-between gap-4 p-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/[0.07] transition-colors"
+                            class="flex items-start justify-between gap-4 p-4 rounded-xl border border-border/10 bg-background/5 hover:bg-background/[0.07] transition-colors"
                           >
                             <div class="flex-1 min-w-0">
                               <div class="flex items-center gap-2 mb-1">
@@ -355,7 +355,7 @@ export default function RemindersManager(
                                   {REMINDER_TYPE_LABELS[r.reminder_type]}
                                 </span>
                               </div>
-                              <p class="text-sm font-semibold text-white truncate">
+                              <p class="text-sm font-semibold text-foreground truncate">
                                 {r.obligation_title}
                               </p>
                               {r.message_body && (
@@ -402,13 +402,13 @@ export default function RemindersManager(
                         href={`/api/reminders/calendar?mou_id=${mouId}&type=gcal`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all group cursor-pointer"
+                        class="flex items-center gap-4 p-5 rounded-xl border border-border/10 bg-background/5 hover:bg-background/10 transition-all group cursor-pointer"
                       >
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-green-500 flex items-center justify-center text-2xl shrink-0">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-foreground/80 to-foreground/60 flex items-center justify-center text-2xl shrink-0">
                           📆
                         </div>
                         <div>
-                          <h4 class="font-bold text-white group-hover:text-primary transition-colors">
+                          <h4 class="font-bold text-foreground group-hover:text-primary transition-colors">
                             Add to Google Calendar
                           </h4>
                           <p class="text-xs text-muted-foreground mt-0.5">
@@ -424,13 +424,13 @@ export default function RemindersManager(
                       {/* ICS Download */}
                       <a
                         href={`/api/reminders/calendar?mou_id=${mouId}&type=ics`}
-                        class="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all group cursor-pointer"
+                        class="flex items-center gap-4 p-5 rounded-xl border border-border/10 bg-background/5 hover:bg-background/10 transition-all group cursor-pointer"
                       >
                         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-600 to-slate-400 flex items-center justify-center text-2xl shrink-0">
                           📁
                         </div>
                         <div>
-                          <h4 class="font-bold text-white group-hover:text-primary transition-colors">
+                          <h4 class="font-bold text-foreground group-hover:text-primary transition-colors">
                             Download .ICS File
                           </h4>
                           <p class="text-xs text-muted-foreground mt-0.5">

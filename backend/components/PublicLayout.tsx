@@ -28,7 +28,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
   return (
     <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-background">
       {/* Smooth Glass Marketing Header */}
-      <div class="sticky top-0 z-50 bg-background/70 backdrop-blur-xl border-b border-white/10 dark:border-white/5 shadow-sm">
+      <div class="sticky top-0 z-50 bg-background/70 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
         <header class="flex items-center justify-between px-8 py-5 md:px-12 max-w-7xl mx-auto">
           <BrandMark />
 

@@ -93,6 +93,7 @@ import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
 import * as $ExperienceRefreshIsland from "./islands/ExperienceRefreshIsland.tsx";
 import * as $InviteForm from "./islands/InviteForm.tsx";
+import * as $MOUDownloader from "./islands/MOUDownloader.tsx";
 import * as $MOUEditor from "./islands/MOUEditor.tsx";
 import * as $MOUExecution from "./islands/MOUExecution.tsx";
 import * as $MouComments from "./islands/MouComments.tsx";
@@ -213,6 +214,7 @@ const manifest = {
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
     "./islands/ExperienceRefreshIsland.tsx": $ExperienceRefreshIsland,
     "./islands/InviteForm.tsx": $InviteForm,
+    "./islands/MOUDownloader.tsx": $MOUDownloader,
     "./islands/MOUEditor.tsx": $MOUEditor,
     "./islands/MOUExecution.tsx": $MOUExecution,
     "./islands/MouComments.tsx": $MouComments,

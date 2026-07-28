@@ -5,6 +5,7 @@ import AmendmentModal from "./AmendmentModal.tsx";
 import ReportBreachModal from "./ReportBreachModal.tsx";
 import RemindersManager from "./RemindersManager.tsx";
 import MOUEditor from "./MOUEditor.tsx";
+import MOUDownloader from "./MOUDownloader.tsx";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -142,6 +143,7 @@ export default function MOUExecution({
   );
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
   const [txHash, setTxHash] = useState<string | null>(blockchainTxHash ?? null);
+  const [pqcHash, setPqcHash] = useState<string | null>(null);
   const [showCelebration, setShowCelebration] = useState(false);
 
   const [timeLeft, setTimeLeft] = useState<
@@ -224,7 +226,8 @@ export default function MOUExecution({
   const [signingField, setSigningField] = useState<string | null>(null);
   const [isSigning, setIsSigning] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [signatureMethod, setSignatureMethod] = useState<"draw" | "type">(
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const [signatureMethod, setSignatureMethod] = useState<"draw" | "type" | "upload">(
     "draw",
   );
   const [isDrawing, setIsDrawing] = useState(false);
@@ -546,6 +549,26 @@ export default function MOUExecution({
     setError(null);
     // Clear canvas if it exists
     setTimeout(clearSignature, 50);
+  };
+
+  // Handle image upload for signature import
+  const handleSignatureUpload = (e: Event) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please upload a valid image file (JPG, PNG, WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image must be less than 5MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setSignatureData(reader.result as string);
+      setError(null);
+    };
+    reader.readAsDataURL(file);
   };
 
   const startDrawing = (e: MouseEvent | TouchEvent) => {
@@ -926,10 +949,8 @@ export default function MOUExecution({
         setError("Please type your full name to generate a signature.");
         return;
       }
-      // For typed signatures, we can generate a simple canvas image on the fly
-      // to ensure uniform data structures for blockchain anchoring, or just pass the text.
-      // We will pass the text, and let the UI render it in cursive when reading it back.
-      // But passing an image is safer for irreversible sealing. Let's create an off-screen canvas.
+      // Render typed name as a cursive canvas image so the data structure
+      // is always a Base64 PNG — consistent with drawn and uploaded signatures
       const canvas = document.createElement("canvas");
       canvas.width = 400;
       canvas.height = 100;
@@ -943,6 +964,12 @@ export default function MOUExecution({
         ctx.textBaseline = "middle";
         ctx.fillText(signerName, 20, 50);
         finalSignatureData = canvas.toDataURL("image/png");
+      }
+    } else if (signatureMethod === "upload") {
+      // Uploaded image is already stored in signatureData as a data URL
+      if (!finalSignatureData) {
+        setError("Please upload a signature image before submitting.");
+        return;
       }
     } else {
       if (!finalSignatureData) {
@@ -1040,6 +1067,7 @@ export default function MOUExecution({
         signer_name: entry.signer_name,
         clause: entry.clause,
         signed_at: entry.signed_at,
+        signature_metadata: entry.signature_metadata,
       }));
       const response = await fetch(`/api/mou/${mouId}/finalize`, {
         method: "POST",
@@ -1057,6 +1085,10 @@ export default function MOUExecution({
 
       if (result.blockchain_tx_hash) {
         setTxHash(result.blockchain_tx_hash);
+      }
+
+      if (result.pqc_hash) {
+        setPqcHash(result.pqc_hash);
       }
 
       setStatus(result.status);
@@ -1229,11 +1261,11 @@ export default function MOUExecution({
 
   if (showEditor) {
     return (
-      <div class="h-[calc(100vh-8rem)] min-h-[600px] border border-white/10 rounded-2xl overflow-hidden shadow-2xl relative bg-black z-20">
+      <div class="h-[calc(100vh-8rem)] min-h-[600px] border border-border/10 rounded-2xl overflow-hidden shadow-2xl relative bg-background z-20">
         <button
           type="button"
           onClick={() => setShowEditor(false)}
-          class="absolute top-3 left-4 z-50 text-xs font-bold text-muted-foreground hover:text-white flex items-center gap-2 bg-black/50 px-3 py-1.5 rounded-lg border border-white/10 transition-colors"
+          class="absolute top-3 left-4 z-50 text-xs font-bold text-muted-foreground hover:text-white flex items-center gap-2 bg-background/50 px-3 py-1.5 rounded-lg border border-border/10 transition-colors"
         >
           ← Back to Execution Hub
         </button>
@@ -1273,7 +1305,7 @@ export default function MOUExecution({
 
       {/* Celebration Overlay */}
       {showCelebration && (
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm pointer-events-none">
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm pointer-events-none">
           <div class="animate-stampDrop text-primary transform drop-shadow-[0_0_30px_hsl(var(--primary)/0.7)]">
             <svg viewBox="0 0 400 200" class="w-[300px] md:w-[500px]">
               <path
@@ -1401,7 +1433,7 @@ export default function MOUExecution({
             </div>
           )}
 
-          <div class="p-6 rounded-2xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+          <div class="p-6 rounded-2xl border border-border/10 bg-background/40 backdrop-blur-xl shadow-2xl relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent pointer-events-none" />
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
               <div>
@@ -1456,7 +1488,7 @@ export default function MOUExecution({
                     class={`flex flex-col gap-4 rounded-xl border p-4 backdrop-blur-sm transition-all duration-300 hover:shadow-lg ${
                       isSigned
                         ? "border-primary/50 bg-primary/10"
-                        : "border-white/10 bg-white/5 hover:border-white/20"
+                        : "border-border/10 bg-foreground/5 hover:border-border/20"
                     }`}
                   >
                     <div class="flex items-start justify-between gap-3">
@@ -1480,7 +1512,7 @@ export default function MOUExecution({
                     </div>
 
                     {requiredVars.length > 0 && (
-                      <div class="pt-2 border-t border-white/5">
+                      <div class="pt-2 border-t border-border/5">
                         <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1">
                           <svg
                             class="w-3 h-3 text-amber-400"
@@ -1515,7 +1547,7 @@ export default function MOUExecution({
                                         [v.key]:
                                           (e.target as HTMLInputElement).value,
                                       }))}
-                                    class="w-full bg-black/50 border border-white/10 rounded-md px-2 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                                    class="w-full bg-background/50 border border-border/10 rounded-md px-2 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                                   />
                                 </div>
                               ))}
@@ -1526,7 +1558,7 @@ export default function MOUExecution({
                               {requiredVars.map((v) => (
                                 <span
                                   key={v.key}
-                                  class="text-[9px] px-1.5 py-0.5 rounded bg-black/30 border border-white/5 text-muted-foreground"
+                                  class="text-[9px] px-1.5 py-0.5 rounded bg-background/30 border border-border/5 text-muted-foreground"
                                 >
                                   {v.label}
                                 </span>
@@ -1536,7 +1568,7 @@ export default function MOUExecution({
                       </div>
                     )}
 
-                    <div class="space-y-2 mt-auto pt-2 border-t border-white/5">
+                    <div class="space-y-2 mt-auto pt-2 border-t border-border/5">
                       <div class="flex items-center justify-between gap-3">
                         <span class="text-[9px] uppercase tracking-widest text-muted-foreground">
                           Clauses Signed
@@ -1545,7 +1577,7 @@ export default function MOUExecution({
                           {signedClauses}/{totalBindingClauses}
                         </span>
                       </div>
-                      <div class="h-1.5 rounded-full bg-black/50 overflow-hidden border border-white/5">
+                      <div class="h-1.5 rounded-full bg-background/50 overflow-hidden border border-border/5">
                         <div
                           class={`h-full rounded-full transition-all duration-500 ease-out ${
                             completionPercent === 100
@@ -1587,7 +1619,7 @@ export default function MOUExecution({
                     {Array.from(partySignatureHistory.values()).map((entry) => (
                       <div
                         key={String(entry.party.party_id)}
-                        class="rounded-2xl border border-border/30 bg-black/10 p-4"
+                        class="rounded-2xl border border-border/30 bg-background/10 p-4"
                       >
                         <div class="flex items-center justify-between gap-3 mb-3">
                           <div>
@@ -1681,7 +1713,7 @@ export default function MOUExecution({
                             </button>
                           )}
                         {clauseSignatures(field).length > 0 && (
-                          <div class="mt-4 space-y-3 border-t border-white/5 pt-4">
+                          <div class="mt-4 space-y-3 border-t border-border/5 pt-4">
                             <p class="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
                               Recorded Signatures ({clauseSignatures(field)
                                 .length})
@@ -1690,7 +1722,7 @@ export default function MOUExecution({
                               {clauseSignatures(field).map((sig, i) => (
                                 <div
                                   key={i}
-                                  class="bg-black/40 rounded-xl p-4 border border-white/5 flex flex-col gap-3"
+                                  class="bg-background/40 rounded-xl p-4 border border-border/5 flex flex-col gap-3"
                                 >
                                   <div class="flex items-center justify-between">
                                     <p class="text-sm font-bold text-foreground truncate">
@@ -1703,7 +1735,7 @@ export default function MOUExecution({
 
                                   {sig.signature_metadata?.signature_data
                                     ? (
-                                      <div class="h-16 w-full bg-white/5 rounded-lg border border-white/10 flex items-center justify-center p-2 overflow-hidden pointer-events-none">
+                                      <div class="h-16 w-full bg-foreground/5 rounded-lg border border-border/10 flex items-center justify-center p-2 overflow-hidden pointer-events-none">
                                         {/* Some canvas signatures might be black, we invert them if the theme is dark. We just use CSS invert for now. */}
                                         <img
                                           src={sig.signature_metadata
@@ -1714,7 +1746,7 @@ export default function MOUExecution({
                                       </div>
                                     )
                                     : (
-                                      <div class="h-16 w-full bg-white/5 rounded-lg border border-white/10 flex items-center justify-center px-4 overflow-hidden pointer-events-none">
+                                      <div class="h-16 w-full bg-foreground/5 rounded-lg border border-border/10 flex items-center justify-center px-4 overflow-hidden pointer-events-none">
                                         <span class="text-2xl font-serif italic text-foreground opacity-90 truncate">
                                           {sig.signer_name}
                                         </span>
@@ -1749,8 +1781,8 @@ export default function MOUExecution({
 
           {/* Inline Signing Modal/Overlay */}
           {signingField && (
-            <div class="rounded-2xl border border-white/10 bg-black/60 backdrop-blur-xl shadow-2xl overflow-hidden animate-slide-up">
-              <div class="p-6 border-b border-white/5 bg-black/40">
+            <div class="rounded-2xl border border-border/10 bg-background/60 backdrop-blur-xl shadow-2xl overflow-hidden animate-slide-up">
+              <div class="p-6 border-b border-border/5 bg-background/40">
                 <h4 class="font-black font-serif text-lg uppercase tracking-wider text-foreground">
                   Sign & Authorize
                 </h4>
@@ -1775,7 +1807,7 @@ export default function MOUExecution({
                         Number((e.currentTarget as HTMLSelectElement).value),
                       )}
                     disabled={hasBoundParty}
-                    class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors disabled:opacity-50"
+                    class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors disabled:opacity-50"
                   >
                     {partyOptions.map((party) => (
                       <option key={party.party_id} value={party.party_id}>
@@ -1787,105 +1819,167 @@ export default function MOUExecution({
 
                 {/* Signature Input Methods */}
                 <div class="space-y-4">
-                  {/* Tabs */}
-                  <div class="flex gap-2 p-1 rounded-xl bg-black/40 border border-white/5">
+                  {/* Signature Method Tabs */}
+                  <div class="flex gap-1.5 p-1 rounded-xl bg-background/40 border border-border/5">
                     <button
                       type="button"
                       onClick={() => setSignatureMethod("draw")}
                       class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
                         signatureMethod === "draw"
                           ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                          : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
                       }`}
                     >
-                      Draw Signature
+                      ✏️ Draw
                     </button>
                     <button
                       type="button"
-                      onClick={() => setSignatureMethod("type")}
+                      onClick={() => { setSignatureMethod("type"); setSignatureData(null); }}
                       class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
                         signatureMethod === "type"
                           ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                          : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
                       }`}
                     >
-                      Type Signature
+                      🔤 Type
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setSignatureMethod("upload"); setSignatureData(null); setTimeout(clearSignature, 50); }}
+                      class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
+                        signatureMethod === "upload"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
+                      }`}
+                    >
+                      📷 Upload
                     </button>
                   </div>
 
-                  {signatureMethod === "draw"
-                    ? (
-                      <div class="space-y-2">
-                        <div class="relative w-full h-40 bg-white/5 border border-white/10 rounded-xl overflow-hidden cursor-crosshair">
-                          <canvas
-                            ref={canvasRef}
-                            width={400}
-                            height={160}
-                            class="w-full h-full touch-none"
-                            onMouseDown={startDrawing}
-                            onMouseMove={draw}
-                            onMouseUp={stopDrawing}
-                            onMouseOut={stopDrawing}
-                            onTouchStart={startDrawing}
-                            onTouchMove={draw}
-                            onTouchEnd={stopDrawing}
-                          />
-                          {!signatureData && !isDrawing && (
-                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 text-foreground font-serif text-2xl italic select-none">
-                              Sign here
-                            </div>
-                          )}
-                        </div>
-                        <div class="flex justify-between items-center px-1">
+                  {signatureMethod === "draw" && (
+                    <div class="space-y-2">
+                      <div class="relative w-full h-40 bg-foreground/5 border border-border/10 rounded-xl overflow-hidden cursor-crosshair">
+                        <canvas
+                          ref={canvasRef}
+                          width={400}
+                          height={160}
+                          class="w-full h-full touch-none"
+                          onMouseDown={startDrawing}
+                          onMouseMove={draw}
+                          onMouseUp={stopDrawing}
+                          onMouseOut={stopDrawing}
+                          onTouchStart={startDrawing}
+                          onTouchMove={draw}
+                          onTouchEnd={stopDrawing}
+                        />
+                        {!signatureData && !isDrawing && (
+                          <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 text-foreground font-serif text-2xl italic select-none">
+                            Sign here
+                          </div>
+                        )}
+                      </div>
+                      <div class="flex justify-between items-center px-1">
+                        <button
+                          type="button"
+                          onClick={clearSignature}
+                          class="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          Clear Pad
+                        </button>
+                        {signatureData && (
+                          <span class="text-[10px] text-primary uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                            {" "}
+                            Valid Captured
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {signatureMethod === "type" && (
+                    <div class="space-y-4">
+                      <div>
+                        <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
+                          Full Name to Sign
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Jane Doe"
+                          value={signerName}
+                          onInput={(e) =>
+                            setSignerName(
+                              (e.target as HTMLInputElement).value,
+                            )}
+                          class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
+                        />
+                      </div>
+                      <div class="w-full h-32 bg-foreground/5 border border-border/10 rounded-xl flex items-center justify-center overflow-hidden">
+                        <span class="font-serif italic text-4xl text-foreground opacity-90 truncate px-4">
+                          {signerName || "Signature Preview"}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {signatureMethod === "upload" && (
+                    <div class="space-y-3">
+                      <p class="text-[10px] text-muted-foreground leading-relaxed">
+                        Upload a photo of your handwritten signature, a scan, or a transparent PNG. The image will be cryptographically bound to this document.
+                      </p>
+                      {/* Hidden file input */}
+                      <input
+                        ref={uploadInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        class="hidden"
+                        onChange={handleSignatureUpload}
+                      />
+                      {signatureData
+                        ? (
+                          <div class="relative w-full h-40 bg-foreground/5 border border-emerald-500/30 rounded-xl overflow-hidden flex items-center justify-center">
+                            <img
+                              src={signatureData}
+                              alt="Uploaded signature"
+                              class="max-h-36 max-w-full object-contain"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => { setSignatureData(null); if (uploadInputRef.current) uploadInputRef.current.value = ""; }}
+                              class="absolute top-2 right-2 w-6 h-6 bg-rose-500 text-white rounded-full text-xs font-bold flex items-center justify-center hover:bg-rose-600 transition-colors"
+                              title="Remove"
+                            >
+                              ✕
+                            </button>
+                            <span class="absolute bottom-2 left-3 text-[10px] text-emerald-400 uppercase tracking-widest font-bold">
+                              ✓ Signature Loaded
+                            </span>
+                          </div>
+                        )
+                        : (
                           <button
                             type="button"
-                            onClick={clearSignature}
-                            class="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                            onClick={() => uploadInputRef.current?.click()}
+                            class="w-full h-40 bg-foreground/5 border-2 border-dashed border-border/20 rounded-xl flex flex-col items-center justify-center gap-3 hover:border-primary/50 hover:bg-foreground/10 transition-all cursor-pointer"
                           >
-                            Clear Pad
+                            <span class="text-3xl">📷</span>
+                            <div class="text-center">
+                              <p class="text-sm font-semibold text-foreground">Click to upload signature image</p>
+                              <p class="text-[10px] text-muted-foreground mt-1">PNG, JPG, WEBP · Max 5MB</p>
+                            </div>
                           </button>
-                          {signatureData && (
-                            <span class="text-[10px] text-primary uppercase tracking-widest flex items-center gap-1">
-                              <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                              {" "}
-                              Valid Captured
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )
-                    : (
-                      <div class="space-y-4">
-                        <div>
-                          <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
-                            Full Name to Sign
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Jane Doe"
-                            value={signerName}
-                            onInput={(e) =>
-                              setSignerName(
-                                (e.target as HTMLInputElement).value,
-                              )}
-                            class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
-                          />
-                        </div>
-                        <div class="w-full h-32 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center overflow-hidden">
-                          <span class="font-serif italic text-4xl text-foreground opacity-90 truncate px-4">
-                            {signerName || "Signature Preview"}
-                          </span>
-                        </div>
-                      </div>
-                    )}
+                        )}
+                    </div>
+                  )}
                 </div>
 
-                <div class="flex gap-3 pt-2 border-t border-white/5 mt-6">
+                <div class="flex gap-3 pt-2 border-t border-border/5 mt-6">
                   <button
                     type="button"
                     onClick={executeSignClause}
                     disabled={isSigning ||
                       (signatureMethod === "draw" && !signatureData) ||
+                      (signatureMethod === "upload" && !signatureData) ||
                       (signatureMethod === "type" && signerName.length < 2)}
                     class="flex-1 inline-flex items-center justify-center py-3 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest transition-colors hover:bg-primary/90 disabled:opacity-50"
                   >
@@ -1894,7 +1988,7 @@ export default function MOUExecution({
                   <button
                     type="button"
                     onClick={() => setSigningField(null)}
-                    class="px-4 py-3 rounded-xl border border-white/10 text-muted-foreground text-xs font-bold uppercase hover:bg-white/5 transition-colors"
+                    class="px-4 py-3 rounded-xl border border-border/10 text-muted-foreground text-xs font-bold uppercase hover:bg-foreground/5 transition-colors"
                   >
                     Cancel
                   </button>
@@ -1916,14 +2010,14 @@ export default function MOUExecution({
               </div>
 
               {/* Method selector */}
-              <div class="grid grid-cols-3 gap-2 border border-border/30 rounded-xl p-1 bg-black/20">
+              <div class="grid grid-cols-3 gap-2 border border-border/30 rounded-xl p-1 bg-background/20">
                 {(["otp", "smile_id", "kra_pin"] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setVerificationMessage(null)}
                     data-method={m}
-                    class="py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all text-muted-foreground hover:text-foreground hover:bg-white/5"
+                    class="py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all text-muted-foreground hover:text-foreground hover:bg-foreground/5"
                   >
                     {m === "otp"
                       ? "📱 OTP"
@@ -1968,7 +2062,7 @@ export default function MOUExecution({
                         type="text"
                         id="verify-id-number"
                         placeholder="e.g. 12345678 or A1234567"
-                        class="w-full px-4 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none"
+                        class="w-full px-4 py-3 border border-border/40 rounded-xl bg-background/30 text-foreground text-sm focus:border-primary focus:outline-none"
                       />
                     </div>
                     <div class="grid grid-cols-2 gap-3">
@@ -1978,7 +2072,7 @@ export default function MOUExecution({
                         </label>
                         <select
                           id="verify-id-type"
-                          class="w-full px-3 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none appearance-none"
+                          class="w-full px-3 py-3 border border-border/40 rounded-xl bg-background/30 text-foreground text-sm focus:border-primary focus:outline-none appearance-none"
                         >
                           <option value="NATIONAL_ID">National ID</option>
                           <option value="PASSPORT">Passport</option>
@@ -1996,7 +2090,7 @@ export default function MOUExecution({
                           type="text"
                           id="verify-kra-pin"
                           placeholder="A000000T"
-                          class="w-full px-3 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none font-mono uppercase"
+                          class="w-full px-3 py-3 border border-border/40 rounded-xl bg-background/30 text-foreground text-sm focus:border-primary focus:outline-none font-mono uppercase"
                         />
                       </div>
                     </div>
@@ -2008,7 +2102,7 @@ export default function MOUExecution({
                         type="text"
                         id="verify-full-name"
                         placeholder="As on the ID document"
-                        class="w-full px-4 py-3 border border-border/40 rounded-xl bg-black/30 text-foreground text-sm focus:border-primary focus:outline-none"
+                        class="w-full px-4 py-3 border border-border/40 rounded-xl bg-background/30 text-foreground text-sm focus:border-primary focus:outline-none"
                       />
                     </div>
                   </div>
@@ -2110,7 +2204,7 @@ export default function MOUExecution({
                       setVerificationOtp("");
                       setVerificationMessage(null);
                     }}
-                    class="px-4 py-3 rounded-xl border border-white/10 text-muted-foreground text-xs font-bold uppercase hover:bg-white/5 transition-colors"
+                    class="px-4 py-3 rounded-xl border border-border/10 text-muted-foreground text-xs font-bold uppercase hover:bg-foreground/5 transition-colors"
                   >
                     Cancel
                   </button>
@@ -2120,8 +2214,8 @@ export default function MOUExecution({
           )}
 
           {inviteModalOpen && (
-            <div class="rounded-2xl border border-white/10 bg-black/60 backdrop-blur-xl shadow-2xl overflow-hidden animate-slide-up">
-              <div class="p-6 border-b border-white/5">
+            <div class="rounded-2xl border border-border/10 bg-background/60 backdrop-blur-xl shadow-2xl overflow-hidden animate-slide-up">
+              <div class="p-6 border-b border-border/5">
                 <h4 class="font-black font-serif text-lg uppercase tracking-wider text-foreground">
                   Invite Counterparty
                 </h4>
@@ -2133,7 +2227,7 @@ export default function MOUExecution({
 
               <div class="p-6 space-y-5">
                 {/* Channel Tabs */}
-                <div class="flex gap-2 p-1 rounded-xl bg-black/40 border border-white/5">
+                <div class="flex gap-2 p-1 rounded-xl bg-background/40 border border-border/5">
                   {(["whatsapp", "sms", "email", "in_app"] as const).map((
                     ch,
                   ) => (
@@ -2149,7 +2243,7 @@ export default function MOUExecution({
                       class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
                         inviteChannel === ch
                           ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                          : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
                       }`}
                     >
                       {ch === "in_app"
@@ -2193,7 +2287,7 @@ export default function MOUExecution({
                     Recipient Party
                   </label>
                   <select
-                    class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
+                    class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
                     value={invitePartyId}
                     onChange={(e) =>
                       setInvitePartyId(Number(e.currentTarget.value))}
@@ -2224,7 +2318,7 @@ export default function MOUExecution({
                             searchUsers(q);
                           }}
                           placeholder="Search by name or email..."
-                          class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none pr-8"
+                          class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none pr-8"
                         />
                         {isSearching && (
                           <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -2233,7 +2327,7 @@ export default function MOUExecution({
                         )}
                       </div>
                       {userSearchResults.length > 0 && !selectedInAppUser && (
-                        <div class="mt-2 rounded-xl border border-white/10 bg-black/60 overflow-hidden divide-y divide-white/5">
+                        <div class="mt-2 rounded-xl border border-border/10 bg-background/60 overflow-hidden divide-y divide-white/5">
                           {userSearchResults.map((u) => (
                             <button
                               key={u.user_id}
@@ -2243,7 +2337,7 @@ export default function MOUExecution({
                                 setUserSearchQuery(u.full_name);
                                 setUserSearchResults([]);
                               }}
-                              class="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition-colors text-left"
+                              class="w-full flex items-center gap-3 px-4 py-3 hover:bg-foreground/5 transition-colors text-left"
                             >
                               <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-black text-primary flex-shrink-0">
                                 {u.initials}
@@ -2304,7 +2398,7 @@ export default function MOUExecution({
                         placeholder={inviteChannel === "email"
                           ? "party@company.com"
                           : "+254 7XX XXX XXX"}
-                        class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none"
+                        class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none"
                       />
                       <p class="mt-1 text-[9px] text-muted-foreground">
                         Leave blank to use the party's default contact on file.
@@ -2325,7 +2419,7 @@ export default function MOUExecution({
                         setInviteMessage(
                           (e.target as HTMLTextAreaElement).value,
                         )}
-                      class="w-full px-4 py-3 rounded-xl border border-white/10 bg-black/40 text-foreground text-sm focus:border-primary focus:outline-none resize-none"
+                      class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none resize-none"
                       placeholder="Add a personal note..."
                     />
                   </div>
@@ -2386,7 +2480,7 @@ export default function MOUExecution({
                   <button
                     type="button"
                     onClick={() => setInviteModalOpen(false)}
-                    class="px-4 py-3 rounded-xl border border-white/10 text-muted-foreground text-xs font-bold uppercase hover:bg-white/5 transition-colors"
+                    class="px-4 py-3 rounded-xl border border-border/10 text-muted-foreground text-xs font-bold uppercase hover:bg-foreground/5 transition-colors"
                   >
                     Cancel
                   </button>
@@ -2528,6 +2622,22 @@ export default function MOUExecution({
                 : "🔒 Cryptographic Finalization"}
             </button>
           </div>
+
+          {/* === PDF Downloader with e-Stamp Watermark === */}
+          {status === "Active" && (
+            <div class="mt-4 rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+              <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-3">
+                🔐 MOU Cryptographically Sealed — Download e-Stamped PDF
+              </p>
+              <MOUDownloader
+                mouId={mouId}
+                pqcHash={pqcHash}
+                blockchainTxHash={txHash}
+                signedParties={signedParties}
+              />
+            </div>
+          )}
+
           {pendingFinalizePartiesToShow.length > 0 && (
             <div class="mt-4 rounded-3xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
               <p class="font-semibold uppercase tracking-widest text-amber-500 mb-2">
@@ -2541,7 +2651,7 @@ export default function MOUExecution({
                 {pendingFinalizePartiesToShow.map((party) => (
                   <li
                     key={`${party.party_id}-${party.name}`}
-                    class="rounded-2xl border border-amber-500/20 bg-white/5 p-3"
+                    class="rounded-2xl border border-amber-500/20 bg-foreground/5 p-3"
                   >
                     <div class="flex items-center justify-between gap-3">
                       <div>
@@ -2596,14 +2706,14 @@ export default function MOUExecution({
               <button
                 type="button"
                 onClick={() => setIsAmendmentModalOpen(true)}
-                class="px-4 py-2 text-xs font-bold bg-white/10 hover:bg-white/20 text-white rounded transition-colors uppercase tracking-wider"
+                class="px-4 py-2 text-xs font-bold bg-foreground/10 hover:bg-foreground/20 text-foreground rounded transition-colors uppercase tracking-wider"
               >
                 ✏️ Propose Amendment
               </button>
               <button
                 type="button"
                 onClick={() => setIsRemindersOpen(true)}
-                class="px-4 py-2 text-xs font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 rounded transition-colors uppercase tracking-wider"
+                class="px-4 py-2 text-xs font-bold bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded transition-colors uppercase tracking-wider"
               >
                 🔔 Reminders
               </button>

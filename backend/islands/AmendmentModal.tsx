@@ -54,11 +54,11 @@ export default function AmendmentModal(
   };
 
   return (
-    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div class="bg-background border border-white/10 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
-        <div class="p-6 border-b border-white/10 bg-black/20 flex justify-between items-center">
+    <div class="fixed inset-0 bg-foreground/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-background border border-border/10 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
+        <div class="p-6 border-b border-border/10 bg-foreground/20 flex justify-between items-center">
           <div>
-            <h3 class="text-xl font-serif font-bold text-white">
+            <h3 class="text-xl font-serif font-bold text-foreground">
               Propose Amendment
             </h3>
             <p class="text-sm text-muted-foreground mt-1">
@@ -67,7 +67,7 @@ export default function AmendmentModal(
           </div>
           <button
             onClick={onClose}
-            class="text-muted-foreground hover:text-white"
+            class="text-muted-foreground hover:text-foreground"
           >
             ✕
           </button>
@@ -81,7 +81,7 @@ export default function AmendmentModal(
           )}
 
           <div>
-            <label class="block text-sm font-medium text-white mb-1">
+            <label class="block text-sm font-medium text-foreground mb-1">
               Amendment Title
             </label>
             <input
@@ -89,13 +89,13 @@ export default function AmendmentModal(
               value={title}
               onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
               placeholder="e.g., Extension of Term (Addendum 1)"
-              class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-primary transition-colors"
+              class="w-full bg-foreground/40 border border-border/10 rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:border-primary transition-colors"
               disabled={isSubmitting}
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-white mb-1">
+            <label class="block text-sm font-medium text-foreground mb-1">
               Proposed Changes
             </label>
             <textarea
@@ -104,7 +104,7 @@ export default function AmendmentModal(
                 setDescription((e.target as HTMLTextAreaElement).value)}
               placeholder="Describe exactly what sections are changing and why..."
               rows={5}
-              class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-primary transition-colors resize-none"
+              class="w-full bg-foreground/40 border border-border/10 rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:border-primary transition-colors resize-none"
               disabled={isSubmitting}
             />
           </div>
@@ -114,7 +114,7 @@ export default function AmendmentModal(
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              class="px-4 py-2 text-sm text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors border border-white/10"
+              class="px-4 py-2 text-sm text-foreground bg-background/5 hover:bg-background/10 rounded-lg transition-colors border border-border/10"
             >
               Cancel
             </button>

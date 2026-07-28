@@ -36,7 +36,7 @@ export default function ReportGeneratorIsland() {
   };
 
   return (
-    <div class="rounded-[2rem] border border-border/50 bg-white/5 p-6 shadow-sm">
+    <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-6 shadow-sm">
       <div class="flex flex-col gap-4">
         <div class="flex items-center justify-between gap-4">
           <div>

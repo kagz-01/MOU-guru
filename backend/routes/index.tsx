@@ -99,7 +99,7 @@ export default function Home(_props: PageProps) {
                 {metrics.map((metric) => (
                   <div
                     key={metric.label}
-                    class="rounded-3xl border border-border/50 bg-white/5 p-5 shadow-sm"
+                    class="rounded-3xl border border-border/50 bg-foreground/5 p-5 shadow-sm"
                   >
                     <p class="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-3">
                       {metric.label}
@@ -127,7 +127,7 @@ export default function Home(_props: PageProps) {
                       Protocol intelligence window
                     </h2>
                   </div>
-                  <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+                  <span class="inline-flex items-center gap-2 rounded-full bg-foreground/10 px-3 py-2 text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
                     Auto-updating
                   </span>
                 </div>
@@ -168,7 +168,7 @@ export default function Home(_props: PageProps) {
               </div>
 
               <div class="grid grid-cols-1 gap-4">
-                <div class="rounded-[2rem] bg-white/5 border border-border/40 p-6 shadow-sm">
+                <div class="rounded-[2rem] bg-foreground/5 border border-border/40 p-6 shadow-sm">
                   <p class="text-[10px] uppercase tracking-[0.35em] text-muted-foreground mb-3">
                     Show, don't tell
                   </p>
@@ -181,7 +181,7 @@ export default function Home(_props: PageProps) {
                     agreement is already anchored on-chain.
                   </p>
                 </div>
-                <div class="rounded-[2rem] bg-white/5 border border-border/40 p-6 shadow-sm">
+                <div class="rounded-[2rem] bg-foreground/5 border border-border/40 p-6 shadow-sm">
                   <p class="text-[10px] uppercase tracking-[0.35em] text-muted-foreground mb-3">
                     Designed for operations
                   </p>
@@ -213,7 +213,7 @@ export default function Home(_props: PageProps) {
                 {steps.map((step, index) => (
                   <div
                     key={step.title}
-                    class="rounded-[2rem] border border-border/40 bg-white/5 p-8 shadow-sm"
+                    class="rounded-[2rem] border border-border/40 bg-foreground/5 p-8 shadow-sm"
                   >
                     <div class="flex items-center gap-4 mb-5">
                       <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-primary/10 text-primary font-black text-sm">
@@ -236,7 +236,7 @@ export default function Home(_props: PageProps) {
 
             <ScrollReveal
               animation="slide-up"
-              class="rounded-[2.5rem] border border-border/40 bg-black/40 p-8 shadow-2xl"
+              class="rounded-[2.5rem] border border-border/40 bg-background/40 p-8 shadow-2xl"
             >
               <h3 class="text-3xl font-serif font-black text-foreground mb-5">
                 Product in motion

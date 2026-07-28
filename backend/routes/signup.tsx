@@ -206,7 +206,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
         </div>
 
         {/* Right Decorative Area */}
-        <div class="hidden lg:flex flex-1 items-center justify-center p-12 relative border-l border-white/5 bg-gradient-to-bl from-primary/5 to-transparent">
+        <div class="hidden lg:flex flex-1 items-center justify-center p-12 relative border-l border-border/5 bg-gradient-to-bl from-primary/5 to-transparent">
           <div class="absolute inset-0 bg-[url('/noise.png')] opacity-20 mix-blend-overlay pointer-events-none" />
 
           <ScrollReveal

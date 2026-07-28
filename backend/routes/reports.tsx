@@ -55,7 +55,7 @@ export default function ReportsPage({ data, state }: PageProps<ReportsData>) {
         <div class="space-y-8">
           <ReportGeneratorIsland />
 
-          <section class="rounded-[2rem] border border-border/50 bg-white/5 p-8 shadow-sm">
+          <section class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
             <div class="flex items-center justify-between gap-4 mb-6">
               <div>
                 <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">

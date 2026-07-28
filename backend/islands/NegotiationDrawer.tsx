@@ -143,14 +143,14 @@ export default function NegotiationDrawer(
     <>
       {/* Backdrop */}
       <div
-        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity"
+        class="fixed inset-0 bg-foreground/60 backdrop-blur-sm z-40 transition-opacity"
         onClick={onClose}
       />
 
       {/* Drawer */}
-      <div class="fixed inset-y-0 right-0 w-full max-w-md bg-background border-l border-white/10 z-50 flex flex-col shadow-2xl animate-slide-in-right">
+      <div class="fixed inset-y-0 right-0 w-full max-w-md bg-background border-l border-border/10 z-50 flex flex-col shadow-2xl animate-slide-in-right">
         {/* Header */}
-        <div class="p-6 border-b border-white/10 flex justify-between items-center bg-black/40">
+        <div class="p-6 border-b border-border/10 flex justify-between items-center bg-foreground/40">
           <div>
             <h3 class="font-serif font-black text-xl flex items-center gap-2">
               <span>💬</span> Negotiation Desk
@@ -161,20 +161,20 @@ export default function NegotiationDrawer(
           </div>
           <button
             onClick={onClose}
-            class="text-muted-foreground hover:text-white transition-colors"
+            class="text-muted-foreground hover:text-foreground transition-colors"
           >
             ✕
           </button>
         </div>
 
         {/* Tabs */}
-        <div class="flex overflow-x-auto no-scrollbar border-b border-white/10 bg-black/20 px-2">
+        <div class="flex overflow-x-auto no-scrollbar border-b border-border/10 bg-foreground/20 px-2">
           <button
             onClick={() => setActiveTabPartyId(0)}
             class={`whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${
               activeTabPartyId === 0
                 ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-white"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             Global
@@ -186,7 +186,7 @@ export default function NegotiationDrawer(
               class={`whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${
                 activeTabPartyId === p.party_id
                   ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-white"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               🔒 {p.name}
@@ -227,7 +227,7 @@ export default function NegotiationDrawer(
                       class={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
                         isMine
                           ? "bg-primary text-primary-foreground rounded-tr-none"
-                          : "bg-white/10 text-foreground rounded-tl-none border border-white/5"
+                          : "bg-background/10 text-foreground rounded-tl-none border border-border/5"
                       }`}
                     >
                       {c.comment_text}
@@ -239,7 +239,7 @@ export default function NegotiationDrawer(
         </div>
 
         {/* Input Area */}
-        <div class="p-4 border-t border-white/10 bg-black/40">
+        <div class="p-4 border-t border-border/10 bg-foreground/40">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -255,7 +255,7 @@ export default function NegotiationDrawer(
               placeholder={activeTabPartyId === 0
                 ? "Message everyone..."
                 : "Send private message..."}
-              class="flex-1 rounded-full bg-white/5 border border-white/10 px-4 py-2 text-sm focus:outline-none focus:border-primary transition-colors"
+              class="flex-1 rounded-full bg-background/5 border border-border/10 px-4 py-2 text-sm focus:outline-none focus:border-primary transition-colors"
               disabled={isSending ||
                 (!currentPartyId && activeTabPartyId !== 0)} // Guests without a party can't DM
             />

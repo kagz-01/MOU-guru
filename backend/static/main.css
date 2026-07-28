@@ -23,6 +23,8 @@
     --border: 0 0% 12%; /* #1e1e1e */
     --muted: 0 0% 7%;
     --muted-foreground: 0 0% 45%;
+    --card: 0 0% 5%; /* #0d0d0d — card surface */
+    --card-foreground: 0 0% 96%;
     --radius: 1rem;
   }
 
@@ -42,6 +44,8 @@
     --border: 0 0% 20%; /* #333 */
     --muted: 0 0% 14%;
     --muted-foreground: 0 0% 50%;
+    --card: 0 0% 13%; /* #212121 — slightly lighter than bg */
+    --card-foreground: 0 0% 94%;
     --radius: 1rem;
   }
 
@@ -61,6 +65,8 @@
     --border: 40 10% 82%; /* #d4d0c8 */
     --muted: 40 12% 92%;
     --muted-foreground: 0 0% 42%;
+    --card: 0 0% 100%; /* #ffffff — white card on cream bg */
+    --card-foreground: 0 0% 10%;
     --radius: 1rem;
   }
 
@@ -80,6 +86,8 @@
     --border: 0 0% 88%; /* #e0e0e0 */
     --muted: 0 0% 97%;
     --muted-foreground: 0 0% 40%;
+    --card: 0 0% 100%; /* #ffffff */
+    --card-foreground: 0 0% 8%;
     --radius: 1rem;
   }
 }

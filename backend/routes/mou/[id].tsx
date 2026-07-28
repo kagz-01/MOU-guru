@@ -433,7 +433,7 @@ export default function MOUOperativeDossier(
                   </p>
 
                   <div class="mt-8 grid gap-3 sm:grid-cols-3">
-                    <div class="rounded-3xl border border-border/40 bg-black/10 p-4">
+                    <div class="rounded-3xl border border-border/40 bg-foreground/10 p-4">
                       <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
                         Lifecycle stage
                       </p>
@@ -441,7 +441,7 @@ export default function MOUOperativeDossier(
                         {mou.status}
                       </p>
                     </div>
-                    <div class="rounded-3xl border border-border/40 bg-black/10 p-4">
+                    <div class="rounded-3xl border border-border/40 bg-foreground/10 p-4">
                       <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
                         Agreement window
                       </p>
@@ -453,7 +453,7 @@ export default function MOUOperativeDossier(
                           : "TBD"}
                       </p>
                     </div>
-                    <div class="rounded-3xl border border-border/40 bg-black/10 p-4">
+                    <div class="rounded-3xl border border-border/40 bg-foreground/10 p-4">
                       <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
                         Priority guide
                       </p>
@@ -464,7 +464,7 @@ export default function MOUOperativeDossier(
                   </div>
 
                   <div class="mt-8 grid gap-4 sm:grid-cols-2">
-                    <div class="rounded-3xl border border-border/40 bg-black/20 p-5">
+                    <div class="rounded-3xl border border-border/40 bg-foreground/20 p-5">
                       <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
                         Agreement timeline
                       </p>
@@ -492,7 +492,7 @@ export default function MOUOperativeDossier(
                       </div>
                     </div>
 
-                    <div class="rounded-3xl border border-border/40 bg-black/20 p-5">
+                    <div class="rounded-3xl border border-border/40 bg-foreground/20 p-5">
                       <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
                         What to check
                       </p>
@@ -518,14 +518,14 @@ export default function MOUOperativeDossier(
                   </div>
                 </div>
 
-                <div class="flex flex-col items-start md:items-end gap-4 shrink-0 bg-black/40 p-6 rounded-2xl border border-white/5">
+                <div class="flex flex-col items-start md:items-end gap-4 shrink-0 bg-foreground/40 p-6 rounded-2xl border border-border/5">
                   <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                     Protocol Health
                   </p>
                   <div class="text-5xl font-serif font-black text-primary tracking-tighter">
                     {stats?.completion_percentage || 0}%
                   </div>
-                  <div class="h-2 w-full overflow-hidden rounded-full bg-white/10 mt-2">
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-background/10 mt-2">
                     <div
                       class="h-full rounded-full bg-gradient-to-r from-primary to-foreground/80"
                       style={{ width: `${stats?.completion_percentage || 0}%` }}
@@ -553,7 +553,7 @@ export default function MOUOperativeDossier(
                     class={`w-12 h-12 rounded-xl flex items-center justify-center shadow-inner ${
                       mou.is_finalized
                         ? "bg-primary/20 text-primary shadow-primary/20"
-                        : "bg-white/5 text-muted-foreground"
+                        : "bg-background/5 text-muted-foreground"
                     }`}
                   >
                     <svg
@@ -591,7 +591,7 @@ export default function MOUOperativeDossier(
                 </div>
 
                 {mou.is_finalized && mou.blockchain_tx_hash && (
-                  <div class="bg-black/40 p-3 rounded-lg border border-white/5 w-full md:w-auto">
+                  <div class="bg-foreground/40 p-3 rounded-lg border border-border/5 w-full md:w-auto">
                     <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                       TX Hash
                     </p>
@@ -801,7 +801,7 @@ export default function MOUOperativeDossier(
                   )}
                   {(stamp?.stamp_metadata?.jurisdiction || mou.jurisdiction) ===
                       "Kenya" && (
-                    <div class="flex items-center gap-2 text-xs text-blue-400">
+                    <div class="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>🇰🇪</span>
                       <span>Kenya jurisdiction</span>
                     </div>
@@ -824,7 +824,7 @@ export default function MOUOperativeDossier(
                   {mou.is_finalized ? "Finalized" : "Pending"}
                 </span>
               </div>
-              <div class="rounded-2xl border border-border/40 bg-black/20 p-4 space-y-2 text-sm">
+              <div class="rounded-2xl border border-border/40 bg-foreground/20 p-4 space-y-2 text-sm">
                 <p>
                   <span class="font-semibold">Version:</span>{" "}
                   {mou.version_no ?? 1}
@@ -869,7 +869,7 @@ export default function MOUOperativeDossier(
                   : null}
                 {partySignatureSummaries.size > 0
                   ? (
-                    <div class="mt-4 rounded-2xl border border-border/40 bg-black/10 p-4 text-xs">
+                    <div class="mt-4 rounded-2xl border border-border/40 bg-foreground/10 p-4 text-xs">
                       <p class="font-semibold uppercase tracking-widest text-muted-foreground mb-2">
                         Party signature summary
                       </p>
@@ -1003,7 +1003,7 @@ export default function MOUOperativeDossier(
                         </div>
 
                         {/* Card */}
-                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-black/20 border border-white/5 p-5 rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-black/40 group-hover:shadow-2xl">
+                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-foreground/20 border border-border/5 p-5 rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-border/20 hover:bg-foreground/40 group-hover:shadow-2xl">
                           <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
                             <span
                               class={`text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border ${
@@ -1040,10 +1040,10 @@ export default function MOUOperativeDossier(
                             {obs.description}
                           </p>
                           <div class="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
-                            <span class="rounded-full bg-white/5 px-2.5 py-1 border border-white/10">
+                            <span class="rounded-full bg-background/5 px-2.5 py-1 border border-border/10">
                               {obs.obligation_type ?? "Operational"}
                             </span>
-                            <span class="rounded-full bg-white/5 px-2.5 py-1 border border-white/10">
+                            <span class="rounded-full bg-background/5 px-2.5 py-1 border border-border/10">
                               {obs.status === "Completed" ? "Done" : obs.status}
                             </span>
                           </div>
@@ -1089,7 +1089,7 @@ export default function MOUOperativeDossier(
 
               {simulations.length === 0
                 ? (
-                  <div class="bg-black/20 border border-white/5 rounded-xl p-5 text-center">
+                  <div class="bg-foreground/20 border border-border/5 rounded-xl p-5 text-center">
                     <p class="text-sm text-muted-foreground font-medium leading-relaxed">
                       The intelligence engine is monitoring this protocol. Zero
                       critical risks or deviations detected.
@@ -1099,7 +1099,7 @@ export default function MOUOperativeDossier(
                 : (
                   <div class="space-y-4">
                     {simulations.map((sim) => (
-                      <div class="p-5 rounded-xl border border-white/10 bg-black/40 hover:bg-black/60 transition-colors">
+                      <div class="p-5 rounded-xl border border-border/10 bg-foreground/40 hover:bg-foreground/60 transition-colors">
                         <div class="flex justify-between items-start mb-3">
                           <span
                             class={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${
@@ -1121,7 +1121,7 @@ export default function MOUOperativeDossier(
                           {sim.ai_analysis}
                         </p>
 
-                        <div class="pt-3 border-t border-white/10">
+                        <div class="pt-3 border-t border-border/10">
                           <p class="text-[9px] uppercase tracking-widest text-muted-foreground mb-1.5 font-bold">
                             Recommended Action
                           </p>
@@ -1137,11 +1137,11 @@ export default function MOUOperativeDossier(
 
             {/* Legal Parameters */}
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
-              <h2 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-5 pb-4 border-b border-white/10">
+              <h2 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-5 pb-4 border-b border-border/10">
                 Core Parameters
               </h2>
               <div class="space-y-5">
-                <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                <div class="bg-foreground/20 p-4 rounded-xl border border-border/5">
                   <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                     Governing Law
                   </p>
@@ -1149,7 +1149,7 @@ export default function MOUOperativeDossier(
                     {mou.governing_law || "Unspecified"}
                   </p>
                 </div>
-                <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                <div class="bg-foreground/20 p-4 rounded-xl border border-border/5">
                   <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                     Confidentiality Tier
                   </p>
@@ -1175,7 +1175,7 @@ export default function MOUOperativeDossier(
                     {mou.confidentiality_level}
                   </p>
                 </div>
-                <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                <div class="bg-foreground/20 p-4 rounded-xl border border-border/5">
                   <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                     Execution Window
                   </p>

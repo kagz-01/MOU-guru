@@ -230,7 +230,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       {/* Wizard Form Container (2/3 width on desktop) */}
       <div class="lg:col-span-2 glass-card rounded-[2rem] border border-border/40 overflow-hidden flex flex-col shadow-2xl transition-all">
         {/* Progress Header */}
-        <div class="bg-black/20 px-8 py-8 border-b border-border/40 relative">
+        <div class="bg-foreground/20 px-8 py-8 border-b border-border/40 relative">
           <div
             class="absolute bottom-0 left-0 h-1 bg-primary transition-all duration-500 rounded-r-full"
             style={{ width: `${(step / totalSteps) * 100}%` }}
@@ -254,7 +254,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 class={`w-2 h-2 rounded-full ${
                   step >= 1
                     ? "bg-primary shadow-[0_0_8px_var(--primary)]"
-                    : "bg-white/10"
+                    : "bg-background/10"
                 }`}
               >
               </span>
@@ -262,7 +262,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 class={`w-2 h-2 rounded-full ${
                   step >= 2
                     ? "bg-primary shadow-[0_0_8px_var(--primary)]"
-                    : "bg-white/10"
+                    : "bg-background/10"
                 }`}
               >
               </span>
@@ -270,7 +270,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 class={`w-2 h-2 rounded-full ${
                   step >= 3
                     ? "bg-primary shadow-[0_0_8px_var(--primary)]"
-                    : "bg-white/10"
+                    : "bg-background/10"
                 }`}
               >
               </span>
@@ -368,7 +368,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.reference_no}
                       onChange={handleChange}
                       placeholder="e.g. MOU-2026-001"
-                      class="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm"
+                      class="w-full px-4 py-3 bg-foreground/20 border border-border/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm"
                     />
                   </div>
                   <div class="space-y-2">
@@ -381,7 +381,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.title}
                       onChange={handleChange}
                       placeholder="Partnership with..."
-                      class="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-serif text-base"
+                      class="w-full px-4 py-3 bg-foreground/20 border border-border/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-serif text-base"
                     />
                   </div>
                 </div>
@@ -396,7 +396,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       name="start_date"
                       value={data.start_date}
                       onChange={handleChange}
-                      class="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm [color-scheme:dark]"
+                      class="w-full px-4 py-3 bg-foreground/20 border border-border/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm [color-scheme:dark]"
                     />
                   </div>
                   <div class="space-y-2">
@@ -408,7 +408,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       name="end_date"
                       value={data.end_date}
                       onChange={handleChange}
-                      class="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm [color-scheme:dark]"
+                      class="w-full px-4 py-3 bg-foreground/20 border border-border/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm [color-scheme:dark]"
                     />
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                         data.binding_metadata.description
                           ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                          : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
+                          : "bg-foreground/5 text-muted-foreground border-border/10 hover:border-border/20"
                       }`}
                     >
                       {data.binding_metadata.description
@@ -443,10 +443,10 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                     onChange={handleChange}
                     rows={5}
                     placeholder="Explicitly define the scope of the partnership..."
-                    class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base resize-none ${
+                    class={`w-full px-4 py-3 bg-foreground/20 border rounded-xl focus:outline-none transition-all font-serif text-base resize-none ${
                       data.binding_metadata.description
                         ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                        : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+                        : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                     }`}
                   >
                   </textarea>
@@ -465,7 +465,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                         class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                           data.binding_metadata.governing_law
                             ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                            : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
+                            : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
                         }`}
                       >
                         {data.binding_metadata.governing_law
@@ -479,22 +479,22 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.governing_law}
                       onChange={handleChange}
                       placeholder="e.g. State of Delaware"
-                      class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
+                      class={`w-full px-4 py-3 bg-background/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
                         data.binding_metadata.governing_law
                           ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                          : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+                          : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                       }`}
                     />
                   </div>
 
                   <div class="flex items-end pb-1">
-                    <label class="relative flex items-center p-4 border border-white/10 bg-black/20 rounded-xl w-full hover:border-primary/30 cursor-pointer transition-all group">
+                    <label class="relative flex items-center p-4 border border-border/10 bg-foreground/20 rounded-xl w-full hover:border-primary/30 cursor-pointer transition-all group">
                       <input
                         type="checkbox"
                         name="confidentiality"
                         checked={data.confidentiality}
                         onChange={handleChange}
-                        class="w-5 h-5 rounded border-white/20 bg-black/40 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
+                        class="w-5 h-5 rounded border-border/20 bg-foreground/40 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
                       />
                       <span class="ml-3 block text-[10px] font-bold uppercase tracking-widest flex-1 cursor-pointer group-hover:text-primary transition-colors">
                         Enforce Strict Confidentiality
@@ -519,7 +519,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                         data.binding_metadata.ip_terms
                           ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                          : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
+                          : "bg-foreground/5 text-muted-foreground border-border/10 hover:border-border/20"
                       }`}
                     >
                       {data.binding_metadata.ip_terms
@@ -533,10 +533,10 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                     onChange={handleChange}
                     rows={4}
                     placeholder="Specify ownership of co-developed IP..."
-                    class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base resize-none ${
+                    class={`w-full px-4 py-3 bg-foreground/20 border rounded-xl focus:outline-none transition-all font-serif text-base resize-none ${
                       data.binding_metadata.ip_terms
                         ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                        : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+                        : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                     }`}
                   >
                   </textarea>
@@ -554,7 +554,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                         class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                           data.binding_metadata.renewal_terms
                             ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                            : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
+                            : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
                         }`}
                       >
                         {data.binding_metadata.renewal_terms
@@ -568,10 +568,10 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.renewal_terms}
                       onChange={handleChange}
                       placeholder="e.g. Annual Auto-Renewal"
-                      class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
+                      class={`w-full px-4 py-3 bg-background/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
                         data.binding_metadata.renewal_terms
                           ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                          : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+                          : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                       }`}
                     />
                   </div>
@@ -588,7 +588,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                         class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
                           data.binding_metadata.termination_clause
                             ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                            : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20"
+                            : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
                         }`}
                       >
                         {data.binding_metadata.termination_clause
@@ -602,10 +602,10 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.termination_clause}
                       onChange={handleChange}
                       placeholder="e.g. 30 Days Zero-Fault"
-                      class={`w-full px-4 py-3 bg-black/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
+                      class={`w-full px-4 py-3 bg-background/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
                         data.binding_metadata.termination_clause
                           ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                          : "border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+                          : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                       }`}
                     />
                   </div>
@@ -632,7 +632,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 <button
                   type="button"
                   onClick={nextStep}
-                  class="bg-white/10 hover:bg-white/20 text-foreground font-bold py-2.5 px-8 rounded-full transition-colors"
+                  class="bg-background/10 hover:bg-background/20 text-foreground font-bold py-2.5 px-8 rounded-full transition-colors"
                 >
                   Proceed Phase {step + 1} →
                 </button>
@@ -693,7 +693,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
 
         {riskScore === null
           ? (
-            <div class="p-6 border border-dashed border-white/10 rounded-xl bg-black/20 text-center space-y-4">
+            <div class="p-6 border border-dashed border-border/10 rounded-xl bg-foreground/20 text-center space-y-4">
               <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                 Protocol Not Audited
               </p>
@@ -701,7 +701,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 type="button"
                 onClick={handleAiAudit}
                 disabled={isAnalyzing}
-                class="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-foreground font-bold py-2.5 px-4 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                class="w-full bg-background/5 hover:bg-background/10 border border-border/10 text-foreground font-bold py-2.5 px-4 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isAnalyzing
                   ? (
@@ -727,7 +727,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
           : (
             <div class="space-y-6 animate-fade-in">
               {/* Risk Gauge */}
-              <div class="p-5 border border-white/10 bg-black/20 rounded-xl relative overflow-hidden">
+              <div class="p-5 border border-border/10 bg-foreground/20 rounded-xl relative overflow-hidden">
                 <div
                   class={`absolute inset-0 opacity-10 ${
                     riskScore > 60
@@ -772,7 +772,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 </h4>
                 {flaggedRisks.length === 0
                   ? (
-                    <p class="text-xs text-muted-foreground italic bg-black/20 p-4 rounded-xl border border-white/5">
+                    <p class="text-xs text-muted-foreground italic bg-foreground/20 p-4 rounded-xl border border-border/5">
                       Zero playbook deviations detected. The protocol is
                       compliant.
                     </p>
@@ -782,7 +782,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       {flaggedRisks.map((risk, idx) => (
                         <div
                           key={idx}
-                          class="p-4 bg-black/40 border border-white/5 rounded-xl space-y-2"
+                          class="p-4 bg-foreground/40 border border-border/5 rounded-xl space-y-2"
                         >
                           <div class="flex justify-between items-center mb-1">
                             <span class="text-[10px] font-mono font-bold uppercase text-primary">
@@ -827,7 +827,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                     {Object.entries(suggestions).map(([field, text]) => (
                       <div
                         key={field}
-                        class="p-4 bg-black/40 border border-white/5 rounded-xl space-y-3"
+                        class="p-4 bg-foreground/40 border border-border/5 rounded-xl space-y-3"
                       >
                         <div class="flex justify-between items-center">
                           <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
@@ -855,7 +855,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 type="button"
                 onClick={handleAiAudit}
                 disabled={isAnalyzing}
-                class="w-full bg-transparent hover:bg-white/5 border border-white/10 text-muted-foreground hover:text-foreground font-bold py-3 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                class="w-full bg-transparent hover:bg-background/5 border border-border/10 text-muted-foreground hover:text-foreground font-bold py-3 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isAnalyzing ? "Re-Evaluating..." : "Refresh Audit Metrics"}
               </button>

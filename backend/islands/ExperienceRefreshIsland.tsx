@@ -4,9 +4,9 @@ import { ExperienceProfile } from "../engine/experience.ts";
 function applyPalette(palette: Record<string, string>) {
   const root = document.documentElement;
   root.style.setProperty("--accent", palette.accent);
-  root.style.setProperty("--surface", palette.surface);
-  root.style.setProperty("--text-muted", palette.muted);
-  root.style.setProperty("--card-border", palette.border);
+  root.style.setProperty("--secondary", palette.surface);
+  root.style.setProperty("--muted", palette.muted);
+  root.style.setProperty("--border", palette.border);
   root.style.setProperty("--primary", palette.primary);
   root.style.setProperty("--background", palette.background);
   root.style.background = palette.background;
@@ -90,10 +90,10 @@ export default function ExperienceRefreshIsland(props: {
   };
 
   return (
-    <div class="rounded-3xl border border-[var(--card-border)] bg-[var(--surface)] p-5 shadow-sm transition-colors duration-300">
+    <div class="rounded-3xl border border-[var(--border)] bg-[var(--secondary)] p-5 shadow-sm transition-colors duration-300">
       <div class="flex items-center justify-between gap-4 mb-4">
         <div>
-          <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)]">
+          <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--muted-foreground)]">
             Experience State
           </p>
           <h3 class="text-base font-semibold text-foreground">
@@ -117,15 +117,15 @@ export default function ExperienceRefreshIsland(props: {
       )}
 
       <div class="grid gap-3 sm:grid-cols-2 mb-5">
-        <div class="rounded-3xl border border-[var(--card-border)] p-4 bg-black/10">
-          <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)]">
+        <div class="rounded-3xl border border-[var(--border)] p-4 bg-background/10">
+          <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--muted-foreground)]">
             Mood & tone
           </p>
           <p class="mt-2 font-semibold text-foreground">{experience.mood}</p>
-          <p class="text-xs text-[var(--text-muted)]">{experience.tone}</p>
+          <p class="text-xs text-[var(--muted-foreground)]">{experience.tone}</p>
         </div>
-        <div class="rounded-3xl border border-[var(--card-border)] p-4 bg-black/10">
-          <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)]">
+        <div class="rounded-3xl border border-[var(--border)] p-4 bg-background/10">
+          <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--muted-foreground)]">
             Workflow focus
           </p>
           <p class="mt-2 font-semibold text-foreground leading-snug">
@@ -148,8 +148,8 @@ export default function ExperienceRefreshIsland(props: {
               href={tile.target}
               class={`group flex flex-col gap-3 rounded-3xl border p-4 transition duration-300 ${urgencyStyle}`}
               style={{
-                borderColor: "var(--card-border)",
-                backgroundColor: "var(--surface)",
+                borderColor: "var(--border)",
+                backgroundColor: "var(--secondary)",
               }}
             >
               <div class="flex items-center justify-between gap-3">
@@ -160,7 +160,7 @@ export default function ExperienceRefreshIsland(props: {
                   {tile.actionLabel}
                 </span>
               </div>
-              <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
                 {tile.subtitle}
               </p>
             </a>

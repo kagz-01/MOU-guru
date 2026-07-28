@@ -57,7 +57,7 @@ export default function ReportBreachModal(
   };
 
   return (
-    <div class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-foreground/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div class="bg-background border border-red-500/20 rounded-xl shadow-[0_0_50px_rgba(239,68,68,0.1)] w-full max-w-lg overflow-hidden animate-slide-in-up">
         <div class="p-6 border-b border-red-500/20 bg-red-500/5 flex justify-between items-center">
           <div>
@@ -70,7 +70,7 @@ export default function ReportBreachModal(
           </div>
           <button
             onClick={onClose}
-            class="text-muted-foreground hover:text-white"
+            class="text-muted-foreground hover:text-foreground"
           >
             ✕
           </button>
@@ -84,7 +84,7 @@ export default function ReportBreachModal(
           )}
 
           <div>
-            <label class="block text-sm font-medium text-white mb-1">
+            <label class="block text-sm font-medium text-foreground mb-1">
               Issue Title
             </label>
             <input
@@ -93,20 +93,20 @@ export default function ReportBreachModal(
               onInput={(e) =>
                 setScenarioTitle((e.target as HTMLInputElement).value)}
               placeholder="e.g., Missed Payment Milestone 2"
-              class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-red-500/50 transition-colors"
+              class="w-full bg-foreground/40 border border-border/10 rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:border-red-500/50 transition-colors"
               disabled={isSubmitting}
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-white mb-1">
+            <label class="block text-sm font-medium text-foreground mb-1">
               Offending Party
             </label>
             <select
               value={breachPartyId}
               onChange={(e) =>
                 setBreachPartyId(Number((e.target as HTMLSelectElement).value))}
-              class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-red-500/50 transition-colors"
+              class="w-full bg-foreground/40 border border-border/10 rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:border-red-500/50 transition-colors"
               disabled={isSubmitting}
             >
               <option value={0}>Select Party (Optional)</option>
@@ -117,7 +117,7 @@ export default function ReportBreachModal(
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-white mb-1">
+            <label class="block text-sm font-medium text-foreground mb-1">
               Detailed Description
             </label>
             <textarea
@@ -126,7 +126,7 @@ export default function ReportBreachModal(
                 setScenarioDescription((e.target as HTMLTextAreaElement).value)}
               placeholder="Describe what clause was breached and the exact circumstances..."
               rows={4}
-              class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-red-500/50 transition-colors resize-none"
+              class="w-full bg-foreground/40 border border-border/10 rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:border-red-500/50 transition-colors resize-none"
               disabled={isSubmitting}
             />
           </div>
@@ -136,7 +136,7 @@ export default function ReportBreachModal(
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              class="px-4 py-2 text-sm text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors border border-white/10"
+              class="px-4 py-2 text-sm text-foreground bg-background/5 hover:bg-background/10 rounded-lg transition-colors border border-border/10"
             >
               Cancel
             </button>

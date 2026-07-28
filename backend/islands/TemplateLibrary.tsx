@@ -41,9 +41,9 @@ const VISIBILITY_TABS = [
 ] as const;
 
 const VISIBILITY_BADGE: Record<string, string> = {
-  public: "bg-sky-500/10 text-sky-400 border-sky-500/20",
+  public: "bg-primary/10 text-primary border-primary/20",
   workspace: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  private: "bg-white/5 text-muted-foreground border-white/10",
+  private: "bg-foreground/5 text-muted-foreground border-border/10",
 };
 
 export default function TemplateLibrary(
@@ -146,14 +146,14 @@ export default function TemplateLibrary(
 
   return (
     <div
-      class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
+      class="fixed inset-0 bg-foreground/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div class="bg-background border border-white/10 rounded-2xl shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh] overflow-hidden">
+      <div class="bg-background border border-border/10 rounded-2xl shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
-        <div class="flex items-center justify-between p-6 border-b border-white/10 bg-black/20 shrink-0">
+        <div class="flex items-center justify-between p-6 border-b border-border/10 bg-foreground/20 shrink-0">
           <div>
-            <h2 class="text-xl font-serif font-bold text-white">
+            <h2 class="text-xl font-serif font-bold text-foreground">
               📋 Template Library
             </h2>
             <p class="text-xs text-muted-foreground mt-1">
@@ -164,14 +164,14 @@ export default function TemplateLibrary(
             <button
               type="button"
               onClick={onCreateBlank}
-              class="px-4 py-2 text-xs font-bold bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors border border-white/10"
+              class="px-4 py-2 text-xs font-bold bg-background/10 hover:bg-background/20 text-foreground rounded-lg transition-colors border border-border/10"
             >
               ✍️ Blank MOU
             </button>
             <button
               type="button"
               onClick={onClose}
-              class="text-muted-foreground hover:text-white text-xl transition-colors"
+              class="text-muted-foreground hover:text-foreground text-xl transition-colors"
             >
               ✕
             </button>
@@ -179,7 +179,7 @@ export default function TemplateLibrary(
         </div>
 
         {/* Visibility Tabs */}
-        <div class="flex border-b border-white/10 shrink-0 overflow-x-auto">
+        <div class="flex border-b border-border/10 shrink-0 overflow-x-auto">
           {VISIBILITY_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -188,7 +188,7 @@ export default function TemplateLibrary(
               class={`px-4 py-3 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeVisibility === tab.id
                   ? "border-b-2 border-primary text-primary"
-                  : "text-muted-foreground hover:text-white"
+                    : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -198,7 +198,7 @@ export default function TemplateLibrary(
 
         <div class="flex flex-1 overflow-hidden">
           {/* Category Sidebar */}
-          <div class="w-44 border-r border-white/10 bg-black/10 p-3 shrink-0 overflow-y-auto">
+          <div class="w-44 border-r border-border/10 bg-foreground/10 p-3 shrink-0 overflow-y-auto">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -207,7 +207,7 @@ export default function TemplateLibrary(
                 class={`w-full text-left px-3 py-2 text-xs font-semibold rounded-lg mb-1 transition-colors ${
                   activeCategory === cat
                     ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-white hover:bg-white/5"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background/5"
                 }`}
               >
                 {cat}
@@ -218,14 +218,14 @@ export default function TemplateLibrary(
           {/* Main content */}
           <div class="flex-1 flex flex-col overflow-hidden">
             {/* Search + Create */}
-            <div class="p-4 border-b border-white/5 flex gap-3 shrink-0">
+            <div class="p-4 border-b border-border/5 flex gap-3 shrink-0">
               <input
                 type="search"
                 value={searchQuery}
                 onInput={(e) =>
                   setSearchQuery((e.target as HTMLInputElement).value)}
                 placeholder="Search templates…"
-                class="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors"
+                class="flex-1 bg-foreground/40 border border-border/10 rounded-xl px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors"
               />
             </div>
 
@@ -253,7 +253,7 @@ export default function TemplateLibrary(
                             (e.target as HTMLInputElement).value,
                           )}
                         placeholder="Template name…"
-                        class="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-primary/50"
+                        class="flex-1 bg-foreground/40 border border-border/10 rounded-xl px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary/50"
                       />
                       <button
                         type="button"
@@ -271,11 +271,11 @@ export default function TemplateLibrary(
                     {filtered.map((t) => (
                       <div
                         key={t.template_id}
-                        class="group relative p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/[0.08] hover:border-white/20 transition-all flex flex-col gap-3"
+                        class="group relative p-5 rounded-xl border border-border/10 bg-background/5 hover:bg-background/[0.08] hover:border-border/20 transition-all flex flex-col gap-3"
                       >
                         <div class="flex items-start justify-between gap-2">
                           <div class="flex-1 min-w-0">
-                            <h4 class="font-bold text-white text-sm truncate">
+                            <h4 class="font-bold text-foreground text-sm truncate">
                               {t.title}
                             </h4>
                             <p class="text-[10px] text-muted-foreground mt-0.5">
@@ -302,7 +302,7 @@ export default function TemplateLibrary(
                           </p>
                         )}
 
-                        <div class="flex items-center justify-between mt-auto pt-2 border-t border-white/5">
+                        <div class="flex items-center justify-between mt-auto pt-2 border-t border-border/5">
                           <div>
                             <p class="text-[9px] text-muted-foreground/50">
                               By {t.owner_name}
@@ -339,13 +339,13 @@ export default function TemplateLibrary(
 
                     {/* Create new card */}
                     <div
-                      class="p-5 rounded-xl border-2 border-dashed border-white/10 hover:border-white/20 transition-all flex flex-col items-center justify-center gap-3 min-h-[140px] cursor-pointer group"
+                      class="p-5 rounded-xl border-2 border-dashed border-border/10 hover:border-border/20 transition-all flex flex-col items-center justify-center gap-3 min-h-[140px] cursor-pointer group"
                       onClick={onCreateBlank}
                     >
                       <span class="text-3xl opacity-40 group-hover:opacity-70 transition-opacity">
                         +
                       </span>
-                      <p class="text-xs text-muted-foreground group-hover:text-white transition-colors text-center">
+                      <p class="text-xs text-muted-foreground group-hover:text-foreground transition-colors text-center">
                         Start from scratch
                       </p>
                     </div>
@@ -357,9 +357,9 @@ export default function TemplateLibrary(
 
         {/* Delete confirm */}
         {selectedForDelete && (
-          <div class="absolute inset-0 bg-black/70 flex items-center justify-center rounded-2xl">
+          <div class="absolute inset-0 bg-foreground/70 flex items-center justify-center rounded-2xl">
             <div class="bg-background border border-red-500/20 rounded-xl p-6 max-w-sm w-full mx-4 space-y-4">
-              <h4 class="font-bold text-white">Delete Template?</h4>
+              <h4 class="font-bold text-foreground">Delete Template?</h4>
               <p class="text-sm text-muted-foreground">
                 This action is permanent and cannot be undone.
               </p>
@@ -367,7 +367,7 @@ export default function TemplateLibrary(
                 <button
                   type="button"
                   onClick={() => setSelectedForDelete(null)}
-                  class="px-4 py-2 text-sm text-muted-foreground bg-white/5 hover:bg-white/10 rounded-lg border border-white/10"
+                  class="px-4 py-2 text-sm text-muted-foreground bg-background/5 hover:bg-background/10 rounded-lg border border-border/10"
                 >
                   Cancel
                 </button>

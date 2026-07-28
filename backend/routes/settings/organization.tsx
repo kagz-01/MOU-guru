@@ -101,14 +101,14 @@ export default function OrganizationSettings(
     <AppLayout>
       <div class="max-w-4xl mx-auto p-6">
         <h1 class="text-3xl font-bold mb-2">Organization Profile</h1>
-        <p class="text-gray-600 mb-6">
+        <p class="text-muted-foreground mb-6">
           Manage your organization's professional details and contact
           information.
         </p>
 
         {success && (
-          <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <p class="text-green-800 font-medium">
+          <div class="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-lg">
+            <p class="text-primary font-medium">
               ✓ Profile updated successfully
             </p>
           </div>
@@ -121,47 +121,47 @@ export default function OrganizationSettings(
         )}
 
         {credibility && (
-          <section class="mb-8 rounded-xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
+          <section class="mb-8 rounded-xl border border-border bg-secondary p-6 shadow-sm">
             <div class="flex items-center justify-between gap-4 mb-4">
               <div>
                 <h2 class="text-xl font-semibold">Credibility Summary</h2>
-                <p class="text-sm text-slate-600">
+                <p class="text-sm text-muted-foreground">
                   External validation and tenant trust score.
                 </p>
               </div>
-              <div class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
+              <div class="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                 {credibility.score}%
               </div>
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
               {credibility.evidence.map((item: CredibilityEvidence) => (
                 <div
-                  class="rounded-xl border border-slate-200 bg-white p-4"
+                  class="rounded-xl border border-border bg-card p-4"
                   key={item.title}
                 >
                   <div class="flex items-center justify-between gap-2 mb-2">
-                    <p class="font-semibold text-slate-900">{item.title}</p>
+                    <p class="font-semibold text-foreground">{item.title}</p>
                     <span
                       class={`text-[11px] font-semibold uppercase tracking-[0.24em] ${
                         item.status === "verified"
                           ? "text-emerald-700"
                           : item.status === "warning"
                           ? "text-amber-700"
-                          : "text-slate-500"
+                          : "text-muted-foreground"
                       }`}
                     >
                       {item.status}
                     </span>
                   </div>
-                  <p class="text-sm text-slate-600">{item.detail}</p>
-                  <p class="mt-3 text-xs uppercase tracking-[0.24em] text-slate-400">
+                  <p class="text-sm text-muted-foreground">{item.detail}</p>
+                  <p class="mt-3 text-xs uppercase tracking-[0.24em] text-muted-foreground">
                     Source: {item.source}
                   </p>
                 </div>
               ))}
             </div>
             {credibility.recommended_actions.length > 0 && (
-              <div class="mt-6 rounded-xl bg-slate-900/5 p-4 text-sm text-slate-700">
+              <div class="mt-6 rounded-xl bg-secondary/50 p-4 text-sm text-foreground/80">
                 <h3 class="mb-2 font-semibold">Recommended actions</h3>
                 <ul class="list-disc pl-5 space-y-1">
                   {credibility.recommended_actions.map((action: string) => (
@@ -173,12 +173,12 @@ export default function OrganizationSettings(
           </section>
         )}
 
-        <form method="POST" class="space-y-8 bg-white rounded-lg shadow p-8">
+        <form method="POST" class="space-y-8 bg-card rounded-lg border border-border p-8">
           {/* Organization Legal Name */}
           <div>
             <label
               htmlFor="name"
-              class="block text-sm font-semibold text-gray-700 mb-2"
+              class="block text-sm font-semibold text-foreground mb-2"
             >
               Organization Name
             </label>
@@ -188,10 +188,10 @@ export default function OrganizationSettings(
               name="name"
               value={tenant?.name || ""}
               required
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
               placeholder="Your organization's full legal name"
             />
-            <p class="text-xs text-gray-500 mt-1">
+            <p class="text-xs text-muted-foreground mt-1">
               Enter your organization's official registered name
             </p>
           </div>
@@ -201,7 +201,7 @@ export default function OrganizationSettings(
             <div>
               <label
                 htmlFor="registration_number"
-                class="block text-sm font-semibold text-gray-700 mb-2"
+                class="block text-sm font-semibold text-foreground mb-2"
               >
                 Company Registration Number
               </label>
@@ -210,10 +210,10 @@ export default function OrganizationSettings(
                 id="registration_number"
                 name="registration_number"
                 value={tenant?.registration_number || ""}
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                 placeholder="e.g., 123456"
               />
-              <p class="text-xs text-gray-500 mt-1">
+              <p class="text-xs text-muted-foreground mt-1">
                 Your business registration number with ACSK
               </p>
             </div>
@@ -221,7 +221,7 @@ export default function OrganizationSettings(
             <div>
               <label
                 htmlFor="tax_id"
-                class="block text-sm font-semibold text-gray-700 mb-2"
+                class="block text-sm font-semibold text-foreground mb-2"
               >
                 KRA PIN (Tax ID)
               </label>
@@ -230,10 +230,10 @@ export default function OrganizationSettings(
                 id="tax_id"
                 name="tax_id"
                 value={tenant?.tax_id || ""}
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                 placeholder="e.g., A001234567X"
               />
-              <p class="text-xs text-gray-500 mt-1">
+              <p class="text-xs text-muted-foreground mt-1">
                 Your Kenya Revenue Authority Personal Identification Number
               </p>
             </div>
@@ -241,12 +241,12 @@ export default function OrganizationSettings(
 
           {/* Contact Person Section */}
           <div class="space-y-4">
-            <h2 class="text-lg font-semibold text-gray-800">Primary Contact</h2>
+            <h2 class="text-lg font-semibold text-foreground">Primary Contact</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label
                   htmlFor="contact_person_name"
-                  class="block text-sm font-semibold text-gray-700 mb-2"
+                  class="block text-sm font-semibold text-foreground mb-2"
                 >
                   Contact Person Name
                 </label>
@@ -255,7 +255,7 @@ export default function OrganizationSettings(
                   id="contact_person_name"
                   name="contact_person_name"
                   value={tenant?.contact_person_name || ""}
-                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                   placeholder="Full name"
                 />
               </div>
@@ -263,7 +263,7 @@ export default function OrganizationSettings(
               <div>
                 <label
                   htmlFor="contact_email"
-                  class="block text-sm font-semibold text-gray-700 mb-2"
+                  class="block text-sm font-semibold text-foreground mb-2"
                 >
                   Contact Email
                 </label>
@@ -272,7 +272,7 @@ export default function OrganizationSettings(
                   id="contact_email"
                   name="contact_email"
                   value={tenant?.contact_email || ""}
-                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                   placeholder="email@example.com"
                 />
               </div>
@@ -281,7 +281,7 @@ export default function OrganizationSettings(
             <div>
               <label
                 htmlFor="contact_phone"
-                class="block text-sm font-semibold text-gray-700 mb-2"
+                class="block text-sm font-semibold text-foreground mb-2"
               >
                 Contact Phone Number
               </label>
@@ -290,7 +290,7 @@ export default function OrganizationSettings(
                 id="contact_phone"
                 name="contact_phone"
                 value={tenant?.contact_phone || ""}
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                 placeholder="+254 712 345 678"
               />
             </div>
@@ -298,14 +298,14 @@ export default function OrganizationSettings(
 
           {/* Organization Details Section */}
           <div class="space-y-4">
-            <h2 class="text-lg font-semibold text-gray-800">
+            <h2 class="text-lg font-semibold text-foreground">
               Organization Details
             </h2>
 
             <div>
               <label
                 htmlFor="physical_address"
-                class="block text-sm font-semibold text-gray-700 mb-2"
+                class="block text-sm font-semibold text-foreground mb-2"
               >
                 Physical Address
               </label>
@@ -314,7 +314,7 @@ export default function OrganizationSettings(
                 name="physical_address"
                 value={tenant?.physical_address || ""}
                 rows={3}
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                 placeholder="Street address, city, postal code"
               />
             </div>
@@ -323,7 +323,7 @@ export default function OrganizationSettings(
               <div>
                 <label
                   htmlFor="industry"
-                  class="block text-sm font-semibold text-gray-700 mb-2"
+                  class="block text-sm font-semibold text-foreground mb-2"
                 >
                   Industry/Sector
                 </label>
@@ -331,7 +331,7 @@ export default function OrganizationSettings(
                   id="industry"
                   name="industry"
                   value={tenant?.industry || ""}
-                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
                   <option value="">Select an industry</option>
                   <option value="Finance">Finance & Banking</option>
@@ -351,7 +351,7 @@ export default function OrganizationSettings(
               <div>
                 <label
                   htmlFor="company_size"
-                  class="block text-sm font-semibold text-gray-700 mb-2"
+                  class="block text-sm font-semibold text-foreground mb-2"
                 >
                   Company Size
                 </label>
@@ -359,7 +359,7 @@ export default function OrganizationSettings(
                   id="company_size"
                   name="company_size"
                   value={tenant?.company_size || ""}
-                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
                   <option value="">Select company size</option>
                   <option value="1-10">1-10 employees</option>
@@ -374,7 +374,7 @@ export default function OrganizationSettings(
             <div>
               <label
                 htmlFor="description"
-                class="block text-sm font-semibold text-gray-700 mb-2"
+                class="block text-sm font-semibold text-foreground mb-2"
               >
                 Organization Description
               </label>
@@ -383,7 +383,7 @@ export default function OrganizationSettings(
                 name="description"
                 value={tenant?.description || ""}
                 rows={4}
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                 placeholder="Brief description of your organization and what you do"
               />
             </div>
@@ -393,13 +393,13 @@ export default function OrganizationSettings(
           <div class="flex gap-4">
             <button
               type="submit"
-              class="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition"
+              class="btn text-sm"
             >
               Save Changes
             </button>
             <a
               href="/dashboard"
-              class="px-6 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg hover:bg-gray-300 transition"
+              class="btn-outline text-sm"
             >
               Cancel
             </a>

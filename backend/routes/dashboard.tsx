@@ -148,12 +148,12 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               <StatCard
                 title="Pending approvals"
                 value={stats?.pending_approvals || 0}
-                color="text-emerald-400"
+                color="text-primary"
               />
               <StatCard
                 title="Reminder queue"
                 value={stats?.pending_reminders || 0}
-                color="text-sky-400"
+                color="text-accent"
               />
               <StatCard
                 title="Overdue obligations"
@@ -168,7 +168,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               />
             </div>
 
-            <div class="rounded-[2rem] border border-border/50 bg-white/5 p-6 shadow-sm">
+            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-6 shadow-sm">
               <div class="flex items-center justify-between gap-4 mb-5">
                 <div>
                   <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
@@ -227,7 +227,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
 
         <div class="space-y-12">
           <section class="grid gap-6 lg:grid-cols-[0.7fr_1.3fr]">
-            <div class="rounded-[2rem] border border-border/50 bg-white/5 p-8 shadow-sm">
+            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
               <div class="flex items-center gap-3 mb-6">
                 <div class="h-12 w-12 rounded-3xl bg-primary/10 flex items-center justify-center text-primary">
                   <svg
@@ -272,7 +272,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               </div>
             </div>
 
-            <div class="rounded-[2rem] border border-border/50 bg-white/5 p-8 shadow-sm">
+            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
               <div class="flex items-center gap-3 mb-6">
                 <div class="h-12 w-12 rounded-3xl bg-accent/10 flex items-center justify-center text-accent">
                   <svg
@@ -322,7 +322,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
           </section>
 
           <section class="grid gap-6 lg:grid-cols-[0.75fr_1.25fr]">
-            <div class="rounded-[2rem] border border-border/50 bg-white/5 p-8 shadow-sm">
+            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
                 Workflow dispatch
               </p>
@@ -352,7 +352,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               </div>
             </div>
 
-            <div class="rounded-[2rem] border border-border/50 bg-white/5 p-8 shadow-sm">
+            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
                 Current status
               </p>

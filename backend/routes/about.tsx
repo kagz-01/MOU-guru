@@ -59,7 +59,7 @@ export default function About(_props: PageProps) {
                   </p>
                 </div>
               </div>
-              <div class="relative h-[400px] w-full glass-card rounded-[2rem] p-8 flex items-center justify-center border-white/5 shadow-2xl">
+              <div class="relative h-[400px] w-full glass-card rounded-[2rem] p-8 flex items-center justify-center border-border/5 shadow-2xl">
                 <div class="w-full max-w-xs space-y-4 opacity-50 grayscale mix-blend-luminosity">
                   <div class="h-12 w-full bg-muted/50 rounded-lg" />
                   <div class="h-12 w-full bg-muted/50 rounded-lg" />
@@ -116,7 +116,7 @@ export default function About(_props: PageProps) {
             {/* Our Commitment */}
             <ScrollReveal
               animation="slide-up"
-              class="glass-card p-12 md:p-16 rounded-[2.5rem] border-white/5 text-center max-w-4xl mx-auto shadow-2xl"
+              class="glass-card p-12 md:p-16 rounded-[2.5rem] border-border/5 text-center max-w-4xl mx-auto shadow-2xl"
             >
               <h2 class="text-3xl md:text-4xl font-serif font-black uppercase tracking-wide mb-8 text-foreground">
                 Our Commitment

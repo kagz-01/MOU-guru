@@ -201,7 +201,7 @@ export default function MOUEditor(
   return (
     <div class="flex flex-col h-full bg-background text-foreground">
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-black/20 shrink-0 gap-3 flex-wrap">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-border/10 bg-foreground/20 shrink-0 gap-3 flex-wrap">
         <div class="flex items-center gap-2">
           {/* Tab switcher */}
           {(["editor", "flags", "export"] as const).map((tab) => (
@@ -210,9 +210,9 @@ export default function MOUEditor(
               type="button"
               onClick={() => setActiveTab(tab)}
               class={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
-                activeTab === tab
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-white bg-white/5"
+                    activeTab === tab
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground bg-background/5"
               }`}
             >
               {tab === "editor"
@@ -256,7 +256,7 @@ export default function MOUEditor(
               <button
                 type="button"
                 onClick={() => setShowVersions(!showVersions)}
-                class="px-3 py-1.5 text-xs font-bold text-muted-foreground bg-white/5 rounded-lg hover:bg-white/10 transition-all"
+                class="px-3 py-1.5 text-xs font-bold text-muted-foreground bg-background/5 rounded-lg hover:bg-background/10 transition-all"
               >
                 🕒 History
               </button>
@@ -287,7 +287,7 @@ export default function MOUEditor(
             <>
               {/* Formatting Toolbar */}
               {!readOnly && (
-                <div class="flex items-center gap-1 px-4 py-2 border-b border-white/5 bg-black/10 flex-wrap shrink-0">
+                <div class="flex items-center gap-1 px-4 py-2 border-b border-border/5 bg-foreground/10 flex-wrap shrink-0">
                   {[
                     {
                       label: "B",
@@ -316,13 +316,13 @@ export default function MOUEditor(
                         e.preventDefault();
                         execCmd(cmd);
                       }}
-                      class={`w-7 h-7 ${style} text-xs text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors`}
+                      class={`w-7 h-7 ${style} text-xs text-foreground/80 hover:text-foreground hover:bg-background/10 rounded transition-colors`}
                     >
                       {label}
                     </button>
                   ))}
 
-                  <div class="w-px h-5 bg-white/10 mx-1" />
+                  <div class="w-px h-5 bg-border/10 mx-1" />
 
                   {[1, 2, 3].map((n) => (
                     <button
@@ -333,13 +333,13 @@ export default function MOUEditor(
                         e.preventDefault();
                         execCmd("formatBlock", `h${n}`);
                       }}
-                      class="px-2 h-7 text-xs text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors font-bold"
+                      class="px-2 h-7 text-xs text-foreground/80 hover:text-foreground hover:bg-background/10 rounded transition-colors font-bold"
                     >
                       H{n}
                     </button>
                   ))}
 
-                  <div class="w-px h-5 bg-white/10 mx-1" />
+                  <div class="w-px h-5 bg-border/10 mx-1" />
 
                   <button
                     type="button"
@@ -348,7 +348,7 @@ export default function MOUEditor(
                       e.preventDefault();
                       execCmd("insertUnorderedList");
                     }}
-                    class="px-2 h-7 text-xs text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors"
+                    class="px-2 h-7 text-xs text-foreground/80 hover:text-foreground hover:bg-background/10 rounded transition-colors"
                   >
                     • List
                   </button>
@@ -359,12 +359,12 @@ export default function MOUEditor(
                       e.preventDefault();
                       execCmd("insertOrderedList");
                     }}
-                    class="px-2 h-7 text-xs text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors"
+                    class="px-2 h-7 text-xs text-foreground/80 hover:text-foreground hover:bg-background/10 rounded transition-colors"
                   >
                     1. List
                   </button>
 
-                  <div class="w-px h-5 bg-white/10 mx-1" />
+                  <div class="w-px h-5 bg-border/10 mx-1" />
 
                   <button
                     type="button"
@@ -402,7 +402,7 @@ export default function MOUEditor(
           {activeTab === "flags" && (
             <div class="flex-1 overflow-y-auto p-6 space-y-4">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="font-serif font-bold text-white">
+                <h3 class="font-serif font-bold text-foreground">
                   Open Clause Flags
                 </h3>
                 {!readOnly && (
@@ -433,13 +433,13 @@ export default function MOUEditor(
                           <span class="text-[9px] font-black uppercase tracking-widest text-amber-400">
                             ⚑ Flagged Clause
                           </span>
-                          <p class="text-sm font-semibold text-white mt-1">
+                          <p class="text-sm font-semibold text-foreground mt-1">
                             "{flag.clause_snippet}"
                           </p>
                         </div>
                       </div>
                       <p class="text-sm text-muted-foreground">
-                        <strong class="text-white">Reason:</strong>{" "}
+                        <strong class="text-foreground">Reason:</strong>{" "}
                         {flag.reason}
                       </p>
                       {flag.ai_suggestion && (
@@ -447,7 +447,7 @@ export default function MOUEditor(
                           <p class="text-[10px] font-black uppercase tracking-widest text-primary mb-1">
                             🤖 M-Guru Suggestion
                           </p>
-                          <p class="text-sm text-white/80">
+                          <p class="text-sm text-foreground/80">
                             {flag.ai_suggestion}
                           </p>
                         </div>
@@ -472,13 +472,13 @@ export default function MOUEditor(
                 <button
                   type="button"
                   onClick={handleExportHTML}
-                  class="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all group text-left"
+                  class="flex items-center gap-4 p-5 rounded-xl border border-border/10 bg-background/5 hover:bg-background/10 transition-all group text-left"
                 >
                   <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-2xl shrink-0">
                     📄
                   </div>
                   <div>
-                    <h4 class="font-bold text-white group-hover:text-primary transition-colors">
+                    <h4 class="font-bold text-foreground group-hover:text-primary transition-colors">
                       Download as HTML
                     </h4>
                     <p class="text-xs text-muted-foreground mt-0.5">
@@ -486,9 +486,9 @@ export default function MOUEditor(
                     </p>
                   </div>
                 </button>
-                <div class="flex items-start gap-3 p-4 rounded-xl border border-sky-500/20 bg-sky-500/5">
-                  <span class="text-sky-400 text-lg mt-0.5">💡</span>
-                  <p class="text-xs text-sky-400/80">
+                <div class="flex items-start gap-3 p-4 rounded-xl border border-primary/20 bg-primary/5">
+                  <span class="text-primary text-lg mt-0.5">💡</span>
+                  <p class="text-xs text-primary/80">
                     <strong>For Word/LibreOffice:</strong>{" "}
                     Download the HTML file, then open it in Word (File → Open).
                     Word will import it automatically. Save it as .docx, make
@@ -503,18 +503,18 @@ export default function MOUEditor(
 
         {/* ── Version History Sidebar ──────────────────────────────────── */}
         {showVersions && (
-          <div class="w-72 border-l border-white/10 bg-black/20 flex flex-col shrink-0">
-            <div class="p-4 border-b border-white/10 flex justify-between items-center">
-              <h4 class="text-sm font-bold text-white">Version History</h4>
+          <div class="w-72 border-l border-border/10 bg-foreground/20 flex flex-col shrink-0">
+            <div class="p-4 border-b border-border/10 flex justify-between items-center">
+              <h4 class="text-sm font-bold text-foreground">Version History</h4>
               <button
                 type="button"
                 onClick={() => setShowVersions(false)}
-                class="text-muted-foreground hover:text-white"
+                class="text-muted-foreground hover:text-foreground"
               >
                 ✕
               </button>
             </div>
-            <div class="flex-1 overflow-y-auto divide-y divide-white/5">
+            <div class="flex-1 overflow-y-auto divide-y divide-border/5">
               {versions.length === 0
                 ? (
                   <p class="p-4 text-xs text-muted-foreground italic">
@@ -525,9 +525,9 @@ export default function MOUEditor(
                   versions.map((v) => (
                     <div
                       key={v.version_id}
-                      class="p-4 hover:bg-white/5 transition-colors cursor-pointer"
+                      class="p-4 hover:bg-background/5 transition-colors cursor-pointer"
                     >
-                      <p class="text-sm font-semibold text-white truncate">
+                      <p class="text-sm font-semibold text-foreground truncate">
                         {v.version_label}
                       </p>
                       <p class="text-xs text-muted-foreground mt-1">
@@ -546,10 +546,10 @@ export default function MOUEditor(
 
       {/* ── AI Generation Panel ─────────────────────────────────────────── */}
       {showAIPanel && (
-        <div class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-foreground/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div class="bg-background border border-primary/20 rounded-2xl shadow-[0_0_60px_rgba(var(--primary-rgb),0.15)] w-full max-w-lg overflow-hidden">
-            <div class="p-6 border-b border-white/10 bg-gradient-to-r from-primary/10 to-sky-500/10">
-              <h3 class="text-xl font-serif font-bold text-white flex items-center gap-2">
+            <div class="p-6 border-b border-border/10 bg-gradient-to-r from-primary/10 to-sky-500/10">
+              <h3 class="text-xl font-serif font-bold text-foreground flex items-center gap-2">
                 🤖 M-Guru AI Generator
               </h3>
               <p class="text-xs text-muted-foreground mt-1">
@@ -563,7 +563,7 @@ export default function MOUEditor(
                   setAiPrompt((e.target as HTMLTextAreaElement).value)}
                 placeholder='e.g. "An MOU between a Nairobi-based tech startup and a logistics company for a 12-month software integration project. Monthly fees of KES 80,000. IP stays with the startup."'
                 rows={5}
-                class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors resize-none"
+                class="w-full bg-foreground/40 border border-border/10 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors resize-none"
                 disabled={isGenerating}
               />
               <div class="flex justify-end gap-3">
@@ -571,7 +571,7 @@ export default function MOUEditor(
                   type="button"
                   onClick={() => setShowAIPanel(false)}
                   disabled={isGenerating}
-                  class="px-4 py-2 text-sm text-muted-foreground bg-white/5 hover:bg-white/10 rounded-lg transition-colors border border-white/10"
+                  class="px-4 py-2 text-sm text-muted-foreground bg-background/5 hover:bg-background/10 rounded-lg transition-colors border border-border/10"
                 >
                   Cancel
                 </button>
@@ -591,7 +591,7 @@ export default function MOUEditor(
 
       {/* ── Flag Clause Panel ────────────────────────────────────────────── */}
       {showFlagPanel && (
-        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-foreground/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div class="bg-background border border-amber-500/20 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div class="p-5 border-b border-amber-500/20 bg-amber-500/5">
               <h3 class="text-lg font-bold text-amber-400">⚑ Flag a Clause</h3>
@@ -608,13 +608,13 @@ export default function MOUEditor(
                   setFlagReason((e.target as HTMLTextAreaElement).value)}
                 placeholder="Explain your objection or concern about this clause..."
                 rows={3}
-                class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500/50 transition-colors resize-none"
+                class="w-full bg-foreground/40 border border-border/10 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:border-amber-500/50 transition-colors resize-none"
               />
               <div class="flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setShowFlagPanel(false)}
-                  class="px-4 py-2 text-sm text-muted-foreground bg-white/5 hover:bg-white/10 rounded-lg transition-colors border border-white/10"
+                  class="px-4 py-2 text-sm text-muted-foreground bg-background/5 hover:bg-background/10 rounded-lg transition-colors border border-border/10"
                 >
                   Cancel
                 </button>

@@ -92,7 +92,7 @@ export default function PartnerSettings(
           <SummaryCard label="Individuals" value={individuals} />
         </div>
 
-        <div class="rounded-[2rem] border border-border/40 bg-white/5 p-8 shadow-sm">
+        <div class="rounded-[2rem] border border-border/40 bg-foreground/5 p-8 shadow-sm">
           <div class="flex items-center justify-between gap-4 mb-6">
             <div>
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
@@ -154,7 +154,7 @@ function ActionPanel(
   { title, description }: { title: string; description: string },
 ) {
   return (
-    <div class="rounded-[2rem] border border-border/40 bg-white/5 p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/40">
+    <div class="rounded-[2rem] border border-border/40 bg-foreground/5 p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/40">
       <p class="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-4">
         Settings
       </p>

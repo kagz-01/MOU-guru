@@ -139,25 +139,12 @@ export default function AppLayout(
     "Steady workflow, no urgent action required.";
   const headerFocus = experience?.workflowFocus ??
     "Maintain protocol coverage and stay aligned with existing obligations.";
-  const pageStyle = {
-    background: palette.background,
-    color: palette.text,
-    ["--accent" as const]: palette.accent,
-    ["--surface" as const]: palette.surface,
-    ["--text-muted" as const]: palette.muted,
-    ["--card-border" as const]: palette.border,
-    ["--primary" as const]: palette.primary,
-    ["--background" as const]: palette.background,
-  };
-
   return (
     <div
-      class="min-h-screen text-foreground transition-colors duration-300 motion-safe:transition"
-      style={pageStyle}
+      class="min-h-screen text-foreground transition-colors duration-300 motion-safe:transition bg-background"
     >
       <header
-        class="border-b border-border/50 py-6 px-6 md:px-10"
-        style={{ background: "var(--surface)" }}
+        class="border-b border-border/50 py-6 px-6 md:px-10 bg-secondary/50"
       >
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
@@ -199,15 +186,11 @@ export default function AppLayout(
 
         {experience && (
           <div
-            class="mt-6 rounded-[1.75rem] border p-6 shadow-[0_20px_60px_-35px_rgba(15,23,42,0.85)]"
-            style={{
-              borderColor: "var(--accent)",
-              background: "rgba(255,255,255,0.05)",
-            }}
+            class="mt-6 rounded-[1.75rem] border border-border p-6 bg-secondary/30"
           >
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)] mb-2">
+                <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--muted-foreground)] mb-2">
                   Experience directive
                 </p>
                 <h2
@@ -221,13 +204,13 @@ export default function AppLayout(
                 </h2>
                 <p
                   id="experience-banner-message"
-                  class="text-sm text-[var(--text-muted)] max-w-3xl"
+                  class="text-sm text-[var(--muted-foreground)] max-w-3xl"
                 >
                   {headerMessage}
                 </p>
               </div>
               <div class="text-right">
-                <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)] mb-2">
+                <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--muted-foreground)] mb-2">
                   Workflow focus
                 </p>
                 <p

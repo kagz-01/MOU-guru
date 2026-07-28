@@ -25,7 +25,7 @@ type SearchResponse = {
 const statusColors: Record<string, string> = {
   Active: "text-emerald-400 border-emerald-500",
   Draft: "text-amber-400 border-amber-500",
-  "Pending Approval": "text-blue-400 border-blue-500",
+  "Pending Approval": "text-amber-400 border-amber-500",
   Expired: "text-rose-400 border-rose-500",
   Terminated: "text-rose-600 border-rose-700",
 };

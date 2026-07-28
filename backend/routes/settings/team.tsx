@@ -72,7 +72,7 @@ export default function TeamSettings(props: PageProps<TeamData>) {
             </h2>
             <div class="space-y-4">
               {users.map((u) => (
-                <div class="p-4 border border-border bg-black/20 flex items-center justify-between">
+                <div class="p-4 border border-border bg-foreground/20 flex items-center justify-between">
                   <div>
                     <h3 class="font-bold">{u.full_name}</h3>
                     <p class="text-sm text-muted-foreground">{u.email}</p>

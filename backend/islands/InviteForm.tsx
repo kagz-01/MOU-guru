@@ -36,7 +36,7 @@ export default function InviteForm() {
           type="text"
           name="name"
           required
-          class="w-full bg-black/50 border border-border px-3 py-2 focus:border-primary outline-none"
+          class="w-full bg-foreground/50 border border-border px-3 py-2 focus:border-primary outline-none"
         />
       </div>
       <div class="space-y-1">
@@ -47,7 +47,7 @@ export default function InviteForm() {
           type="email"
           name="email"
           required
-          class="w-full bg-black/50 border border-border px-3 py-2 focus:border-primary outline-none"
+          class="w-full bg-foreground/50 border border-border px-3 py-2 focus:border-primary outline-none"
         />
       </div>
       <div class="space-y-1">
@@ -56,7 +56,7 @@ export default function InviteForm() {
         </label>
         <select
           name="role"
-          class="w-full bg-black/50 border border-border px-3 py-2 focus:border-primary outline-none"
+          class="w-full bg-foreground/50 border border-border px-3 py-2 focus:border-primary outline-none"
         >
           <option value="editor">Editor</option>
           <option value="viewer">Viewer</option>

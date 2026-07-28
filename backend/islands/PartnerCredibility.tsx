@@ -53,7 +53,7 @@ export default function PartnerCredibility({ partyId }: Props) {
   };
 
   return (
-    <div class="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+    <div class="mt-4 rounded-xl border border-border bg-card p-4">
       <button
         type="button"
         class="btn rounded-full px-4 py-2 text-sm"
@@ -67,40 +67,40 @@ export default function PartnerCredibility({ partyId }: Props) {
 
       {summary && (
         <div class="mt-4 space-y-3">
-          <div class="flex items-center justify-between gap-4 rounded-xl bg-slate-50 p-3">
+          <div class="flex items-center justify-between gap-4 rounded-xl bg-secondary p-3">
             <div>
-              <p class="text-sm font-semibold text-slate-900">
+              <p class="text-sm font-semibold text-foreground">
                 Partner Credibility
               </p>
-              <p class="text-xs text-slate-500">
+              <p class="text-xs text-muted-foreground">
                 Last checked {new Date(summary.last_checked).toLocaleString()}
               </p>
             </div>
-            <div class="rounded-full bg-slate-900 px-3 py-1 text-sm font-semibold text-white">
+            <div class="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground">
               {summary.score}%
             </div>
           </div>
           <div class="grid gap-3">
             {summary.evidence.map((item) => (
               <div
-                class="rounded-xl border border-slate-200 p-3"
+                class="rounded-xl border border-border p-3"
                 key={item.title}
               >
                 <div class="flex items-center justify-between gap-2 mb-2">
-                  <p class="text-sm font-semibold text-slate-900">
+                  <p class="text-sm font-semibold text-foreground">
                     {item.title}
                   </p>
-                  <span class="text-[11px] uppercase tracking-[0.24em] text-slate-500">
+                  <span class="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
                     {item.status}
                   </span>
                 </div>
-                <p class="text-sm text-slate-600">{item.detail}</p>
+                <p class="text-sm text-muted-foreground">{item.detail}</p>
                 {item.link && (
                   <a
                     href={item.link}
                     target="_blank"
                     rel="noreferrer"
-                    class="text-sm font-medium text-sky-600 hover:underline"
+                    class="text-sm font-medium text-primary hover:underline"
                   >
                     View source
                   </a>

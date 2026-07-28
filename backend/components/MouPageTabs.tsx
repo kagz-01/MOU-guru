@@ -60,7 +60,7 @@ export default function MouPageTabs(
               {tab.label}
               {(milestoneBadge || partiesBadge)
                 ? (
-                  <span class="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground border border-white/10">
+                  <span class="rounded-full bg-foreground/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground border border-border/10">
                     {milestoneBadge ?? partiesBadge}
                   </span>
                 )

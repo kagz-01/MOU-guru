@@ -151,7 +151,7 @@ const statusColors: Record<string, string> = {
   "Pending Approval": "bg-amber-500",
   Expired: "bg-rose-700",
   Terminated: "bg-rose-900",
-  Renewed: "bg-emerald-400",
+  Renewed: "bg-blue-500",
 };
 
 const riskColors: Record<string, string> = {
