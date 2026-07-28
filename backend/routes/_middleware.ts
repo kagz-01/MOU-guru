@@ -81,8 +81,14 @@ export async function handler(
     return applySecurityHeaders(res);
   }
 
-  // Allow auth API endpoints (signup/login) to be public
+  // Allow auth API endpoints (signup/login) to be public but rate limited
   if (url.pathname.startsWith("/api/auth")) {
+    const authRateLimitKey = `auth:${rateLimitKey}`;
+    const authRateLimited = rateLimiter.check(req, authRateLimitKey);
+    if (authRateLimited) {
+      logger.warn("auth rate limit exceeded", { ...requestMeta, rateLimitKey: authRateLimitKey });
+      return applySecurityHeaders(authRateLimited);
+    }
     const res = await ctx.next();
     logger.info("request completed", { ...requestMeta, status: res.status });
     return applySecurityHeaders(res);

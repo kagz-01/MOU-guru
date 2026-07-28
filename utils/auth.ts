@@ -64,8 +64,19 @@ export function ensureAuthRuntimeConfig(
   return result;
 }
 
-// This should be set as an environment variable in production
-const JWT_SECRET = Deno.env.get("JWT_SECRET") || "your-secret-key";
+// JWT_SECRET must be set in production. Refuse to start without it.
+const _rawSecret = Deno.env.get("JWT_SECRET");
+if (!_rawSecret || _rawSecret === "your-secret-key") {
+  console.error(
+    "FATAL: JWT_SECRET environment variable is not set or is using the default value. " +
+      "Set a strong random secret in your .env file. Example: JWT_SECRET=$(openssl rand -hex 32)",
+  );
+  if (Deno.env.get("DENO_ENV") === "production") {
+    throw new Error("JWT_SECRET must be set in production");
+  }
+}
+const EFFECTIVE_JWT_SECRET = _rawSecret || crypto.randomUUID();
+
 const DEFAULT_LOGIN_PASSWORD = Deno.env.get("DEFAULT_LOGIN_PASSWORD") ||
   "password123";
 
@@ -131,7 +142,7 @@ export async function createJWT(user: User): Promise<string> {
 }
 
 async function getSigningKey(): Promise<CryptoKey> {
-  const enc = new TextEncoder().encode(JWT_SECRET);
+  const enc = new TextEncoder().encode(EFFECTIVE_JWT_SECRET);
   return await crypto.subtle.importKey(
     "raw",
     enc,
@@ -153,15 +164,46 @@ export interface JWTPayload {
   [key: string]: unknown;
 }
 
+// Token blacklist for immediate session invalidation (deactivated users, logout)
+const _tokenBlacklist = new Map<string, number>();
+const BLACKLIST_TTL_MS = 24 * 60 * 60 * 1000; // match JWT expiry
+
+function _blacklistCleanupLoop(): void {
+  const now = Date.now();
+  for (const [token, expiresAt] of _tokenBlacklist) {
+    if (expiresAt < now) {
+      _tokenBlacklist.delete(token);
+    }
+  }
+}
+setInterval(_blacklistCleanupLoop, 60_000);
+
+export function invalidateToken(token: string): void {
+  _tokenBlacklist.set(token, Date.now() + BLACKLIST_TTL_MS);
+}
+
+export function invalidateAllUserTokens(userId: string, tenantId: string): void {
+  // Invalidate tokens by checking JWT payload in a logout registry
+  // For immediate effect, we also store user-level invalidation
+  const userKey = `user:${userId}:${tenantId}`;
+  _tokenBlacklist.set(userKey, Date.now() + BLACKLIST_TTL_MS);
+}
+
 export async function verifyJWT(token: string): Promise<JWTPayload | null> {
   try {
+    if (_tokenBlacklist.has(token)) {
+      return null;
+    }
     const key = await getSigningKey();
     const payload = (await verify(token, key as CryptoKey)) as Record<
       string,
       unknown
     >;
     const sub = typeof payload.sub === "string" ? payload.sub : "";
-    // Map to JWTPayload; callers still need to check for presence of required fields
+    const userKey = `user:${sub}:${payload.tenant_id}`;
+    if (_tokenBlacklist.has(userKey)) {
+      return null;
+    }
     return {
       ...(payload as JWTPayload),
       sub,
