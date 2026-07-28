@@ -147,7 +147,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
                 for="status"
                 class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
               >
-                Protocol Status
+                Agreement Status
               </label>
               <select
                 id="status"
@@ -364,4 +364,3 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

@@ -7,7 +7,7 @@ export default function App({ Component }: PageProps) {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>MOU-Guru | Strategic Protocol Intelligence</title>
+        <title>MOU-Guru | Agreement Intelligence Platform</title>
         <meta
           name="description"
           content="AI-driven MOU lifecycle management, semantic search, and blockchain anchoring for institutions."
@@ -16,7 +16,7 @@ export default function App({ Component }: PageProps) {
         {/* Open Graph Tags */}
         <meta
           property="og:title"
-          content="MOU-Guru | Strategic Protocol Intelligence"
+          content="MOU-Guru | Agreement Intelligence Platform"
         />
         <meta
           property="og:description"
@@ -47,4 +47,3 @@ export default function App({ Component }: PageProps) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

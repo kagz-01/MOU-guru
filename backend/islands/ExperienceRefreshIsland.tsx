@@ -47,24 +47,42 @@ export default function ExperienceRefreshIsland(props: {
   }, [experience]);
 
   useEffect(() => {
-    const source = new EventSource(`/api/mou/${props.mouId}/experience_sse`);
+    let source: EventSource | null = null;
+    let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
+    let reconnectAttempts = 0;
+    const maxReconnectAttempts = 5;
 
-    source.addEventListener("experience:update", (event: MessageEvent) => {
-      try {
-        const updated = JSON.parse(event.data) as ExperienceProfile;
-        setExperience(updated);
-        props.onRefresh?.(updated);
-      } catch {
-        // Ignore malformed SSE payloads.
-      }
-    });
+    const connect = () => {
+      source = new EventSource(`/api/mou/${props.mouId}/experience_sse`);
 
-    source.onerror = () => {
-      source.close();
+      source.addEventListener("experience:update", (event: MessageEvent) => {
+        try {
+          const updated = JSON.parse(event.data) as ExperienceProfile;
+          setExperience(updated);
+          props.onRefresh?.(updated);
+          reconnectAttempts = 0;
+        } catch {
+          // Ignore malformed SSE payloads.
+        }
+      });
+
+      source.onerror = () => {
+        source?.close();
+        if (reconnectAttempts < maxReconnectAttempts) {
+          const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 30000);
+          reconnectTimeout = setTimeout(() => {
+            reconnectAttempts++;
+            connect();
+          }, delay);
+        }
+      };
     };
 
+    connect();
+
     return () => {
-      source.close();
+      source?.close();
+      if (reconnectTimeout) clearTimeout(reconnectTimeout);
     };
   }, [props.mouId]);
 
@@ -147,10 +165,6 @@ export default function ExperienceRefreshIsland(props: {
               key={tile.title}
               href={tile.target}
               class={`group flex flex-col gap-3 rounded-3xl border p-4 transition duration-300 ${urgencyStyle}`}
-              style={{
-                borderColor: "var(--border)",
-                backgroundColor: "var(--secondary)",
-              }}
             >
               <div class="flex items-center justify-between gap-3">
                 <p class="text-sm font-semibold text-foreground">
@@ -171,6 +185,4 @@ export default function ExperienceRefreshIsland(props: {
   );
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

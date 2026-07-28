@@ -1093,7 +1093,7 @@ export default function MOUExecution({
 
       setStatus(result.status);
       setSuccess(
-        "Protocol cryptographically sealed using ML-DSA-65 signature chain!",
+        "Agreement cryptographically sealed using ML-DSA-65 signature chain!",
       );
       setShowCelebration(true);
       setTimeout(() => setShowCelebration(false), 3000);
@@ -2942,4 +2942,3 @@ export default function MOUExecution({
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

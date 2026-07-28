@@ -100,17 +100,14 @@ export default function EntityDirectory(
                 and credibility signals across your tenant.
               </p>
             </div>
-            <div class="space-y-3 text-right">
-              <p class="text-sm uppercase tracking-[0.35em] text-muted-foreground">
-                Operational dispatch
-              </p>
+            {(state.user as { role: string })?.role === "admin" && (
               <a
                 href="/settings/partners"
-                class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-primary-foreground shadow-lg shadow-primary/10 transition hover:bg-primary/90"
+                class="rounded-full bg-background border border-border/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-foreground shadow-sm transition hover:border-primary/50"
               >
-                Manage partner settings
+                Partner Settings
               </a>
-            </div>
+            )}
           </div>
         </header>
 
@@ -258,6 +255,4 @@ function SummaryCard(
   );
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

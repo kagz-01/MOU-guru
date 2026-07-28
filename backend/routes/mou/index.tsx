@@ -49,7 +49,7 @@ export default function AgreementsPage(
           <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-border/50 pb-8">
             <div>
               <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
-                Protocol Ledger
+                Agreement Registry
               </p>
               <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
                 All Agreements
@@ -106,6 +106,4 @@ function SummaryCard(
   );
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

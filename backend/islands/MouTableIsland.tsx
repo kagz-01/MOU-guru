@@ -63,7 +63,7 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
         <div class="p-6 md:p-8 border-b border-border/40 flex flex-col md:flex-row gap-4 justify-between items-start bg-foreground/20">
           <div>
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-2">
-              Protocols
+              Agreements
             </p>
             <h3 class="text-2xl font-semibold text-foreground">
               {filteredMous.length} of {mous.length} agreements
@@ -97,7 +97,7 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-background/5 border-b border-border/40 text-[10px] uppercase tracking-widest text-muted-foreground">
-                <th class="px-6 py-4 font-bold">Protocol Details</th>
+                <th class="px-6 py-4 font-bold">Agreement Details</th>
                 <th class="px-6 py-4 font-bold">Status</th>
                 <th class="px-6 py-4 font-bold hidden md:table-cell">
                   Next Deadline
@@ -245,4 +245,3 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

@@ -100,9 +100,10 @@ export default function NotificationBell() {
     // Smart Routing Logic
     if (notif.entity_type === "mou" && notif.entity_id) {
       window.location.href = `/mou/${notif.entity_id}`;
-    } else if (notif.entity_type === "milestone") {
-      // Navigate to milestone page or show a toast
-      window.location.href = `/obligations?highlight=${notif.entity_id}`;
+    } else if (notif.entity_type === "milestone" && notif.entity_id) {
+      window.location.href = `/mou/${notif.entity_id}/milestones`;
+    } else if (notif.entity_type === "obligation" && notif.entity_id) {
+      window.location.href = `/mou/${notif.entity_id}/milestones`;
     }
   };
 

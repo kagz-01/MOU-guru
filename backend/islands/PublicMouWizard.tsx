@@ -54,7 +54,7 @@ export default function PublicMouWizard() {
           <div class="absolute bottom-0 left-0 h-2 bg-primary w-1/3"></div>
           <div>
             <h2 class="text-4xl font-black font-serif uppercase tracking-tighter mb-2">
-              Initialize Protocol
+              Initialize Agreement
             </h2>
             <p class="text-xs font-bold uppercase tracking-widest opacity-70">
               Phase 1 // 3: Base Parameters
@@ -80,7 +80,7 @@ export default function PublicMouWizard() {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div class="space-y-3">
                 <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                  Protocol Reference [REF-NO] *
+                  Agreement Reference [REF-NO] *
                 </label>
                 <input
                   type="text"
@@ -153,7 +153,7 @@ export default function PublicMouWizard() {
           <div class="bg-background border-4 border-foreground w-full max-w-2xl shadow-[16px_16px_0px_0px_currentColor]">
             <div class="p-8 md:p-12">
               <h3 class="text-3xl md:text-5xl font-black font-serif uppercase tracking-tighter mb-4 text-primary">
-                Protocol Security Required
+                Agreement Security Required
               </h3>
               <p class="text-sm font-bold uppercase tracking-widest opacity-70 mb-8 border-l-4 border-primary pl-4">
                 Base parameters validated. To define legal logic, set IP
@@ -186,4 +186,3 @@ export default function PublicMouWizard() {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

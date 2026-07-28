@@ -76,7 +76,13 @@ export default function PartnerCredibility({ partyId }: Props) {
                 Last checked {new Date(summary.last_checked).toLocaleString()}
               </p>
             </div>
-            <div class="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground">
+            <div class={`px-3 py-1 text-sm font-semibold ${
+              summary.score >= 70
+                ? "bg-primary/20 text-primary"
+                : summary.score >= 40
+                ? "bg-amber-500/20 text-amber-400"
+                : "bg-rose-500/20 text-rose-400"
+            }`}>
               {summary.score}%
             </div>
           </div>
@@ -90,7 +96,13 @@ export default function PartnerCredibility({ partyId }: Props) {
                   <p class="text-sm font-semibold text-foreground">
                     {item.title}
                   </p>
-                  <span class="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+                  <span class={`text-[11px] uppercase tracking-[0.24em] font-bold ${
+                    item.status === "verified"
+                      ? "text-primary"
+                      : item.status === "warning"
+                      ? "text-amber-400"
+                      : "text-muted-foreground"
+                  }`}>
                     {item.status}
                   </span>
                 </div>
@@ -108,10 +120,38 @@ export default function PartnerCredibility({ partyId }: Props) {
               </div>
             ))}
           </div>
+          {summary.recommended_actions && summary.recommended_actions.length > 0 && (
+            <div class="rounded-xl bg-primary/5 border border-primary/20 p-4">
+              <p class="text-xs font-bold uppercase tracking-widest text-primary mb-3">
+                Recommended Actions
+              </p>
+              <ul class="space-y-2">
+                {summary.recommended_actions.map((action) => (
+                  <li key={action} class="flex items-start gap-2 text-sm text-foreground/80">
+                    <span class="text-primary mt-0.5">→</span>
+                    {action}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {summary.sources && summary.sources.length > 0 && (
+            <div class="rounded-xl bg-foreground/5 p-4">
+              <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                Data Sources
+              </p>
+              <div class="flex flex-wrap gap-2">
+                {summary.sources.map((source) => (
+                  <span key={source} class="text-[10px] font-mono bg-background/50 px-2 py-1 border border-border">
+                    {source}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

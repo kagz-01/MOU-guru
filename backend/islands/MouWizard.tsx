@@ -239,7 +239,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
           <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
             <div>
               <h2 class="text-3xl font-black font-serif tracking-tight mb-1 text-foreground">
-                Initialize Protocol
+                Initialize Agreement
               </h2>
               <p class="text-xs font-bold uppercase tracking-widest text-primary">
                 Phase {step} // {totalSteps}: {step === 1
@@ -360,7 +360,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div class="space-y-2">
                     <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                      Protocol Reference *
+                      Agreement Reference *
                     </label>
                     <input
                       type="text"
@@ -659,7 +659,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       </>
                     )
                     : (
-                      "Compile & Anchor Protocol"
+                      "Compile & Anchor Agreement"
                     )}
                 </button>
               )}
@@ -695,7 +695,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
           ? (
             <div class="p-6 border border-dashed border-border/10 rounded-xl bg-foreground/20 text-center space-y-4">
               <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                Protocol Not Audited
+                Agreement Not Audited
               </p>
               <button
                 type="button"
@@ -866,4 +866,3 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

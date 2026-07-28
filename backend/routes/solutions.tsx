@@ -32,7 +32,7 @@ export default function Solutions(_props: PageProps) {
               </span>
             </h1>
             <h3 class="text-xl md:text-2xl font-serif text-muted-foreground font-medium max-w-2xl mx-auto">
-              Tailored Protocol Intelligence for High-Stakes Environments
+              Tailored Agreement Intelligence for High-Stakes Environments
             </h3>
           </ScrollReveal>
 
@@ -75,6 +75,4 @@ export default function Solutions(_props: PageProps) {
   );
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

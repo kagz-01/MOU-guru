@@ -233,6 +233,4 @@ export default function CommandCenterIsland(props: {
   );
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

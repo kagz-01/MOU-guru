@@ -53,7 +53,7 @@ export default function TeamSettings(props: PageProps<TeamData>) {
   const user = (props.state as { user?: { name: string; role: string } }).user;
 
   return (
-    <AppLayout active="team" user={user}>
+    <AppLayout active="settings-team" user={user}>
       <div class="p-8 max-w-6xl mx-auto space-y-12 animate-fade-in">
         <header>
           <h1 class="text-4xl font-serif font-black uppercase tracking-tighter">
@@ -102,4 +102,3 @@ export default function TeamSettings(props: PageProps<TeamData>) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

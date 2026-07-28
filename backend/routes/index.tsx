@@ -13,7 +13,7 @@ const metrics = [
   {
     label: "Live Agreements",
     value: "24",
-    description: "Protocols currently tracked",
+    description: "Agreements currently tracked",
   },
   {
     label: "AI Alerts",
@@ -274,4 +274,3 @@ export default function Home(_props: PageProps) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

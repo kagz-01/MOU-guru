@@ -36,6 +36,17 @@ Key design goals:
   - `idx_tenants_is_active`
   - `idx_tenants_billing_model`
 
+### `wallet_transactions`
+
+- Ledger for all token deposits and deductions per tenant.
+- Fields:
+  - `transaction_id` (UUID, PK)
+  - `tenant_id` (FK -> `tenants`)
+  - `type`: `deposit | deduction`
+  - `amount`, `description`, `created_at`
+- Indexes:
+  - `idx_wallet_tx_tenant_id`
+
 ### `app_users`
 
 - Stores authenticated users with RBAC roles.
@@ -143,6 +154,24 @@ Key design goals:
 - Tracks subscription and top-up flows at the tenant level.
 - Includes `checkout_request_id`, `merchant_request_id`, `phone_number`,
   `amount`, `target_tier`, and status.
+
+### `wallet_topup_transactions`
+
+- Tracks M-Pesa wallet top-up transactions.
+- Links to `tenants` via `tenant_id`.
+- Fields:
+  - `id` (UUID, PK)
+  - `tenant_id` (FK -> `tenants`)
+  - `checkout_request_id` (unique) — Safaricom STK Push checkout ID
+  - `merchant_request_id` — Safaricom merchant request ID
+  - `phone_number` — M-Pesa phone number used
+  - `amount` — tokens to be credited
+  - `status`: `pending | completed | failed`
+  - `mpesa_receipt_number` — Safaricom receipt on success
+  - `result_desc`, `created_at`, `completed_at`
+- Indexes:
+  - `idx_wallet_topup_tenant_id`
+  - `idx_wallet_topup_checkout`
 
 ## AI & Legal Knowledge Support
 

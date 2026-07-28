@@ -1,6 +1,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
 import DarajaBillingIsland from "../../islands/DarajaBillingIsland.tsx";
+import WalletIsland from "../../islands/WalletIsland.tsx";
 import { queryObject } from "../../../database/connection.ts";
 
 interface BillingData {
@@ -69,7 +70,7 @@ export default function BillingPage({ data }: PageProps<BillingData>) {
   const { user, tenantId, currentTier, currentBillingModel } = data;
 
   return (
-    <AppLayout user={user} active="settings">
+    <AppLayout user={user} active="settings-billing">
       <div class="space-y-12 pb-20">
         <header class="animate-fade-in border-b-4 border-foreground pb-8">
           <h1 class="text-6xl md:text-7xl font-serif font-black tracking-tighter uppercase leading-none">
@@ -107,9 +108,18 @@ export default function BillingPage({ data }: PageProps<BillingData>) {
             />
           </div>
         </div>
+
+        {/* Token Wallet Section */}
+        <div
+          class="max-w-5xl animate-slide-up"
+          style={{ animationDelay: "200ms" }}
+        >
+          <div class="border-4 border-foreground bg-background p-8 md:p-12 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
+            <WalletIsland tenantId={tenantId} />
+          </div>
+        </div>
       </div>
     </AppLayout>
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

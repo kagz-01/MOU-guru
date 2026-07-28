@@ -55,10 +55,14 @@ export async function handler(
 
   const rateLimitKey = req.headers.get("x-forwarded-for") ||
     req.headers.get("cf-connecting-ip") || "local";
-  const rateLimitedResponse = rateLimiter.check(req, rateLimitKey);
-  if (rateLimitedResponse) {
-    logger.warn("rate limit exceeded", { ...requestMeta, rateLimitKey });
-    return applySecurityHeaders(rateLimitedResponse);
+
+  // Skip rate limiting for static assets to prevent false positives on page loads
+  if (!isStaticAsset && !url.pathname.startsWith("/_frsh/")) {
+    const rateLimitedResponse = rateLimiter.check(req, rateLimitKey);
+    if (rateLimitedResponse) {
+      logger.warn("rate limit exceeded", { ...requestMeta, rateLimitKey });
+      return applySecurityHeaders(rateLimitedResponse);
+    }
   }
 
   if (

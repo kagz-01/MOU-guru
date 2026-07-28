@@ -263,4 +263,3 @@ export default function Contact({ data }: PageProps<ContactData>) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

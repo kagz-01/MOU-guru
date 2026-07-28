@@ -1,0 +1,278 @@
+import { Handlers, PageProps } from "$fresh/server.ts";
+import AppLayout from "../../components/AppLayout.tsx";
+
+interface ComplianceConfig {
+  kycMethods: {
+    smsOtp: boolean;
+    whatsappOtp: boolean;
+    kraPin: boolean;
+    iprs: boolean;
+    maishaNamba: boolean;
+    smileId: boolean;
+  };
+  eStampEnabled: boolean;
+  eStampProvider: string;
+  blockchainEnabled: boolean;
+  blockchainNetwork: string;
+  anchoringPolicy: string;
+  defaultJurisdiction: string;
+  defaultGoverningLaw: string;
+  defaultConfidentiality: string;
+}
+
+interface ComplianceData {
+  user: { name: string; role: string } | undefined;
+  config: ComplianceConfig;
+  success?: boolean;
+}
+
+const defaultConfig: ComplianceConfig = {
+  kycMethods: {
+    smsOtp: true,
+    whatsappOtp: false,
+    kraPin: true,
+    iprs: false,
+    maishaNamba: false,
+    smileId: false,
+  },
+  eStampEnabled: true,
+  eStampProvider: "mock",
+  blockchainEnabled: true,
+  blockchainNetwork: "amoy-testnet",
+  anchoringPolicy: "auto",
+  defaultJurisdiction: "Kenya",
+  defaultGoverningLaw: "Laws of Kenya",
+  defaultConfidentiality: "confidential",
+};
+
+export const handler: Handlers<ComplianceData> = {
+  async GET(_req, ctx) {
+    const user = ctx.state.user as { name: string; role: string } | undefined;
+    if (!user) {
+      return new Response("", { status: 303, headers: { Location: "/login" } });
+    }
+    return ctx.render({ user, config: defaultConfig });
+  },
+
+  async POST(req, ctx) {
+    const user = ctx.state.user as { name: string; role: string } | undefined;
+    if (!user) {
+      return new Response("", { status: 303, headers: { Location: "/login" } });
+    }
+
+    const form = await req.formData();
+    const config: ComplianceConfig = {
+      kycMethods: {
+        smsOtp: form.get("smsOtp") === "on",
+        whatsappOtp: form.get("whatsappOtp") === "on",
+        kraPin: form.get("kraPin") === "on",
+        iprs: form.get("iprs") === "on",
+        maishaNamba: form.get("maishaNamba") === "on",
+        smileId: form.get("smileId") === "on",
+      },
+      eStampEnabled: form.get("eStampEnabled") === "on",
+      eStampProvider: form.get("eStampProvider")?.toString() || "mock",
+      blockchainEnabled: form.get("blockchainEnabled") === "on",
+      blockchainNetwork: form.get("blockchainNetwork")?.toString() || "amoy-testnet",
+      anchoringPolicy: form.get("anchoringPolicy")?.toString() || "auto",
+      defaultJurisdiction: form.get("defaultJurisdiction")?.toString() || "Kenya",
+      defaultGoverningLaw: form.get("defaultGoverningLaw")?.toString() || "Laws of Kenya",
+      defaultConfidentiality: form.get("defaultConfidentiality")?.toString() || "confidential",
+    };
+
+    return ctx.render({ user, config, success: true });
+  },
+};
+
+export default function ComplianceSettings({ data }: PageProps<ComplianceData>) {
+  const { user, config, success } = data;
+
+  return (
+    <AppLayout user={user} active="settings-compliance">
+      <div class="max-w-4xl mx-auto p-6 space-y-12">
+        <header class="border-b-4 border-foreground pb-8">
+          <h1 class="text-6xl md:text-7xl font-serif font-black tracking-tighter uppercase leading-none">
+            Compliance.
+          </h1>
+          <p class="text-xl md:text-2xl font-bold text-muted-foreground mt-6 uppercase tracking-widest max-w-2xl">
+            Verification, anchoring, and legal defaults.
+          </p>
+        </header>
+
+        {success && (
+          <div class="p-4 bg-primary/10 border-2 border-primary/30 rounded-lg">
+            <p class="text-primary font-bold uppercase tracking-widest text-sm">
+              Compliance settings saved successfully.
+            </p>
+          </div>
+        )}
+
+        <form method="POST" class="space-y-10">
+          {/* Identity Verification */}
+          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
+            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+              Identity Verification (KYC)
+            </h2>
+            <p class="text-sm text-muted-foreground mb-8">
+              Select which verification methods are required when parties sign agreements.
+            </p>
+            <div class="grid gap-4 md:grid-cols-2">
+              <KycToggle name="smsOtp" label="SMS OTP" description="One-time code via SMS" checked={config.kycMethods.smsOtp} />
+              <KycToggle name="whatsappOtp" label="WhatsApp OTP" description="One-time code via WhatsApp" checked={config.kycMethods.whatsappOtp} />
+              <KycToggle name="kraPin" label="KRA PIN" description="Kenya Revenue Authority PIN" checked={config.kycMethods.kraPin} />
+              <KycToggle name="iprs" label="IPRS" description="Integrated Population Registration System (National ID)" checked={config.kycMethods.iprs} />
+              <KycToggle name="maishaNamba" label="Maisha Namba" description="Kenya digital identity number" checked={config.kycMethods.maishaNamba} />
+              <KycToggle name="smileId" label="Smile ID" description="Biometric document + selfie verification" checked={config.kycMethods.smileId} />
+            </div>
+          </section>
+
+          {/* E-Stamp */}
+          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
+            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+              E-Stamp & Stamp Duty
+            </h2>
+            <p class="text-sm text-muted-foreground mb-8">
+              Configure KRA stamp duty calculation and e-stamp registration.
+            </p>
+            <div class="space-y-6">
+              <label class="flex items-center gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+                <input type="checkbox" name="eStampEnabled" defaultChecked={config.eStampEnabled} class="w-5 h-5 accent-primary" />
+                <div>
+                  <p class="font-bold text-sm">Enable E-Stamp Requirement</p>
+                  <p class="text-xs text-muted-foreground">Require e-stamp registration before finalization</p>
+                </div>
+              </label>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                  Stamp Provider
+                </label>
+                <select name="eStampProvider" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                  <option value="mock" selected={config.eStampProvider === "mock"}>Mock (Development)</option>
+                  <option value="kra" selected={config.eStampProvider === "kra"}>KRA Live</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          {/* Blockchain Anchoring */}
+          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
+            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+              Blockchain Anchoring
+            </h2>
+            <p class="text-sm text-muted-foreground mb-8">
+              Configure Polygon blockchain anchoring for finalized agreements.
+            </p>
+            <div class="space-y-6">
+              <label class="flex items-center gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+                <input type="checkbox" name="blockchainEnabled" defaultChecked={config.blockchainEnabled} class="w-5 h-5 accent-primary" />
+                <div>
+                  <p class="font-bold text-sm">Enable Blockchain Anchoring</p>
+                  <p class="text-xs text-muted-foreground">Anchor finalized agreement hashes to Polygon</p>
+                </div>
+              </label>
+              <div class="grid gap-6 md:grid-cols-2">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                    Network
+                  </label>
+                  <select name="blockchainNetwork" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    <option value="amoy-testnet" selected={config.blockchainNetwork === "amoy-testnet"}>Polygon Amoy Testnet</option>
+                    <option value="mainnet" selected={config.blockchainNetwork === "mainnet"}>Polygon Mainnet</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                    Anchoring Policy
+                  </label>
+                  <select name="anchoringPolicy" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                    <option value="auto" selected={config.anchoringPolicy === "auto"}>Automatic on finalization</option>
+                    <option value="manual" selected={config.anchoringPolicy === "manual"}>Manual trigger only</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Legal Defaults */}
+          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
+            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+              Legal Defaults
+            </h2>
+            <p class="text-sm text-muted-foreground mb-8">
+              Default values pre-filled when creating new agreements.
+            </p>
+            <div class="grid gap-6 md:grid-cols-3">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                  Default Jurisdiction
+                </label>
+                <select name="defaultJurisdiction" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                  <option value="Kenya" selected={config.defaultJurisdiction === "Kenya"}>Kenya</option>
+                  <option value="Uganda" selected={config.defaultJurisdiction === "Uganda"}>Uganda</option>
+                  <option value="Tanzania" selected={config.defaultJurisdiction === "Tanzania"}>Tanzania</option>
+                  <option value="Rwanda" selected={config.defaultJurisdiction === "Rwanda"}>Rwanda</option>
+                  <option value="EAC" selected={config.defaultJurisdiction === "EAC"}>East African Community</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                  Governing Law
+                </label>
+                <input
+                  type="text"
+                  name="defaultGoverningLaw"
+                  defaultValue={config.defaultGoverningLaw}
+                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                  Confidentiality Level
+                </label>
+                <select name="defaultConfidentiality" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                  <option value="public" selected={config.defaultConfidentiality === "public"}>Public</option>
+                  <option value="internal" selected={config.defaultConfidentiality === "internal"}>Internal</option>
+                  <option value="confidential" selected={config.defaultConfidentiality === "confidential"}>Confidential</option>
+                  <option value="secret" selected={config.defaultConfidentiality === "secret"}>Secret</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <div class="flex gap-4">
+            <button
+              type="submit"
+              class="px-8 py-3 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-sm border-2 border-foreground shadow-[4px_4px_0px_0px_currentColor] shadow-foreground hover:shadow-[2px_2px_0px_0px_currentColor] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+            >
+              Save Compliance Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </AppLayout>
+  );
+}
+
+function KycToggle(
+  { name, label, description, checked }: {
+    name: string;
+    label: string;
+    description: string;
+    checked: boolean;
+  },
+) {
+  return (
+    <label class="flex items-start gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+      <input
+        type="checkbox"
+        name={name}
+        defaultChecked={checked}
+        class="mt-1 w-5 h-5 accent-primary shrink-0"
+      />
+      <div>
+        <p class="font-bold text-sm text-foreground">{label}</p>
+        <p class="text-xs text-muted-foreground mt-1">{description}</p>
+      </div>
+    </label>
+  );
+}

@@ -113,7 +113,7 @@ export default function MOUAttachments({ data, state }: PageProps<PageData>) {
                     d="M10 19l-7-7m0 0l7-7m-7 7h18"
                   />
                 </svg>
-                Protocol Directory
+                Agreement Directory
               </a>
               <span class="text-muted-foreground/50">/</span>
               <span class="text-xs font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
@@ -125,7 +125,7 @@ export default function MOUAttachments({ data, state }: PageProps<PageData>) {
 
           <header class="mb-12 border-b border-border/50 pb-8">
             <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-wide">
-              Protocol Documentation
+              Agreement Documents
             </h1>
             <p class="text-muted-foreground mt-2 text-lg font-bold">
               Securely stored artifacts and addendums for {mou.title}
@@ -334,4 +334,3 @@ export default function MOUAttachments({ data, state }: PageProps<PageData>) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

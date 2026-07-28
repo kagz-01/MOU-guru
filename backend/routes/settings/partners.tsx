@@ -60,7 +60,7 @@ export default function PartnerSettings(
   const user = (state as { user?: { name: string; role: string } }).user;
 
   return (
-    <AppLayout active="partner_settings" user={user}>
+    <AppLayout active="parties" user={user}>
       <div class="min-h-screen p-8 max-w-6xl mx-auto space-y-10 animate-fade-in">
         <header class="space-y-4">
           <p class="text-sm uppercase tracking-[0.32em] text-primary font-semibold">
@@ -164,6 +164,4 @@ function ActionPanel(
   );
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

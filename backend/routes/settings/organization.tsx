@@ -98,7 +98,7 @@ export default function OrganizationSettings(
   const { tenant, error, success, credibility } = data;
 
   return (
-    <AppLayout>
+    <AppLayout active="settings-organization">
       <div class="max-w-4xl mx-auto p-6">
         <h1 class="text-3xl font-bold mb-2">Organization Profile</h1>
         <p class="text-muted-foreground mb-6">
@@ -410,4 +410,3 @@ export default function OrganizationSettings(
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

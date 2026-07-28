@@ -46,7 +46,7 @@ export default function MOUPartiesView({ data, state }: PageProps<MOU>) {
                   d="M10 19l-7-7m0 0l7-7m-7 7h18"
                 />
               </svg>
-              Protocol Directory
+              Agreement Directory
             </a>
             <span class="text-muted-foreground/50">/</span>
             <span class="text-xs font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
@@ -81,4 +81,3 @@ export default function MOUPartiesView({ data, state }: PageProps<MOU>) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

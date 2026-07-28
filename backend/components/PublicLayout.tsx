@@ -1,5 +1,6 @@
 // components/PublicLayout.tsx
 import { ComponentChildren } from "preact";
+import { useState } from "preact/hooks";
 import ThemeToggle from "../islands/ThemeToggle.tsx";
 
 type PublicLayoutProps = {
@@ -9,7 +10,7 @@ type PublicLayoutProps = {
 function BrandMark() {
   return (
     <a
-      href="/dashboard"
+      href="/"
       class="flex flex-col items-center justify-center shrink-0 hover:scale-105 transition-transform group"
     >
       <img
@@ -25,48 +26,77 @@ function BrandMark() {
 }
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navLinks = [
+    { label: "Platform", href: "/" },
+    { label: "Solutions", href: "/solutions" },
+    { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
+  ];
+
   return (
     <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-background">
-      {/* Smooth Glass Marketing Header */}
+      {/* Header */}
       <div class="sticky top-0 z-50 bg-background/70 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
-        <header class="flex items-center justify-between px-8 py-5 md:px-12 max-w-7xl mx-auto">
+        <header class="flex items-center justify-between px-6 md:px-12 py-4 max-w-7xl mx-auto">
           <BrandMark />
 
-          <div class="hidden md:flex items-center gap-12">
-            <a
-              href="/"
-              class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
-            >
-              Platform
-            </a>
-            <a
-              href="/solutions"
-              class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
-            >
-              Solutions
-            </a>
-            <a
-              href="/about"
-              class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
-            >
-              About
-            </a>
-            <a
-              href="/contact"
-              class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
-            >
-              Contact
-            </a>
-            <div class="h-6 w-px bg-border mx-2"></div>
+          {/* Desktop nav */}
+          <div class="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+            <div class="h-6 w-px bg-border" />
             <ThemeToggle />
-            <a
-              href="/login"
-              class="ml-2 btn-outline rounded-full px-6 py-2.5 text-xs"
-            >
+            <a href="/login" class="btn-outline rounded-full px-6 py-2 text-xs">
               Portal Login
             </a>
           </div>
+
+          {/* Mobile hamburger */}
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            class="md:hidden p-2 rounded-lg hover:bg-primary/5 transition-colors"
+            aria-label="Toggle menu"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
+              {mobileOpen
+                ? <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                : <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />}
+            </svg>
+          </button>
         </header>
+
+        {/* Mobile drawer */}
+        {mobileOpen && (
+          <div class="md:hidden border-t border-border/10 bg-background/95 backdrop-blur-xl">
+            <div class="px-6 py-4 space-y-1">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  class="block py-3 text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors border-b border-border/10"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {link.label}
+                </a>
+              ))}
+              <div class="pt-3 flex items-center gap-4">
+                <ThemeToggle />
+                <a href="/login" class="btn-outline rounded-full px-6 py-2 text-xs flex-1 text-center">
+                  Portal Login
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <main class="flex-1 overflow-x-hidden">
@@ -256,4 +286,3 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

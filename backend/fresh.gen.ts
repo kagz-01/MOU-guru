@@ -56,6 +56,7 @@ import * as $api_reminders_index from "./routes/api/reminders/index.ts";
 import * as $api_reports_generate from "./routes/api/reports/generate.ts";
 import * as $api_search_index from "./routes/api/search/index.ts";
 import * as $api_settings_billing from "./routes/api/settings/billing.ts";
+import * as $api_settings_wallet_topup from "./routes/api/settings/wallet-topup.ts";
 import * as $api_settings_wallet from "./routes/api/settings/wallet.ts";
 import * as $api_synthesis_index from "./routes/api/synthesis/index.ts";
 import * as $api_templates_id_ from "./routes/api/templates/[id].ts";
@@ -80,9 +81,13 @@ import * as $reports from "./routes/reports.tsx";
 import * as $reports_tenantId_filename_ from "./routes/reports/[tenantId]/[filename].ts";
 import * as $search from "./routes/search.tsx";
 import * as $settings_billing from "./routes/settings/billing.tsx";
+import * as $settings_compliance from "./routes/settings/compliance.tsx";
+import * as $settings_integrations from "./routes/settings/integrations.tsx";
+import * as $settings_notifications from "./routes/settings/notifications.tsx";
 import * as $settings_organization from "./routes/settings/organization.tsx";
 import * as $settings_partners from "./routes/settings/partners.tsx";
 import * as $settings_team from "./routes/settings/team.tsx";
+import * as $settings_wallet from "./routes/settings/wallet.tsx";
 import * as $signup from "./routes/signup.tsx";
 import * as $solutions from "./routes/solutions.tsx";
 import * as $synthesis from "./routes/synthesis.tsx";
@@ -117,6 +122,7 @@ import * as $TemplateGallery from "./islands/TemplateGallery.tsx";
 import * as $TemplateLibrary from "./islands/TemplateLibrary.tsx";
 import * as $ThematicSynthesis from "./islands/ThematicSynthesis.tsx";
 import * as $ThemeToggle from "./islands/ThemeToggle.tsx";
+import * as $WalletIsland from "./islands/WalletIsland.tsx";
 import type { Manifest } from "$fresh/server.ts";
 
 const manifest = {
@@ -175,6 +181,7 @@ const manifest = {
     "./routes/api/reports/generate.ts": $api_reports_generate,
     "./routes/api/search/index.ts": $api_search_index,
     "./routes/api/settings/billing.ts": $api_settings_billing,
+    "./routes/api/settings/wallet-topup.ts": $api_settings_wallet_topup,
     "./routes/api/settings/wallet.ts": $api_settings_wallet,
     "./routes/api/synthesis/index.ts": $api_synthesis_index,
     "./routes/api/templates/[id].ts": $api_templates_id_,
@@ -199,9 +206,13 @@ const manifest = {
     "./routes/reports/[tenantId]/[filename].ts": $reports_tenantId_filename_,
     "./routes/search.tsx": $search,
     "./routes/settings/billing.tsx": $settings_billing,
+    "./routes/settings/compliance.tsx": $settings_compliance,
+    "./routes/settings/integrations.tsx": $settings_integrations,
+    "./routes/settings/notifications.tsx": $settings_notifications,
     "./routes/settings/organization.tsx": $settings_organization,
     "./routes/settings/partners.tsx": $settings_partners,
     "./routes/settings/team.tsx": $settings_team,
+    "./routes/settings/wallet.tsx": $settings_wallet,
     "./routes/signup.tsx": $signup,
     "./routes/solutions.tsx": $solutions,
     "./routes/synthesis.tsx": $synthesis,
@@ -238,6 +249,7 @@ const manifest = {
     "./islands/TemplateLibrary.tsx": $TemplateLibrary,
     "./islands/ThematicSynthesis.tsx": $ThematicSynthesis,
     "./islands/ThemeToggle.tsx": $ThemeToggle,
+    "./islands/WalletIsland.tsx": $WalletIsland,
   },
   baseUrl: import.meta.url,
 } satisfies Manifest;

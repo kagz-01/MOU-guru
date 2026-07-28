@@ -185,7 +185,7 @@ export const handler: Handlers<
 export default function MOUOperativeDossier(
   { data, state }: PageProps<MOUViewData>,
 ) {
-  if (!data) return <div class="p-8 text-foreground">Protocol Not found</div>;
+  if (!data) return <div class="p-8 text-foreground">Agreement not found</div>;
   const {
     mou,
     obligations,
@@ -292,7 +292,6 @@ export default function MOUOperativeDossier(
     <AppLayout
       user={state.user as { name: string; role: string } | undefined}
       active="mous"
-      experience={experience}
     >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
         {/* Navigation Breadcrumb */}
@@ -315,7 +314,7 @@ export default function MOUOperativeDossier(
                   d="M10 19l-7-7m0 0l7-7m-7 7h18"
                 />
               </svg>
-              Protocol Directory
+              Agreement Directory
             </a>
             <span class="text-muted-foreground/50">/</span>
             <span class="text-xs font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
@@ -422,7 +421,7 @@ export default function MOUOperativeDossier(
                   </div>
 
                   <p class="text-xs uppercase tracking-[0.35em] text-primary/80 font-semibold mb-3">
-                    Protocol Execution Hub
+                    Agreement Execution Hub
                   </p>
                   <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight mb-4 leading-tight">
                     {mou.title}
@@ -520,7 +519,7 @@ export default function MOUOperativeDossier(
 
                 <div class="flex flex-col items-start md:items-end gap-4 shrink-0 bg-foreground/40 p-6 rounded-2xl border border-border/5">
                   <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                    Protocol Health
+                    Agreement Health
                   </p>
                   <div class="text-5xl font-serif font-black text-primary tracking-tighter">
                     {stats?.completion_percentage || 0}%
@@ -584,7 +583,7 @@ export default function MOUOperativeDossier(
                       )
                       : (
                         <p class="text-xs text-muted-foreground">
-                          Protocol is currently pending cryptographic anchoring.
+                          Agreement is currently pending cryptographic anchoring.
                         </p>
                       )}
                   </div>
@@ -1198,6 +1197,4 @@ export default function MOUOperativeDossier(
   );
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

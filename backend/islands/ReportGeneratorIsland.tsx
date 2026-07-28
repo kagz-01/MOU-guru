@@ -103,4 +103,3 @@ export default function ReportGeneratorIsland() {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

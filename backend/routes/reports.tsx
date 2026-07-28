@@ -115,4 +115,3 @@ export default function ReportsPage({ data, state }: PageProps<ReportsData>) {
   );
 }
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

@@ -1,8 +1,6 @@
 // routes/dashboard.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../components/AppLayout.tsx";
-import MouTableIsland from "../islands/MouTableIsland.tsx";
-import ReportGeneratorIsland from "../islands/ReportGeneratorIsland.tsx";
 import {
   DashboardStats,
   DisputeSimulation,
@@ -81,12 +79,12 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
           <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 border-b border-border/50 pb-8">
             <div>
               <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
-                Command Center {tenant?.organization_type
+                Dashboard {tenant?.organization_type
                   ? `— ${tenant.organization_type.toUpperCase()}`
                   : ""}
               </p>
               <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
-                Operational control for every partnership.
+                Operational control for every agreement.
               </h1>
               <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
                 {segmentMessage}
@@ -109,18 +107,12 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   </p>
                   <p class="text-xl font-bold text-amber-500 mt-2 flex items-center gap-2">
                     {tenant?.wallet_balance ?? 0} Tokens
-                    <button
+                    <a
+                      href="/settings/billing"
                       class="text-[10px] bg-amber-500/20 text-amber-500 px-2 py-1 rounded-full hover:bg-amber-500/40 uppercase tracking-widest"
-                      onClick={() => {
-                        fetch("/api/settings/wallet", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ amount: 10 }),
-                        }).then(() => window.location.reload());
-                      }}
                     >
-                      Top Up (Test)
-                    </button>
+                      Top Up
+                    </a>
                   </p>
                 </div>
               </div>
@@ -128,7 +120,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 href="/mou/new"
                 class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-primary-foreground shadow-lg shadow-primary/10 transition hover:bg-primary/90"
               >
-                New protocol
+                New Agreement
               </a>
             </div>
           </div>
@@ -394,12 +386,36 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
             </div>
           </section>
 
-          <section>
-            <ReportGeneratorIsland />
-          </section>
+          <section class="grid md:grid-cols-2 gap-6">
+            {/* Agreements Quick Card */}
+            <a
+              href="/mou"
+              class="glass-card p-8 border-l-4 border-primary/50 hover:border-primary transition-all group"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Agreements</h3>
+                <span class="text-primary text-xs font-bold group-hover:translate-x-1 transition-transform">View All →</span>
+              </div>
+              <p class="text-4xl font-serif font-black mb-2">{mous.length}</p>
+              <p class="text-xs text-muted-foreground font-bold uppercase tracking-widest">
+                {mous.filter((m) => m.status === "Active").length} active · {mous.filter((m) => m.status === "Pending Approval").length} pending
+              </p>
+            </a>
 
-          <section>
-            <MouTableIsland mous={mous} />
+            {/* Reports Quick Card */}
+            <a
+              href="/reports"
+              class="glass-card p-8 border-l-4 border-accent/50 hover:border-accent transition-all group"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Reports</h3>
+                <span class="text-accent text-xs font-bold group-hover:translate-x-1 transition-transform">Generate →</span>
+              </div>
+              <p class="text-lg font-bold mb-2">Report Generator</p>
+              <p class="text-xs text-muted-foreground font-bold uppercase tracking-widest">
+                Export agreements, analytics, and compliance data
+              </p>
+            </a>
           </section>
         </div>
       </div>
@@ -465,6 +481,4 @@ function ActionCard(
     : CardContent;
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

@@ -4,6 +4,7 @@ import {
   markPaymentComplete,
   markPaymentFailed,
 } from "../../../../database/models/mpesa_payment.ts";
+import { addTokens } from "../../../../database/models/wallet.ts";
 
 export const handler: Handlers = {
   async POST(req) {
@@ -92,8 +93,29 @@ export const handler: Handlers = {
             `[Billing] Tenant ${tx.tenant_id} upgraded to ${tx.target_tier} via M-Pesa ${mpesaReceiptNumber}`,
           );
         }
+
+        // 3. Handle wallet top-up if it exists
+        const walletRes = await queryObject<
+          { tenant_id: string; amount: number }
+        >(
+          `
+          UPDATE wallet_topup_transactions
+          SET status = 'completed', mpesa_receipt_number = $1, result_desc = $2, completed_at = NOW()
+          WHERE checkout_request_id = $3 AND status = 'pending'
+          RETURNING tenant_id, amount
+        `,
+          [mpesaReceiptNumber, resultDesc, checkoutId],
+        );
+
+        if (walletRes.length > 0) {
+          const wx = walletRes[0];
+          await addTokens(wx.tenant_id, wx.amount, `M-Pesa Top-up (${mpesaReceiptNumber})`);
+          console.log(
+            `[Wallet] Tenant ${wx.tenant_id} topped up ${wx.amount} tokens via ${mpesaReceiptNumber}`,
+          );
+        }
       } else {
-        // Payment failed - update both MOU payment and subscription billing
+        // Payment failed - update MOU payment, subscription billing, and wallet top-up
         await markPaymentFailed(checkoutId, resultDesc);
 
         await queryObject(
@@ -104,6 +126,17 @@ export const handler: Handlers = {
         `,
           [resultDesc, checkoutId],
         );
+
+        // Mark failed wallet top-up
+        await queryObject(
+          `
+          UPDATE wallet_topup_transactions
+          SET status = 'failed', result_desc = $1, updated_at = NOW()
+          WHERE checkout_request_id = $2 AND status = 'pending'
+        `,
+          [resultDesc, checkoutId],
+        );
+
         console.log(`[Payment] Transaction failed: ${resultDesc}`);
       }
 

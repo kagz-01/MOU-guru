@@ -2,10 +2,14 @@ import { useState } from "preact/hooks";
 
 export default function InviteForm() {
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<
+    { text: string; type: "success" | "error" } | null
+  >(null);
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     setLoading(true);
+    setMessage(null);
     try {
       const formData = new FormData(e.target as HTMLFormElement);
       const res = await fetch("/api/auth/invite", {
@@ -14,13 +18,13 @@ export default function InviteForm() {
       });
       const data = await res.json();
       if (data.error) {
-        alert("Error: " + data.error);
+        setMessage({ text: data.error, type: "error" });
       } else {
-        alert(data.message);
-        globalThis.location.reload();
+        setMessage({ text: data.message || "Invitation sent successfully.", type: "success" });
+        (e.target as HTMLFormElement).reset();
       }
     } catch (_) {
-      alert("An error occurred");
+      setMessage({ text: "An error occurred. Please try again.", type: "error" });
     } finally {
       setLoading(false);
     }
@@ -28,6 +32,17 @@ export default function InviteForm() {
 
   return (
     <form class="space-y-4" onSubmit={handleSubmit}>
+      {message && (
+        <div
+          class={`p-3 text-sm font-bold border-2 ${
+            message.type === "success"
+              ? "bg-primary/10 border-primary/30 text-primary"
+              : "bg-rose-500/10 border-rose-500/30 text-rose-400"
+          }`}
+        >
+          {message.text}
+        </div>
+      )}
       <div class="space-y-1">
         <label class="text-xs font-black uppercase tracking-widest text-muted-foreground">
           Name
@@ -73,5 +88,3 @@ export default function InviteForm() {
     </form>
   );
 }
-
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}

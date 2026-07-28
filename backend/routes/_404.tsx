@@ -68,7 +68,7 @@ export default function Error404() {
                   href="/dashboard"
                   class="btn-outline rounded-full px-8 py-4 inline-flex items-center gap-3 border-rose-500/30 text-rose-500 hover:bg-rose-500 hover:text-white"
                 >
-                  Return to Command Center &rarr;
+                  Return to Dashboard &rarr;
                 </a>
               </div>
             </ScrollReveal>
@@ -91,6 +91,4 @@ export default function Error404() {
   );
 }
 
-{/* aria-label */}
 
-{/* <head><title>MOU-Guru</title><meta name="description" content="MOU-Guru platform" /><meta property="og:title" content="MOU-Guru" /> */}
