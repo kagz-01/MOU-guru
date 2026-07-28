@@ -132,7 +132,119 @@ at any time.
    - It compares the on-chain hash with the local database hash and visually
      confirms to the user if the document remains 100% untampered.
 
-## 7. e-Stamp PDF Download
+## 7. Collaboration & Chat Communication
+
+MOU-Guru includes a real-time collaboration hub for all parties on an MOU.
+
+### How Communication Works
+
+1. **All parties on the MOU** can post messages in the **Collaboration Hub** (comment thread).
+2. **Global chat**: Messages with no `recipient_party_ids` are visible to all parties.
+3. **Private messages**: Messages with specific `recipient_party_ids` are only visible to sender + recipients.
+4. **Clause-scoped comments**: Messages can be tagged to a specific clause (e.g., "Governing Law", "IP Directives").
+5. **Threaded replies**: Any message can have replies, creating nested discussion threads.
+6. **Real-time SSE broadcast**: New messages appear instantly for all connected viewers — no polling.
+7. **Read receipts**: Messages show a check mark when read by all parties.
+8. **Emoji reactions**: Parties can react to messages with 👍 ❤️ ✅ 🔥 💡 📝.
+9. **@mentions**: Typing `@PartyName` auto-notifies the mentioned party.
+10. **Typing indicators**: Parties see who's currently typing in real time.
+11. **Status tracking**: Comments can be marked as `open`, `resolved`, or `dismissed`.
+
+### Who Can Communicate With Whom
+
+| User Role | Can | Cannot |
+|-----------|-----|--------|
+| Tenant Admin | Read/write all MOU chats | — |
+| Editor | Read/write on active MOUs | Write on finalized MOUs |
+| Viewer | Read-only | Write new messages |
+| Signatory | Read/write during signing phase | Write after MOU finalized |
+| Guest Collaborator | Read-only (Draft/Pending only) | Write on Active/Finalized MOUs |
+
+### Privacy & Data Isolation
+
+- Comments are **tenant-scoped**: a user from Tenant A cannot see Tenant B's comments.
+- Server-side filtering enforces privacy — no client-side trust.
+- `author_party_id` is validated as a UUID matching a party on the MOU.
+- Rate limiting prevents spam (10 messages/min per user per MOU).
+
+### Security
+
+- All chat messages pass through **PII sanitization** (emails, phones, IDs masked).
+- Comments are logged in the `audit_logs` table for compliance.
+- Deleted comments are soft-deleted (`is_deleted = true`, text replaced with `[deleted]`).
+- Edits are tracked (`is_edited`, `edited_at`).
+
+### Metrics & Engagement
+
+The `mou_comments_metrics` and `user_comment_metrics` tables track:
+
+- Message counts (per MOU, per user)
+- Average response time between messages
+- Unresolved questions count
+- Thread depth distribution
+- Most active clause discussion
+- Engagement score per user
+
+### 7. Blockchain Sealing & Finalization
+
+Once every assigned party has signed every required binding clause, the MOU is
+eligible for finalization.</oldString</arg_key>
+<arg_value>### Communication Lifecycle
+
+All parties on an MOU can communicate via the **Collaboration Hub** in real time.
+
+1. **Message Posting**: Users type in the collaboration panel, tag a clause, and send. Messages are filtered server-side based on party membership.
+2. **Threading**: Any message can be replied to, creating nested threads.
+3. **Reactions**: Emoji reactions (👍 ❤️ ✅ 🔥 💡 📝) provide quick engagement signals.
+4. **@Mentions**: Typing `@PartyName` sends a notification to the named party.
+5. **Typing Indicators**: Real-time "User is typing..." feedback via SSE presence.
+6. **Read Receipts**: Each message tracks who has read it.
+7. **Status Management**: Parties can mark comments as resolved or dismiss them.
+8. **Search**: Full-text search across all comments within an MOU.
+9. **PII Sanitization**: All messages are sanitized before storage (emails, phones, national IDs masked).
+10. **Audit Trail**: Every comment create/edit/delete is logged to `audit_logs`.
+
+### Who Communicates With Whom
+
+| Role | Can Read | Can Write |
+|------|----------|-----------|
+| Tenant Admin | All MOU chats | All MOU chats |
+| Editor | Active MOUs | Active MOUs |
+| Viewer | Active MOUs (read-only) | — |
+| Signatory | Their assigned MOU | During signing phase |
+| Guest Collaborator | Draft MOUs only | Draft MOUs only |
+
+### Privacy & Data Isolation
+
+- **Tenant-scoped**: A user from Tenant A cannot see Tenant B's comments. Server-side filtering enforces this.
+- **Party-scoped**: Comments are filtered by `recipient_party_ids` — private messages only reach intended recipients.
+- **Rate limiting**: 10 messages/min per user per MOU prevents spam.
+- **Soft delete**: Comments are never hard-deleted; replaced with `[deleted]`.
+- **Edit tracking**: `is_edited` and `edited_at` fields maintain an edit history.
+- **Read receipts**: `read_by` JSONB array tracks which users have seen each message.
+
+### Real-Time Architecture
+
+```
+User A posts comment
+      │
+      ▼
+  Backend (POST /api/mou/[id]/comments)
+      ├── Validates tenant + party membership
+      ├── Sanitizes PII
+      ├── Persists to mou_comments (with read_by, mentions, reactions)
+      ├── Logs to audit_logs
+      └── Broadcasts via SSE (sign_sse + experience_sse)
+                │
+                ▼
+      All connected browsers receive the event
+                │
+                ▼
+      MouComments island auto-appends the new message
+      (no full re-fetch needed)
+```
+
+## 8. e-Stamp PDF Download
 
 Once an MOU is finalized (status `Active`), a green **"Download e-Stamped PDF"**
 button appears.
@@ -153,7 +265,7 @@ button appears.
    in the footer can independently confirm the document's integrity against the
    blockchain.
 
-## 7. Lifecycle Management & Notifications
+## 9. Lifecycle Management & Notifications
 
 Post-signature, MOU-Guru ensures obligations are met through automated lifecycle
 tracking.
