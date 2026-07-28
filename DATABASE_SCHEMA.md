@@ -159,6 +159,18 @@ Key design goals:
 - Enables offline retrieval of AI profile data without re-running synthesis on
   every request.
 
+### `clause_embeddings`
+
+- Stores anonymized, successful MOU clauses with vector embeddings.
+- Used for Retrieval-Augmented Generation (RAG) during draft generation.
+- Fields: `embedding_id`, `mou_category`, `clause_text`, `vector_embedding` (pgvector), `approval_score`.
+
+### `ai_feedback_logs`
+
+- Human-in-the-loop telemetry to track AI performance.
+- Fields: `log_id`, `mou_id`, `generated_text`, `final_text`, `similarity_score`, `accepted`.
+- Provides data for automated clause scoring and periodic model fine-tuning.
+
 ## Operational & Feature Tables
 
 ### `templates`

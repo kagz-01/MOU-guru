@@ -1,5 +1,5 @@
 // backend/engine/llm.ts
-
+import { logAIGeneration, searchSimilarClauses } from "../services/ai_telemetry.ts";
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 // Override model via env for easy testing/downgrade. Default to gemini-1.5-pro.
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-1.5-pro";
@@ -78,6 +78,7 @@ async function askOllamaJSON<T>(
 export async function askGeminiJSON<T>(
   prompt: string,
   fallbackResponse: T,
+  options?: { mouId?: string; ragCategory?: string; logTelemetry?: boolean }
 ): Promise<T> {
   if (!GEMINI_API_KEY) {
     console.warn(
@@ -86,8 +87,17 @@ export async function askGeminiJSON<T>(
     return await askOllamaJSON(prompt, fallbackResponse);
   }
 
+  let ragContext = "";
+  if (options?.ragCategory) {
+    const similar = await searchSimilarClauses(options.ragCategory);
+    if (similar.length > 0) {
+      ragContext = "\n\nConsider these previously successful similar clauses for context:\n" + 
+        similar.map(s => `- ${s.clause_text}`).join("\n");
+    }
+  }
+
   const enhancedPrompt =
-    `${prompt}\n\nRETURN ONLY VALID JSON. Do not include markdown fences (triple backticks). Just return the raw JSON object or array.`;
+    `${prompt}${ragContext}\n\nRETURN ONLY VALID JSON. Do not include markdown fences (triple backticks). Just return the raw JSON object or array.`;
 
   const apiUrl =
     `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
@@ -140,6 +150,12 @@ export async function askGeminiJSON<T>(
       // Strip any markdown fencing if the model ignored instructions
       const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "")
         .trim();
+        
+      if (options?.logTelemetry && options?.mouId) {
+        // Run asynchronously so it doesn't block the response
+        logAIGeneration(options.mouId, enhancedPrompt, cleanText).catch(console.error);
+      }
+      
       return JSON.parse(cleanText) as T;
     } catch (error) {
       console.warn(
