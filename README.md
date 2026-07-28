@@ -36,9 +36,9 @@ technologies** and **Generative AI**.
 - **Dynamic E-Signature Engine:** Dual-mode Canvas (Draw) and Font (Type)
   signature capture stored securely as Base64 metadata mapped to clause hashes.
 - **Autonomous Notification Engine & Reminders:** Unified dispatcher (Resend
-  email, Africa's Talking SMS, in-app DB) with per-user channel toggles,
-  quiet hours, and timezone-aware scheduling. Real-time push via SSE.
-  Cron-driven obligation reminders with retry logic and delivery tracking.
+  email, Africa's Talking SMS, in-app DB) with per-user channel toggles, quiet
+  hours, and timezone-aware scheduling. Real-time push via SSE. Cron-driven
+  obligation reminders with retry logic and delivery tracking.
 - **Daraja M-PESA Pay-Per-Document Billing:** Integrated STK Push for Kenyan
   mobile payments with pay-per-document and premium feature gating.
 - **Real-Time Analytics Dashboard:** SVG donut charts, compliance scoring,

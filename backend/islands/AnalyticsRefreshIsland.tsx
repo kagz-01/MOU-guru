@@ -13,7 +13,13 @@ interface AnalyticsSnapshot {
 
 interface ActivityEvent {
   id: string;
-  type: "mou_created" | "mou_signed" | "obligation_completed" | "obligation_overdue" | "reminder_sent" | "milestone_reached";
+  type:
+    | "mou_created"
+    | "mou_signed"
+    | "obligation_completed"
+    | "obligation_overdue"
+    | "reminder_sent"
+    | "milestone_reached";
   title: string;
   detail: string;
   timestamp: string;
@@ -113,12 +119,19 @@ export default function AnalyticsRefreshIsland({
       {/* ── Live Status Bar ── */}
       <div class="flex items-center justify-between border-2 border-border/30 px-4 py-2">
         <div class="flex items-center gap-3">
-          <div class={`w-2 h-2 rounded-full ${isRefreshing ? "bg-amber-400 animate-pulse" : "bg-green-500"}`} />
+          <div
+            class={`w-2 h-2 rounded-full ${
+              isRefreshing ? "bg-amber-400 animate-pulse" : "bg-green-500"
+            }`}
+          />
           <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
             {isRefreshing ? "Refreshing..." : "Live"}
           </span>
           <span class="text-[9px] font-mono text-muted-foreground/60">
-            Updated {lastRefresh.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+            Updated {lastRefresh.toLocaleTimeString("en-GB", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </span>
         </div>
         <div class="flex items-center gap-3">
@@ -151,35 +164,39 @@ export default function AnalyticsRefreshIsland({
           <h3 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-4 pb-3 border-b-2 border-foreground">
             Live Activity Feed
           </h3>
-          {activity.length === 0 ? (
-            <p class="text-muted-foreground italic text-center py-4 text-sm">
-              No recent activity. Events appear here in real time.
-            </p>
-          ) : (
-            <div class="space-y-2 max-h-[300px] overflow-y-auto">
-              {activity.map((event) => (
-                <div
-                  key={event.id}
-                  class={`flex items-start gap-3 p-3 border-l-4 bg-primary/5 hover:bg-primary/10 transition-colors ${ACTIVITY_COLORS[event.type] || "border-l-border"}`}
-                >
-                  <span class="text-lg shrink-0 mt-0.5">
-                    {ACTIVITY_ICONS[event.type] || "📌"}
-                  </span>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-bold text-foreground truncate">
-                      {event.title}
-                    </p>
-                    <p class="text-xs text-muted-foreground truncate">
-                      {event.detail}
-                    </p>
+          {activity.length === 0
+            ? (
+              <p class="text-muted-foreground italic text-center py-4 text-sm">
+                No recent activity. Events appear here in real time.
+              </p>
+            )
+            : (
+              <div class="space-y-2 max-h-[300px] overflow-y-auto">
+                {activity.map((event) => (
+                  <div
+                    key={event.id}
+                    class={`flex items-start gap-3 p-3 border-l-4 bg-primary/5 hover:bg-primary/10 transition-colors ${
+                      ACTIVITY_COLORS[event.type] || "border-l-border"
+                    }`}
+                  >
+                    <span class="text-lg shrink-0 mt-0.5">
+                      {ACTIVITY_ICONS[event.type] || "📌"}
+                    </span>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-bold text-foreground truncate">
+                        {event.title}
+                      </p>
+                      <p class="text-xs text-muted-foreground truncate">
+                        {event.detail}
+                      </p>
+                    </div>
+                    <span class="text-[9px] font-mono text-muted-foreground/60 shrink-0 mt-1">
+                      {formatRelativeTime(event.timestamp)}
+                    </span>
                   </div>
-                  <span class="text-[9px] font-mono text-muted-foreground/60 shrink-0 mt-1">
-                    {formatRelativeTime(event.timestamp)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
         </div>
       )}
     </div>

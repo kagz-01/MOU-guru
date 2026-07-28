@@ -83,9 +83,8 @@ export default function ReportGeneratorIsland() {
               class="w-full rounded-xl border border-border/50 bg-background/80 px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary"
             >
               <option value="">All Statuses</option>
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
+              {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}
+              </option>)}
             </select>
           </div>
           <div>
@@ -95,7 +94,8 @@ export default function ReportGeneratorIsland() {
             <input
               type="date"
               value={startDate}
-              onChange={(e) => setStartDate((e.target as HTMLInputElement).value)}
+              onChange={(e) =>
+                setStartDate((e.target as HTMLInputElement).value)}
               class="w-full rounded-xl border border-border/50 bg-background/80 px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary"
             />
           </div>
@@ -118,8 +118,7 @@ export default function ReportGeneratorIsland() {
             Output Format
             <select
               value={format}
-              onChange={(e) =>
-                setFormat((e.currentTarget.value as ReportFormat))}
+              onChange={(e) => setFormat(e.currentTarget.value as ReportFormat)}
               class="mt-2 w-full rounded-xl border border-border/50 bg-background/80 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary"
             >
               {FORMATS.map((opt) => (
@@ -166,8 +165,18 @@ export default function ReportGeneratorIsland() {
                 target="_blank"
                 rel="noreferrer noopener"
               >
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
                 </svg>
                 Download
               </a>

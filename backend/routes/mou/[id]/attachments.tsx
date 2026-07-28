@@ -333,4 +333,3 @@ export default function MOUAttachments({ data, state }: PageProps<PageData>) {
     </AppLayout>
   );
 }
-

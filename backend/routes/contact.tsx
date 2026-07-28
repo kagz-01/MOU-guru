@@ -262,4 +262,3 @@ export default function Contact({ data }: PageProps<ContactData>) {
     </PublicLayout>
   );
 }
-

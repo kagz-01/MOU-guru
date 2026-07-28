@@ -243,4 +243,3 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
     </div>
   );
 }
-

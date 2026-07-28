@@ -47,7 +47,11 @@ export type DispatchResult = {
 export async function dispatchNotification(
   channels: ("email" | "sms" | "in_app")[],
   payload: NotificationPayload,
-  extras: { email?: string; phone?: string; preferences?: NotificationPreferences } = {},
+  extras: {
+    email?: string;
+    phone?: string;
+    preferences?: NotificationPreferences;
+  } = {},
 ): Promise<DispatchResult> {
   const result: DispatchResult = { email: false, sms: false, inApp: false };
   const prefs = extras.preferences;
@@ -65,7 +69,9 @@ export async function dispatchNotification(
   // Check quiet hours — only allow critical notifications through
   const quietHours = prefs ? isInQuietHours(prefs) : false;
   if (quietHours && payload.type !== "critical") {
-    log.info(`Quiet hours active — suppressing non-critical notification: ${payload.title}`);
+    log.info(
+      `Quiet hours active — suppressing non-critical notification: ${payload.title}`,
+    );
     // Still create in-app notification so it's visible when user checks
     if (enabledChannels.includes("in_app")) {
       await createInAppNotification(payload).then((ok) => {

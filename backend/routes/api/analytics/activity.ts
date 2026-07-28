@@ -56,7 +56,11 @@ export const handler: Handlers = {
            COALESCE(entity_type, 'system') as entity_type,
            COALESCE(entity_id, '') as entity_id
          FROM audit_logs
-         ${tenantId ? "WHERE mou_id IN (SELECT mou_id FROM mous WHERE tenant_id = $1)" : ""}
+         ${
+          tenantId
+            ? "WHERE mou_id IN (SELECT mou_id FROM mous WHERE tenant_id = $1)"
+            : ""
+        }
          ORDER BY created_at DESC
          LIMIT 20`,
         tid,

@@ -1,6 +1,9 @@
 import { Handlers } from "$fresh/server.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
-import { getStampByMou, verifyStamp as markStampVerified } from "../../../../../database/models/stamp.ts";
+import {
+  getStampByMou,
+  verifyStamp as markStampVerified,
+} from "../../../../../database/models/stamp.ts";
 import { getActiveStampProvider } from "../../../../services/stamp.ts";
 
 export const handler: Handlers = {
@@ -18,7 +21,10 @@ export const handler: Handlers = {
         });
       }
 
-      const decoded = await verifyJWT(token) as { user_id: string; tenant_id: string } | null;
+      const decoded = await verifyJWT(token) as {
+        user_id: string;
+        tenant_id: string;
+      } | null;
       if (!decoded) {
         return new Response(JSON.stringify({ error: "Invalid session" }), {
           status: 401,
@@ -28,10 +34,13 @@ export const handler: Handlers = {
 
       const stamp = await getStampByMou(mouId);
       if (!stamp) {
-        return new Response(JSON.stringify({ error: "No stamp found for this agreement" }), {
-          status: 404,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ error: "No stamp found for this agreement" }),
+          {
+            status: 404,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const provider = await getActiveStampProvider(decoded.tenant_id);

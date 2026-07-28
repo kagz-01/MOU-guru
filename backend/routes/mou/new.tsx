@@ -30,4 +30,3 @@ export default function NewMOU({ state }: PageProps) {
     </AppLayout>
   );
 }
-

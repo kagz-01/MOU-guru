@@ -685,27 +685,37 @@ research-collaboration, licensing, investment) in Kenya jurisdiction only.
 7. Finalize and anchor the audit record.
 8. Send the completed agreement link and receipt.
 9. Use reminder automation for delayed signers.
+
 ## Phase 9: Dynamic AI Self-Improvement & Vector Knowledge
 
 ### Goals
+
 - Transition AI from static knowledge to dynamic continuous learning.
 - Harness finalized Kenyan MOUs to auto-improve AI accuracy and legal tone.
-- Enable Retrieval-Augmented Generation (RAG) using real-world successful agreements.
+- Enable Retrieval-Augmented Generation (RAG) using real-world successful
+  agreements.
 
 ### Deliverables
+
 - Vector database integration (`pgvector`).
 - `ai_feedback_logs` table for human-in-the-loop telemetry tracking.
 - Automated scoring system for AI-generated clauses vs. user finalized text.
 
 ### Tasks
+
 1. Vector Store Setup
-   - create `clause_embeddings` to store anonymized text alongside vector representations.
+   - create `clause_embeddings` to store anonymized text alongside vector
+     representations.
 2. RAG Pipeline Implementation
-   - modify `backend/engine/llm.ts` to query `clause_embeddings` before generating.
-   - inject highly-rated historical clauses into LLM prompts as specialized context.
+   - modify `backend/engine/llm.ts` to query `clause_embeddings` before
+     generating.
+   - inject highly-rated historical clauses into LLM prompts as specialized
+     context.
 3. Telemetry Tracking
    - log AI generations locally.
-   - compare generated text with the final signed MOU text to calculate acceptance rates.
+   - compare generated text with the final signed MOU text to calculate
+     acceptance rates.
 4. Privacy & Anonymization
-   - ensure PII is scrubbed before a finalized MOU clause enters the `clause_embeddings` memory bank.
+   - ensure PII is scrubbed before a finalized MOU clause enters the
+     `clause_embeddings` memory bank.
    - respect tenant opt-outs for telemetry.

@@ -109,7 +109,11 @@ export const handler: Handlers = {
 
         if (walletRes.length > 0) {
           const wx = walletRes[0];
-          await addTokens(wx.tenant_id, wx.amount, `M-Pesa Top-up (${mpesaReceiptNumber})`);
+          await addTokens(
+            wx.tenant_id,
+            wx.amount,
+            `M-Pesa Top-up (${mpesaReceiptNumber})`,
+          );
           console.log(
             `[Wallet] Tenant ${wx.tenant_id} topped up ${wx.amount} tokens via ${mpesaReceiptNumber}`,
           );

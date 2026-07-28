@@ -206,7 +206,9 @@ async function sendScheduledReminders() {
             title: daysUntilDue <= 0
               ? `OVERDUE: ${obligation.title}`
               : `Due in ${daysUntilDue}d: ${obligation.title}`,
-            body: `${mou.reference_no} — ${obligation.title}\nDue: ${new Date(obligation.due_date).toLocaleDateString()}\n${obligation.description}`,
+            body: `${mou.reference_no} — ${obligation.title}\nDue: ${
+              new Date(obligation.due_date).toLocaleDateString()
+            }\n${obligation.description}`,
             type: urgency,
             entityType: "obligation",
             entityId: obligation.obligation_id,
@@ -225,7 +227,9 @@ async function sendScheduledReminders() {
             reminder.reminder_id,
             "Sent",
           );
-          log.info(`Sent reminder for: ${obligation.title} (email=${result.email}, sms=${result.sms}, inApp=${result.inApp})`);
+          log.info(
+            `Sent reminder for: ${obligation.title} (email=${result.email}, sms=${result.sms}, inApp=${result.inApp})`,
+          );
         } else {
           await reminderModel.updateReminderStatus(
             reminder.reminder_id,
@@ -289,7 +293,9 @@ async function retryFailedReminders() {
             title: daysUntilDue <= 0
               ? `OVERDUE: ${obligation.title}`
               : `Due in ${daysUntilDue}d: ${obligation.title}`,
-            body: `${mou.reference_no} — ${obligation.title}\nDue: ${new Date(obligation.due_date).toLocaleDateString()}\n${obligation.description}`,
+            body: `${mou.reference_no} — ${obligation.title}\nDue: ${
+              new Date(obligation.due_date).toLocaleDateString()
+            }\n${obligation.description}`,
             type: urgency,
             entityType: "obligation",
             entityId: obligation.obligation_id,

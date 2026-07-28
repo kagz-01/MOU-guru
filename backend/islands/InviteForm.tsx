@@ -20,11 +20,17 @@ export default function InviteForm() {
       if (data.error) {
         setMessage({ text: data.error, type: "error" });
       } else {
-        setMessage({ text: data.message || "Invitation sent successfully.", type: "success" });
+        setMessage({
+          text: data.message || "Invitation sent successfully.",
+          type: "success",
+        });
         (e.target as HTMLFormElement).reset();
       }
     } catch (_) {
-      setMessage({ text: "An error occurred. Please try again.", type: "error" });
+      setMessage({
+        text: "An error occurred. Please try again.",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }

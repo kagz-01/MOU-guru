@@ -34,7 +34,8 @@ const STATUS_STYLES: Record<string, string> = {
   Scheduled: "bg-primary/10 text-primary border-primary/20",
   Sent: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
   Failed: "bg-red-500/10 text-red-400 border-red-500/20",
-  Cancelled: "bg-foreground/5 text-muted-foreground border-border/10 line-through",
+  Cancelled:
+    "bg-foreground/5 text-muted-foreground border-border/10 line-through",
 };
 
 type TabId = "set" | "existing" | "calendar";

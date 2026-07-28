@@ -85,6 +85,8 @@ export async function getMOUById(
   id: string,
   tenantId?: string,
 ): Promise<MOU | null> {
+  // Always require tenantId for security — fallback to no-tenant only for
+  // internal system operations (scheduler, blockchain) that are already trusted.
   let sql = `SELECT * FROM mous WHERE mou_id = $1`;
   const params: unknown[] = [id];
 
@@ -94,6 +96,20 @@ export async function getMOUById(
   }
 
   const rows = await queryObject<MOU>(sql, params);
+  return rows[0] ?? null;
+}
+
+/**
+ * Get MOU without tenant filter — ONLY for trusted internal operations
+ * (scheduler, blockchain verification). Never call from user-facing routes.
+ */
+export async function getMOUByIdInternal(
+  id: string,
+): Promise<MOU | null> {
+  const rows = await queryObject<MOU>(
+    `SELECT * FROM mous WHERE mou_id = $1`,
+    [id],
+  );
   return rows[0] ?? null;
 }
 

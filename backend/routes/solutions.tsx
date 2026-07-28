@@ -74,5 +74,3 @@ export default function Solutions(_props: PageProps) {
     </PublicLayout>
   );
 }
-
-

@@ -67,12 +67,14 @@ The notification system has three layers:
    - Cleans up old processed reminders
 
 2. **Backend Services** (`backend/services/`):
-   - `notifications.ts` — Unified dispatcher (Resend email, Africa's Talking SMS, in-app DB)
+   - `notifications.ts` — Unified dispatcher (Resend email, Africa's Talking
+     SMS, in-app DB)
    - `delivery.ts` — WhatsApp Business API adapter with SMS fallback
 
 3. **Frontend Islands**:
    - `NotificationBell.tsx` — Real-time SSE-powered bell with unread count
-   - Settings page at `/settings/notifications` — per-user channel toggles, quiet hours, timezone
+   - Settings page at `/settings/notifications` — per-user channel toggles,
+     quiet hours, timezone
 
 ### Notification Flow
 
@@ -89,7 +91,8 @@ Scheduler fires → Looks up obligation & contact info
 Users configure notification settings at `/settings/notifications`:
 
 - **Channel Toggles:** Email, SMS, WhatsApp, In-App (independently togglable)
-- **Quiet Hours:** Start/end time + timezone — non-critical notifications suppressed
+- **Quiet Hours:** Start/end time + timezone — non-critical notifications
+  suppressed
 - **Reminder Defaults:** Days before obligation due (7, 14, or 30 days)
 - **Calendar Sync:** Auto-add obligation deadlines to Google Calendar
 
@@ -108,7 +111,8 @@ Required for notifications:
 
 - `RESEND_API_KEY` — Email delivery (Resend)
 - `AFRICAS_TALKING_API_KEY` / `AFRICAS_TALKING_USERNAME` — SMS delivery
-- `WHATSAPP_BUSINESS_PHONE_NUMBER_ID` / `WHATSAPP_BUSINESS_ACCESS_TOKEN` — WhatsApp (optional)
+- `WHATSAPP_BUSINESS_PHONE_NUMBER_ID` / `WHATSAPP_BUSINESS_ACCESS_TOKEN` —
+  WhatsApp (optional)
 
 ## 7. Analytics Dashboard
 
@@ -116,11 +120,17 @@ Required for notifications:
 
 The analytics page (`/analytics`) provides real-time operational intelligence:
 
-- **KPI Cards:** Total MOUs, obligations, completion rate, overdue count, upcoming deadlines, financial risk exposure — with trend arrows (this month vs last month)
-- **SVG Donut Charts:** Agreement status breakdown and obligation health distribution
-- **Compliance Score:** Progress ring showing overall compliance (completion rate minus overdue penalty)
-- **Obligation Heatmap:** 60-day calendar grid showing obligation density and overdue days
-- **Upcoming Deadlines:** Table of obligations due in 30 days, color-coded by urgency
+- **KPI Cards:** Total MOUs, obligations, completion rate, overdue count,
+  upcoming deadlines, financial risk exposure — with trend arrows (this month vs
+  last month)
+- **SVG Donut Charts:** Agreement status breakdown and obligation health
+  distribution
+- **Compliance Score:** Progress ring showing overall compliance (completion
+  rate minus overdue penalty)
+- **Obligation Heatmap:** 60-day calendar grid showing obligation density and
+  overdue days
+- **Upcoming Deadlines:** Table of obligations due in 30 days, color-coded by
+  urgency
 - **Party Activity:** Completed vs overdue bars per partner entity
 - **Risk Breakdown:** Risk simulation levels with KES financial exposure
 - **Obligation Velocity:** Created vs completed per month
@@ -129,7 +139,8 @@ The analytics page (`/analytics`) provides real-time operational intelligence:
 ### Real-Time Features
 
 - **Auto-refresh:** KPI data polls every 60s via `/api/analytics/kpi`
-- **Live Activity Feed:** Recent audit events with icons and relative timestamps (`/api/analytics/activity`)
+- **Live Activity Feed:** Recent audit events with icons and relative timestamps
+  (`/api/analytics/activity`)
 - **Live Status Bar:** Shows refresh state and last updated time
 
 ### API Endpoints

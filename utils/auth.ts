@@ -182,7 +182,10 @@ export function invalidateToken(token: string): void {
   _tokenBlacklist.set(token, Date.now() + BLACKLIST_TTL_MS);
 }
 
-export function invalidateAllUserTokens(userId: string, tenantId: string): void {
+export function invalidateAllUserTokens(
+  userId: string,
+  tenantId: string,
+): void {
   // Invalidate tokens by checking JWT payload in a logout registry
   // For immediate effect, we also store user-level invalidation
   const userKey = `user:${userId}:${tenantId}`;

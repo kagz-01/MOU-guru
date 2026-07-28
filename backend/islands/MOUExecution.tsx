@@ -227,7 +227,9 @@ export default function MOUExecution({
   const [isSigning, setIsSigning] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
-  const [signatureMethod, setSignatureMethod] = useState<"draw" | "type" | "upload">(
+  const [signatureMethod, setSignatureMethod] = useState<
+    "draw" | "type" | "upload"
+  >(
     "draw",
   );
   const [isDrawing, setIsDrawing] = useState(false);
@@ -1673,7 +1675,7 @@ export default function MOUExecution({
                       key={field}
                       class={`p-6 border-2 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
                         isSigned
-                            ? "border-primary bg-primary/5"
+                          ? "border-primary bg-primary/5"
                           : "border-rose-500/30"
                       }`}
                     >
@@ -1834,7 +1836,10 @@ export default function MOUExecution({
                     </button>
                     <button
                       type="button"
-                      onClick={() => { setSignatureMethod("type"); setSignatureData(null); }}
+                      onClick={() => {
+                        setSignatureMethod("type");
+                        setSignatureData(null);
+                      }}
                       class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
                         signatureMethod === "type"
                           ? "bg-primary text-primary-foreground shadow-sm"
@@ -1845,7 +1850,11 @@ export default function MOUExecution({
                     </button>
                     <button
                       type="button"
-                      onClick={() => { setSignatureMethod("upload"); setSignatureData(null); setTimeout(clearSignature, 50); }}
+                      onClick={() => {
+                        setSignatureMethod("upload");
+                        setSignatureData(null);
+                        setTimeout(clearSignature, 50);
+                      }}
                       class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
                         signatureMethod === "upload"
                           ? "bg-primary text-primary-foreground shadow-sm"
@@ -1925,7 +1934,9 @@ export default function MOUExecution({
                   {signatureMethod === "upload" && (
                     <div class="space-y-3">
                       <p class="text-[10px] text-muted-foreground leading-relaxed">
-                        Upload a photo of your handwritten signature, a scan, or a transparent PNG. The image will be cryptographically bound to this document.
+                        Upload a photo of your handwritten signature, a scan, or
+                        a transparent PNG. The image will be cryptographically
+                        bound to this document.
                       </p>
                       {/* Hidden file input */}
                       <input
@@ -1945,7 +1956,12 @@ export default function MOUExecution({
                             />
                             <button
                               type="button"
-                              onClick={() => { setSignatureData(null); if (uploadInputRef.current) uploadInputRef.current.value = ""; }}
+                              onClick={() => {
+                                setSignatureData(null);
+                                if (uploadInputRef.current) {
+                                  uploadInputRef.current.value = "";
+                                }
+                              }}
                               class="absolute top-2 right-2 w-6 h-6 bg-rose-500 text-white rounded-full text-xs font-bold flex items-center justify-center hover:bg-rose-600 transition-colors"
                               title="Remove"
                             >
@@ -1964,8 +1980,12 @@ export default function MOUExecution({
                           >
                             <span class="text-3xl">📷</span>
                             <div class="text-center">
-                              <p class="text-sm font-semibold text-foreground">Click to upload signature image</p>
-                              <p class="text-[10px] text-muted-foreground mt-1">PNG, JPG, WEBP · Max 5MB</p>
+                              <p class="text-sm font-semibold text-foreground">
+                                Click to upload signature image
+                              </p>
+                              <p class="text-[10px] text-muted-foreground mt-1">
+                                PNG, JPG, WEBP · Max 5MB
+                              </p>
                             </div>
                           </button>
                         )}
@@ -2831,7 +2851,7 @@ export default function MOUExecution({
                                 <div
                                   class={`mt-3 p-4 border rounded-xl text-xs font-bold leading-relaxed ${
                                     verificationResult.is_hash_matched
-                        ? "bg-primary/10 border-primary/30 text-primary"
+                                      ? "bg-primary/10 border-primary/30 text-primary"
                                       : "bg-rose-950/20 border-rose-500/30 text-rose-400"
                                   }`}
                                 >
@@ -2941,4 +2961,3 @@ export default function MOUExecution({
     </div>
   );
 }
-

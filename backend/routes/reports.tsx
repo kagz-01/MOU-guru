@@ -114,4 +114,3 @@ export default function ReportsPage({ data, state }: PageProps<ReportsData>) {
     </AppLayout>
   );
 }
-

@@ -8,14 +8,28 @@ export type Party = {
   type: string | null;
 };
 
-export async function getAllParties() {
+export async function getAllParties(tenantId?: string) {
   const conn = await getConnection();
   try {
-    const result = await conn.queryObject(
-      `
-      SELECT * FROM parties ORDER BY name
-    `,
-    );
+    let sql = `SELECT p.* FROM parties p`;
+    const params: unknown[] = [];
+
+    if (tenantId) {
+      // Join through mou_parties → mous to scope by tenant
+      sql = `
+        SELECT DISTINCT p.*
+        FROM parties p
+        JOIN mou_parties mp ON mp.party_id = p.party_id
+        JOIN mous m ON m.mou_id = mp.mou_id
+        WHERE m.tenant_id = $1
+        ORDER BY p.name
+      `;
+      params.push(tenantId);
+    } else {
+      sql += ` ORDER BY p.name`;
+    }
+
+    const result = await conn.queryObject(sql, params);
     return result.rows;
   } finally {
     conn.release();

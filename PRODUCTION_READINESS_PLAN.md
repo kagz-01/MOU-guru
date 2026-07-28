@@ -127,7 +127,8 @@ What has been done:
 
 Remaining work:
 
-- Add delivery receipt reconciliation for SMS/WhatsApp (confirm delivery status).
+- Add delivery receipt reconciliation for SMS/WhatsApp (confirm delivery
+  status).
 - Add dead-letter queue for permanently failed notifications.
 - Add notification batching for high-volume periods.
 - Per-user (not per-tenant) quiet hours — currently uses the tenant admin's

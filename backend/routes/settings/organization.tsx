@@ -173,7 +173,10 @@ export default function OrganizationSettings(
           </section>
         )}
 
-        <form method="POST" class="space-y-8 bg-card rounded-lg border border-border p-8">
+        <form
+          method="POST"
+          class="space-y-8 bg-card rounded-lg border border-border p-8"
+        >
           {/* Organization Legal Name */}
           <div>
             <label
@@ -241,7 +244,9 @@ export default function OrganizationSettings(
 
           {/* Contact Person Section */}
           <div class="space-y-4">
-            <h2 class="text-lg font-semibold text-foreground">Primary Contact</h2>
+            <h2 class="text-lg font-semibold text-foreground">
+              Primary Contact
+            </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label
@@ -409,4 +414,3 @@ export default function OrganizationSettings(
     </AppLayout>
   );
 }
-

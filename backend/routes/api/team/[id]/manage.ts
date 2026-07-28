@@ -1,6 +1,10 @@
 import { Handlers } from "$fresh/server.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
-import { updateUser, deactivateUser, getUserById } from "../../../../../database/models/user.ts";
+import {
+  deactivateUser,
+  getUserById,
+  updateUser,
+} from "../../../../../database/models/user.ts";
 
 export const handler: Handlers = {
   async PATCH(req, ctx) {
@@ -17,7 +21,11 @@ export const handler: Handlers = {
         });
       }
 
-      const decoded = await verifyJWT(token) as { user_id: string; role: string; tenant_id: string } | null;
+      const decoded = await verifyJWT(token) as {
+        user_id: string;
+        role: string;
+        tenant_id: string;
+      } | null;
       if (!decoded) {
         return new Response(JSON.stringify({ error: "Invalid session" }), {
           status: 401,
@@ -27,10 +35,13 @@ export const handler: Handlers = {
 
       // Only admins can manage team
       if (!["admin", "superadmin"].includes(decoded.role)) {
-        return new Response(JSON.stringify({ error: "Only admins can manage team members" }), {
-          status: 403,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ error: "Only admins can manage team members" }),
+          {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const targetUser = await getUserById(userId, decoded.tenant_id);
@@ -43,10 +54,13 @@ export const handler: Handlers = {
 
       // Prevent self-demotion
       if (userId === decoded.user_id) {
-        return new Response(JSON.stringify({ error: "Cannot modify your own account" }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ error: "Cannot modify your own account" }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const body = await req.json();
@@ -72,13 +86,18 @@ export const handler: Handlers = {
 
         // Prevent changing superadmin's role
         if (targetUser.role === "superadmin") {
-          return new Response(JSON.stringify({ error: "Cannot change superadmin role" }), {
-            status: 403,
-            headers: { "Content-Type": "application/json" },
-          });
+          return new Response(
+            JSON.stringify({ error: "Cannot change superadmin role" }),
+            {
+              status: 403,
+              headers: { "Content-Type": "application/json" },
+            },
+          );
         }
 
-        const updated = await updateUser(userId, { role: body.role as "admin" | "editor" | "viewer" | "signatory" });
+        const updated = await updateUser(userId, {
+          role: body.role as "admin" | "editor" | "viewer" | "signatory",
+        });
         return new Response(
           JSON.stringify({ success: true, user: updated }),
           { headers: { "Content-Type": "application/json" } },

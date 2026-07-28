@@ -18,11 +18,30 @@ interface AmendmentManagerProps {
   onAmendmentReviewed: () => void;
 }
 
-const STATUS_COLORS: Record<string, { text: string; bg: string; border: string }> = {
-  Proposed: { text: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20" },
-  Accepted: { text: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/20" },
-  Rejected: { text: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20" },
-  Draft: { text: "text-muted-foreground", bg: "bg-foreground/10", border: "border-border/20" },
+const STATUS_COLORS: Record<
+  string,
+  { text: string; bg: string; border: string }
+> = {
+  Proposed: {
+    text: "text-amber-400",
+    bg: "bg-amber-500/10",
+    border: "border-amber-500/20",
+  },
+  Accepted: {
+    text: "text-emerald-400",
+    bg: "bg-emerald-500/10",
+    border: "border-emerald-500/20",
+  },
+  Rejected: {
+    text: "text-red-400",
+    bg: "bg-red-500/10",
+    border: "border-red-500/20",
+  },
+  Draft: {
+    text: "text-muted-foreground",
+    bg: "bg-foreground/10",
+    border: "border-border/20",
+  },
 };
 
 export default function AmendmentManager(
@@ -30,7 +49,9 @@ export default function AmendmentManager(
 ) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
-  const [reviewAction, setReviewAction] = useState<"Accepted" | "Rejected">("Accepted");
+  const [reviewAction, setReviewAction] = useState<"Accepted" | "Rejected">(
+    "Accepted",
+  );
   const [reviewComments, setReviewComments] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -85,7 +106,8 @@ export default function AmendmentManager(
           >
             {/* Header - always visible */}
             <button
-              onClick={() => setExpandedId(isExpanded ? null : amend.amendment_id)}
+              onClick={() =>
+                setExpandedId(isExpanded ? null : amend.amendment_id)}
               class="w-full text-left p-4 hover:bg-foreground/60 transition-colors"
             >
               <div class="flex justify-between items-start">
@@ -125,7 +147,8 @@ export default function AmendmentManager(
                   </p>
                 </div>
 
-                {amend.changes_json && Object.keys(amend.changes_json).length > 0 && (
+                {amend.changes_json &&
+                  Object.keys(amend.changes_json).length > 0 && (
                   <div>
                     <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
                       Proposed Changes
@@ -152,72 +175,78 @@ export default function AmendmentManager(
                 {/* Admin review controls */}
                 {isAdmin && amend.status === "Proposed" && (
                   <div class="pt-3 border-t border-border/10">
-                    {isReviewing ? (
-                      <div class="space-y-3">
-                        <div class="flex gap-2">
-                          <button
-                            onClick={() => setReviewAction("Accepted")}
-                            class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-lg border transition-colors ${
-                              reviewAction === "Accepted"
-                                ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-                                : "bg-foreground/10 text-muted-foreground border-border/20 hover:bg-foreground/20"
-                            }`}
-                          >
-                            Accept
-                          </button>
-                          <button
-                            onClick={() => setReviewAction("Rejected")}
-                            class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-lg border transition-colors ${
-                              reviewAction === "Rejected"
-                                ? "bg-red-500/20 text-red-400 border-red-500/30"
-                                : "bg-foreground/10 text-muted-foreground border-border/20 hover:bg-foreground/20"
-                            }`}
-                          >
-                            Reject
-                          </button>
+                    {isReviewing
+                      ? (
+                        <div class="space-y-3">
+                          <div class="flex gap-2">
+                            <button
+                              onClick={() => setReviewAction("Accepted")}
+                              class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-lg border transition-colors ${
+                                reviewAction === "Accepted"
+                                  ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                                  : "bg-foreground/10 text-muted-foreground border-border/20 hover:bg-foreground/20"
+                              }`}
+                            >
+                              Accept
+                            </button>
+                            <button
+                              onClick={() => setReviewAction("Rejected")}
+                              class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-lg border transition-colors ${
+                                reviewAction === "Rejected"
+                                  ? "bg-red-500/20 text-red-400 border-red-500/30"
+                                  : "bg-foreground/10 text-muted-foreground border-border/20 hover:bg-foreground/20"
+                              }`}
+                            >
+                              Reject
+                            </button>
+                          </div>
+                          <textarea
+                            value={reviewComments}
+                            onInput={(e) =>
+                              setReviewComments(
+                                (e.target as HTMLTextAreaElement).value,
+                              )}
+                            placeholder="Optional comments..."
+                            rows={2}
+                            class="w-full bg-foreground/40 border border-border/10 rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 resize-none"
+                          />
+                          <div class="flex gap-2">
+                            <button
+                              onClick={() => {
+                                setReviewingId(null);
+                                setReviewComments("");
+                              }}
+                              class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground bg-foreground/5 hover:bg-foreground/10 rounded-lg border border-border/10"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={() => handleReview(amend.amendment_id)}
+                              disabled={isSubmitting}
+                              class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white rounded-lg disabled:opacity-50 ${
+                                reviewAction === "Accepted"
+                                  ? "bg-emerald-600 hover:bg-emerald-700"
+                                  : "bg-red-600 hover:bg-red-700"
+                              }`}
+                            >
+                              {isSubmitting
+                                ? "Saving..."
+                                : `Confirm ${reviewAction}`}
+                            </button>
+                          </div>
                         </div>
-                        <textarea
-                          value={reviewComments}
-                          onInput={(e) =>
-                            setReviewComments((e.target as HTMLTextAreaElement).value)}
-                          placeholder="Optional comments..."
-                          rows={2}
-                          class="w-full bg-foreground/40 border border-border/10 rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 resize-none"
-                        />
-                        <div class="flex gap-2">
-                          <button
-                            onClick={() => {
-                              setReviewingId(null);
-                              setReviewComments("");
-                            }}
-                            class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground bg-foreground/5 hover:bg-foreground/10 rounded-lg border border-border/10"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            onClick={() => handleReview(amend.amendment_id)}
-                            disabled={isSubmitting}
-                            class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white rounded-lg disabled:opacity-50 ${
-                              reviewAction === "Accepted"
-                                ? "bg-emerald-600 hover:bg-emerald-700"
-                                : "bg-red-600 hover:bg-red-700"
-                            }`}
-                          >
-                            {isSubmitting ? "Saving..." : `Confirm ${reviewAction}`}
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => {
-                          setReviewingId(amend.amendment_id);
-                          setReviewAction("Accepted");
-                        }}
-                        class="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors"
-                      >
-                        Review Amendment
-                      </button>
-                    )}
+                      )
+                      : (
+                        <button
+                          onClick={() => {
+                            setReviewingId(amend.amendment_id);
+                            setReviewAction("Accepted");
+                          }}
+                          class="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors"
+                        >
+                          Review Amendment
+                        </button>
+                      )}
                   </div>
                 )}
               </div>

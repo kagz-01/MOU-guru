@@ -41,7 +41,10 @@ export default function MOUDownloader({
         import("html2canvas"),
         import("jspdf"),
       ]);
-      const renderCanvas = html2canvas as unknown as (el: HTMLElement, opts?: Record<string, unknown>) => Promise<HTMLCanvasElement>;
+      const renderCanvas = html2canvas as unknown as (
+        el: HTMLElement,
+        opts?: Record<string, unknown>,
+      ) => Promise<HTMLCanvasElement>;
 
       const element = pdfRef.current;
       element.style.display = "block";
@@ -91,22 +94,52 @@ export default function MOUDownloader({
         disabled={isDownloading}
         class="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {isDownloading ? (
-          <>
-            <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-            </svg>
-            Generating PDF…
-          </>
-        ) : (
-          <>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Download e-Stamped PDF
-          </>
-        )}
+        {isDownloading
+          ? (
+            <>
+              <svg
+                class="animate-spin h-4 w-4 text-white"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                >
+                </circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                >
+                </path>
+              </svg>
+              Generating PDF…
+            </>
+          )
+          : (
+            <>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                />
+              </svg>
+              Download e-Stamped PDF
+            </>
+          )}
       </button>
       {error && <p class="text-xs text-rose-400">{error}</p>}
 
@@ -129,41 +162,111 @@ export default function MOUDownloader({
       >
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "40px" }}>
-          <div style={{ fontSize: "10px", fontWeight: "bold", letterSpacing: "4px", color: "#374151", marginBottom: "8px" }}>
+          <div
+            style={{
+              fontSize: "10px",
+              fontWeight: "bold",
+              letterSpacing: "4px",
+              color: "#374151",
+              marginBottom: "8px",
+            }}
+          >
             MEMORANDUM OF UNDERSTANDING
           </div>
           <div style={{ fontSize: "8px", color: "#6b7280" }}>
             MOU-Guru Digital Agreement Platform · Nairobi, Kenya
           </div>
-          <div style={{ margin: "16px auto", width: "60px", height: "2px", backgroundColor: "#1d4ed8" }} />
+          <div
+            style={{
+              margin: "16px auto",
+              width: "60px",
+              height: "2px",
+              backgroundColor: "#1d4ed8",
+            }}
+          />
         </div>
 
         {/* Signatures block */}
-        <div style={{ marginTop: "48px", paddingTop: "24px", borderTop: "1px solid #e5e7eb" }}>
-          <div style={{ fontSize: "9px", fontWeight: "bold", letterSpacing: "3px", color: "#374151", marginBottom: "24px" }}>
+        <div
+          style={{
+            marginTop: "48px",
+            paddingTop: "24px",
+            borderTop: "1px solid #e5e7eb",
+          }}
+        >
+          <div
+            style={{
+              fontSize: "9px",
+              fontWeight: "bold",
+              letterSpacing: "3px",
+              color: "#374151",
+              marginBottom: "24px",
+            }}
+          >
             EXECUTED SIGNATURES
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "40px" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "40px",
+            }}
+          >
             {uniqueParties.map((party) => (
-              <div key={String(party.party_id)} style={{ paddingBottom: "16px", borderBottom: "1px dashed #d1d5db" }}>
+              <div
+                key={String(party.party_id)}
+                style={{
+                  paddingBottom: "16px",
+                  borderBottom: "1px dashed #d1d5db",
+                }}
+              >
                 {party.signature_metadata?.signature_data
                   ? (
                     <img
                       src={party.signature_metadata.signature_data as string}
                       alt="Signature"
-                      style={{ height: "64px", maxWidth: "200px", objectFit: "contain", marginBottom: "8px" }}
+                      style={{
+                        height: "64px",
+                        maxWidth: "200px",
+                        objectFit: "contain",
+                        marginBottom: "8px",
+                      }}
                     />
                   )
                   : (
-                    <div style={{ height: "64px", borderBottom: "1px dashed #9ca3af", marginBottom: "8px", display: "flex", alignItems: "flex-end" }}>
-                      <span style={{ fontSize: "8px", color: "#9ca3af", fontStyle: "italic" }}>
+                    <div
+                      style={{
+                        height: "64px",
+                        borderBottom: "1px dashed #9ca3af",
+                        marginBottom: "8px",
+                        display: "flex",
+                        alignItems: "flex-end",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: "8px",
+                          color: "#9ca3af",
+                          fontStyle: "italic",
+                        }}
+                      >
                         {party.signer_name || "Signed Electronically"}
                       </span>
                     </div>
                   )}
-                <div style={{ fontSize: "9px", fontWeight: "bold" }}>{party.name}</div>
-                <div style={{ fontSize: "8px", color: "#6b7280" }}>{party.role}</div>
-                <div style={{ fontSize: "7px", color: "#9ca3af", marginTop: "4px" }}>
+                <div style={{ fontSize: "9px", fontWeight: "bold" }}>
+                  {party.name}
+                </div>
+                <div style={{ fontSize: "8px", color: "#6b7280" }}>
+                  {party.role}
+                </div>
+                <div
+                  style={{
+                    fontSize: "7px",
+                    color: "#9ca3af",
+                    marginTop: "4px",
+                  }}
+                >
                   Signed: {new Date(party.signed_at).toLocaleString("en-KE")}
                 </div>
                 {party.clause && (
@@ -186,7 +289,9 @@ export default function MOUDownloader({
             backgroundColor: "#eff6ff",
           }}
         >
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "16px" }}>
+          <div
+            style={{ display: "flex", alignItems: "flex-start", gap: "16px" }}
+          >
             {/* Shield icon (SVG inline) */}
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -203,13 +308,29 @@ export default function MOUDownloader({
               <path d="M9 12l2 2 4-4" />
             </svg>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: "9px", fontWeight: "bold", letterSpacing: "3px", color: "#1d4ed8", marginBottom: "6px" }}>
+              <div
+                style={{
+                  fontSize: "9px",
+                  fontWeight: "bold",
+                  letterSpacing: "3px",
+                  color: "#1d4ed8",
+                  marginBottom: "6px",
+                }}
+              >
                 SECURED BY MOU-GURU BLOCKCHAIN REGISTRY
               </div>
-              <div style={{ fontSize: "7px", color: "#374151", lineHeight: "1.6", marginBottom: "12px" }}>
-                This document is cryptographically sealed. Any modification to the text, parties, or
-                signatures after this seal will invalidate the cryptographic hash and be detectable.
-                Finalized on: {sealedAt}
+              <div
+                style={{
+                  fontSize: "7px",
+                  color: "#374151",
+                  lineHeight: "1.6",
+                  marginBottom: "12px",
+                }}
+              >
+                This document is cryptographically sealed. Any modification to
+                the text, parties, or signatures after this seal will invalidate
+                the cryptographic hash and be detectable. Finalized on:{" "}
+                {sealedAt}
               </div>
               <div
                 style={{
@@ -224,21 +345,23 @@ export default function MOUDownloader({
                 }}
               >
                 <div>
-                  <strong>PQC Seal Hash: </strong>
+                  <strong>PQC Seal Hash:</strong>
                   {pqcHash ?? "PENDING — Finalize to generate seal"}
                 </div>
                 {blockchainTxHash && (
                   <div style={{ marginTop: "4px" }}>
-                    <strong>Polygon Blockchain TX: </strong>
+                    <strong>Polygon Blockchain TX:</strong>
                     {blockchainTxHash}
                   </div>
                 )}
                 <div style={{ marginTop: "4px" }}>
-                  <strong>MOU ID: </strong>
+                  <strong>MOU ID:</strong>
                   {mouId}
                 </div>
               </div>
-              <div style={{ marginTop: "8px", fontSize: "7px", color: "#6b7280" }}>
+              <div
+                style={{ marginTop: "8px", fontSize: "7px", color: "#6b7280" }}
+              >
                 Verify at: https://mouguru.app/verify/{mouId}
               </div>
             </div>

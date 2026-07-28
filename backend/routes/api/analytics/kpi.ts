@@ -39,8 +39,14 @@ export const handler: Handlers = {
         complianceScore: number;
       }>(
         `SELECT
-           (SELECT COUNT(*)::int FROM mous ${tenantId ? "WHERE tenant_id = $1" : ""}) as "totalMOUs",
-           (SELECT COUNT(*)::int FROM mous ${tenantId ? "WHERE tenant_id = $1 AND status = 'Active'" : "WHERE status = 'Active'"}) as "activeMOUs",
+           (SELECT COUNT(*)::int FROM mous ${
+          tenantId ? "WHERE tenant_id = $1" : ""
+        }) as "totalMOUs",
+           (SELECT COUNT(*)::int FROM mous ${
+          tenantId
+            ? "WHERE tenant_id = $1 AND status = 'Active'"
+            : "WHERE status = 'Active'"
+        }) as "activeMOUs",
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin}) as "totalObligations",
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.status = 'Completed') as "completedObligations",
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.status = 'Overdue') as "overdueObligations",

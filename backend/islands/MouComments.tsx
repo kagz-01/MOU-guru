@@ -113,7 +113,7 @@ export default function MouComments(
               setSelectedClause((e.target as HTMLSelectElement).value)}
             class="text-xs p-3 bg-transparent border-2 border-border focus:border-primary outline-none uppercase font-bold"
           >
-              <option value="general">General Agreement</option>
+            <option value="general">General Agreement</option>
             <option value="description">Overview & Intent</option>
             <option value="governing_law">Governing Law</option>
             <option value="ip_terms">IP Directives</option>
@@ -137,4 +137,3 @@ export default function MouComments(
     </div>
   );
 }
-

@@ -66,10 +66,28 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
             class="md:hidden p-2 rounded-lg hover:bg-primary/5 transition-colors"
             aria-label="Toggle menu"
           >
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width={2}
+            >
               {mobileOpen
-                ? <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                : <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />}
+                ? (
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                )
+                : (
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                )}
             </svg>
           </button>
         </header>
@@ -90,7 +108,10 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
               ))}
               <div class="pt-3 flex items-center gap-4">
                 <ThemeToggle />
-                <a href="/login" class="btn-outline rounded-full px-6 py-2 text-xs flex-1 text-center">
+                <a
+                  href="/login"
+                  class="btn-outline rounded-full px-6 py-2 text-xs flex-1 text-center"
+                >
                   Portal Login
                 </a>
               </div>
@@ -285,4 +306,3 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
     </div>
   );
 }
-

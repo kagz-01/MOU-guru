@@ -86,7 +86,10 @@ export async function handler(
     const authRateLimitKey = `auth:${rateLimitKey}`;
     const authRateLimited = rateLimiter.check(req, authRateLimitKey);
     if (authRateLimited) {
-      logger.warn("auth rate limit exceeded", { ...requestMeta, rateLimitKey: authRateLimitKey });
+      logger.warn("auth rate limit exceeded", {
+        ...requestMeta,
+        rateLimitKey: authRateLimitKey,
+      });
       return applySecurityHeaders(authRateLimited);
     }
     const res = await ctx.next();

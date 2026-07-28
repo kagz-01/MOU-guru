@@ -85,7 +85,9 @@ async function getFilteredMOUs(
   }
 
   const result = await execute(
-    `SELECT * FROM mous m WHERE ${conditions.join(" AND ")} ORDER BY m.created_at DESC`,
+    `SELECT * FROM mous m WHERE ${
+      conditions.join(" AND ")
+    } ORDER BY m.created_at DESC`,
     params,
   );
   return result.rows as MOU[];

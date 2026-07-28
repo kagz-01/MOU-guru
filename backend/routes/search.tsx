@@ -46,4 +46,3 @@ export default function SearchPage({ state }: PageProps) {
     </AppLayout>
   );
 }
-

@@ -1,5 +1,5 @@
 import { Handlers } from "$fresh/server.ts";
-import { verifyJWT, invalidateToken } from "../../../../utils/auth.ts";
+import { invalidateToken, verifyJWT } from "../../../../utils/auth.ts";
 
 export const handler: Handlers = {
   async POST(req) {

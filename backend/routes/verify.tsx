@@ -52,12 +52,15 @@ export const handler: Handlers<VerifyData> = {
 
       // Check on-chain status
       const simulationMode = !Deno.env.get("MOU_REGISTRY_ADDRESS") ||
-        Deno.env.get("MOU_REGISTRY_ADDRESS") === "0x0000000000000000000000000000000000000000";
+        Deno.env.get("MOU_REGISTRY_ADDRESS") ===
+          "0x0000000000000000000000000000000000000000";
 
       let chainHash = "";
       if (!simulationMode && mou?.blockchain_tx_hash) {
         try {
-          const { verifyMouOnChain } = await import("../../services/blockchain.ts");
+          const { verifyMouOnChain } = await import(
+            "../../services/blockchain.ts"
+          );
           chainHash = await verifyMouOnChain(mou.mou_id);
         } catch {
           // Verification failed — treat as not anchored
@@ -65,7 +68,8 @@ export const handler: Handlers<VerifyData> = {
       }
 
       const isAnchored = !!chainHash && chainHash.length > 0;
-      const isHashMatched = isAnchored && !!mou?.pqc_hash && chainHash === mou.pqc_hash;
+      const isHashMatched = isAnchored && !!mou?.pqc_hash &&
+        chainHash === mou.pqc_hash;
 
       const verification: VerifyData["verification"] = {
         is_anchored: isAnchored || !!mou?.blockchain_tx_hash,
@@ -164,19 +168,49 @@ export default function PublicVerifyPage(
                 >
                   {verification.is_hash_matched
                     ? (
-                      <svg class="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                      <svg
+                        class="w-6 h-6 text-emerald-400"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M5 13l4 4L19 7"
+                        />
                       </svg>
                     )
                     : verification.is_anchored
                     ? (
-                      <svg class="w-6 h-6 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                      <svg
+                        class="w-6 h-6 text-amber-400"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"
+                        />
                       </svg>
                     )
                     : (
-                      <svg class="w-6 h-6 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <svg
+                        class="w-6 h-6 text-muted-foreground"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
                       </svg>
                     )}
                 </div>
@@ -205,23 +239,34 @@ export default function PublicVerifyPage(
               <div class="p-5 space-y-4">
                 <div class="grid grid-cols-2 gap-4">
                   <div>
-                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Title</p>
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                      Title
+                    </p>
                     <p class="text-sm font-bold">{mou.title}</p>
                   </div>
                   <div>
-                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Reference</p>
-                    <p class="text-sm font-mono font-bold">{mou.reference_no}</p>
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                      Reference
+                    </p>
+                    <p class="text-sm font-mono font-bold">
+                      {mou.reference_no}
+                    </p>
                   </div>
                   <div>
-                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Status</p>
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                      Status
+                    </p>
                     <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border border-primary/20 bg-primary/10 text-primary">
                       {mou.status}
                     </span>
                   </div>
                   <div>
-                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Execution Window</p>
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                      Execution Window
+                    </p>
                     <p class="text-sm font-mono">
-                      {new Date(mou.start_date).toLocaleDateString()} → {new Date(mou.end_date).toLocaleDateString()}
+                      {new Date(mou.start_date).toLocaleDateString()} →{" "}
+                      {new Date(mou.end_date).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
@@ -238,14 +283,22 @@ export default function PublicVerifyPage(
               <div class="p-5 space-y-3">
                 {mou.pqc_hash && (
                   <div>
-                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Stored Hash (SHA-256)</p>
-                    <p class="text-xs font-mono break-all bg-foreground/10 p-2 rounded">{mou.pqc_hash}</p>
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                      Stored Hash (SHA-256)
+                    </p>
+                    <p class="text-xs font-mono break-all bg-foreground/10 p-2 rounded">
+                      {mou.pqc_hash}
+                    </p>
                   </div>
                 )}
                 {mou.blockchain_tx_hash && (
                   <div>
-                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Blockchain Transaction</p>
-                    <p class="text-xs font-mono break-all bg-foreground/10 p-2 rounded">{mou.blockchain_tx_hash}</p>
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                      Blockchain Transaction
+                    </p>
+                    <p class="text-xs font-mono break-all bg-foreground/10 p-2 rounded">
+                      {mou.blockchain_tx_hash}
+                    </p>
                   </div>
                 )}
                 {verification.explorer_url && (
@@ -260,7 +313,8 @@ export default function PublicVerifyPage(
                 )}
                 {verification.simulation_mode && (
                   <p class="text-[10px] text-amber-400 font-medium mt-2">
-                    ⚡ Simulation mode — deploy MouRegistry contract for real on-chain verification.
+                    ⚡ Simulation mode — deploy MouRegistry contract for real
+                    on-chain verification.
                   </p>
                 )}
               </div>

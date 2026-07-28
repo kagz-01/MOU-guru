@@ -10,10 +10,19 @@ export interface StampProvider {
   registerStamp(
     reference: string,
     mouData: Record<string, unknown>,
-  ): Promise<{ success: boolean; stampId?: string; receiptNumber?: string; error?: string }>;
+  ): Promise<
+    {
+      success: boolean;
+      stampId?: string;
+      receiptNumber?: string;
+      error?: string;
+    }
+  >;
   verifyStamp(
     stampId: string,
-  ): Promise<{ verified: boolean; metadata?: Record<string, unknown>; error?: string }>;
+  ): Promise<
+    { verified: boolean; metadata?: Record<string, unknown>; error?: string }
+  >;
 }
 
 // ── Mock KRA Stamp Provider (Development / Sandbox) ──
@@ -58,7 +67,9 @@ export const KRAStampProvider: StampProvider = {
     const kraApiKey = Deno.env.get("KRA_API_KEY");
 
     if (!kraApiUrl || !kraApiKey) {
-      console.warn("[KRA Live] Missing KRA_API_URL or KRA_API_KEY, falling back to mock");
+      console.warn(
+        "[KRA Live] Missing KRA_API_URL or KRA_API_KEY, falling back to mock",
+      );
       return await MockKRAStampProvider.registerStamp(reference, mouData);
     }
 
@@ -83,7 +94,9 @@ export const KRAStampProvider: StampProvider = {
 
       if (!response.ok) {
         const errText = await response.text();
-        console.error(`[KRA Live] Registration failed: ${response.status} - ${errText}`);
+        console.error(
+          `[KRA Live] Registration failed: ${response.status} - ${errText}`,
+        );
         return { success: false, error: `KRA API error: ${response.status}` };
       }
 
@@ -95,7 +108,10 @@ export const KRAStampProvider: StampProvider = {
       };
     } catch (err) {
       console.error("[KRA Live] Registration error:", err);
-      return { success: false, error: err instanceof Error ? err.message : "Network error" };
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : "Network error",
+      };
     }
   },
 
@@ -109,16 +125,22 @@ export const KRAStampProvider: StampProvider = {
     }
 
     try {
-      const response = await fetch(`${kraApiUrl}/api/v1/stamp/verify/${stampId}`, {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${kraApiKey}`,
-          "X-KRA-Client": "MOU-Guru",
+      const response = await fetch(
+        `${kraApiUrl}/api/v1/stamp/verify/${stampId}`,
+        {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${kraApiKey}`,
+            "X-KRA-Client": "MOU-Guru",
+          },
         },
-      });
+      );
 
       if (!response.ok) {
-        return { verified: false, error: `Verification failed: ${response.status}` };
+        return {
+          verified: false,
+          error: `Verification failed: ${response.status}`,
+        };
       }
 
       const data = await response.json();
@@ -135,7 +157,10 @@ export const KRAStampProvider: StampProvider = {
       };
     } catch (err) {
       console.error("[KRA Live] Verification error:", err);
-      return { verified: false, error: err instanceof Error ? err.message : "Network error" };
+      return {
+        verified: false,
+        error: err instanceof Error ? err.message : "Network error",
+      };
     }
   },
 };
@@ -167,10 +192,18 @@ export async function getActiveStampProvider(
 ): Promise<StampProvider> {
   if (tenantId) {
     try {
-      const { getSetting } = await import("../../../database/models/tenant_setting.ts");
-      const providerName = await getSetting(tenantId, "compliance", "eStampProvider");
+      const { getSetting } = await import(
+        "../../../database/models/tenant_setting.ts"
+      );
+      const providerName = await getSetting(
+        tenantId,
+        "compliance",
+        "eStampProvider",
+      );
       if (providerName && typeof providerName === "string") {
-        const provider = getStampProvider(providerName === "kra" ? "kra_live" : "mock_kra");
+        const provider = getStampProvider(
+          providerName === "kra" ? "kra_live" : "mock_kra",
+        );
         if (provider) return provider;
       }
     } catch {
@@ -185,10 +218,10 @@ export async function getActiveStampProvider(
  * Reference: Kenya Stamp Duty Act
  */
 export function calculateStampDuty(mouValue: number): number {
-  if (mouValue <= 10000) return 100;       // Minimum stamp duty
-  if (mouValue <= 100000) return Math.ceil(mouValue * 0.001);   // 0.1%
+  if (mouValue <= 10000) return 100; // Minimum stamp duty
+  if (mouValue <= 100000) return Math.ceil(mouValue * 0.001); // 0.1%
   if (mouValue <= 1000000) return Math.ceil(mouValue * 0.0005); // 0.05%
-  return Math.ceil(mouValue * 0.00025);    // 0.025% for amounts > 1M
+  return Math.ceil(mouValue * 0.00025); // 0.025% for amounts > 1M
 }
 
 /**

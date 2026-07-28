@@ -232,5 +232,3 @@ export default function CommandCenterIsland(props: {
     </div>
   );
 }
-
-

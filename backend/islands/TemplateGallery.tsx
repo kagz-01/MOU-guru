@@ -92,10 +92,10 @@ export default function TemplateGallery(
                 onChange={async (e) => {
                   const file = (e.target as HTMLInputElement).files?.[0];
                   if (!file) return;
-                  
+
                   let content = "";
-                  
-                  if (file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+
+                  if (file.name.endsWith(".txt") || file.name.endsWith(".md")) {
                     // Text files can be read client-side
                     content = await file.text();
                   } else {
@@ -118,7 +118,7 @@ export default function TemplateGallery(
                       return;
                     }
                   }
-                  
+
                   onSelectTemplate({
                     ...emptyTemplateData,
                     title: `Imported: ${file.name.replace(/\.[^/.]+$/, "")}`,

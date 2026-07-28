@@ -22,7 +22,12 @@ interface NotificationsData {
 
 export const handler: Handlers<NotificationsData> = {
   async GET(_req, ctx) {
-    const user = ctx.state.user as { name: string; role: string; tenant_id: string; id: string } | undefined;
+    const user = ctx.state.user as {
+      name: string;
+      role: string;
+      tenant_id: string;
+      id: string;
+    } | undefined;
     if (!user) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
@@ -31,7 +36,12 @@ export const handler: Handlers<NotificationsData> = {
   },
 
   async POST(req, ctx) {
-    const user = ctx.state.user as { name: string; role: string; tenant_id: string; id: string } | undefined;
+    const user = ctx.state.user as {
+      name: string;
+      role: string;
+      tenant_id: string;
+      id: string;
+    } | undefined;
     if (!user) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
@@ -56,7 +66,9 @@ export const handler: Handlers<NotificationsData> = {
   },
 };
 
-export default function NotificationsSettings({ data }: PageProps<NotificationsData & { success?: boolean }>) {
+export default function NotificationsSettings(
+  { data }: PageProps<NotificationsData & { success?: boolean }>,
+) {
   const { user, prefs, success } = data;
 
   return (
@@ -152,10 +164,27 @@ export default function NotificationsSettings({ data }: PageProps<NotificationsD
                   name="timezone"
                   class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
-                  <option value="Africa/Nairobi" selected={prefs.timezone === "Africa/Nairobi"}>East Africa Time (EAT)</option>
-                  <option value="UTC" selected={prefs.timezone === "UTC"}>UTC</option>
-                  <option value="Europe/London" selected={prefs.timezone === "Europe/London"}>GMT</option>
-                  <option value="America/New_York" selected={prefs.timezone === "America/New_York"}>EST</option>
+                  <option
+                    value="Africa/Nairobi"
+                    selected={prefs.timezone === "Africa/Nairobi"}
+                  >
+                    East Africa Time (EAT)
+                  </option>
+                  <option value="UTC" selected={prefs.timezone === "UTC"}>
+                    UTC
+                  </option>
+                  <option
+                    value="Europe/London"
+                    selected={prefs.timezone === "Europe/London"}
+                  >
+                    GMT
+                  </option>
+                  <option
+                    value="America/New_York"
+                    selected={prefs.timezone === "America/New_York"}
+                  >
+                    EST
+                  </option>
                 </select>
               </div>
             </div>
@@ -175,9 +204,21 @@ export default function NotificationsSettings({ data }: PageProps<NotificationsD
                   name="reminderDaysBefore"
                   class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
-                  <option value="7" selected={prefs.reminder_days_before === 7}>7 days</option>
-                  <option value="14" selected={prefs.reminder_days_before === 14}>14 days</option>
-                  <option value="30" selected={prefs.reminder_days_before === 30}>30 days</option>
+                  <option value="7" selected={prefs.reminder_days_before === 7}>
+                    7 days
+                  </option>
+                  <option
+                    value="14"
+                    selected={prefs.reminder_days_before === 14}
+                  >
+                    14 days
+                  </option>
+                  <option
+                    value="30"
+                    selected={prefs.reminder_days_before === 30}
+                  >
+                    30 days
+                  </option>
                 </select>
               </div>
               <ToggleCard

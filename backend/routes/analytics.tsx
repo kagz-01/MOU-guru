@@ -112,7 +112,9 @@ export const handler: Handlers<AnalyticsData> = {
     ] = await Promise.all([
       // 1. MOUs by status
       queryObject<MOUStatus>(
-        `SELECT status, COUNT(*)::int as count FROM mous ${tenantId ? "WHERE tenant_id = $1" : ""} GROUP BY status ORDER BY count DESC`,
+        `SELECT status, COUNT(*)::int as count FROM mous ${
+          tenantId ? "WHERE tenant_id = $1" : ""
+        } GROUP BY status ORDER BY count DESC`,
         tid,
       ),
 
@@ -215,8 +217,14 @@ export const handler: Handlers<AnalyticsData> = {
       // 11. KPI totals
       queryObject<KPIData>(
         `SELECT
-           (SELECT COUNT(*)::int FROM mous ${tenantId ? "WHERE tenant_id = $1" : ""}) as "totalMOUs",
-           (SELECT COUNT(*)::int FROM mous ${tenantId ? "WHERE tenant_id = $1 AND status = 'Active'" : "WHERE status = 'Active'"}) as "activeMOUs",
+           (SELECT COUNT(*)::int FROM mous ${
+          tenantId ? "WHERE tenant_id = $1" : ""
+        }) as "totalMOUs",
+           (SELECT COUNT(*)::int FROM mous ${
+          tenantId
+            ? "WHERE tenant_id = $1 AND status = 'Active'"
+            : "WHERE status = 'Active'"
+        }) as "activeMOUs",
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin}) as "totalObligations",
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.status = 'Completed') as "completedObligations",
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.status = 'Overdue') as "overdueObligations",
@@ -238,13 +246,20 @@ export const handler: Handlers<AnalyticsData> = {
 
       // 13. Trend data (this month vs last month)
       queryObject<{
-        mous_this: number; mous_last: number;
-        obls_this: number; obls_last: number;
-        completed_this: number; completed_last: number;
+        mous_this: number;
+        mous_last: number;
+        obls_this: number;
+        obls_last: number;
+        completed_this: number;
+        completed_last: number;
       }>(
         `SELECT
-           (SELECT COUNT(*)::int FROM mous ${tenantId ? "WHERE tenant_id = $1 AND" : "WHERE"} created_at >= DATE_TRUNC('month', CURRENT_DATE)) as mous_this,
-           (SELECT COUNT(*)::int FROM mous ${tenantId ? "WHERE tenant_id = $1 AND" : "WHERE"} created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND created_at < DATE_TRUNC('month', CURRENT_DATE)) as mous_last,
+           (SELECT COUNT(*)::int FROM mous ${
+          tenantId ? "WHERE tenant_id = $1 AND" : "WHERE"
+        } created_at >= DATE_TRUNC('month', CURRENT_DATE)) as mous_this,
+           (SELECT COUNT(*)::int FROM mous ${
+          tenantId ? "WHERE tenant_id = $1 AND" : "WHERE"
+        } created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND created_at < DATE_TRUNC('month', CURRENT_DATE)) as mous_last,
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE)) as obls_this,
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.created_at < DATE_TRUNC('month', CURRENT_DATE)) as obls_last,
            (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE)) as completed_this,
@@ -262,7 +277,9 @@ export const handler: Handlers<AnalyticsData> = {
       completionRate: 0,
       upcomingDeadlines: kpiRows[0]?.upcomingDeadlines || 0,
       totalRemindersSent: kpiRows[0]?.totalRemindersSent || 0,
-      financialExposure: Number(riskRows.reduce((a, r) => a + Number(r.total_impact), 0)),
+      financialExposure: Number(
+        riskRows.reduce((a, r) => a + Number(r.total_impact), 0),
+      ),
       complianceScore: 0,
     };
 
@@ -379,7 +396,9 @@ function DonutChart(
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
       {data.map((item, i) => {
         const percent = item.value / total;
-        const strokeDasharray = `${circumference * percent} ${circumference * (1 - percent)}`;
+        const strokeDasharray = `${circumference * percent} ${
+          circumference * (1 - percent)
+        }`;
         const rotation = cumulativePercent * 360 - 90;
         cumulativePercent += percent;
 
@@ -637,14 +656,18 @@ export default function AnalyticsHub(
             label="Completion"
             value={`${kpi.completionRate}%`}
             sub="of all obligations"
-            color={kpi.completionRate >= 70 ? "text-green-500" : "text-amber-500"}
+            color={kpi.completionRate >= 70
+              ? "text-green-500"
+              : "text-amber-500"}
             trend={trends.completedThisMonth - trends.completedLastMonth}
           />
           <KPICard
             label="Overdue"
             value={kpi.overdueObligations}
             sub="need attention"
-            color={kpi.overdueObligations > 0 ? "text-red-500" : "text-green-500"}
+            color={kpi.overdueObligations > 0
+              ? "text-red-500"
+              : "text-green-500"}
           />
           <KPICard
             label="Due in 14d"
@@ -666,7 +689,10 @@ export default function AnalyticsHub(
           <SectionCard title="Agreement Status">
             <div class="flex items-center gap-6">
               <DonutChart
-                data={mouByStatus.map((s) => ({ label: s.status, value: s.count }))}
+                data={mouByStatus.map((s) => ({
+                  label: s.status,
+                  value: s.count,
+                }))}
                 colors={mouStatusColors}
                 size={160}
               />
@@ -678,7 +704,9 @@ export default function AnalyticsHub(
                       style={{ backgroundColor: mouStatusColors[i] }}
                     />
                     <span class="font-bold text-foreground">{s.status}</span>
-                    <span class="ml-auto font-mono text-muted-foreground">{s.count}</span>
+                    <span class="ml-auto font-mono text-muted-foreground">
+                      {s.count}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -689,7 +717,10 @@ export default function AnalyticsHub(
           <SectionCard title="Obligation Health">
             <div class="flex items-center gap-6">
               <DonutChart
-                data={obligationsByStatus.map((s) => ({ label: s.status, value: s.count }))}
+                data={obligationsByStatus.map((s) => ({
+                  label: s.status,
+                  value: s.count,
+                }))}
                 colors={obligationStatusColors}
                 size={160}
               />
@@ -701,7 +732,9 @@ export default function AnalyticsHub(
                       style={{ backgroundColor: obligationStatusColors[i] }}
                     />
                     <span class="font-bold text-foreground">{s.status}</span>
-                    <span class="ml-auto font-mono text-muted-foreground">{s.count}</span>
+                    <span class="ml-auto font-mono text-muted-foreground">
+                      {s.count}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -716,27 +749,37 @@ export default function AnalyticsHub(
                 max={100}
                 size={140}
                 strokeWidth={12}
-                color={
-                  kpi.complianceScore >= 70
-                    ? "#16a34a"
-                    : kpi.complianceScore >= 40
-                    ? "#f59e0b"
-                    : "#dc2626"
-                }
+                color={kpi.complianceScore >= 70
+                  ? "#16a34a"
+                  : kpi.complianceScore >= 40
+                  ? "#f59e0b"
+                  : "#dc2626"}
                 label="Overall"
               />
               <div class="grid grid-cols-3 gap-4 w-full">
                 <div class="text-center">
-                  <p class="text-lg font-black text-green-500">{kpi.completedObligations}</p>
-                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">Done</p>
+                  <p class="text-lg font-black text-green-500">
+                    {kpi.completedObligations}
+                  </p>
+                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">
+                    Done
+                  </p>
                 </div>
                 <div class="text-center">
-                  <p class="text-lg font-black text-amber-500">{kpi.upcomingDeadlines}</p>
-                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">Due Soon</p>
+                  <p class="text-lg font-black text-amber-500">
+                    {kpi.upcomingDeadlines}
+                  </p>
+                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">
+                    Due Soon
+                  </p>
                 </div>
                 <div class="text-center">
-                  <p class="text-lg font-black text-red-500">{kpi.overdueObligations}</p>
-                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">Overdue</p>
+                  <p class="text-lg font-black text-red-500">
+                    {kpi.overdueObligations}
+                  </p>
+                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">
+                    Overdue
+                  </p>
                 </div>
               </div>
             </div>
@@ -755,7 +798,10 @@ export default function AnalyticsHub(
               : (
                 <div class="flex items-end gap-1.5 h-40 pt-2">
                   {mouByMonth.map((item) => {
-                    const maxCount = Math.max(...mouByMonth.map((m) => m.count), 1);
+                    const maxCount = Math.max(
+                      ...mouByMonth.map((m) => m.count),
+                      1,
+                    );
                     const heightPct = (item.count / maxCount) * 100;
                     return (
                       <div
@@ -791,7 +837,10 @@ export default function AnalyticsHub(
               : (
                 <div class="space-y-3">
                   {velocity.map((v) => {
-                    const maxV = Math.max(...velocity.map((x) => Math.max(x.created, x.completed)), 1);
+                    const maxV = Math.max(
+                      ...velocity.map((x) => Math.max(x.created, x.completed)),
+                      1,
+                    );
                     return (
                       <div key={v.month} class="flex items-center gap-3">
                         <span class="text-[10px] font-mono text-muted-foreground w-8 shrink-0">
@@ -802,7 +851,9 @@ export default function AnalyticsHub(
                             <div class="h-2 bg-border/20 rounded-full flex-1 overflow-hidden">
                               <div
                                 class="h-full bg-primary/60 rounded-full transition-all duration-700"
-                                style={{ width: `${(v.created / maxV) * 100}%` }}
+                                style={{
+                                  width: `${(v.created / maxV) * 100}%`,
+                                }}
                               />
                             </div>
                             <span class="text-[9px] font-mono text-muted-foreground w-6 text-right">
@@ -813,7 +864,9 @@ export default function AnalyticsHub(
                             <div class="h-2 bg-border/20 rounded-full flex-1 overflow-hidden">
                               <div
                                 class="h-full bg-green-500/60 rounded-full transition-all duration-700"
-                                style={{ width: `${(v.completed / maxV) * 100}%` }}
+                                style={{
+                                  width: `${(v.completed / maxV) * 100}%`,
+                                }}
                               />
                             </div>
                             <span class="text-[9px] font-mono text-muted-foreground w-6 text-right">
@@ -932,7 +985,10 @@ export default function AnalyticsHub(
               : (
                 <div class="space-y-4">
                   {topParties.map((party, idx) => {
-                    const maxTotal = Math.max(...topParties.map((p) => p.total), 1);
+                    const maxTotal = Math.max(
+                      ...topParties.map((p) => p.total),
+                      1,
+                    );
                     const completionPct = party.total > 0
                       ? Math.round((party.completed / party.total) * 100)
                       : 0;
@@ -954,17 +1010,31 @@ export default function AnalyticsHub(
                         <div class="flex gap-1 h-2">
                           <div
                             class="bg-green-500/60 rounded-l-full transition-all duration-700"
-                            style={{ width: `${party.total > 0 ? (party.completed / maxTotal) * 100 : 0}%` }}
+                            style={{
+                              width: `${
+                                party.total > 0
+                                  ? (party.completed / maxTotal) * 100
+                                  : 0
+                              }%`,
+                            }}
                           />
                           <div
                             class="bg-red-500/60 transition-all duration-700"
-                            style={{ width: `${party.total > 0 ? (party.overdue / maxTotal) * 100 : 0}%` }}
+                            style={{
+                              width: `${
+                                party.total > 0
+                                  ? (party.overdue / maxTotal) * 100
+                                  : 0
+                              }%`,
+                            }}
                           />
                         </div>
                         <div class="flex justify-between text-[9px] text-muted-foreground mt-1">
                           <span>{completionPct}% completion</span>
                           {party.overdue > 0 && (
-                            <span class="text-red-500">{party.overdue} overdue</span>
+                            <span class="text-red-500">
+                              {party.overdue} overdue
+                            </span>
                           )}
                         </div>
                       </div>
@@ -986,9 +1056,14 @@ export default function AnalyticsHub(
               : (
                 <div class="space-y-5">
                   {["critical", "high", "medium", "low"].map((level) => {
-                    const found = riskBreakdown.find((r) => r.legal_risk_level === level);
+                    const found = riskBreakdown.find((r) =>
+                      r.legal_risk_level === level
+                    );
                     if (!found) return null;
-                    const maxImpact = Math.max(...riskBreakdown.map((r) => Number(r.total_impact)), 1);
+                    const maxImpact = Math.max(
+                      ...riskBreakdown.map((r) => Number(r.total_impact)),
+                      1,
+                    );
                     return (
                       <div key={level}>
                         <div class="flex items-center justify-between mb-2">
@@ -1009,13 +1084,16 @@ export default function AnalyticsHub(
                           <div
                             class="h-full rounded-full transition-all duration-700"
                             style={{
-                              width: `${(Number(found.total_impact) / maxImpact) * 100}%`,
+                              width: `${
+                                (Number(found.total_impact) / maxImpact) * 100
+                              }%`,
                               backgroundColor: RISK_COLORS[level],
                             }}
                           />
                         </div>
                         <p class="text-[10px] font-mono text-muted-foreground">
-                          Ksh {Number(found.total_impact).toLocaleString()} exposure
+                          Ksh {Number(found.total_impact).toLocaleString()}{" "}
+                          exposure
                         </p>
                       </div>
                     );
@@ -1034,7 +1112,10 @@ export default function AnalyticsHub(
               : (
                 <div class="space-y-3">
                   {departmentMOUs.map((dept, i) => {
-                    const maxDept = Math.max(...departmentMOUs.map((d) => d.count), 1);
+                    const maxDept = Math.max(
+                      ...departmentMOUs.map((d) => d.count),
+                      1,
+                    );
                     return (
                       <div key={dept.department}>
                         <div class="flex justify-between items-center mb-1.5">
@@ -1050,7 +1131,8 @@ export default function AnalyticsHub(
                             class="h-full rounded-full transition-all duration-700"
                             style={{
                               width: `${(dept.count / maxDept) * 100}%`,
-                              backgroundColor: TYPE_PALETTE[i % TYPE_PALETTE.length],
+                              backgroundColor:
+                                TYPE_PALETTE[i % TYPE_PALETTE.length],
                             }}
                           />
                         </div>
@@ -1080,7 +1162,10 @@ export default function AnalyticsHub(
                     >
                       <div
                         class="w-8 h-8 rounded flex items-center justify-center text-white text-xs font-black shrink-0"
-                        style={{ backgroundColor: TYPE_PALETTE[i % TYPE_PALETTE.length] }}
+                        style={{
+                          backgroundColor:
+                            TYPE_PALETTE[i % TYPE_PALETTE.length],
+                        }}
                       >
                         {t.count}
                       </div>
@@ -1129,9 +1214,24 @@ export default function AnalyticsHub(
                 </div>
               </div>
               <div class="space-y-2">
-                <ChannelBar label="Email" sent={reminderStats.email_sent} total={reminderStats.total_sent} color="#3b82f6" />
-                <ChannelBar label="SMS" sent={reminderStats.sms_sent} total={reminderStats.total_sent} color="#16a34a" />
-                <ChannelBar label="In-App" sent={reminderStats.in_app_sent} total={reminderStats.total_sent} color="#f59e0b" />
+                <ChannelBar
+                  label="Email"
+                  sent={reminderStats.email_sent}
+                  total={reminderStats.total_sent}
+                  color="#3b82f6"
+                />
+                <ChannelBar
+                  label="SMS"
+                  sent={reminderStats.sms_sent}
+                  total={reminderStats.total_sent}
+                  color="#16a34a"
+                />
+                <ChannelBar
+                  label="In-App"
+                  sent={reminderStats.in_app_sent}
+                  total={reminderStats.total_sent}
+                  color="#f59e0b"
+                />
               </div>
             </div>
           </SectionCard>
@@ -1165,7 +1265,8 @@ function KPICard(
               trend > 0 ? "text-green-500" : "text-red-500"
             }`}
           >
-            {trend > 0 ? "↑" : "↓"}{Math.abs(trend)}
+            {trend > 0 ? "↑" : "↓"}
+            {Math.abs(trend)}
           </span>
         )}
       </div>

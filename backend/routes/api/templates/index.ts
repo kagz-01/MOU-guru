@@ -25,8 +25,12 @@ export const handler: Handlers = {
 
       // Whitelist valid values to prevent SQL injection
       const validVisibility = ["private", "workspace", "public"];
-      const safeVisibility = visibility && validVisibility.includes(visibility) ? visibility : null;
-      const safeCategory = category && /^[a-zA-Z0-9_-]{1,50}$/.test(category) ? category : null;
+      const safeVisibility = visibility && validVisibility.includes(visibility)
+        ? visibility
+        : null;
+      const safeCategory = category && /^[a-zA-Z0-9_-]{1,50}$/.test(category)
+        ? category
+        : null;
 
       // Build a query that shows:
       // - All 'public' templates from anyone

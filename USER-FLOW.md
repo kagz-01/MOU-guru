@@ -68,13 +68,14 @@ prevent impersonation and fraud:
 
 ## 4. Dynamic E-Signature Execution
 
-The platform supports a seamless, in-app E-Signature experience with **three signature methods**:
+The platform supports a seamless, in-app E-Signature experience with **three
+signature methods**:
 
 1. **Opening the Modal:** A user clicks **"Execute Consent"** on a specific
    binding clause they have been assigned to review.
 2. **Choosing the Signature Method — Three Modes:**
-   - **✏️ Draw Mode:** The default mode. Users draw their signature freehand on a
-     responsive HTML Canvas using a mouse, stylus, or finger touch. The canvas
+   - **✏️ Draw Mode:** The default mode. Users draw their signature freehand on
+     a responsive HTML Canvas using a mouse, stylus, or finger touch. The canvas
      captures the stroke pixel data in real-time.
    - **🔤 Type Mode:** Users type their full name, which is rendered in a serif
      cursive font and then rasterized into a PNG image on an off-screen canvas.
@@ -83,13 +84,17 @@ The platform supports a seamless, in-app E-Signature experience with **three sig
    - **📷 Upload Mode:** Users can upload a photo of their physical handwritten
      signature, a scanned signature, or a transparent PNG. This is ideal for
      users who want to use their official, pen-on-paper signature digitally. The
-     file is read with the FileReader API into a Base64 data URL, and the preview
-     is shown immediately before submission. Max size: 5MB.
+     file is read with the FileReader API into a Base64 data URL, and the
+     preview is shown immediately before submission. Max size: 5MB.
 3. **Cryptographic Binding (All three modes produce identical output):**
-   - All three methods ultimately produce a Base64 PNG image payload (`signature_data`).
+   - All three methods ultimately produce a Base64 PNG image payload
+     (`signature_data`).
    - This payload is stored in the `signature_metadata` JSON column on the MOU's
-     `signed_state`, binding the visual signature to that specific party, clause, and timestamp.
-   - At finalization, this Base64 image data is included **inside the hashed payload** before `pqc_hash` is computed, ensuring the visual signature is mathematically bound to the document.
+     `signed_state`, binding the visual signature to that specific party,
+     clause, and timestamp.
+   - At finalization, this Base64 image data is included **inside the hashed
+     payload** before `pqc_hash` is computed, ensuring the visual signature is
+     mathematically bound to the document.
 4. **Real-Time Co-Signing (SSE):** As parties sign, signatures are broadcasted
    via Server-Sent Events (SSE) to all active viewers. The UI updates instantly.
 
@@ -129,27 +134,36 @@ at any time.
 
 ## 7. e-Stamp PDF Download
 
-Once an MOU is finalized (status `Active`), a green **"Download e-Stamped PDF"** button appears.
+Once an MOU is finalized (status `Active`), a green **"Download e-Stamped PDF"**
+button appears.
 
-1. The client-side `MOUDownloader` component renders a hidden, print-ready DOM element.
-2. It includes the full MOU text and each party's actual **signature image** (drawn, typed, or uploaded).
-3. At the bottom, a cryptographic **e-Stamp watermark block** is injected containing:
+1. The client-side `MOUDownloader` component renders a hidden, print-ready DOM
+   element.
+2. It includes the full MOU text and each party's actual **signature image**
+   (drawn, typed, or uploaded).
+3. At the bottom, a cryptographic **e-Stamp watermark block** is injected
+   containing:
    - The `pqc_hash` (the exact hash anchored on the blockchain)
    - The Polygon transaction hash (for on-chain lookup)
    - The MOU ID and finalization timestamp
    - A verification URL (`https://mouguru.app/verify/{mouId}`)
-4. `html2canvas` renders the element to a canvas, and `jsPDF` converts it to a downloadable PDF.
-5. The PDF is physically printable and self-verifiable: anyone scanning the data in the footer can independently confirm the document's integrity against the blockchain.
+4. `html2canvas` renders the element to a canvas, and `jsPDF` converts it to a
+   downloadable PDF.
+5. The PDF is physically printable and self-verifiable: anyone scanning the data
+   in the footer can independently confirm the document's integrity against the
+   blockchain.
 
 ## 7. Lifecycle Management & Notifications
 
 Post-signature, MOU-Guru ensures obligations are met through automated lifecycle
 tracking.
 
-1. **In-App Notification Center:** A universal real-time bell (SSE-powered) alerts
-   users to new invites, clause flags, signatures, and impending deadlines.
+1. **In-App Notification Center:** A universal real-time bell (SSE-powered)
+   alerts users to new invites, clause flags, signatures, and impending
+   deadlines.
 2. **Automated Reminders:** A background Cron job (every 6 hours) scans the
-   database for approaching obligation due dates and creates scheduled reminders.
+   database for approaching obligation due dates and creates scheduled
+   reminders.
 3. **Multi-Channel Dispatch:** Reminders are dispatched via Email (Resend), SMS
    (Africa's Talking), and In-App notifications. The scheduler respects per-user
    channel toggles and quiet hours from `notification_preferences`.
@@ -168,8 +182,9 @@ This flow protects legal agreements while minimizing friction:
 - **Zero Lost Users:** The contextual redirect flow guarantees external invitees
   never get lost during signup.
 - **Progressive Consensus:** Clause-level flagging accelerates negotiations.
-- **Tri-Mode E-Signatures:** Draw, type, or upload — all signatures produce the same
-  cryptographic-quality Base64 PNG payload for consistent blockchain anchoring.
+- **Tri-Mode E-Signatures:** Draw, type, or upload — all signatures produce the
+  same cryptographic-quality Base64 PNG payload for consistent blockchain
+  anchoring.
 - **Trustless Verification:** Blockchain anchoring ensures that once an MOU is
   sealed, it cannot be silently altered.
 - **Printable e-Stamp PDF:** The watermarked PDF download provides an offline,

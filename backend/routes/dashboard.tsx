@@ -393,12 +393,19 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               class="glass-card p-8 border-l-4 border-primary/50 hover:border-primary transition-all group"
             >
               <div class="flex items-center justify-between mb-4">
-                <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Agreements</h3>
-                <span class="text-primary text-xs font-bold group-hover:translate-x-1 transition-transform">View All →</span>
+                <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground">
+                  Agreements
+                </h3>
+                <span class="text-primary text-xs font-bold group-hover:translate-x-1 transition-transform">
+                  View All →
+                </span>
               </div>
               <p class="text-4xl font-serif font-black mb-2">{mous.length}</p>
               <p class="text-xs text-muted-foreground font-bold uppercase tracking-widest">
-                {mous.filter((m) => m.status === "Active").length} active · {mous.filter((m) => m.status === "Pending Approval").length} pending
+                {mous.filter((m) => m.status === "Active").length} active ·{" "}
+                {mous.filter((m) => m.status === "Pending Approval").length}
+                {" "}
+                pending
               </p>
             </a>
 
@@ -408,8 +415,12 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               class="glass-card p-8 border-l-4 border-accent/50 hover:border-accent transition-all group"
             >
               <div class="flex items-center justify-between mb-4">
-                <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Reports</h3>
-                <span class="text-accent text-xs font-bold group-hover:translate-x-1 transition-transform">Generate →</span>
+                <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground">
+                  Reports
+                </h3>
+                <span class="text-accent text-xs font-bold group-hover:translate-x-1 transition-transform">
+                  Generate →
+                </span>
               </div>
               <p class="text-lg font-bold mb-2">Report Generator</p>
               <p class="text-xs text-muted-foreground font-bold uppercase tracking-widest">
@@ -480,5 +491,3 @@ function ActionCard(
     )
     : CardContent;
 }
-
-

@@ -5,7 +5,9 @@ import { verifyJWT } from "../../../../utils/auth.ts";
 
 async function parsePdf(buffer: ArrayBuffer): Promise<string> {
   try {
-    const pdfjs = await import("https://esm.sh/pdfjs-dist@4.0.379/build/pdf.mjs");
+    const pdfjs = await import(
+      "https://esm.sh/pdfjs-dist@4.0.379/build/pdf.mjs"
+    );
     const loadingTask = pdfjs.getDocument({ data: new Uint8Array(buffer) });
     const pdf = await loadingTask.promise;
     const textParts: string[] = [];
@@ -71,10 +73,13 @@ export const handler: Handlers = {
 
       const maxSize = 10 * 1024 * 1024; // 10MB
       if (file.size > maxSize) {
-        return new Response(JSON.stringify({ error: "File too large (max 10MB)" }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ error: "File too large (max 10MB)" }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const buffer = await file.arrayBuffer();
@@ -88,7 +93,9 @@ export const handler: Handlers = {
         content = new TextDecoder().decode(buffer);
       } else {
         return new Response(
-          JSON.stringify({ error: "Unsupported file format. Use PDF, DOCX, TXT, or MD." }),
+          JSON.stringify({
+            error: "Unsupported file format. Use PDF, DOCX, TXT, or MD.",
+          }),
           { status: 400, headers: { "Content-Type": "application/json" } },
         );
       }

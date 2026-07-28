@@ -17,7 +17,10 @@ export const handler: Handlers = {
       );
     }
 
-    const user = await verifyJWT(token) as { user_id: string; tenant_id: string } | null;
+    const user = await verifyJWT(token) as {
+      user_id: string;
+      tenant_id: string;
+    } | null;
     if (!user?.tenant_id) {
       return new Response(
         JSON.stringify({ error: "Invalid session" }),

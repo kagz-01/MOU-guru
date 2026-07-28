@@ -865,4 +865,3 @@ export default function MouWizard({ initialData }: MouWizardProps) {
     </div>
   );
 }
-

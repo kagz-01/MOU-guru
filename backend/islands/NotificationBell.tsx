@@ -202,7 +202,9 @@ export default function NotificationBell() {
                       <div>
                         <h4
                           class={`text-sm font-semibold ${
-                            !notif.is_read ? "text-foreground" : "text-foreground/80"
+                            !notif.is_read
+                              ? "text-foreground"
+                              : "text-foreground/80"
                           }`}
                         >
                           {notif.title}

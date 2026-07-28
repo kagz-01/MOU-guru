@@ -188,7 +188,7 @@ export default function TemplateLibrary(
               class={`px-4 py-3 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeVisibility === tab.id
                   ? "border-b-2 border-primary text-primary"
-                    : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab.label}

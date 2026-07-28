@@ -210,9 +210,9 @@ export default function MOUEditor(
               type="button"
               onClick={() => setActiveTab(tab)}
               class={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
-                    activeTab === tab
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground bg-background/5"
+                activeTab === tab
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground bg-background/5"
               }`}
             >
               {tab === "editor"

@@ -1,5 +1,8 @@
 import { Handlers } from "$fresh/server.ts";
-import { getAmendmentById, updateAmendmentStatus } from "../../../../../database/models/amendment.ts";
+import {
+  getAmendmentById,
+  updateAmendmentStatus,
+} from "../../../../../database/models/amendment.ts";
 import { queryObject } from "../../../../../database/connection.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 
@@ -63,7 +66,9 @@ async function applyAmendmentToMOU(
 
   params.push(mouId);
   await queryObject(
-    `UPDATE mous SET ${updates.join(", ")}, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $${idx}`,
+    `UPDATE mous SET ${
+      updates.join(", ")
+    }, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $${idx}`,
     params,
   );
 }
@@ -83,7 +88,10 @@ export const handler: Handlers = {
         });
       }
 
-      const decoded = await verifyJWT(token) as { user_id: string; role: string } | null;
+      const decoded = await verifyJWT(token) as {
+        user_id: string;
+        role: string;
+      } | null;
       if (!decoded) {
         return new Response(JSON.stringify({ error: "Invalid session" }), {
           status: 401,
@@ -93,18 +101,28 @@ export const handler: Handlers = {
 
       // Only admins can approve/reject
       if (!["admin", "superadmin"].includes(decoded.role)) {
-        return new Response(JSON.stringify({ error: "Only admins can approve or reject amendments" }), {
-          status: 403,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            error: "Only admins can approve or reject amendments",
+          }),
+          {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const { action, comments } = await req.json();
       if (!["Accepted", "Rejected"].includes(action)) {
-        return new Response(JSON.stringify({ error: "Invalid action. Use 'Accepted' or 'Rejected'." }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            error: "Invalid action. Use 'Accepted' or 'Rejected'.",
+          }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       const amendment = await getAmendmentById(amendmentId);
@@ -116,10 +134,13 @@ export const handler: Handlers = {
       }
 
       if (amendment.status !== "Proposed") {
-        return new Response(JSON.stringify({ error: `Amendment is already ${amendment.status}` }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ error: `Amendment is already ${amendment.status}` }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       // Update status
@@ -144,7 +165,9 @@ export const handler: Handlers = {
           : `❌ Amendment #${amendment.amendment_no} Rejected`,
         action === "Accepted"
           ? `Your amendment "${amendment.title}" has been accepted and applied.`
-          : `Your amendment "${amendment.title}" has been rejected.${comments ? ` Reason: ${comments}` : ""}`,
+          : `Your amendment "${amendment.title}" has been rejected.${
+            comments ? ` Reason: ${comments}` : ""
+          }`,
       );
 
       return new Response(

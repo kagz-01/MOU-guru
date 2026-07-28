@@ -166,4 +166,3 @@ export function IconPaperclip(props: JSX.SVGAttributes<SVGSVGElement>) {
     </svg>
   );
 }
-

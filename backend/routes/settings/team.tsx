@@ -104,4 +104,3 @@ export default function TeamSettings(props: PageProps<TeamData>) {
     </AppLayout>
   );
 }
-

@@ -244,4 +244,3 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
     </div>
   );
 }
-

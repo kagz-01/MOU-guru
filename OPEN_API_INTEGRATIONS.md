@@ -112,8 +112,10 @@ payments/notifications integrations.
 - Flow:
   1. Caller provides channel list, payload (title, body, urgency), and optional
      contact info + user preferences.
-  2. Dispatcher filters channels based on user preferences (`notification_preferences`).
-  3. Checks quiet hours — suppresses non-critical notifications during quiet hours.
+  2. Dispatcher filters channels based on user preferences
+     (`notification_preferences`).
+  3. Checks quiet hours — suppresses non-critical notifications during quiet
+     hours.
   4. Dispatches via all enabled channels in parallel (Promise.allSettled).
   5. Returns per-channel success/failure result.
 - Notes: graceful degradation — a failed channel doesn't block others.
@@ -150,14 +152,16 @@ payments/notifications integrations.
 - Implementation:
   - `database/models/notification.ts` — CRUD model
   - `backend/routes/api/notifications/index.ts` — REST API (GET/PUT/DELETE)
-  - `backend/routes/api/notifications/stream.ts` — SSE endpoint for real-time push
+  - `backend/routes/api/notifications/stream.ts` — SSE endpoint for real-time
+    push
   - `backend/islands/NotificationBell.tsx` — Bell UI with SSE connection
 - Notes: notifications are pushed to the browser via SSE immediately after
   creation. No polling required.
 
 ### Notification Preferences API
 
-- Purpose: per-user notification settings (channel toggles, quiet hours, timezone).
+- Purpose: per-user notification settings (channel toggles, quiet hours,
+  timezone).
 - Implementation:
   - `database/models/notification_preference.ts` — CRUD model with upsert
   - `backend/routes/api/notifications/preferences.ts` — REST API (GET/POST)
@@ -172,8 +176,9 @@ payments/notifications integrations.
 - Purpose: provide current KPI snapshot for analytics dashboard auto-refresh.
 - Endpoint: `GET /api/analytics/kpi`
 - Implementation: `backend/routes/api/analytics/kpi.ts`
-- Returns: `totalMOUs`, `activeMOUs`, `totalObligations`, `completedObligations`,
-  `overdueObligations`, `completionRate`, `upcomingDeadlines`, `complianceScore`
+- Returns: `totalMOUs`, `activeMOUs`, `totalObligations`,
+  `completedObligations`, `overdueObligations`, `completionRate`,
+  `upcomingDeadlines`, `complianceScore`
 - Notes: tenant-scoped via JWT. Polled every 60s by `AnalyticsRefreshIsland`.
 
 ### Activity Feed Endpoint

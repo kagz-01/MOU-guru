@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 interface WalletTransaction {
   transaction_id: string;
@@ -58,7 +58,10 @@ export default function WalletIsland({ tenantId }: { tenantId: string }) {
     e.preventDefault();
     const amount = selectedAmount || Number(customAmount);
     if (!phone || !amount || amount < 100) {
-      setMessage({ text: "Enter phone number and minimum KES 100", type: "error" });
+      setMessage({
+        text: "Enter phone number and minimum KES 100",
+        type: "error",
+      });
       return;
     }
 
@@ -75,16 +78,23 @@ export default function WalletIsland({ tenantId }: { tenantId: string }) {
 
       if (res.ok && data.success) {
         setMessage({
-          text: "Check your phone for the M-Pesa PIN prompt. Tokens will be added after confirmation.",
+          text:
+            "Check your phone for the M-Pesa PIN prompt. Tokens will be added after confirmation.",
           type: "success",
         });
         setPolling(true);
         pollForBalance();
       } else {
-        setMessage({ text: data.error || "Failed to initiate top-up", type: "error" });
+        setMessage({
+          text: data.error || "Failed to initiate top-up",
+          type: "error",
+        });
       }
     } catch (_) {
-      setMessage({ text: "Connection error. Please try again.", type: "error" });
+      setMessage({
+        text: "Connection error. Please try again.",
+        type: "error",
+      });
     } finally {
       setToppingUp(false);
     }
@@ -106,8 +116,7 @@ export default function WalletIsland({ tenantId }: { tenantId: string }) {
     }, 2000);
   };
 
-  const formatAmount = (n: number) =>
-    new Intl.NumberFormat("en-KE").format(n);
+  const formatAmount = (n: number) => new Intl.NumberFormat("en-KE").format(n);
 
   const formatDate = (d: string) => {
     const date = new Date(d);
@@ -216,14 +225,22 @@ export default function WalletIsland({ tenantId }: { tenantId: string }) {
             disabled={toppingUp || !phone || (!selectedAmount && !customAmount)}
             class="btn disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {toppingUp ? (
-              <span class="flex items-center gap-3">
-                <span class="animate-spin h-4 w-4 border-2 border-primary-foreground border-t-transparent rounded-full" />
-                Initiating...
-              </span>
-            ) : (
-              `Top Up ${selectedAmount || customAmount ? `KES ${formatAmount(selectedAmount || Number(customAmount))}` : ""}`
-            )}
+            {toppingUp
+              ? (
+                <span class="flex items-center gap-3">
+                  <span class="animate-spin h-4 w-4 border-2 border-primary-foreground border-t-transparent rounded-full" />
+                  Initiating...
+                </span>
+              )
+              : (
+                `Top Up ${
+                  selectedAmount || customAmount
+                    ? `KES ${
+                      formatAmount(selectedAmount || Number(customAmount))
+                    }`
+                    : ""
+                }`
+              )}
           </button>
         </form>
 
@@ -247,48 +264,51 @@ export default function WalletIsland({ tenantId }: { tenantId: string }) {
           Recent Transactions
         </h2>
 
-        {wallet?.transactions && wallet.transactions.length > 0 ? (
-          <div class="space-y-1">
-            {wallet.transactions.map((tx) => (
-              <div
-                key={tx.transaction_id}
-                class="flex items-center justify-between py-4 border-b border-border/50 last:border-0"
-              >
-                <div class="flex items-center gap-4">
-                  <div
-                    class={`w-10 h-10 flex items-center justify-center text-lg font-black ${
-                      tx.type === "deposit"
-                        ? "bg-primary/10 text-primary"
-                        : "bg-rose-500/10 text-rose-400"
+        {wallet?.transactions && wallet.transactions.length > 0
+          ? (
+            <div class="space-y-1">
+              {wallet.transactions.map((tx) => (
+                <div
+                  key={tx.transaction_id}
+                  class="flex items-center justify-between py-4 border-b border-border/50 last:border-0"
+                >
+                  <div class="flex items-center gap-4">
+                    <div
+                      class={`w-10 h-10 flex items-center justify-center text-lg font-black ${
+                        tx.type === "deposit"
+                          ? "bg-primary/10 text-primary"
+                          : "bg-rose-500/10 text-rose-400"
+                      }`}
+                    >
+                      {tx.type === "deposit" ? "+" : "-"}
+                    </div>
+                    <div>
+                      <p class="font-bold text-sm">
+                        {tx.description ||
+                          (tx.type === "deposit" ? "Top-up" : "Deduction")}
+                      </p>
+                      <p class="text-xs text-muted-foreground">
+                        {formatDate(tx.created_at)}
+                      </p>
+                    </div>
+                  </div>
+                  <p
+                    class={`font-black text-lg ${
+                      tx.type === "deposit" ? "text-primary" : "text-rose-400"
                     }`}
                   >
                     {tx.type === "deposit" ? "+" : "-"}
-                  </div>
-                  <div>
-                    <p class="font-bold text-sm">
-                      {tx.description || (tx.type === "deposit" ? "Top-up" : "Deduction")}
-                    </p>
-                    <p class="text-xs text-muted-foreground">
-                      {formatDate(tx.created_at)}
-                    </p>
-                  </div>
+                    {formatAmount(tx.amount)}
+                  </p>
                 </div>
-                <p
-                  class={`font-black text-lg ${
-                    tx.type === "deposit" ? "text-primary" : "text-rose-400"
-                  }`}
-                >
-                  {tx.type === "deposit" ? "+" : "-"}
-                  {formatAmount(tx.amount)}
-                </p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p class="text-muted-foreground font-bold text-sm uppercase tracking-widest">
-            No transactions yet
-          </p>
-        )}
+              ))}
+            </div>
+          )
+          : (
+            <p class="text-muted-foreground font-bold text-sm uppercase tracking-widest">
+              No transactions yet
+            </p>
+          )}
       </div>
     </div>
   );

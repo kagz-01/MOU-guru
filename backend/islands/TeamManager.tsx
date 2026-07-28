@@ -17,10 +17,26 @@ interface TeamManagerProps {
 }
 
 const ROLE_OPTIONS = [
-  { value: "admin", label: "Admin", description: "Full access to all settings and team management" },
-  { value: "editor", label: "Editor", description: "Create, edit, and manage agreements" },
-  { value: "viewer", label: "Viewer", description: "Read-only access to agreements" },
-  { value: "signatory", label: "Signatory", description: "Can sign agreements but limited editing" },
+  {
+    value: "admin",
+    label: "Admin",
+    description: "Full access to all settings and team management",
+  },
+  {
+    value: "editor",
+    label: "Editor",
+    description: "Create, edit, and manage agreements",
+  },
+  {
+    value: "viewer",
+    label: "Viewer",
+    description: "Read-only access to agreements",
+  },
+  {
+    value: "signatory",
+    label: "Signatory",
+    description: "Can sign agreements but limited editing",
+  },
 ];
 
 export default function TeamManager(
@@ -55,7 +71,9 @@ export default function TeamManager(
   };
 
   const handleDeactivate = async (userId: string, name: string) => {
-    if (!confirm(`Deactivate ${name}? They will lose access to the platform.`)) return;
+    if (
+      !confirm(`Deactivate ${name}? They will lose access to the platform.`)
+    ) return;
     setIsSubmitting(true);
     setError(null);
     try {
@@ -98,7 +116,8 @@ export default function TeamManager(
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
                   <span class="text-sm font-bold text-primary">
-                    {member.full_name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                    {member.full_name.split(" ").map((n) => n[0]).join("")
+                      .slice(0, 2)}
                   </span>
                 </div>
                 <div>
@@ -121,50 +140,56 @@ export default function TeamManager(
 
               {isAdmin && !isSelf && (
                 <div class="flex items-center gap-2">
-                  {isEditing ? (
-                    <>
-                      <select
-                        value={editRole}
-                        onChange={(e) => setEditRole((e.target as HTMLSelectElement).value)}
-                        class="px-2 py-1 bg-foreground/40 border border-border/10 rounded-lg text-xs text-foreground focus:outline-none focus:border-primary/50"
-                      >
-                        {ROLE_OPTIONS.map((r) => (
-                          <option key={r.value} value={r.value}>{r.label}</option>
-                        ))}
-                      </select>
-                      <button
-                        onClick={() => handleRoleChange(member.user_id)}
-                        disabled={isSubmitting}
-                        class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-white bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50"
-                      >
-                        Save
-                      </button>
-                      <button
-                        onClick={() => setEditingId(null)}
-                        class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        onClick={() => {
-                          setEditingId(member.user_id);
-                          setEditRole(member.role);
-                        }}
-                        class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-muted-foreground bg-foreground/10 hover:bg-foreground/20 rounded-lg border border-border/10 transition-colors"
-                      >
-                        Edit Role
-                      </button>
-                      <button
-                        onClick={() => handleDeactivate(member.user_id, member.full_name)}
-                        class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition-colors"
-                      >
-                        Deactivate
-                      </button>
-                    </>
-                  )}
+                  {isEditing
+                    ? (
+                      <>
+                        <select
+                          value={editRole}
+                          onChange={(e) =>
+                            setEditRole((e.target as HTMLSelectElement).value)}
+                          class="px-2 py-1 bg-foreground/40 border border-border/10 rounded-lg text-xs text-foreground focus:outline-none focus:border-primary/50"
+                        >
+                          {ROLE_OPTIONS.map((r) => (
+                            <option key={r.value} value={r.value}>
+                              {r.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          onClick={() => handleRoleChange(member.user_id)}
+                          disabled={isSubmitting}
+                          class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-white bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50"
+                        >
+                          Save
+                        </button>
+                        <button
+                          onClick={() => setEditingId(null)}
+                          class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    )
+                    : (
+                      <>
+                        <button
+                          onClick={() => {
+                            setEditingId(member.user_id);
+                            setEditRole(member.role);
+                          }}
+                          class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-muted-foreground bg-foreground/10 hover:bg-foreground/20 rounded-lg border border-border/10 transition-colors"
+                        >
+                          Edit Role
+                        </button>
+                        <button
+                          onClick={() =>
+                            handleDeactivate(member.user_id, member.full_name)}
+                          class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition-colors"
+                        >
+                          Deactivate
+                        </button>
+                      </>
+                    )}
                 </div>
               )}
             </div>

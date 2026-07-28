@@ -1,6 +1,9 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
-import { getSettingsByCategory, upsertSettingsBulk } from "../../../database/models/tenant_setting.ts";
+import {
+  getSettingsByCategory,
+  upsertSettingsBulk,
+} from "../../../database/models/tenant_setting.ts";
 
 interface IntegrationStatus {
   provider: string;
@@ -25,7 +28,11 @@ interface IntegrationsData {
 
 export const handler: Handlers<IntegrationsData> = {
   async GET(_req, ctx) {
-    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    const user = ctx.state.user as {
+      name: string;
+      role: string;
+      tenant_id: string;
+    } | undefined;
     if (!user?.tenant_id) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
@@ -41,19 +48,28 @@ export const handler: Handlers<IntegrationsData> = {
       user,
       emailStatus: { provider: "Resend", connected: hasResendKey },
       smsStatus: { provider: "Africa's Talking", connected: hasAtKey },
-      whatsappStatus: { provider: "WhatsApp Business API", connected: hasWhatsApp },
-      aiProvider: (stored.aiProvider as string) || (hasGemini ? "gemini" : "ollama"),
+      whatsappStatus: {
+        provider: "WhatsApp Business API",
+        connected: hasWhatsApp,
+      },
+      aiProvider: (stored.aiProvider as string) ||
+        (hasGemini ? "gemini" : "ollama"),
       aiFeatures: {
         synthesis: (stored.aiSynthesis as boolean) ?? true,
         riskAnalysis: (stored.aiRiskAnalysis as boolean) ?? true,
-        obligationExtraction: (stored.aiObligationExtraction as boolean) ?? true,
+        obligationExtraction: (stored.aiObligationExtraction as boolean) ??
+          true,
         semanticSearch: (stored.aiSemanticSearch as boolean) ?? true,
       },
     });
   },
 
   async POST(req, ctx) {
-    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    const user = ctx.state.user as {
+      name: string;
+      role: string;
+      tenant_id: string;
+    } | undefined;
     if (!user?.tenant_id) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
@@ -71,9 +87,18 @@ export const handler: Handlers<IntegrationsData> = {
 
     return ctx.render({
       user,
-      emailStatus: { provider: "Resend", connected: !!Deno.env.get("RESEND_API_KEY") },
-      smsStatus: { provider: "Africa's Talking", connected: !!Deno.env.get("AT_API_KEY") },
-      whatsappStatus: { provider: "WhatsApp Business API", connected: !!Deno.env.get("WHATSAPP_PHONE_NUMBER_ID") },
+      emailStatus: {
+        provider: "Resend",
+        connected: !!Deno.env.get("RESEND_API_KEY"),
+      },
+      smsStatus: {
+        provider: "Africa's Talking",
+        connected: !!Deno.env.get("AT_API_KEY"),
+      },
+      whatsappStatus: {
+        provider: "WhatsApp Business API",
+        connected: !!Deno.env.get("WHATSAPP_PHONE_NUMBER_ID"),
+      },
       aiProvider: settings.aiProvider as string,
       aiFeatures: {
         synthesis: settings.aiSynthesis as boolean,
@@ -86,8 +111,18 @@ export const handler: Handlers<IntegrationsData> = {
   },
 };
 
-export default function IntegrationsSettings({ data }: PageProps<IntegrationsData>) {
-  const { user, emailStatus, smsStatus, whatsappStatus, aiProvider, aiFeatures, success } = data;
+export default function IntegrationsSettings(
+  { data }: PageProps<IntegrationsData>,
+) {
+  const {
+    user,
+    emailStatus,
+    smsStatus,
+    whatsappStatus,
+    aiProvider,
+    aiFeatures,
+    success,
+  } = data;
 
   return (
     <AppLayout user={user} active="settings-integrations">
@@ -121,7 +156,10 @@ export default function IntegrationsSettings({ data }: PageProps<IntegrationsDat
             <div class="grid gap-4 md:grid-cols-3">
               <ProviderCard status={emailStatus} envVar="RESEND_API_KEY" />
               <ProviderCard status={smsStatus} envVar="AT_API_KEY" />
-              <ProviderCard status={whatsappStatus} envVar="WHATSAPP_PHONE_NUMBER_ID" />
+              <ProviderCard
+                status={whatsappStatus}
+                envVar="WHATSAPP_PHONE_NUMBER_ID"
+              />
             </div>
           </section>
 
@@ -131,7 +169,8 @@ export default function IntegrationsSettings({ data }: PageProps<IntegrationsDat
               AI Provider
             </h2>
             <p class="text-sm text-muted-foreground mb-8">
-              Select which AI engine powers synthesis, risk analysis, and search.
+              Select which AI engine powers synthesis, risk analysis, and
+              search.
             </p>
             <div class="grid gap-6 md:grid-cols-2 mb-8">
               <ProviderRadio
@@ -154,10 +193,30 @@ export default function IntegrationsSettings({ data }: PageProps<IntegrationsDat
               AI Feature Toggles
             </h3>
             <div class="grid gap-4 md:grid-cols-2">
-              <AiToggle name="aiSynthesis" label="Thematic Synthesis" description="Cross-agreement risk and theme analysis" checked={aiFeatures.synthesis} />
-              <AiToggle name="aiRiskAnalysis" label="Risk Assessment" description="Dispute simulation and breach scenario analysis" checked={aiFeatures.riskAnalysis} />
-              <AiToggle name="aiObligationExtraction" label="Obligation Extraction" description="Auto-extract obligations from agreement text" checked={aiFeatures.obligationExtraction} />
-              <AiToggle name="aiSemanticSearch" label="Semantic Search" description="Natural language search across agreements" checked={aiFeatures.semanticSearch} />
+              <AiToggle
+                name="aiSynthesis"
+                label="Thematic Synthesis"
+                description="Cross-agreement risk and theme analysis"
+                checked={aiFeatures.synthesis}
+              />
+              <AiToggle
+                name="aiRiskAnalysis"
+                label="Risk Assessment"
+                description="Dispute simulation and breach scenario analysis"
+                checked={aiFeatures.riskAnalysis}
+              />
+              <AiToggle
+                name="aiObligationExtraction"
+                label="Obligation Extraction"
+                description="Auto-extract obligations from agreement text"
+                checked={aiFeatures.obligationExtraction}
+              />
+              <AiToggle
+                name="aiSemanticSearch"
+                label="Semantic Search"
+                description="Natural language search across agreements"
+                checked={aiFeatures.semanticSearch}
+              />
             </div>
           </section>
 
@@ -175,9 +234,17 @@ export default function IntegrationsSettings({ data }: PageProps<IntegrationsDat
   );
 }
 
-function ProviderCard({ status, envVar }: { status: IntegrationStatus; envVar: string }) {
+function ProviderCard(
+  { status, envVar }: { status: IntegrationStatus; envVar: string },
+) {
   return (
-    <div class={`p-5 border-2 ${status.connected ? "border-primary/40 bg-primary/5" : "border-border bg-foreground/5"}`}>
+    <div
+      class={`p-5 border-2 ${
+        status.connected
+          ? "border-primary/40 bg-primary/5"
+          : "border-border bg-foreground/5"
+      }`}
+    >
       <div class="flex items-center justify-between mb-3">
         <span class="text-sm font-bold">{status.provider}</span>
         <span

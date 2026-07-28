@@ -76,22 +76,26 @@ export default function DisputeSimulator(
   const riskPresets = [
     {
       title: "Missed Payment Deadline",
-      desc: "Party fails to make a scheduled payment by the agreed deadline. Payment is overdue by more than 30 days.",
+      desc:
+        "Party fails to make a scheduled payment by the agreed deadline. Payment is overdue by more than 30 days.",
       tag: "Financial",
     },
     {
       title: "Deliverable Non-Completion",
-      desc: "Party fails to deliver a milestone deliverable by the agreed date, impacting downstream obligations.",
+      desc:
+        "Party fails to deliver a milestone deliverable by the agreed date, impacting downstream obligations.",
       tag: "Performance",
     },
     {
       title: "Confidentiality Breach",
-      desc: "Party discloses confidential information to an unauthorized third party, violating NDA clauses.",
+      desc:
+        "Party discloses confidential information to an unauthorized third party, violating NDA clauses.",
       tag: "Compliance",
     },
     {
       title: "Early Termination Attempt",
-      desc: "Party attempts to terminate the agreement without following the prescribed termination procedure.",
+      desc:
+        "Party attempts to terminate the agreement without following the prescribed termination procedure.",
       tag: "Legal",
     },
   ];

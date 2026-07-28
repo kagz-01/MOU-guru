@@ -591,7 +591,8 @@ export default function MOUOperativeDossier(
                       )
                       : (
                         <p class="text-xs text-muted-foreground">
-                          Agreement is currently pending cryptographic anchoring.
+                          Agreement is currently pending cryptographic
+                          anchoring.
                         </p>
                       )}
                   </div>
@@ -1096,7 +1097,11 @@ export default function MOUOperativeDossier(
 
               <DisputeSimulationPanel
                 mouId={`${mou.mou_id}`}
-                parties={parties.map((p) => ({ party_id: String(p.party_id), name: p.name, role: p.role }))}
+                parties={parties.map((p) => ({
+                  party_id: String(p.party_id),
+                  name: p.name,
+                  role: p.role,
+                }))}
                 simulations={simulations.map((s) => ({
                   simulation_id: s.simulation_id,
                   scenario_title: s.scenario_title,
@@ -1114,8 +1119,18 @@ export default function MOUOperativeDossier(
             {/* Amendments */}
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
               <h2 class="text-lg font-bold text-primary flex items-center gap-2 mb-2">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
                 </svg>
                 Amendments
               </h2>
@@ -1128,10 +1143,13 @@ export default function MOUOperativeDossier(
                   status: a.status,
                   proposed_by: String(a.proposed_by),
                   changes_json: a.changes_json,
-                  review_comments: (a as Record<string, unknown>).review_comments as string | null,
+                  review_comments: (a as Record<string, unknown>)
+                    .review_comments as string | null,
                   created_at: String(a.created_at),
                 }))}
-                isAdmin={["admin", "superadmin"].includes((ctx.state.user as { role?: string })?.role || "")}
+                isAdmin={["admin", "superadmin"].includes(
+                  (ctx.state.user as { role?: string })?.role || "",
+                )}
                 onAmendmentReviewed={() => window.location.reload()}
               />
             </section>
@@ -1198,5 +1216,3 @@ export default function MOUOperativeDossier(
     </AppLayout>
   );
 }
-
-

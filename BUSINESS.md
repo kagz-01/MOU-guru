@@ -346,14 +346,14 @@ These are conservative estimates based on the Kenya market alone.
 
 Why can't a competitor just copy this?
 
-| Moat                       | Explanation                                                                                                                                                                                                           |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Moat                         | Explanation                                                                                                                                                                                                                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Self-Improving AI Engine** | AI is integrated via a continuous learning loop. Successful drafts are embedded into a Vector DB for RAG. Telemetry tracks generation vs finalized edits. This dynamic learning builds an ever-growing moat as the system automatically adapts to Kenyan legal nuances over time. |
-| **AI Training Data**       | As more MOUs flow through the platform, the AI gets better at extracting obligations specific to African legal contexts (Kenyan Companies Act, East African Community treaties). This data advantage grows over time. |
-| **Network Effects**        | When Organization A invites Organization B (the other MOU party) into the External Guest Portal, Organization B is exposed to the product. They become a potential customer.                                          |
-| **Switching Costs**        | Once an organization has 3 years of MOU history, audit logs, and AI Synthesis notes in the platform, the cost of migrating to a competitor is enormous.                                                               |
-| **Regulatory Trust**       | Being the first platform to achieve compliance with Kenya's Data Protection Act for legal documents creates a trust signal competitors cannot quickly replicate.                                                      |
-| **Local Market Knowledge** | Built specifically for the African B2B context — understanding procurement laws, government tender requirements, and EAC frameworks. A foreign competitor (DocuSign, Ironclad) cannot compete on local relevance.     |
+| **AI Training Data**         | As more MOUs flow through the platform, the AI gets better at extracting obligations specific to African legal contexts (Kenyan Companies Act, East African Community treaties). This data advantage grows over time.                                                             |
+| **Network Effects**          | When Organization A invites Organization B (the other MOU party) into the External Guest Portal, Organization B is exposed to the product. They become a potential customer.                                                                                                      |
+| **Switching Costs**          | Once an organization has 3 years of MOU history, audit logs, and AI Synthesis notes in the platform, the cost of migrating to a competitor is enormous.                                                                                                                           |
+| **Regulatory Trust**         | Being the first platform to achieve compliance with Kenya's Data Protection Act for legal documents creates a trust signal competitors cannot quickly replicate.                                                                                                                  |
+| **Local Market Knowledge**   | Built specifically for the African B2B context — understanding procurement laws, government tender requirements, and EAC frameworks. A foreign competitor (DocuSign, Ironclad) cannot compete on local relevance.                                                                 |
 
 ---
 

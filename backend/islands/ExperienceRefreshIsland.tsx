@@ -140,7 +140,9 @@ export default function ExperienceRefreshIsland(props: {
             Mood & tone
           </p>
           <p class="mt-2 font-semibold text-foreground">{experience.mood}</p>
-          <p class="text-xs text-[var(--muted-foreground)]">{experience.tone}</p>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            {experience.tone}
+          </p>
         </div>
         <div class="rounded-3xl border border-[var(--border)] p-4 bg-background/10">
           <p class="text-[10px] uppercase tracking-[0.35em] text-[var(--muted-foreground)]">
@@ -184,5 +186,3 @@ export default function ExperienceRefreshIsland(props: {
     </div>
   );
 }
-
-

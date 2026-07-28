@@ -7,7 +7,9 @@ import {
   upsertPreferences,
 } from "../../../../database/models/notification_preference.ts";
 
-async function getUserFromRequest(req: Request): Promise<{ user_id: string } | null> {
+async function getUserFromRequest(
+  req: Request,
+): Promise<{ user_id: string } | null> {
   const authHeader = req.headers.get("Authorization");
   let token: string | null = null;
   if (authHeader?.startsWith("Bearer ")) {

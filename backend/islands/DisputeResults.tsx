@@ -177,7 +177,9 @@ export default function DisputeResults(
             <button
               onClick={() => {
                 const text =
-                  `Dispute Simulation: ${simulation.scenario_title}\n\nRisk Level: ${simulation.legal_risk_level}\n\nAI Analysis:\n${simulation.ai_analysis}\n\nRecommended Remedies:\n${simulation.recommended_remedies}\n\nEstimated Financial Impact: ${formatCurrency(simulation.estimated_impact_financial)}`;
+                  `Dispute Simulation: ${simulation.scenario_title}\n\nRisk Level: ${simulation.legal_risk_level}\n\nAI Analysis:\n${simulation.ai_analysis}\n\nRecommended Remedies:\n${simulation.recommended_remedies}\n\nEstimated Financial Impact: ${
+                    formatCurrency(simulation.estimated_impact_financial)
+                  }`;
                 navigator.clipboard.writeText(text);
               }}
               class="px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-foreground bg-foreground/10 hover:bg-foreground/20 rounded-xl transition-colors border border-border/10 flex items-center gap-2"

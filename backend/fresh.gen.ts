@@ -13,6 +13,7 @@ import * as $api_analytics_activity from "./routes/api/analytics/activity.ts";
 import * as $api_analytics_kpi from "./routes/api/analytics/kpi.ts";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
 import * as $api_auth_invite from "./routes/api/auth/invite.ts";
+import * as $api_auth_logout from "./routes/api/auth/logout.ts";
 import * as $api_auth_signup from "./routes/api/auth/signup.ts";
 import * as $api_billing_mpesa_callback from "./routes/api/billing/mpesa-callback.ts";
 import * as $api_billing_subscribe from "./routes/api/billing/subscribe.ts";
@@ -153,6 +154,7 @@ const manifest = {
     "./routes/api/analytics/kpi.ts": $api_analytics_kpi,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
     "./routes/api/auth/invite.ts": $api_auth_invite,
+    "./routes/api/auth/logout.ts": $api_auth_logout,
     "./routes/api/auth/signup.ts": $api_auth_signup,
     "./routes/api/billing/mpesa-callback.ts": $api_billing_mpesa_callback,
     "./routes/api/billing/subscribe.ts": $api_billing_subscribe,

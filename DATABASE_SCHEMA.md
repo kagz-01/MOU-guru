@@ -155,7 +155,8 @@ Key design goals:
   - `reminder_days_before` (INT, default 14)
   - `calendar_sync` (boolean, default false)
   - `created_at`, `updated_at`
-- The scheduler reads these preferences to respect channel toggles and quiet hours before dispatching notifications.
+- The scheduler reads these preferences to respect channel toggles and quiet
+  hours before dispatching notifications.
 
 ### `audit_logs`, `mou_comments`, `notifications`, `user_sessions`
 
@@ -218,12 +219,14 @@ Key design goals:
 
 - Stores anonymized, successful MOU clauses with vector embeddings.
 - Used for Retrieval-Augmented Generation (RAG) during draft generation.
-- Fields: `embedding_id`, `mou_category`, `clause_text`, `vector_embedding` (pgvector), `approval_score`.
+- Fields: `embedding_id`, `mou_category`, `clause_text`, `vector_embedding`
+  (pgvector), `approval_score`.
 
 ### `ai_feedback_logs`
 
 - Human-in-the-loop telemetry to track AI performance.
-- Fields: `log_id`, `mou_id`, `generated_text`, `final_text`, `similarity_score`, `accepted`.
+- Fields: `log_id`, `mou_id`, `generated_text`, `final_text`,
+  `similarity_score`, `accepted`.
 - Provides data for automated clause scoring and periodic model fine-tuning.
 
 ## Operational & Feature Tables

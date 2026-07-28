@@ -1,6 +1,9 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../components/AppLayout.tsx";
-import { getSettingsByCategory, upsertSettingsBulk } from "../../../database/models/tenant_setting.ts";
+import {
+  getSettingsByCategory,
+  upsertSettingsBulk,
+} from "../../../database/models/tenant_setting.ts";
 
 interface ComplianceConfig {
   kycMethods: {
@@ -48,7 +51,11 @@ const defaultConfig: ComplianceConfig = {
 
 export const handler: Handlers<ComplianceData> = {
   async GET(_req, ctx) {
-    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    const user = ctx.state.user as {
+      name: string;
+      role: string;
+      tenant_id: string;
+    } | undefined;
     if (!user?.tenant_id) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
@@ -58,27 +65,42 @@ export const handler: Handlers<ComplianceData> = {
     const config: ComplianceConfig = {
       kycMethods: {
         smsOtp: (stored.smsOtp as boolean) ?? defaultConfig.kycMethods.smsOtp,
-        whatsappOtp: (stored.whatsappOtp as boolean) ?? defaultConfig.kycMethods.whatsappOtp,
+        whatsappOtp: (stored.whatsappOtp as boolean) ??
+          defaultConfig.kycMethods.whatsappOtp,
         kraPin: (stored.kraPin as boolean) ?? defaultConfig.kycMethods.kraPin,
         iprs: (stored.iprs as boolean) ?? defaultConfig.kycMethods.iprs,
-        maishaNamba: (stored.maishaNamba as boolean) ?? defaultConfig.kycMethods.maishaNamba,
-        smileId: (stored.smileId as boolean) ?? defaultConfig.kycMethods.smileId,
+        maishaNamba: (stored.maishaNamba as boolean) ??
+          defaultConfig.kycMethods.maishaNamba,
+        smileId: (stored.smileId as boolean) ??
+          defaultConfig.kycMethods.smileId,
       },
-      eStampEnabled: (stored.eStampEnabled as boolean) ?? defaultConfig.eStampEnabled,
-      eStampProvider: (stored.eStampProvider as string) ?? defaultConfig.eStampProvider,
-      blockchainEnabled: (stored.blockchainEnabled as boolean) ?? defaultConfig.blockchainEnabled,
-      blockchainNetwork: (stored.blockchainNetwork as string) ?? defaultConfig.blockchainNetwork,
-      anchoringPolicy: (stored.anchoringPolicy as string) ?? defaultConfig.anchoringPolicy,
-      defaultJurisdiction: (stored.defaultJurisdiction as string) ?? defaultConfig.defaultJurisdiction,
-      defaultGoverningLaw: (stored.defaultGoverningLaw as string) ?? defaultConfig.defaultGoverningLaw,
-      defaultConfidentiality: (stored.defaultConfidentiality as string) ?? defaultConfig.defaultConfidentiality,
+      eStampEnabled: (stored.eStampEnabled as boolean) ??
+        defaultConfig.eStampEnabled,
+      eStampProvider: (stored.eStampProvider as string) ??
+        defaultConfig.eStampProvider,
+      blockchainEnabled: (stored.blockchainEnabled as boolean) ??
+        defaultConfig.blockchainEnabled,
+      blockchainNetwork: (stored.blockchainNetwork as string) ??
+        defaultConfig.blockchainNetwork,
+      anchoringPolicy: (stored.anchoringPolicy as string) ??
+        defaultConfig.anchoringPolicy,
+      defaultJurisdiction: (stored.defaultJurisdiction as string) ??
+        defaultConfig.defaultJurisdiction,
+      defaultGoverningLaw: (stored.defaultGoverningLaw as string) ??
+        defaultConfig.defaultGoverningLaw,
+      defaultConfidentiality: (stored.defaultConfidentiality as string) ??
+        defaultConfig.defaultConfidentiality,
     };
 
     return ctx.render({ user, config });
   },
 
   async POST(req, ctx) {
-    const user = ctx.state.user as { name: string; role: string; tenant_id: string } | undefined;
+    const user = ctx.state.user as {
+      name: string;
+      role: string;
+      tenant_id: string;
+    } | undefined;
     if (!user?.tenant_id) {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
@@ -94,11 +116,15 @@ export const handler: Handlers<ComplianceData> = {
       eStampEnabled: form.get("eStampEnabled") === "on",
       eStampProvider: form.get("eStampProvider")?.toString() || "mock",
       blockchainEnabled: form.get("blockchainEnabled") === "on",
-      blockchainNetwork: form.get("blockchainNetwork")?.toString() || "amoy-testnet",
+      blockchainNetwork: form.get("blockchainNetwork")?.toString() ||
+        "amoy-testnet",
       anchoringPolicy: form.get("anchoringPolicy")?.toString() || "auto",
-      defaultJurisdiction: form.get("defaultJurisdiction")?.toString() || "Kenya",
-      defaultGoverningLaw: form.get("defaultGoverningLaw")?.toString() || "Laws of Kenya",
-      defaultConfidentiality: form.get("defaultConfidentiality")?.toString() || "confidential",
+      defaultJurisdiction: form.get("defaultJurisdiction")?.toString() ||
+        "Kenya",
+      defaultGoverningLaw: form.get("defaultGoverningLaw")?.toString() ||
+        "Laws of Kenya",
+      defaultConfidentiality: form.get("defaultConfidentiality")?.toString() ||
+        "confidential",
     };
 
     await upsertSettingsBulk(user.tenant_id, "compliance", settings);
@@ -126,7 +152,9 @@ export const handler: Handlers<ComplianceData> = {
   },
 };
 
-export default function ComplianceSettings({ data }: PageProps<ComplianceData>) {
+export default function ComplianceSettings(
+  { data }: PageProps<ComplianceData>,
+) {
   const { user, config, success } = data;
 
   return (
@@ -156,15 +184,46 @@ export default function ComplianceSettings({ data }: PageProps<ComplianceData>) 
               Identity Verification (KYC)
             </h2>
             <p class="text-sm text-muted-foreground mb-8">
-              Select which verification methods are required when parties sign agreements.
+              Select which verification methods are required when parties sign
+              agreements.
             </p>
             <div class="grid gap-4 md:grid-cols-2">
-              <KycToggle name="smsOtp" label="SMS OTP" description="One-time code via SMS" checked={config.kycMethods.smsOtp} />
-              <KycToggle name="whatsappOtp" label="WhatsApp OTP" description="One-time code via WhatsApp" checked={config.kycMethods.whatsappOtp} />
-              <KycToggle name="kraPin" label="KRA PIN" description="Kenya Revenue Authority PIN" checked={config.kycMethods.kraPin} />
-              <KycToggle name="iprs" label="IPRS" description="Integrated Population Registration System (National ID)" checked={config.kycMethods.iprs} />
-              <KycToggle name="maishaNamba" label="Maisha Namba" description="Kenya digital identity number" checked={config.kycMethods.maishaNamba} />
-              <KycToggle name="smileId" label="Smile ID" description="Biometric document + selfie verification" checked={config.kycMethods.smileId} />
+              <KycToggle
+                name="smsOtp"
+                label="SMS OTP"
+                description="One-time code via SMS"
+                checked={config.kycMethods.smsOtp}
+              />
+              <KycToggle
+                name="whatsappOtp"
+                label="WhatsApp OTP"
+                description="One-time code via WhatsApp"
+                checked={config.kycMethods.whatsappOtp}
+              />
+              <KycToggle
+                name="kraPin"
+                label="KRA PIN"
+                description="Kenya Revenue Authority PIN"
+                checked={config.kycMethods.kraPin}
+              />
+              <KycToggle
+                name="iprs"
+                label="IPRS"
+                description="Integrated Population Registration System (National ID)"
+                checked={config.kycMethods.iprs}
+              />
+              <KycToggle
+                name="maishaNamba"
+                label="Maisha Namba"
+                description="Kenya digital identity number"
+                checked={config.kycMethods.maishaNamba}
+              />
+              <KycToggle
+                name="smileId"
+                label="Smile ID"
+                description="Biometric document + selfie verification"
+                checked={config.kycMethods.smileId}
+              />
             </div>
           </section>
 
@@ -178,19 +237,39 @@ export default function ComplianceSettings({ data }: PageProps<ComplianceData>) 
             </p>
             <div class="space-y-6">
               <label class="flex items-center gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
-                <input type="checkbox" name="eStampEnabled" defaultChecked={config.eStampEnabled} class="w-5 h-5 accent-primary" />
+                <input
+                  type="checkbox"
+                  name="eStampEnabled"
+                  defaultChecked={config.eStampEnabled}
+                  class="w-5 h-5 accent-primary"
+                />
                 <div>
                   <p class="font-bold text-sm">Enable E-Stamp Requirement</p>
-                  <p class="text-xs text-muted-foreground">Require e-stamp registration before finalization</p>
+                  <p class="text-xs text-muted-foreground">
+                    Require e-stamp registration before finalization
+                  </p>
                 </div>
               </label>
               <div>
                 <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
                   Stamp Provider
                 </label>
-                <select name="eStampProvider" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
-                  <option value="mock" selected={config.eStampProvider === "mock"}>Mock (Development)</option>
-                  <option value="kra" selected={config.eStampProvider === "kra"}>KRA Live</option>
+                <select
+                  name="eStampProvider"
+                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option
+                    value="mock"
+                    selected={config.eStampProvider === "mock"}
+                  >
+                    Mock (Development)
+                  </option>
+                  <option
+                    value="kra"
+                    selected={config.eStampProvider === "kra"}
+                  >
+                    KRA Live
+                  </option>
                 </select>
               </div>
             </div>
@@ -206,10 +285,17 @@ export default function ComplianceSettings({ data }: PageProps<ComplianceData>) 
             </p>
             <div class="space-y-6">
               <label class="flex items-center gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
-                <input type="checkbox" name="blockchainEnabled" defaultChecked={config.blockchainEnabled} class="w-5 h-5 accent-primary" />
+                <input
+                  type="checkbox"
+                  name="blockchainEnabled"
+                  defaultChecked={config.blockchainEnabled}
+                  class="w-5 h-5 accent-primary"
+                />
                 <div>
                   <p class="font-bold text-sm">Enable Blockchain Anchoring</p>
-                  <p class="text-xs text-muted-foreground">Anchor finalized agreement hashes to Polygon</p>
+                  <p class="text-xs text-muted-foreground">
+                    Anchor finalized agreement hashes to Polygon
+                  </p>
                 </div>
               </label>
               <div class="grid gap-6 md:grid-cols-2">
@@ -217,18 +303,44 @@ export default function ComplianceSettings({ data }: PageProps<ComplianceData>) 
                   <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
                     Network
                   </label>
-                  <select name="blockchainNetwork" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
-                    <option value="amoy-testnet" selected={config.blockchainNetwork === "amoy-testnet"}>Polygon Amoy Testnet</option>
-                    <option value="mainnet" selected={config.blockchainNetwork === "mainnet"}>Polygon Mainnet</option>
+                  <select
+                    name="blockchainNetwork"
+                    class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  >
+                    <option
+                      value="amoy-testnet"
+                      selected={config.blockchainNetwork === "amoy-testnet"}
+                    >
+                      Polygon Amoy Testnet
+                    </option>
+                    <option
+                      value="mainnet"
+                      selected={config.blockchainNetwork === "mainnet"}
+                    >
+                      Polygon Mainnet
+                    </option>
                   </select>
                 </div>
                 <div>
                   <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
                     Anchoring Policy
                   </label>
-                  <select name="anchoringPolicy" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
-                    <option value="auto" selected={config.anchoringPolicy === "auto"}>Automatic on finalization</option>
-                    <option value="manual" selected={config.anchoringPolicy === "manual"}>Manual trigger only</option>
+                  <select
+                    name="anchoringPolicy"
+                    class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  >
+                    <option
+                      value="auto"
+                      selected={config.anchoringPolicy === "auto"}
+                    >
+                      Automatic on finalization
+                    </option>
+                    <option
+                      value="manual"
+                      selected={config.anchoringPolicy === "manual"}
+                    >
+                      Manual trigger only
+                    </option>
                   </select>
                 </div>
               </div>
@@ -248,12 +360,40 @@ export default function ComplianceSettings({ data }: PageProps<ComplianceData>) 
                 <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
                   Default Jurisdiction
                 </label>
-                <select name="defaultJurisdiction" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
-                  <option value="Kenya" selected={config.defaultJurisdiction === "Kenya"}>Kenya</option>
-                  <option value="Uganda" selected={config.defaultJurisdiction === "Uganda"}>Uganda</option>
-                  <option value="Tanzania" selected={config.defaultJurisdiction === "Tanzania"}>Tanzania</option>
-                  <option value="Rwanda" selected={config.defaultJurisdiction === "Rwanda"}>Rwanda</option>
-                  <option value="EAC" selected={config.defaultJurisdiction === "EAC"}>East African Community</option>
+                <select
+                  name="defaultJurisdiction"
+                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option
+                    value="Kenya"
+                    selected={config.defaultJurisdiction === "Kenya"}
+                  >
+                    Kenya
+                  </option>
+                  <option
+                    value="Uganda"
+                    selected={config.defaultJurisdiction === "Uganda"}
+                  >
+                    Uganda
+                  </option>
+                  <option
+                    value="Tanzania"
+                    selected={config.defaultJurisdiction === "Tanzania"}
+                  >
+                    Tanzania
+                  </option>
+                  <option
+                    value="Rwanda"
+                    selected={config.defaultJurisdiction === "Rwanda"}
+                  >
+                    Rwanda
+                  </option>
+                  <option
+                    value="EAC"
+                    selected={config.defaultJurisdiction === "EAC"}
+                  >
+                    East African Community
+                  </option>
                 </select>
               </div>
               <div>
@@ -271,11 +411,34 @@ export default function ComplianceSettings({ data }: PageProps<ComplianceData>) 
                 <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
                   Confidentiality Level
                 </label>
-                <select name="defaultConfidentiality" class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
-                  <option value="public" selected={config.defaultConfidentiality === "public"}>Public</option>
-                  <option value="internal" selected={config.defaultConfidentiality === "internal"}>Internal</option>
-                  <option value="confidential" selected={config.defaultConfidentiality === "confidential"}>Confidential</option>
-                  <option value="secret" selected={config.defaultConfidentiality === "secret"}>Secret</option>
+                <select
+                  name="defaultConfidentiality"
+                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option
+                    value="public"
+                    selected={config.defaultConfidentiality === "public"}
+                  >
+                    Public
+                  </option>
+                  <option
+                    value="internal"
+                    selected={config.defaultConfidentiality === "internal"}
+                  >
+                    Internal
+                  </option>
+                  <option
+                    value="confidential"
+                    selected={config.defaultConfidentiality === "confidential"}
+                  >
+                    Confidential
+                  </option>
+                  <option
+                    value="secret"
+                    selected={config.defaultConfidentiality === "secret"}
+                  >
+                    Secret
+                  </option>
                 </select>
               </div>
             </div>

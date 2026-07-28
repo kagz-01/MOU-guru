@@ -273,4 +273,3 @@ export default function Home(_props: PageProps) {
     </PublicLayout>
   );
 }
-

@@ -5,7 +5,8 @@ import { queryObject } from "../../../../database/connection.ts";
 export const handler: Handlers = {
   async POST(req, ctx) {
     try {
-      const tenantId = (ctx.state as Record<string, unknown>).tenant_id as string;
+      const tenantId = (ctx.state as Record<string, unknown>)
+        .tenant_id as string;
       if (!tenantId) {
         return new Response(
           JSON.stringify({ success: false, error: "Unauthorized" }),
@@ -18,14 +19,20 @@ export const handler: Handlers = {
 
       if (!phone || !amount || typeof amount !== "number" || amount <= 0) {
         return new Response(
-          JSON.stringify({ success: false, error: "Phone and valid amount are required" }),
+          JSON.stringify({
+            success: false,
+            error: "Phone and valid amount are required",
+          }),
           { status: 400, headers: { "Content-Type": "application/json" } },
         );
       }
 
       if (amount < 100) {
         return new Response(
-          JSON.stringify({ success: false, error: "Minimum top-up is KES 100" }),
+          JSON.stringify({
+            success: false,
+            error: "Minimum top-up is KES 100",
+          }),
           { status: 400, headers: { "Content-Type": "application/json" } },
         );
       }
@@ -38,7 +45,8 @@ export const handler: Handlers = {
         return new Response(
           JSON.stringify({
             success: false,
-            error: "Please enter a valid Kenyan phone number starting with 07, 01 or 254",
+            error:
+              "Please enter a valid Kenyan phone number starting with 07, 01 or 254",
           }),
           { status: 400, headers: { "Content-Type": "application/json" } },
         );

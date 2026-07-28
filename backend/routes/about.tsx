@@ -169,5 +169,3 @@ export default function About(_props: PageProps) {
     </PublicLayout>
   );
 }
-
-
