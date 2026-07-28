@@ -39,6 +39,7 @@ import {
   generateExperienceProfile,
 } from "../../engine/experience.ts";
 import MOUExecution from "../../islands/MOUExecution.tsx";
+import DisputeSimulationPanel from "../../islands/DisputeSimulationPanel.tsx";
 
 type MOUViewData = {
   mou: MOU;
@@ -1064,12 +1065,12 @@ export default function MOUOperativeDossier(
               }}
             />
 
-            {/* AI Risk Assessor */}
+            {/* AI Risk Assessor + Dispute Simulator */}
             <section class="glass-card rounded-[2rem] p-6 border border-border/40 relative overflow-hidden">
               <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50">
               </div>
 
-              <h2 class="text-lg font-bold text-primary flex items-center gap-2 mb-6">
+              <h2 class="text-lg font-bold text-primary flex items-center gap-2 mb-2">
                 <svg
                   class="w-5 h-5 animate-pulse"
                   fill="none"
@@ -1086,52 +1087,21 @@ export default function MOUOperativeDossier(
                 AI Risk Assessor
               </h2>
 
-              {simulations.length === 0
-                ? (
-                  <div class="bg-foreground/20 border border-border/5 rounded-xl p-5 text-center">
-                    <p class="text-sm text-muted-foreground font-medium leading-relaxed">
-                      The intelligence engine is monitoring this protocol. Zero
-                      critical risks or deviations detected.
-                    </p>
-                  </div>
-                )
-                : (
-                  <div class="space-y-4">
-                    {simulations.map((sim) => (
-                      <div class="p-5 rounded-xl border border-border/10 bg-foreground/40 hover:bg-foreground/60 transition-colors">
-                        <div class="flex justify-between items-start mb-3">
-                          <span
-                            class={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${
-                              sim.legal_risk_level === "critical"
-                                ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                                : "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                            }`}
-                          >
-                            {sim.legal_risk_level} RISK
-                          </span>
-                          <span class="text-[10px] font-mono text-muted-foreground">
-                            {new Date(sim.created_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <h4 class="font-bold text-foreground mb-2 text-sm leading-tight">
-                          {sim.scenario_title}
-                        </h4>
-                        <p class="text-xs text-muted-foreground mb-4 leading-relaxed">
-                          {sim.ai_analysis}
-                        </p>
-
-                        <div class="pt-3 border-t border-border/10">
-                          <p class="text-[9px] uppercase tracking-widest text-muted-foreground mb-1.5 font-bold">
-                            Recommended Action
-                          </p>
-                          <p class="text-xs text-primary font-bold leading-relaxed bg-primary/5 p-2 rounded border border-primary/10">
-                            {sim.recommended_remedies}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+              <DisputeSimulationPanel
+                mouId={`${mou.mou_id}`}
+                parties={parties.map((p) => ({ party_id: String(p.party_id), name: p.name, role: p.role }))}
+                simulations={simulations.map((s) => ({
+                  simulation_id: s.simulation_id,
+                  scenario_title: s.scenario_title,
+                  legal_risk_level: s.legal_risk_level || "medium",
+                  ai_analysis: s.ai_analysis || "",
+                  recommended_remedies: s.recommended_remedies || "",
+                  estimated_impact_text: "",
+                  estimated_impact_financial: s.estimated_impact_financial,
+                  created_at: s.created_at,
+                }))}
+                isFinalized={!!mou.is_finalized}
+              />
             </section>
 
             {/* Legal Parameters */}

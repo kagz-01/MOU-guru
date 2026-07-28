@@ -101,6 +101,9 @@ import * as $AnalyticsRefreshIsland from "./islands/AnalyticsRefreshIsland.tsx";
 import * as $AuthLottie from "./islands/AuthLottie.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
+import * as $DisputeResults from "./islands/DisputeResults.tsx";
+import * as $DisputeSimulationPanel from "./islands/DisputeSimulationPanel.tsx";
+import * as $DisputeSimulator from "./islands/DisputeSimulator.tsx";
 import * as $ExperienceRefreshIsland from "./islands/ExperienceRefreshIsland.tsx";
 import * as $InviteForm from "./islands/InviteForm.tsx";
 import * as $MOUDownloader from "./islands/MOUDownloader.tsx";
@@ -233,6 +236,9 @@ const manifest = {
     "./islands/AuthLottie.tsx": $AuthLottie,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
+    "./islands/DisputeResults.tsx": $DisputeResults,
+    "./islands/DisputeSimulationPanel.tsx": $DisputeSimulationPanel,
+    "./islands/DisputeSimulator.tsx": $DisputeSimulator,
     "./islands/ExperienceRefreshIsland.tsx": $ExperienceRefreshIsland,
     "./islands/InviteForm.tsx": $InviteForm,
     "./islands/MOUDownloader.tsx": $MOUDownloader,
