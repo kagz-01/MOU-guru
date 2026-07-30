@@ -25,7 +25,7 @@ export default function SynthesisWarRoom({ state }: PageProps) {
                   <div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                   AI-Powered Risk Room
                 </div>
-                <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight mb-4">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-black tracking-tight mb-4">
                   Thematic Synthesis
                 </h1>
                 <p class="max-w-2xl text-lg text-muted-foreground leading-relaxed">

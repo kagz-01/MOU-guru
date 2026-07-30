@@ -42,7 +42,7 @@ export function getBaseUrl(req: Request): string {
 }
 
 /** Build the Google OAuth redirect URL */
-export function buildGoogleAuthUrl(baseUrl: string, state: string): string {
+export function buildGoogleAuthUrl(_baseUrl: string, state: string): string {
   const params = new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: `${baseUrl}/api/auth/google/callback`,
@@ -56,7 +56,7 @@ export function buildGoogleAuthUrl(baseUrl: string, state: string): string {
 }
 
 /** Build the Microsoft OAuth redirect URL */
-export function buildMicrosoftAuthUrl(baseUrl: string, state: string): string {
+export function buildMicrosoftAuthUrl(_baseUrl: string, state: string): string {
   const params = new URLSearchParams({
     client_id: MS_CLIENT_ID,
     redirect_uri: `${baseUrl}/api/auth/microsoft/callback`,
@@ -70,7 +70,7 @@ export function buildMicrosoftAuthUrl(baseUrl: string, state: string): string {
 
 /** Build the Apple OAuth redirect URL (response_mode=form_post required by Apple) */
 export function buildAppleAuthUrl(
-  baseUrl: string,
+  _baseUrl: string,
   state: string,
   nonce: string,
 ): string {
@@ -97,7 +97,7 @@ interface OAuthUserProfile {
 /** Exchange Google auth code for user profile */
 export async function exchangeGoogleCode(
   code: string,
-  baseUrl: string,
+  _baseUrl: string,
 ): Promise<OAuthUserProfile | null> {
   try {
     const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
@@ -135,7 +135,7 @@ export async function exchangeGoogleCode(
 /** Exchange Microsoft auth code for user profile */
 export async function exchangeMicrosoftCode(
   code: string,
-  baseUrl: string,
+  _baseUrl: string,
 ): Promise<OAuthUserProfile | null> {
   try {
     const tokenRes = await fetch(MS_TOKEN_URL, {
@@ -178,7 +178,7 @@ export async function exchangeMicrosoftCode(
 export async function exchangeAppleCode(
   code: string,
   idToken: string | undefined,
-  baseUrl: string,
+  _baseUrl: string,
 ): Promise<OAuthUserProfile | null> {
   try {
     // If we already have the id_token from the form_post, decode it directly
@@ -254,7 +254,7 @@ function decodeAppleIdToken(
  * Build Apple's client_secret (a signed JWT).
  * Requires APPLE_PRIVATE_KEY (ES256 PEM), APPLE_TEAM_ID, APPLE_KEY_ID.
  */
-async function buildAppleClientSecret(baseUrl: string): Promise<string | null> {
+async function buildAppleClientSecret(_baseUrl: string): Promise<string | null> {
   try {
     // Import the ECDSA key
     const pemContents = APPLE_PRIVATE_KEY

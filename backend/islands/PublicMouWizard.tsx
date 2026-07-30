@@ -48,7 +48,7 @@ export default function PublicMouWizard() {
 
   return (
     <div class="relative">
-      <div class="border-4 border-foreground bg-background max-w-4xl mx-auto overflow-hidden animate-slide-up shadow-[12px_12px_0px_0px_currentColor]">
+      <div class="rounded-[2rem] border border-border/30 backdrop-blur-xl bg-background/40 bg-background max-w-4xl mx-auto overflow-hidden animate-slide-up shadow-2xl">
         {/* Progress Header */}
         <div class="bg-foreground text-background px-8 md:px-12 py-8 border-b-4 border-foreground flex flex-col sm:flex-row sm:justify-between sm:items-end relative">
           <div class="absolute bottom-0 left-0 h-2 bg-primary w-1/3"></div>
@@ -67,7 +67,7 @@ export default function PublicMouWizard() {
 
         <div class="p-8 md:p-12">
           {error && (
-            <div class="mb-8 p-6 bg-red-950/20 text-red-500 border-2 border-red-500 flex items-start gap-4 animate-fade-in shadow-[4px_4px_0px_0px_currentColor]">
+            <div class="mb-8 p-6 bg-red-950/20 text-red-500 border-2 border-red-500 flex items-start gap-4 animate-fade-in shadow-2xl">
               <span class="font-bold text-lg">!</span>
               <p class="text-xs font-bold uppercase tracking-widest pt-0.5">
                 {error}
@@ -139,7 +139,7 @@ export default function PublicMouWizard() {
             <button
               type="button"
               onClick={attemptNextStep}
-              class="btn bg-foreground text-background border-foreground hover:bg-transparent hover:text-foreground shadow-[8px_8px_0px_0px_currentColor] active:translate-y-[4px] active:translate-x-[4px] active:shadow-none"
+              class="btn bg-foreground text-background border-foreground hover:bg-transparent hover:text-foreground shadow-2xl active:translate-y-[4px] active:translate-x-[4px] active:shadow-none"
             >
               Configure Logic Boundaries →
             </button>
@@ -150,7 +150,7 @@ export default function PublicMouWizard() {
       {/* Auth Gate Modal */}
       {showAuthGate && (
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/90 backdrop-blur-sm animate-fade-in">
-          <div class="bg-background border-4 border-foreground w-full max-w-2xl shadow-[16px_16px_0px_0px_currentColor]">
+          <div class="bg-background rounded-[2rem] border border-border/30 backdrop-blur-xl bg-background/40 w-full max-w-2xl shadow-2xl">
             <div class="p-8 md:p-12">
               <h3 class="text-3xl md:text-5xl font-black font-serif uppercase tracking-tighter mb-4 text-primary">
                 Agreement Security Required

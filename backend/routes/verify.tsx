@@ -109,7 +109,7 @@ export default function PublicVerifyPage(
       {/* Header */}
       <header class="border-b-4 border-foreground">
         <div class="max-w-3xl mx-auto px-6 py-8">
-          <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tighter uppercase">
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-black tracking-tighter uppercase">
             Verify Agreement
           </h1>
           <p class="text-muted-foreground mt-3 uppercase tracking-widest text-sm">

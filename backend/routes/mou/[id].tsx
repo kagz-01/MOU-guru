@@ -375,7 +375,7 @@ export default function MOUOperativeDossier(
                     )}
                   </div>
 
-                  <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight mb-4">
+                  <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black text-foreground tracking-tight mb-4">
                     {mou.title}
                   </h1>
                   <p class="text-lg text-muted-foreground max-w-2xl leading-relaxed mb-8">

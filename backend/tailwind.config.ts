@@ -42,6 +42,10 @@ export default {
       animation: {
         "fade-in": "fadeIn 0.4s ease-out forwards",
         "slide-up": "slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "slide-left": "slideLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "slide-right": "slideRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "spin-slow": "spin 10s linear infinite",
+        float: "float 4s ease-in-out infinite",
       },
       keyframes: {
         fadeIn: {
@@ -51,6 +55,18 @@ export default {
         slideUp: {
           "0%": { transform: "translateY(20px)", opacity: "0" },
           "100%": { transform: "translateY(0)", opacity: "1" },
+        },
+        slideLeft: {
+          "0%": { transform: "translateX(20px)", opacity: "0" },
+          "100%": { transform: "translateX(0)", opacity: "1" },
+        },
+        slideRight: {
+          "0%": { transform: "translateX(-20px)", opacity: "0" },
+          "100%": { transform: "translateX(0)", opacity: "1" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-10px)" },
         },
       },
     },

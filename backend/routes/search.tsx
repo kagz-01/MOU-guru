@@ -22,7 +22,7 @@ export default function SearchPage({ state }: PageProps) {
                   <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                     Semantic Discovery
                   </div>
-                  <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
+                  <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-black tracking-tight">
                     Command Center
                   </h1>
                   <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">

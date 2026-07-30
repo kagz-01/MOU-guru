@@ -1,9 +1,9 @@
 // islands/PublicHeader.tsx
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import ThemeToggle from "./ThemeToggle.tsx";
 
 const navLinks = [
-  { label: "Platform", href: "/" },
+  { label: "Home", href: "/" },
   { label: "Solutions", href: "/solutions" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
@@ -11,6 +11,11 @@ const navLinks = [
 
 export default function PublicHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [currentPath, setCurrentPath] = useState("/");
+
+  useEffect(() => {
+    setCurrentPath(globalThis.location?.pathname ?? "/");
+  }, []);
 
   return (
     <>
@@ -31,15 +36,26 @@ export default function PublicHeader() {
 
         {/* Desktop nav */}
         <div class="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              class="text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = currentPath === link.href ||
+              (link.href !== "/" && currentPath.startsWith(link.href));
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                class={`relative text-sm font-bold uppercase tracking-widest transition-colors duration-200 ${
+                  isActive
+                    ? "text-primary"
+                    : "hover:text-primary text-foreground/70"
+                }`}
+              >
+                {link.label}
+                {isActive && (
+                  <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary" />
+                )}
+              </a>
+            );
+          })}
           <div class="h-6 w-px bg-border" />
           <ThemeToggle />
           <a href="/login" class="btn-outline rounded-full px-6 py-2 text-xs">

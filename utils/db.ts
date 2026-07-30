@@ -1,12 +1,12 @@
 // Compatibility shim for older imports expecting `utils/db.ts`.
 // Re-exports the primary DB helpers from `database/connection.ts`.
 export {
-  getConnection,
-  queryObject,
-  queryArray,
-  execute,
   beginTransaction,
   commit,
+  execute,
+  getConnection,
+  queryArray,
+  queryObject,
   rollback,
   setMockConnectionOverride,
 } from "../database/connection.ts";

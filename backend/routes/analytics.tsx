@@ -615,7 +615,7 @@ export default function AnalyticsHub(
               <p class="text-xs font-black uppercase tracking-[0.35em] text-primary mb-3">
                 Agreement Intelligence
               </p>
-              <h1 class="text-5xl md:text-6xl font-serif font-black tracking-tighter uppercase leading-none">
+              <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-black tracking-tighter uppercase leading-none">
                 Analytics.
               </h1>
               <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">

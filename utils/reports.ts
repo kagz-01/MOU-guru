@@ -1,7 +1,7 @@
 // utils/reports.ts
 import { getAllMOUs, type MOU } from "../database/models/mou.ts";
 import { getTenantStats } from "../database/models/engine_views.ts";
-import { execute, queryObject } from "../database/connection.ts";
+import { queryObject } from "../database/connection.ts";
 
 export const REPORTS_DIR = "reports";
 export type ReportFormat = "json" | "csv" | "md" | "txt" | "html" | "pdf";

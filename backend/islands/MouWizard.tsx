@@ -20,7 +20,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [createdMouId, setCreatedMouId] = useState<string | null>(null);
+  const [_createdMouId, setCreatedMouId] = useState<string | null>(null);
 
   // AI Analyzer State
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -237,7 +237,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       {/* Success Toast Overlay */}
       {isSubmitted && (
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
-          <div class="glass-card p-10 rounded-[2.5rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center max-w-sm space-y-4">
+          <div class="backdrop-blur-xl p-10 rounded-[2.5rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center max-w-sm space-y-4">
             <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto">
               <svg
                 class="w-8 h-8 text-emerald-400"
@@ -271,7 +271,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start relative z-10 text-foreground">
         {/* Wizard Form Container (2/3 width on desktop) */}
-        <div class="lg:col-span-2 glass-card rounded-[2rem] border border-border/40 overflow-hidden flex flex-col shadow-2xl transition-all">
+        <div class="lg:col-span-2 backdrop-blur-xl rounded-[2rem] border border-border/40 overflow-hidden flex flex-col shadow-2xl transition-all">
           {/* Progress Header */}
           <div class="bg-foreground/20 px-8 py-8 border-b border-border/40 relative">
             <div
@@ -712,7 +712,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
         </div>
 
         {/* AI Playbook Audit Sidebar (1/3 width on desktop) */}
-        <div class="lg:col-span-1 glass-card rounded-[2rem] border border-border/40 p-6 shadow-2xl space-y-6">
+        <div class="lg:col-span-1 backdrop-blur-xl rounded-[2rem] border border-border/40 p-6 shadow-2xl space-y-6">
           <div class="border-b border-border/40 pb-4">
             <h3 class="text-xl font-black font-serif tracking-tight flex items-center gap-2 text-foreground">
               <svg

@@ -95,7 +95,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   Welcome back, {user?.name}
                 </span>
               </div>
-              <h1 class="text-4xl md:text-5xl font-black tracking-tight mb-4">
+              <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-black tracking-tight mb-4">
                 Operational control for every agreement.
               </h1>
               <p class="max-w-2xl text-lg text-muted-foreground leading-relaxed">

@@ -59,7 +59,7 @@ export default function AgreementsPage(
               <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
                 Agreement Registry
               </p>
-              <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
+              <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black tracking-tight">
                 All Agreements
               </h1>
               <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">

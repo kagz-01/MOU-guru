@@ -47,7 +47,7 @@ export default function ChatMetricsDashboard(
 
   if (loading) {
     return (
-      <div class="bg-background border-4 border-foreground p-6 shadow-[8px_8px_0px_0px_currentColor] mt-8">
+      <div class="bg-background rounded-[2rem] border border-border/30 backdrop-blur-xl bg-background/40 p-6 shadow-2xl mt-8">
         <h3 class="text-lg font-black uppercase tracking-tighter mb-4">
           Chat Metrics
         </h3>
@@ -70,7 +70,7 @@ export default function ChatMetricsDashboard(
   };
 
   return (
-    <div class="bg-background border-4 border-foreground p-6 shadow-[8px_8px_0px_0px_currentColor] mt-8">
+    <div class="bg-background rounded-[2rem] border border-border/30 backdrop-blur-xl bg-background/40 p-6 shadow-2xl mt-8">
       <h3 class="text-lg font-black font-serif uppercase tracking-tighter mb-4 border-b-2 border-border pb-2">
         Chat Engagement Metrics
       </h3>

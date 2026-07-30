@@ -111,7 +111,7 @@ export default function OrganizationSettings(
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                   Organization Settings
                 </div>
-                <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight mb-3">
+                <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black tracking-tight mb-3">
                   Organization Profile
                 </h1>
                 <p class="text-muted-foreground text-base max-w-2xl leading-relaxed">

@@ -30,7 +30,7 @@ export default function PuterAIDemo() {
   };
 
   return (
-    <div class="border-4 border-foreground p-8 bg-background text-foreground space-y-6">
+    <div class="rounded-[2rem] border border-border/30 backdrop-blur-xl bg-background/40 p-8 bg-background text-foreground space-y-6">
       <h3 class="text-3xl font-serif font-black uppercase">
         Try Public AI Demo
       </h3>

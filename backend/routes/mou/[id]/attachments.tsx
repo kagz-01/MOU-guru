@@ -93,7 +93,7 @@ export default function MOUAttachments({ data, state }: PageProps<PageData>) {
       active="mous"
     >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
-        <div class="max-w-6xl mx-auto space-y-12">
+        <div class="max-w-6xl mx-auto space-y-8 md:space-y-12">
           <div class="mb-6">
             <div class="mb-4 flex items-center gap-3">
               <a
@@ -124,7 +124,7 @@ export default function MOUAttachments({ data, state }: PageProps<PageData>) {
           </div>
 
           <header class="mb-12 border-b border-border/50 pb-8">
-            <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-wide">
+            <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black text-foreground tracking-wide">
               Agreement Documents
             </h1>
             <p class="text-muted-foreground mt-2 text-lg font-bold">

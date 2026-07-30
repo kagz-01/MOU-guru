@@ -33,10 +33,10 @@ export default function InviteModal(
 
   // Inputs
   const [recipient, setRecipient] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, _setMessage] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [inAppUser, setInAppUser] = useState<any | null>(null);
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [inAppUser, setInAppUser] = useState<Record<string, unknown> | null>(null);
+  const [searchResults, setSearchResults] = useState<Record<string, unknown>[]>([]);
 
   // State
   const [loading, setLoading] = useState(false);
@@ -71,7 +71,7 @@ export default function InviteModal(
       if (res.ok) {
         setSearchResults((await res.json()).users);
       }
-    } catch (_) {}
+    } catch (_) { /* ignore */ }
   };
 
   const handleSend = async () => {
@@ -79,7 +79,7 @@ export default function InviteModal(
     setStatusText(null);
     setGeneratedLink(null);
     try {
-      const payload: any = {
+      const payload: Record<string, unknown> = {
         party_id: selectedParty?.party_id,
         channel,
         message: message || undefined,
@@ -126,8 +126,8 @@ export default function InviteModal(
           setHistory(d.history || []);
         }
       }
-    } catch (err: any) {
-      setStatusText({ text: err.message, type: "error" });
+    } catch (err: unknown) {
+      setStatusText({ text: (err as Error).message, type: "error" });
     } finally {
       setLoading(false);
     }
@@ -159,7 +159,7 @@ export default function InviteModal(
               </h2>
               <p class="text-xs text-muted-foreground mt-1">Step {step} of 3</p>
             </div>
-            <button
+            <button type="button"
               onClick={onClose}
               class="w-8 h-8 flex items-center justify-center rounded-full bg-foreground/5 hover:bg-foreground/10 transition-colors"
             >
@@ -176,7 +176,7 @@ export default function InviteModal(
                 </h3>
                 <div class="grid gap-3">
                   {parties.map((p) => (
-                    <button
+                    <button type="button"
                       key={p.party_id}
                       onClick={() => {
                         setSelectedParty(p);
@@ -206,7 +206,7 @@ export default function InviteModal(
             {step === 2 && (
               <div class="space-y-6 animate-fade-in">
                 <div class="flex items-center gap-3">
-                  <button
+                  <button type="button"
                     onClick={() => setStep(1)}
                     class="w-8 h-8 rounded-full bg-foreground/5 flex items-center justify-center hover:bg-foreground/10"
                   >
@@ -260,7 +260,7 @@ export default function InviteModal(
                       bg: "bg-amber-500/10",
                     },
                   ].map((ch) => (
-                    <button
+                    <button type="button"
                       key={ch.id}
                       onClick={() => {
                         setChannel(ch.id as InviteChannel);
@@ -341,7 +341,7 @@ export default function InviteModal(
             {step === 3 && (
               <div class="space-y-6 animate-fade-in">
                 <div class="flex items-center gap-3">
-                  <button
+                  <button type="button"
                     onClick={() => setStep(2)}
                     class="w-8 h-8 rounded-full bg-foreground/5 flex items-center justify-center hover:bg-foreground/10"
                   >
@@ -369,7 +369,7 @@ export default function InviteModal(
                           <br />
                           <br />Click below to access the secure agreement:
                         </p>
-                        <button class="w-full py-2 bg-emerald-500/10 text-emerald-500 text-xs font-bold rounded-lg border border-emerald-500/20 flex items-center justify-center gap-1">
+                        <button type="button" class="w-full py-2 bg-emerald-500/10 text-emerald-500 text-xs font-bold rounded-lg border border-emerald-500/20 flex items-center justify-center gap-1">
                           Review & Sign ↗
                         </button>
                       </div>
@@ -441,7 +441,7 @@ export default function InviteModal(
                           <code class="text-xs font-mono text-amber-500 truncate">
                             {generatedLink}
                           </code>
-                          <button
+                          <button type="button"
                             onClick={copyToClipboard}
                             class="shrink-0 px-3 py-1.5 bg-amber-500 text-white rounded-lg text-xs font-bold"
                           >
@@ -471,24 +471,24 @@ export default function InviteModal(
                       {searchResults.length > 0 && !inAppUser && (
                         <div class="border border-border/20 rounded-xl overflow-hidden divide-y divide-border/10">
                           {searchResults.map((u) => (
-                            <button
+                            <button type="button"
                               key={u.user_id}
                               onClick={() => {
                                 setInAppUser(u);
                                 setSearchResults([]);
-                                setSearchQuery(u.full_name);
+                                setSearchQuery((u as { full_name: string }).full_name);
                               }}
                               class="w-full p-3 text-left hover:bg-foreground/5 flex items-center gap-3"
                             >
                               <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs text-primary font-bold">
-                                {u.full_name.charAt(0)}
+                                {(u as { full_name: string }).full_name.charAt(0)}
                               </div>
                               <div>
                                 <div class="text-sm font-bold">
-                                  {u.full_name}
+                                  {(u as { full_name: string }).full_name}
                                 </div>
                                 <div class="text-[10px] text-muted-foreground">
-                                  {u.email}
+                                  {(u as { email: string }).email}
                                 </div>
                               </div>
                             </button>
@@ -540,13 +540,13 @@ export default function InviteModal(
           {/* Footer Action */}
           {step === 3 && !generatedLink && (
             <div class="p-6 border-t border-border/10 bg-background/40 shrink-0 flex gap-3">
-              <button
+              <button type="button"
                 onClick={() => setStep(2)}
                 class="px-6 py-3 rounded-xl border border-border/20 text-sm font-bold hover:bg-foreground/5 transition-colors"
               >
                 Back
               </button>
-              <button
+              <button type="button"
                 onClick={handleSend}
                 disabled={loading || (channel === "in_app" && !inAppUser)}
                 class="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"

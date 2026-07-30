@@ -48,40 +48,48 @@ export default function ScrollReveal({
     };
   }, [threshold]);
 
-  // Base styles before animation
-  let baseStyle = "opacity-0 transform transition-all ease-out";
+  const hiddenStyle: Record<string, string> = {
+    opacity: "0",
+    transform: "",
+    visibility: "hidden",
+  };
+
+  const visibleStyle: Record<string, string> = {
+    opacity: "1",
+    transform: "none",
+    visibility: "visible",
+  };
+
   switch (animation) {
     case "slide-up":
-      baseStyle += " translate-y-12";
+      hiddenStyle.transform = "translateY(24px)";
       break;
     case "slide-left":
-      baseStyle += " translate-x-12";
+      hiddenStyle.transform = "translateX(24px)";
       break;
     case "slide-right":
-      baseStyle += " -translate-x-12";
+      hiddenStyle.transform = "translateX(-24px)";
       break;
     case "scale-up":
-      baseStyle += " scale-95";
+      hiddenStyle.transform = "scale(0.96)";
       break;
     case "fade-in":
     default:
+      hiddenStyle.transform = "none";
       break;
   }
 
-  // Active styles when visible
-  const activeStyle = isVisible
-    ? "opacity-100 translate-y-0 translate-x-0 scale-100"
-    : "";
+  const combinedStyle = {
+    transitionProperty: "opacity, transform",
+    transitionDuration: `${duration}ms`,
+    transitionDelay: `${delay}ms`,
+    transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+    willChange: "opacity, transform",
+    ...(!isVisible ? hiddenStyle : visibleStyle),
+  };
 
   return (
-    <div
-      ref={ref}
-      class={`${baseStyle} ${activeStyle} ${className}`}
-      style={{
-        transitionDuration: `${duration}ms`,
-        transitionDelay: `${delay}ms`,
-      }}
-    >
+    <div ref={ref} class={`transition-all ease-out ${className}`} style={combinedStyle}>
       {children}
     </div>
   );

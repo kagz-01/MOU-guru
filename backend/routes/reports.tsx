@@ -45,7 +45,7 @@ export default function ReportsPage({ data, state }: PageProps<ReportsData>) {
               <div class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
               Reports Center
             </div>
-            <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight text-foreground">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-black tracking-tight text-foreground">
               Generate & Export
             </h1>
             <p class="text-muted-foreground mt-2 text-base leading-relaxed max-w-2xl">

@@ -21,7 +21,7 @@ export default function LanguageToggle() {
 
   const handleSelect = (code: string) => {
     document.cookie = `lang=${code}; path=/; max-age=31536000`;
-    window.location.reload();
+    globalThis.location.reload();
   };
 
   const selected = SUPPORTED_LANGS.find((l) => l.code === currentLang) ||
@@ -29,7 +29,7 @@ export default function LanguageToggle() {
 
   return (
     <div class="relative">
-      <button
+      <button type="button"
         onClick={() => setIsOpen(!isOpen)}
         class="w-10 h-10 flex items-center justify-center rounded-full border border-border/50 bg-background hover:bg-muted transition-colors shadow-sm text-xl"
         title={selected.label}
@@ -39,7 +39,7 @@ export default function LanguageToggle() {
       {isOpen && (
         <div class="absolute right-0 mt-2 w-36 bg-background border border-border rounded-xl shadow-xl z-50 overflow-hidden">
           {SUPPORTED_LANGS.map((lang) => (
-            <button
+            <button type="button"
               key={lang.code}
               onClick={() => handleSelect(lang.code)}
               class={`w-full text-left px-4 py-2 text-sm hover:bg-primary/10 flex items-center gap-2 ${

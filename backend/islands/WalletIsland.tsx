@@ -139,7 +139,7 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
   return (
     <div class="space-y-12">
       {/* Balance Card */}
-      <div class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+      <div class="p-8 md:p-12 rounded-[2rem] backdrop-blur-xl border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
         <p class="text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-4">
           Available Balance
         </p>
@@ -155,7 +155,7 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
       </div>
 
       {/* Top-up Section */}
-      <div class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+      <div class="p-8 md:p-12 rounded-[2rem] backdrop-blur-xl border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
         <h2 class="text-2xl font-bold tracking-tight mb-8">
           Top Up Wallet
         </h2>
@@ -259,7 +259,7 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
       </div>
 
       {/* Transaction History */}
-      <div class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+      <div class="p-8 md:p-12 rounded-[2rem] backdrop-blur-xl border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
         <h2 class="text-2xl font-bold tracking-tight mb-8">
           Recent Transactions
         </h2>

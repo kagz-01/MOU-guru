@@ -43,6 +43,13 @@ const STATIC_COMMANDS: Command[] = [
     group: "Navigate",
   },
   {
+    id: "reminders",
+    label: "Global Reminders",
+    icon: "🔔",
+    href: "/reminders",
+    group: "Navigate",
+  },
+  {
     id: "reports",
     label: "Reports",
     icon: "📋",

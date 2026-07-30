@@ -110,7 +110,7 @@ export default function TeamManager(
         return (
           <div
             key={member.user_id}
-            class="p-5 rounded-[1.5rem] glass-card border border-border/40 bg-background/60 backdrop-blur-xl hover:border-primary/30 hover:shadow-lg transition-all"
+            class="p-5 rounded-[1.5rem] backdrop-blur-xl border border-border/40 bg-background/60 backdrop-blur-xl hover:border-primary/30 hover:shadow-lg transition-all"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">

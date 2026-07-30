@@ -128,6 +128,41 @@ export default function ThematicSynthesis() {
       {/* Report */}
       {report && !isLoading && (
         <div class="space-y-8 animate-fade-in">
+          {/* Filter Toolbar */}
+          <div class="flex flex-col sm:flex-row gap-4 p-4 rounded-3xl bg-background/40 backdrop-blur-xl border border-border/30">
+            <input
+              type="text"
+              placeholder="Keyword..."
+              class="px-4 py-2 bg-background/50 border border-border/50 rounded-xl text-sm focus:outline-none focus:border-primary/50 transition-colors flex-1"
+              onChange={() => runSynthesis()}
+            />
+            <select
+              class="px-4 py-2 bg-background/50 border border-border/50 rounded-xl text-sm focus:outline-none focus:border-primary/50 transition-colors"
+              onChange={() => runSynthesis()}
+            >
+              <option value="all">All Types</option>
+              <option value="commercial">Commercial</option>
+              <option value="employment">Employment</option>
+              <option value="nda">NDA</option>
+            </select>
+            <select
+              class="px-4 py-2 bg-background/50 border border-border/50 rounded-xl text-sm focus:outline-none focus:border-primary/50 transition-colors"
+              onChange={() => runSynthesis()}
+            >
+              <option value="30d">Last 30 Days</option>
+              <option value="90d">Last 90 Days</option>
+              <option value="1y">Last Year</option>
+              <option value="all">All Time</option>
+            </select>
+            <button
+              type="button"
+              class="px-6 py-2 rounded-xl bg-primary/10 text-primary font-bold text-xs uppercase tracking-wider hover:bg-primary/20 transition-colors"
+              onClick={() => runSynthesis()}
+            >
+              Apply Filter
+            </button>
+          </div>
+
           {/* Header Row — Executive Summary + Health Score */}
           <div class="relative bg-background/40 backdrop-blur-2xl rounded-[2.5rem] border border-border/30 p-8 shadow-2xl overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-60 pointer-events-none" />

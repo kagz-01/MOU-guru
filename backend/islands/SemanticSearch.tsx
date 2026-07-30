@@ -222,7 +222,7 @@ export default function SemanticSearch() {
                               #{i + 1}
                             </span>
                             <span
-                              class={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border ${statusStyle}`}
+                              class={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border rounded-full ${statusStyle}`}
                             >
                               {result.mou.status}
                             </span>

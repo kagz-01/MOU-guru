@@ -18,7 +18,7 @@ export default function Error404() {
             <div class="inline-flex items-center gap-3 bg-rose-500/10 border border-rose-500/20 px-6 py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-rose-500 mb-8 shadow-[0_0_30px_rgba(244,63,94,0.15)]">
               Error: 0x404
             </div>
-            <h1 class="text-6xl md:text-8xl lg:text-9xl font-serif font-black tracking-tight leading-[0.9]">
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif font-black tracking-tight leading-[0.9]">
               Protocol<br />
               <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-orange-500">
                 Breached

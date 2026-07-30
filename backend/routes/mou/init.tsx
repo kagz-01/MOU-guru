@@ -24,7 +24,7 @@ export default function InitMOU(_props: PageProps) {
           <p class="text-xs font-black uppercase tracking-widest text-primary mb-4">
             Progressive Disclosure Initiation
           </p>
-          <h1 class="text-5xl md:text-7xl font-serif font-black tracking-tighter uppercase text-balance max-w-4xl mx-auto">
+          <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-black tracking-tighter uppercase text-balance max-w-4xl mx-auto">
             Establish Base Parameters
           </h1>
         </div>

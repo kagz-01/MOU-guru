@@ -1,5 +1,5 @@
 import { HandlerContext } from "$fresh/server.ts";
-import { execute } from "../../../../utils/db.ts";
+import { execute } from "../../../../../utils/db.ts";
 
 export const handler = {
   async GET(req: Request, ctx: HandlerContext) {

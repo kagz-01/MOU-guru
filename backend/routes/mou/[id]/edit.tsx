@@ -74,7 +74,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
             <span class="text-[10px] font-bold font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
               REF // {data.reference_no}
             </span>
-            <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-wide mt-4">
+            <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black text-foreground tracking-wide mt-4">
               Re-Draft Parameters
             </h1>
             <p class="text-muted-foreground mt-2 text-lg font-bold">

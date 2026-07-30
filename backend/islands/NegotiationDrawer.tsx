@@ -168,7 +168,7 @@ export default function NegotiationDrawer(
   const [seenIds, setSeenIds] = useState<Set<string>>(new Set());
 
   // Unread badge for FAB
-  const [unread, setUnread] = useState(0);
+  const [_unread, setUnread] = useState(0);
 
   // Editing
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -237,7 +237,7 @@ export default function NegotiationDrawer(
           }];
         });
         if (!isOpen && !isFromMe) {
-          setUnread((n) => {
+          setUnread((n: number) => {
             const next = n + 1;
             onUnreadChange?.(next);
             return next;
@@ -315,11 +315,11 @@ export default function NegotiationDrawer(
       document.body.style.cursor = "";
       document.body.style.userSelect = "";
     };
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
+    globalThis.addEventListener("mousemove", onMouseMove);
+    globalThis.addEventListener("mouseup", onMouseUp);
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
+      globalThis.removeEventListener("mousemove", onMouseMove);
+      globalThis.removeEventListener("mouseup", onMouseUp);
     };
   }, []);
 

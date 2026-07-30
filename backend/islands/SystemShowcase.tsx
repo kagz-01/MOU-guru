@@ -1,142 +1,216 @@
-import { useEffect, useState } from "preact/hooks";
-// --- System UI Mocks for the Left Window (Independent Engine) ---
+import { useEffect, useRef, useState } from "preact/hooks";
 
-function ProtocolUI() {
-  return (
-    <div class="flex flex-col gap-4 p-6 h-full animate-fade-in font-mono text-xs">
-      <div class="flex items-center gap-2 mb-2 text-primary">
-        <svg
-          class="w-4 h-4 animate-spin"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-        </svg>
-        <span>AI PARSER ACTIVE // SCANNING DOCUMENT</span>
-      </div>
-      <div class="glass-card p-4 rounded-lg bg-foreground/40 border-primary/20 space-y-3 relative overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent animate-[slideDown_2s_ease-in-out_infinite]" />
-        <p class="text-muted-foreground">
-          ...The supplier agrees to deliver the materials no later than{" "}
-          <span class="bg-primary/20 text-primary px-1 rounded animate-pulse">
-            Q3 2026
-          </span>. Failure to comply will result in a{" "}
-          <span class="bg-rose-500/20 text-rose-400 px-1 rounded animate-pulse">
-            5% penalty
-          </span>...
-        </p>
-      </div>
-      <div class="space-y-2 mt-4">
-        <div class="flex justify-between items-center text-[10px] text-muted-foreground border-b border-border/5 pb-2">
-          <span>EXTRACTED OBLIGATION</span>
-          <span>CONFIDENCE: 98.4%</span>
-        </div>
-        <div class="flex justify-between text-primary">
-          <span>Deadline: Q3 2026</span>
-          <span class="px-2 py-0.5 bg-primary/10 rounded">TRACKED</span>
-        </div>
-        <div class="flex justify-between text-rose-400">
-          <span>Penalty: 5%</span>
-          <span class="px-2 py-0.5 bg-rose-500/10 rounded">CONDITIONAL</span>
-        </div>
-      </div>
-    </div>
-  );
-}
+// --- System UI Mocks for the Left Window ---
 
-function PrecisionUI() {
-  return (
-    <div class="flex flex-col gap-4 p-6 h-full animate-fade-in font-mono text-xs">
-      <div class="flex items-center gap-2 mb-2 text-accent">
-        <svg
-          class="w-4 h-4"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        </svg>
-        <span>CRYPTOGRAPHIC ANCHORING // STANDBY</span>
-      </div>
-      <div class="space-y-4">
-        {[
-          {
-            label: "OBLIGATION HASH",
-            val: "0x8f2a...c9b4",
-            color: "text-accent",
-          },
-          {
-            label: "TIMESTAMP",
-            val: "2026-07-17 14:32:01",
-            color: "text-muted-foreground",
-          },
-          {
-            label: "BLOCK HEIGHT",
-            val: "18,493,201",
-            color: "text-primary",
-          },
-        ].map((item, i) => (
-          <div
-            key={i}
-            class="glass-card p-3 rounded-lg bg-foreground/40 border-accent/20 flex justify-between items-center"
-          >
-            <span class="text-muted-foreground">{item.label}</span>
-            <span class={`${item.color} font-bold`}>{item.val}</span>
-          </div>
-        ))}
-      </div>
-      <div class="mt-4 p-4 rounded-lg bg-accent/5 border border-accent/20 flex items-center justify-center gap-3">
-        <div class="w-2 h-2 bg-accent rounded-full animate-ping" />
-        <span class="text-accent tracking-widest">
-          IMMUTABLE STATE CONFIRMED
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function TrustUI() {
+function SemanticSearchUI() {
   return (
     <div class="flex flex-col gap-4 p-6 h-full animate-fade-in font-sans">
-      <div class="flex items-center gap-2 mb-2 text-primary text-xs font-mono font-bold uppercase tracking-widest">
-        <div class="w-2 h-2 bg-primary rounded-full animate-pulse" />
-        <span>Operations Dashboard</span>
+      <div class="relative bg-background/50 backdrop-blur-2xl rounded-2xl border border-primary/20 p-2 shadow-inner">
+        <div class="flex items-center gap-3 px-3 py-2">
+          <svg
+            class="w-4 h-4 text-primary"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="text-xs text-muted-foreground flex-1">
+            "Find clauses with performance penalties"
+          </span>
+          <div class="px-2 py-0.5 bg-primary/20 text-primary text-[9px] rounded font-bold">
+            ↵ ENTER
+          </div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-4">
-        <div class="glass-card p-4 rounded-xl bg-foreground/40 border-primary/20">
-          <div class="text-[10px] text-muted-foreground uppercase font-bold mb-1">
-            Active MOUs
+      <div class="space-y-3 mt-4">
+        <div class="bg-background/80 backdrop-blur-xl p-4 rounded-xl border border-border/30 hover:border-primary/50 transition-colors">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] uppercase font-bold text-primary">
+              High Match
+            </span>
+            <span class="text-[10px] text-muted-foreground">
+              Logistics Agreement v2
+            </span>
           </div>
-          <div class="text-3xl font-black text-foreground">24</div>
+          <p class="text-xs leading-relaxed text-foreground/80">
+            ...Supplier is subject to a{" "}
+            <span class="bg-amber-500/20 text-amber-500 font-bold px-1 rounded">
+              5% performance penalty
+            </span>{" "}
+            if delivery is delayed beyond Q3 2026.
+          </p>
         </div>
-        <div class="glass-card p-4 rounded-xl bg-foreground/40 border-amber-500/20">
-          <div class="text-[10px] text-muted-foreground uppercase font-bold mb-1">
-            Pending Actions
+
+        <div class="bg-background/80 backdrop-blur-xl p-4 rounded-xl border border-border/10 opacity-70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] uppercase font-bold text-primary/70">
+              Medium Match
+            </span>
+            <span class="text-[10px] text-muted-foreground">
+              Tech Infrastructure SLA
+            </span>
           </div>
-          <div class="text-3xl font-black text-amber-400">3</div>
+          <p class="text-xs leading-relaxed text-foreground/80">
+            ...uptime fails below 99.9%, penalty credits will be applied...
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DiscussionUI() {
+  return (
+    <div class="flex flex-col h-full animate-fade-in font-sans bg-background/30 relative">
+      <div class="p-4 border-b border-border/10 flex items-center justify-between backdrop-blur-md">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary">
+            J
+          </div>
+          <span class="text-xs font-bold">Juliet (Legal)</span>
+        </div>
+        <span class="text-[9px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full uppercase tracking-wider">
+          Online
+        </span>
+      </div>
+
+      <div class="flex-1 p-4 space-y-4 overflow-hidden">
+        <div class="flex flex-col gap-1 items-end">
+          <div class="bg-primary/10 border border-primary/20 text-primary p-3 rounded-2xl rounded-tr-sm text-xs max-w-[80%]">
+            Can we adjust the penalty cap here?
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1 items-start">
+          <div class="bg-background/60 border border-border/30 p-3 rounded-2xl rounded-tl-sm text-xs max-w-[80%]">
+            <div class="text-[9px] uppercase tracking-widest text-muted-foreground mb-1">
+              🔗 Clause Reference
+            </div>
+            <div class="pl-2 border-l-2 border-primary mb-2 text-[10px] text-foreground/70 italic">
+              "Liability capped at $500,000 per incident."
+            </div>
+            I'm comfortable pushing this to $750k.
+          </div>
         </div>
       </div>
 
-      <div class="mt-2 glass-card rounded-xl bg-foreground/40 border-border/5 overflow-hidden">
-        <div class="px-4 py-2 border-b border-border/5 text-[10px] uppercase font-bold text-muted-foreground bg-background/5">
-          Recent Activity
+      <div class="p-4 mt-auto">
+        <div class="bg-background/80 rounded-xl border border-border/30 p-2 flex items-center">
+          <span class="text-[10px] text-muted-foreground pl-2">
+            Type a message...
+          </span>
         </div>
-        <div class="p-4 flex flex-col gap-3 text-xs">
+      </div>
+    </div>
+  );
+}
+
+function SmartWalletUI() {
+  return (
+    <div class="flex flex-col gap-4 p-6 h-full animate-fade-in font-sans">
+      <div class="bg-background/60 backdrop-blur-xl border border-border/30 rounded-2xl p-4 flex items-center justify-between mb-4 shadow-sm">
+        <div>
+          <div class="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1">
+            Escrow Balance
+          </div>
+          <div class="text-2xl font-black text-foreground font-mono">
+            $2,500,000.00
+          </div>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 font-bold border border-emerald-500/30">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="text-[10px] uppercase font-bold tracking-widest text-primary/70">Pending Milestones</div>
+        
+        <div class="bg-background/40 backdrop-blur-md rounded-xl border border-border/20 p-3 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-2 h-2 rounded-full bg-primary" />
-            <div class="flex-1 text-muted-foreground">
-              Supplier Alpha{" "}
-              <span class="text-foreground">fulfilled Q3 Delivery</span>
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold">Phase 1 Delivery</div>
+              <div class="text-[10px] text-muted-foreground font-mono">Triggers Daraja Payout</div>
             </div>
           </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-emerald-500">+$500,000</div>
+            <div class="text-[9px] text-emerald-500/70">Awaiting Sign-off</div>
+          </div>
+        </div>
+
+        <div class="bg-background/40 backdrop-blur-md rounded-xl border border-border/20 p-3 flex items-center justify-between opacity-60">
           <div class="flex items-center gap-3">
-            <div class="w-2 h-2 rounded-full bg-amber-400" />
-            <div class="flex-1 text-muted-foreground">
-              Ministry Beta <span class="text-foreground">reviewing draft</span>
+            <div class="w-8 h-8 rounded-full bg-border/20 flex items-center justify-center text-muted-foreground">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7z"></path></svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-muted-foreground">Final Acceptance</div>
+              <div class="text-[10px] text-muted-foreground font-mono">Locked</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-muted-foreground">+$2,000,000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TimelineUI() {
+  return (
+    <div class="flex flex-col gap-4 p-6 h-full animate-fade-in font-sans">
+      <div class="flex items-center gap-2 mb-4 text-xs font-bold uppercase tracking-widest text-foreground">
+        <div class="w-2 h-2 bg-accent rounded-full animate-pulse" />
+        <span>Cryptographic Audit Trail</span>
+      </div>
+
+      <div class="relative pl-4 space-y-6 before:absolute before:inset-y-0 before:left-[11px] before:w-[2px] before:bg-border/20">
+        <div class="relative">
+          <div class="absolute -left-[21px] w-4 h-4 rounded-full bg-background border-2 border-primary z-10" />
+          <div class="bg-background/60 backdrop-blur-xl p-3 rounded-xl border border-primary/20">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[10px] font-bold text-primary">
+                Agreement Executed
+              </span>
+              <span class="text-[9px] text-muted-foreground">Just now</span>
+            </div>
+            <span class="text-[9px] font-mono text-muted-foreground bg-foreground/5 px-1 rounded">
+              Hash: 0x8f2a...c9b4
+            </span>
+          </div>
+        </div>
+
+        <div class="relative opacity-70">
+          <div class="absolute -left-[21px] w-4 h-4 rounded-full bg-background border-2 border-amber-500 z-10" />
+          <div class="bg-background/40 p-3 rounded-xl border border-border/10">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[10px] font-bold text-amber-500">
+                Party Invited
+              </span>
+              <span class="text-[9px] text-muted-foreground">2 hours ago</span>
+            </div>
+            <span class="text-[9px] text-muted-foreground">
+              WhatsApp Magic Link Sent
+            </span>
+          </div>
+        </div>
+
+        <div class="relative opacity-50">
+          <div class="absolute -left-[21px] w-4 h-4 rounded-full bg-background border-2 border-border z-10" />
+          <div class="bg-background/40 p-3 rounded-xl border border-border/10">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[10px] font-bold text-foreground">
+                Draft Created
+              </span>
+              <span class="text-[9px] text-muted-foreground">1 day ago</span>
             </div>
           </div>
         </div>
@@ -147,190 +221,196 @@ function TrustUI() {
 
 // --- Independent Pillar Animations for the Right Side ---
 
-function ProtocolAnimation() {
+function FeatureIcon(
+  { icon, colorClass, isActive }: { icon: string; colorClass: string, isActive: boolean },
+) {
   return (
-    <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
-      <div class="absolute inset-0 bg-primary/10 rounded-2xl animate-pulse" />
-      <div class="relative w-full h-full rounded-2xl border border-primary/30 overflow-hidden flex flex-col gap-1 p-2">
-        {[0, 1, 2, 3].map((i) => (
-          <div
-            key={i}
-            class="relative h-1 rounded-full bg-primary/10 overflow-hidden"
-          >
-            <div
-              class="absolute inset-y-0 left-0 bg-primary rounded-full"
-              style={{
-                animation: `scanLine 2.4s ease-in-out ${i * 0.3}s infinite`,
-                width: `${60 + i * 8}%`,
-              }}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function PrecisionAnimation() {
-  return (
-    <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
-      <div class="absolute inset-0 bg-accent/10 rounded-2xl animate-pulse" />
-      <div class="relative w-10 h-10 flex items-center justify-center">
-        <svg
-          viewBox="0 0 64 64"
-          class="w-full h-full animate-[spin_8s_linear_infinite]"
-        >
-          <polygon
-            points="32,4 56,18 56,46 32,60 8,46 8,18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            class="text-accent/40"
-          />
-          <polygon
-            points="32,12 50,22 50,42 32,52 14,42 14,22"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            class="text-accent/70"
-          />
-          <circle
-            cx="32"
-            cy="32"
-            r="6"
-            fill="currentColor"
-            class="text-accent"
-          />
-        </svg>
-      </div>
-    </div>
-  );
-}
-
-function TrustAnimation() {
-  return (
-    <div class="relative w-16 h-16 shrink-0 flex items-center justify-center overflow-hidden">
-      <div class="absolute inset-0 bg-primary/10 rounded-2xl animate-pulse" />
-      <div class="relative w-10 h-10">
-        <div class="absolute inset-0 rounded-full border border-primary/30 border-dashed animate-[spin_6s_linear_infinite]" />
-        <div class="absolute top-1/2 left-0 -translate-y-1/2 w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.8)] animate-[ping_2s_ease-out_infinite]" />
-        <div class="absolute top-1/2 right-0 -translate-y-1/2 w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_var(--primary)] animate-[ping_2s_ease-out_0.6s_infinite]" />
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white/80" />
+    <div class="relative w-16 h-16 shrink-0 flex items-center justify-center transition-transform duration-300" style={{ transform: isActive ? "scale(1.1)" : "scale(1)" }}>
+      <div
+        class={`absolute inset-0 ${colorClass} opacity-10 rounded-2xl ${isActive ? 'animate-pulse' : ''}`}
+      />
+      <div
+        class={`relative w-full h-full rounded-2xl border ${
+          colorClass.replace("bg-", "border-").replace("/10", "/30")
+        } flex items-center justify-center text-2xl ${isActive ? 'shadow-[0_0_15px_rgba(var(--primary),0.5)]' : ''}`}
+      >
+        {icon}
       </div>
     </div>
   );
 }
 
 export default function SystemShowcase() {
-  // The Engine (Left Side) runs independently
   const [engineState, setEngineState] = useState(0);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const directionRef = useRef(1);
+
+  const featureTabs = [
+    {
+      icon: "🔍",
+      colorClass: "bg-primary",
+      title: "Semantic Search Engine",
+      description: "Search across your entire portfolio using plain language. The engine finds key clauses, deadlines, and risks instantly."
+    },
+    {
+      icon: "💬",
+      colorClass: "bg-accent",
+      title: "Hybrid Negotiation",
+      description: "Discuss terms in one place and keep every comment attached to the exact clause it belongs to."
+    },
+    {
+      icon: "💳",
+      colorClass: "bg-emerald-500",
+      title: "Smart Escrow & Wallet",
+      description: "Hold funds securely and release payments only when the agreement conditions have been met."
+    },
+    {
+      icon: "�",
+      colorClass: "bg-violet-500",
+      title: "Partner Alerts",
+      description: "Send trusted reminders and approval notices directly to each party’s dashboard."
+    },
+    {
+      icon: "�🔐",
+      colorClass: "bg-primary",
+      title: "Immutable Audit Trail",
+      description: "Every edit and signature is recorded with proof so your execution history is easy to trust."
+    }
+  ];
+
+  const prevFeature = () => setEngineState((prev) => (prev - 1 + featureTabs.length) % featureTabs.length);
+  const nextFeature = () => setEngineState((prev) => (prev + 1) % featureTabs.length);
 
   useEffect(() => {
+    if (!carouselRef.current) return;
     const timer = setInterval(() => {
-      setEngineState((prev) => (prev + 1) % 3);
-    }, 4000);
+      setEngineState((prev) => (prev + 1) % featureTabs.length);
+    }, 4500);
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    const activeCard = carousel.children[engineState] as HTMLElement | undefined;
+    if (activeCard) {
+      activeCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }, [engineState]);
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    let raf = 0;
+    const step = () => {
+      if (!carousel) return;
+      const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+      let next = carousel.scrollLeft + directionRef.current * 0.5;
+      if (next >= maxScroll - 1) directionRef.current = -1;
+      else if (next <= 0) directionRef.current = 1;
+      carousel.scrollLeft = next;
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   return (
-    <section class="w-full max-w-7xl mx-auto py-24 px-4 sm:px-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-        {/* LEFT: Independent MOU-GAE Engine Window */}
-        <div class="sticky top-32 h-[500px] w-full glass-card border border-border/10 rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl">
-          {/* Mac-style Window Header */}
-          <div class="h-12 border-b border-border/5 bg-foreground/20 backdrop-blur-md flex items-center px-6 justify-between">
-            <div class="flex gap-2.5">
+    <section class="w-full py-12 bg-background/5">
+      <div class="w-full max-w-none mx-auto px-0 space-y-12">
+        <div class="relative overflow-hidden rounded-[2.5rem] border border-border/20 bg-background/20 shadow-[0_30px_120px_-24px_rgba(var(--primary),0.18)]">
+          <div class="h-16 border-b border-border/10 bg-background/40 backdrop-blur-md flex items-center px-6 justify-between">
+            <div class="flex items-center gap-2.5">
               <div class="w-3 h-3 bg-rose-500/80 rounded-full" />
               <div class="w-3 h-3 bg-amber-500/80 rounded-full" />
               <div class="w-3 h-3 bg-primary/80 rounded-full" />
             </div>
-            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              MOU-GAE Core Intelligence
+            <span class="text-[11px] font-bold uppercase tracking-[0.24em] text-muted-foreground">
+              {engineState === 0 && "Semantic Search"}
+              {engineState === 1 && "Live Negotiation"}
+              {engineState === 2 && "Escrow Dashboard"}
+              {engineState === 3 && "Audit Timeline"}
             </span>
           </div>
 
-          {/* Window Body */}
-          <div class="flex-1 bg-foreground/60 relative overflow-hidden">
-            {engineState === 0 && <ProtocolUI />}
-            {engineState === 1 && <PrecisionUI />}
-            {engineState === 2 && <TrustUI />}
+          <div class="min-h-[540px] relative overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.08),_transparent_45%)]">
+            {engineState === 0 && <SemanticSearchUI />}
+            {engineState === 1 && <DiscussionUI />}
+            {engineState === 2 && <SmartWalletUI />}
+            {engineState === 3 && <TimelineUI />}
           </div>
         </div>
 
-        {/* RIGHT: Independent Zigzag Pillars */}
-        <div class="flex flex-col gap-10">
-          <div class="space-y-3 mb-6">
-            <span class="text-xs font-bold uppercase tracking-[0.25em] text-primary">
-              Our Approach
-            </span>
-            <h2 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight">
-              Protocol.<br />Precision.<br />Partnership.
-            </h2>
-          </div>
-
-          {/* Card 1 */}
-          <div class="glass-card p-8 rounded-[2rem] border border-border/40 hover:border-primary/30 transition-all duration-300 ml-0 mr-8">
-            <div class="flex flex-col sm:flex-row items-start gap-6">
-              <ProtocolAnimation />
-              <div class="space-y-3">
-                <div class="flex items-center gap-3">
-                  <span class="text-sm font-black uppercase text-primary bg-primary/10 px-3 py-1 rounded-full">
-                    01
-                  </span>
-                  <h3 class="text-2xl font-serif font-black text-foreground">
-                    The Autonomous Transformation
-                  </h3>
-                </div>
-                <p class="text-base font-medium text-muted-foreground leading-relaxed">
-                  We don't store documents; we activate them. MOU-Guru
-                  transforms static legal PDFs into living, breathing protocols
-                  monitored continuously without human intervention.
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-3">
+              <span class="text-xs font-bold uppercase tracking-[0.25em] text-primary">
+                Core Capabilities
+              </span>
+              <div class="space-y-2">
+                <h2 class="text-4xl font-serif font-black text-foreground tracking-tight">
+                  Five capabilities, visible at once.
+                </h2>
+                <p class="max-w-2xl text-sm text-muted-foreground leading-7">
+                  A compact row of cards with enough breathing room so each capability feels clear and purposeful.
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* Card 2 */}
-          <div class="glass-card p-8 rounded-[2rem] border border-border/40 hover:border-accent/30 transition-all duration-300 ml-8 mr-0">
-            <div class="flex flex-col sm:flex-row items-start gap-6">
-              <PrecisionAnimation />
-              <div class="space-y-3">
-                <div class="flex items-center gap-3">
-                  <span class="text-sm font-black uppercase text-accent bg-accent/10 px-3 py-1 rounded-full">
-                    02
-                  </span>
-                  <h3 class="text-2xl font-serif font-black text-foreground">
-                    Cryptographic Accountability
-                  </h3>
-                </div>
-                <p class="text-base font-medium text-muted-foreground leading-relaxed">
-                  Ambiguity is the enemy of enterprise partnerships. Every
-                  extracted obligation is immutably anchored to the blockchain,
-                  providing an undeniable trail of execution.
-                </p>
-              </div>
+            <div class="flex gap-3">
+              <button
+                onClick={prevFeature}
+                class="rounded-full border border-border/30 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-background/90"
+              >
+                Prev
+              </button>
+              <button
+                onClick={nextFeature}
+                class="rounded-full border border-border/30 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-background/90"
+              >
+                Next
+              </button>
             </div>
           </div>
 
-          {/* Card 3 */}
-          <div class="glass-card p-8 rounded-[2rem] border border-border/40 hover:border-primary/30 transition-all duration-300 ml-0 mr-8">
-            <div class="flex flex-col sm:flex-row items-start gap-6">
-              <TrustAnimation />
-              <div class="space-y-3">
-                <div class="flex items-center gap-3">
-                  <span class="text-sm font-black uppercase text-primary bg-primary/10 px-3 py-1 rounded-full">
-                    03
-                  </span>
-                  <h3 class="text-2xl font-serif font-black text-foreground">
-                    The Ultimate Trust Layer
-                  </h3>
-                </div>
-                <p class="text-base font-medium text-muted-foreground leading-relaxed">
-                  Whether managing cross-border mandates or securing enterprise
-                  supply chains, MOU-Guru serves as your trust layer. We ensure
-                  promises are not just made, but met.
-                </p>
-              </div>
+          <div class="relative">
+            <div
+              ref={carouselRef}
+              class="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth overflow-y-hidden"
+              style={{ WebkitOverflowScrolling: "touch" }}
+            >
+              {featureTabs.map((tab, idx) => {
+                const isActive = engineState === idx;
+                return (
+                  <button
+                    key={tab.title}
+                    onClick={() => setEngineState(idx)}
+                    class={`snap-center min-w-[190px] sm:min-w-[210px] lg:min-w-[220px] xl:min-w-[240px] flex-shrink-0 rounded-[1.75rem] border p-5 text-left transition-all duration-300 ${isActive ? "border-primary/40 bg-background/90 shadow-[0_20px_80px_-30px_rgba(var(--primary),0.2)] scale-[1.02]" : "border-border/20 bg-background/70 opacity-80 hover:opacity-100 hover:border-primary/30"}`}
+                  >
+                    <div class="flex items-center gap-4 mb-5">
+                      <FeatureIcon icon={tab.icon} colorClass={tab.colorClass} isActive={isActive} />
+                      <div>
+                        <h3 class={`text-xl font-serif font-black ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          {tab.title}
+                        </h3>
+                        <p class="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+                          {isActive ? 'Showing now' : 'Tap to view'}
+                        </p>
+                      </div>
+                    </div>
+                    <p class="text-sm leading-7 text-muted-foreground">
+                      {tab.description}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div class="absolute left-0 top-1/2 -translate-y-1/2 hidden sm:block">
+              <div class="h-20 w-10 bg-gradient-to-r from-background to-transparent" />
+            </div>
+            <div class="absolute right-0 top-1/2 -translate-y-1/2 hidden sm:block">
+              <div class="h-20 w-10 bg-gradient-to-l from-background to-transparent" />
             </div>
           </div>
         </div>

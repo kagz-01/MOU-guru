@@ -271,7 +271,7 @@ export default function TemplateLibrary(
                     {filtered.map((t) => (
                       <div
                         key={t.template_id}
-                        class="glass-card group relative p-6 rounded-[1.5rem] border border-border/10 bg-background/5 hover:bg-background/[0.08] hover:border-primary/40 transition-all flex flex-col gap-4 shadow-sm hover:shadow-lg"
+                        class="backdrop-blur-xl group relative p-6 rounded-[1.5rem] border border-border/10 bg-background/5 hover:bg-background/[0.08] hover:border-primary/40 transition-all flex flex-col gap-4 shadow-sm hover:shadow-lg"
                       >
                         <div class="flex items-start justify-between gap-2">
                           <div class="flex-1 min-w-0">

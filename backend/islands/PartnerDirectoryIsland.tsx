@@ -18,7 +18,7 @@ interface Props {
 type FilterType = "All" | "Organization" | "Individual" | "External Entity";
 
 export default function PartnerDirectoryIsland(
-  { parties: initialParties, userRole }: Props,
+  { parties: initialParties, }: Props,
 ) {
   const [parties, setParties] = useState<Party[]>(initialParties);
   const [search, setSearch] = useState("");
@@ -224,36 +224,38 @@ export default function PartnerDirectoryIsland(
       {/* Partner Grid */}
       {filtered.length === 0
         ? (
-          <div class="glass-card rounded-[2rem] p-16 text-center border border-border/30">
-            <div class="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-6">
-              <svg
-                class="w-8 h-8 text-primary"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
+          <div class="p-12 md:p-24 text-center rounded-[2.5rem] bg-background/30 backdrop-blur-xl border border-border/30 shadow-2xl relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-50 pointer-events-none" />
+            <div class="relative z-10 max-w-md mx-auto flex flex-col items-center">
+              <div class="relative w-32 h-32 mb-8 group">
+                <div class="absolute inset-0 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-colors duration-500" />
+                <div class="relative w-full h-full rounded-[2rem] bg-background/50 border border-border/40 backdrop-blur-xl flex items-center justify-center -rotate-3 group-hover:rotate-3 transition-transform duration-500 shadow-xl">
+                  <span class="text-5xl">🤝</span>
+                </div>
+                <div class="absolute -bottom-4 -left-4 w-16 h-16 rounded-2xl bg-accent/20 border border-accent/30 backdrop-blur-md flex items-center justify-center rotate-6 shadow-lg">
+                  <span class="text-2xl">✨</span>
+                </div>
+              </div>
+              <h3 class="text-2xl font-serif font-black text-foreground mb-3">
+                {search
+                  ? "No matches found"
+                  : "No partner entities registered yet"}
+              </h3>
+              <p class="text-muted-foreground text-sm mb-8 leading-relaxed">
+                {search
+                  ? "Try adjusting your search terms."
+                  : "Build your partner directory to securely track multi-party MOUs and analyze compliance metrics across your network."}
+              </p>
+              {!search && (
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(true)}
+                  class="px-8 py-3 rounded-full bg-primary text-primary-foreground font-black text-xs uppercase tracking-widest hover:bg-primary/90 hover:scale-105 transition-all shadow-[0_0_20px_rgba(var(--primary),0.3)]"
+                >
+                  + Add Your First Partner
+                </button>
+              )}
             </div>
-            <p class="text-muted-foreground font-bold text-sm mb-2">
-              {search
-                ? "No partners match your search."
-                : "No partner entities registered yet."}
-            </p>
-            {!search && (
-              <button
-                type="button"
-                onClick={() => setShowAddModal(true)}
-                class="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 mt-4 text-sm font-black text-primary-foreground transition hover:bg-primary/90"
-              >
-                Add your first partner
-              </button>
-            )}
           </div>
         )
         : (
@@ -370,7 +372,7 @@ export default function PartnerDirectoryIsland(
       {/* Add Partner Modal */}
       {showAddModal && (
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
-          <div class="glass-card rounded-[2rem] border border-border/30 shadow-2xl w-full max-w-md p-8 space-y-6 animate-fade-in">
+          <div class="backdrop-blur-xl rounded-[2rem] border border-border/30 shadow-2xl w-full max-w-md p-8 space-y-6 animate-fade-in">
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-2xl font-serif font-black text-foreground">

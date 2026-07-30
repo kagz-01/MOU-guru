@@ -89,6 +89,7 @@ import * as $complete_profile from "./routes/complete-profile.tsx";
 import * as $contact from "./routes/contact.tsx";
 import * as $dashboard from "./routes/dashboard.tsx";
 import * as $index from "./routes/index.tsx";
+import * as $invite_token_ from "./routes/invite/[token].tsx";
 import * as $login from "./routes/login.tsx";
 import * as $logout from "./routes/logout.tsx";
 import * as $mou_id_ from "./routes/mou/[id].tsx";
@@ -100,6 +101,7 @@ import * as $mou_index from "./routes/mou/index.tsx";
 import * as $mou_init from "./routes/mou/init.tsx";
 import * as $mou_new from "./routes/mou/new.tsx";
 import * as $parties from "./routes/parties.tsx";
+import * as $reminders from "./routes/reminders.tsx";
 import * as $reports from "./routes/reports.tsx";
 import * as $reports_tenantId_filename_ from "./routes/reports/[tenantId]/[filename].ts";
 import * as $search from "./routes/search.tsx";
@@ -126,6 +128,7 @@ import * as $ChatMetricsDashboard from "./islands/ChatMetricsDashboard.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $CommandPalette from "./islands/CommandPalette.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
+import * as $DiscussionDrawer from "./islands/DiscussionDrawer.tsx";
 import * as $DisputeResults from "./islands/DisputeResults.tsx";
 import * as $DisputeSimulationPanel from "./islands/DisputeSimulationPanel.tsx";
 import * as $DisputeSimulator from "./islands/DisputeSimulator.tsx";
@@ -253,6 +256,7 @@ const manifest = {
     "./routes/contact.tsx": $contact,
     "./routes/dashboard.tsx": $dashboard,
     "./routes/index.tsx": $index,
+    "./routes/invite/[token].tsx": $invite_token_,
     "./routes/login.tsx": $login,
     "./routes/logout.tsx": $logout,
     "./routes/mou/[id].tsx": $mou_id_,
@@ -264,6 +268,7 @@ const manifest = {
     "./routes/mou/init.tsx": $mou_init,
     "./routes/mou/new.tsx": $mou_new,
     "./routes/parties.tsx": $parties,
+    "./routes/reminders.tsx": $reminders,
     "./routes/reports.tsx": $reports,
     "./routes/reports/[tenantId]/[filename].ts": $reports_tenantId_filename_,
     "./routes/search.tsx": $search,
@@ -292,6 +297,7 @@ const manifest = {
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
     "./islands/CommandPalette.tsx": $CommandPalette,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
+    "./islands/DiscussionDrawer.tsx": $DiscussionDrawer,
     "./islands/DisputeResults.tsx": $DisputeResults,
     "./islands/DisputeSimulationPanel.tsx": $DisputeSimulationPanel,
     "./islands/DisputeSimulator.tsx": $DisputeSimulator,

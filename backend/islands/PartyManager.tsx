@@ -179,7 +179,7 @@ export default function PartyManager({ mouId }: PartyManagerProps) {
       </div>
 
       {isAdding && (
-        <div class="glass-card p-10 bg-background border-2 border-foreground mb-12 animate-fade-in shadow-[8px_8px_0px_0px_currentColor]">
+        <div class="backdrop-blur-xl p-10 bg-background border-2 border-foreground mb-12 animate-fade-in shadow-[8px_8px_0px_0px_currentColor]">
           <div class="flex justify-between items-center mb-8 border-b-2 border-border pb-4">
             <h3 class="font-bold font-serif text-2xl uppercase tracking-tighter">
               {isCreatingNew
@@ -369,7 +369,7 @@ export default function PartyManager({ mouId }: PartyManagerProps) {
             mouParties.map((party) => (
               <div
                 key={party.party_id}
-                class="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between group animate-slide-up gap-6"
+                class="backdrop-blur-xl p-6 flex flex-col md:flex-row md:items-center justify-between group animate-slide-up gap-6"
               >
                 <div class="flex items-center gap-6">
                   <div class="w-16 h-16 bg-muted text-foreground flex items-center justify-center font-serif font-black text-3xl border-2 border-border group-hover:bg-foreground group-hover:text-background transition-colors">

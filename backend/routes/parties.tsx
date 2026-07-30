@@ -74,7 +74,7 @@ export default function EntityDirectory(
                   <div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                   Network Map
                 </div>
-                <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-foreground tracking-tight">
                   Partner Directory
                 </h1>
                 <p class="text-muted-foreground mt-2 text-base leading-relaxed max-w-xl">

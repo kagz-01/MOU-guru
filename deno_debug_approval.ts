@@ -142,7 +142,7 @@ async function runRoute(
 
 console.log("--- BLOCKED FINALIZE ---");
 await runRoute(
-  finalizeHandler as unknown,
+  finalizeHandler as { POST?: (req: Request, ctx: unknown) => Promise<Response | undefined> },
   new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/finalize`, {
     method: "POST",
     headers: {
@@ -155,7 +155,7 @@ await runRoute(
 
 console.log("--- APPROVE PARTY ---");
 await runRoute(
-  approveHandler as unknown,
+  approveHandler as { POST?: (req: Request, ctx: unknown) => Promise<Response | undefined> },
   new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/approve-party`, {
     method: "POST",
     headers: {
@@ -171,7 +171,7 @@ await runRoute(
 
 console.log("--- SUCCESS FINALIZE ---");
 await runRoute(
-  finalizeHandler as unknown,
+  finalizeHandler as { POST?: (req: Request, ctx: unknown) => Promise<Response | undefined> },
   new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/finalize`, {
     method: "POST",
     headers: {

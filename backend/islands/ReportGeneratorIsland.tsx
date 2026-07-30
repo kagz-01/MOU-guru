@@ -383,7 +383,7 @@ export default function ReportGeneratorIsland({ initialReports }: Props) {
       </div>
 
       {/* Report History */}
-      <div class="glass-card rounded-[2rem] border border-border/30 overflow-hidden shadow-xl">
+      <div class="backdrop-blur-xl rounded-[2rem] border border-border/30 overflow-hidden shadow-xl">
         <div class="p-6 border-b border-border/20 flex items-center justify-between">
           <div>
             <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">

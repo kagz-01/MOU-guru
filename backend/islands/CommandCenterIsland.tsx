@@ -89,7 +89,7 @@ export default function CommandCenterIsland(props: {
 
         {notifications.length === 0
           ? (
-            <div class="glass-card p-8 text-center">
+            <div class="backdrop-blur-xl p-8 text-center">
               <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
                 <svg
                   class="w-6 h-6 text-primary"
@@ -117,7 +117,7 @@ export default function CommandCenterIsland(props: {
                 return (
                   <div
                     key={notif.notification_id}
-                    class={`glass-card p-5 border transition-all hover:-translate-y-0.5 ${style.card}`}
+                    class={`backdrop-blur-xl p-5 border transition-all hover:-translate-y-0.5 ${style.card}`}
                   >
                     <div class="flex justify-between items-start gap-4">
                       <div class="flex-1">
@@ -169,7 +169,7 @@ export default function CommandCenterIsland(props: {
 
         {drafts.length === 0
           ? (
-            <div class="glass-card p-8 text-center">
+            <div class="backdrop-blur-xl p-8 text-center">
               <div class="w-12 h-12 rounded-full bg-amber-400/10 flex items-center justify-center mx-auto mb-4">
                 <svg
                   class="w-6 h-6 text-amber-400"
@@ -195,7 +195,7 @@ export default function CommandCenterIsland(props: {
               {drafts.map((draft) => (
                 <div
                   key={draft.amendment_id}
-                  class="glass-card p-5 border border-amber-500/20 bg-amber-500/5 hover:-translate-y-0.5 transition-all"
+                  class="backdrop-blur-xl p-5 border border-amber-500/20 bg-amber-500/5 hover:-translate-y-0.5 transition-all"
                 >
                   <div class="mb-3">
                     <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mb-1">

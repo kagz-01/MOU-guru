@@ -1,6 +1,11 @@
 import { execute, queryObject } from "../connection.ts";
 
-export type InviteChannel = "whatsapp" | "sms" | "email" | "in_app";
+export type InviteChannel =
+  | "whatsapp"
+  | "sms"
+  | "email"
+  | "in_app"
+  | "copy_link";
 export type DeliveryStatus = "sent" | "delivered" | "read" | "failed" | null;
 
 export type MOUInvite = {

@@ -14,6 +14,7 @@ type MouEvent = {
   author_party_id?: number | null;
   recipient_party_ids?: number[] | null;
   created_at?: string;
+  author_name?: string;
   // optional reaction payload
   _reaction?: unknown;
 };

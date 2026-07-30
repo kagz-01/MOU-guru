@@ -147,7 +147,7 @@ export default function TemplateGallery(
                 <div
                   key={template.id}
                   onClick={() => handleSelect(template)}
-                  class="glass-card group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/40 hover:border-primary/40 p-6 transition-all shadow-lg hover:shadow-xl hover:shadow-primary/10 cursor-pointer flex flex-col min-h-[12rem] h-auto"
+                  class="backdrop-blur-xl group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/40 hover:border-primary/40 p-6 transition-all shadow-lg hover:shadow-xl hover:shadow-primary/10 cursor-pointer flex flex-col min-h-[12rem] h-auto"
                 >
                   <div class="flex items-start justify-between mb-5">
                     <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20">

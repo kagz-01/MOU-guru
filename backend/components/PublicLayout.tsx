@@ -78,32 +78,32 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
               </div>
               <div class="space-y-4">
                 <p class="font-bold uppercase tracking-[0.2em] text-muted-foreground/50 text-[10px]">
-                  Platform
+                  Capabilities
                 </p>
                 <div class="space-y-3 flex flex-col">
                   <a
-                    href="#"
+                    href="/#platform-showcase"
                     class="font-bold uppercase tracking-widest text-foreground/60 hover:text-primary transition-colors"
                   >
-                    E-Signatures
+                    Semantic Search
                   </a>
                   <a
-                    href="#"
+                    href="/#how-it-works"
                     class="font-bold uppercase tracking-widest text-foreground/60 hover:text-primary transition-colors"
                   >
-                    Audit Trail
+                    Audit Timeline
                   </a>
                   <a
-                    href="#"
+                    href="/#platform-showcase"
                     class="font-bold uppercase tracking-widest text-foreground/60 hover:text-primary transition-colors"
                   >
-                    AI Insights
+                    Discussion Drawer
                   </a>
                   <a
                     href="/login"
                     class="font-bold uppercase tracking-widest text-foreground/60 hover:text-primary transition-colors"
                   >
-                    Portal Login
+                    Command Center
                   </a>
                 </div>
               </div>
@@ -113,19 +113,19 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                 </p>
                 <div class="space-y-3 flex flex-col">
                   <a
-                    href="#"
+                    href="/terms"
                     class="font-bold uppercase tracking-widest text-foreground/60 hover:text-primary transition-colors"
                   >
                     Terms
                   </a>
                   <a
-                    href="#"
+                    href="/contact"
                     class="font-bold uppercase tracking-widest text-foreground/60 hover:text-primary transition-colors"
                   >
                     Privacy
                   </a>
                   <a
-                    href="#"
+                    href="/contact"
                     class="font-bold uppercase tracking-widest text-foreground/60 hover:text-primary transition-colors"
                   >
                     Compliance

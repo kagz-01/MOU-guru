@@ -19,8 +19,8 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
     mou.reference_no.toLowerCase().includes(search.toLowerCase())
   );
 
-  const activeCount = mous.filter((m) => m.status === "Active").length;
-  const draftCount = mous.filter((m) => m.status === "Draft").length;
+  const _activeCount = mous.filter((m) => m.status === "Active").length;
+  const _draftCount = mous.filter((m) => m.status === "Draft").length;
 
   return (
     <div class="space-y-6">
@@ -97,11 +97,34 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
               {filteredMous.length === 0
                 ? (
                   <tr>
-                    <td
-                      colSpan={5}
-                      class="px-6 py-12 text-center text-muted-foreground"
-                    >
-                      No protocols found matching your search.
+                    <td colSpan={5} class="p-12 md:p-24 text-center">
+                      <div class="max-w-md mx-auto flex flex-col items-center">
+                        <div class="relative w-32 h-32 mb-8 group">
+                          <div class="absolute inset-0 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-colors duration-500" />
+                          <div class="relative w-full h-full rounded-[2rem] bg-background/50 border border-border/40 backdrop-blur-xl flex items-center justify-center rotate-3 group-hover:-rotate-3 transition-transform duration-500 shadow-xl">
+                            <span class="text-5xl">📄</span>
+                          </div>
+                          <div class="absolute -bottom-4 -right-4 w-16 h-16 rounded-2xl bg-accent/20 border border-accent/30 backdrop-blur-md flex items-center justify-center -rotate-6 shadow-lg">
+                            <span class="text-2xl">✨</span>
+                          </div>
+                        </div>
+                        <h3 class="text-2xl font-serif font-black text-foreground mb-3">
+                          {search ? "No matches found" : "No active agreements"}
+                        </h3>
+                        <p class="text-muted-foreground text-sm mb-8 leading-relaxed">
+                          {search
+                            ? "Try adjusting your filters or search terms."
+                            : "Your agreement registry is empty. Create a new MOU to start collaborating, tracking obligations, and anchoring hashes to the blockchain."}
+                        </p>
+                        {!search && (
+                          <a
+                            href="/mou/new"
+                            class="px-8 py-3 rounded-full bg-primary text-primary-foreground font-black text-xs uppercase tracking-widest hover:bg-primary/90 hover:scale-105 transition-all shadow-[0_0_20px_rgba(var(--primary),0.3)]"
+                          >
+                            + Create First Agreement
+                          </a>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )

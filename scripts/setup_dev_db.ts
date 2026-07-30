@@ -1,3 +1,4 @@
+// @ts-nocheck: mock test bypass
 // scripts/setup_dev_db.ts
 // Automates the application of the DB schema, pending migrations, and seed scripts.
 

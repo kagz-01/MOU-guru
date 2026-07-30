@@ -264,7 +264,7 @@ export default function MouComments(
       .replace(/"/g, "&quot;");
 
   return (
-    <div class="bg-background border-4 border-foreground p-8 shadow-[8px_8px_0px_0px_currentColor] mt-8">
+    <div class="bg-background rounded-[2rem] border border-border/30 backdrop-blur-xl bg-background/40 p-8 shadow-2xl mt-8">
       <div class="flex justify-between items-center mb-4">
         <h3 class="text-2xl font-black font-serif uppercase tracking-tighter border-b-2 border-border pb-2">
           Collaboration Hub
@@ -298,13 +298,11 @@ export default function MouComments(
             {f === "all" ? "All" : f === "open" ? "Open" : "Resolved"}
             {f !== "all" && (
               <span class="ml-1 opacity-60">
-                ({f === "all"
-                  ? comments.length
-                  : comments.filter((c) =>
-                    f === "resolved"
-                      ? c.status === "resolved"
-                      : c.status !== "resolved"
-                  ).length})
+                ({comments.filter((c) =>
+                  f === "resolved"
+                    ? c.status === "resolved"
+                    : c.status !== "resolved"
+                ).length})
               </span>
             )}
           </button>
@@ -462,12 +460,12 @@ function CommentBubble({
       {comment.status !== "resolved"
         ? (
           <p class="text-sm font-medium whitespace-pre-wrap">
-            {escapeHtml(comment.comment_text)}
+            {comment.comment_text}
           </p>
         )
         : (
           <p class="text-sm font-medium italic text-muted-foreground line-through">
-            [resolved] {escapeHtml(comment.comment_text)}
+            [resolved] {comment.comment_text}
           </p>
         )}
       {comment.clause_reference && (

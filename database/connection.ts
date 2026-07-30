@@ -44,12 +44,14 @@ type MockHandler = <T = unknown>(
   query: unknown,
   ...args: unknown[]
 ) => MockQueryResult<T> | Promise<MockQueryResult<T>>;
+// deno-lint-ignore no-explicit-any
+type MockHandlerLike = (query: unknown, ...args: unknown[]) => any;
 let mockConnectionOverride: MockHandler | null = null;
 
 export function setMockConnectionOverride(
-  handler: MockHandler | null,
+  handler: MockHandler | MockHandlerLike | null,
 ) {
-  mockConnectionOverride = handler;
+  mockConnectionOverride = handler as MockHandler | null;
 }
 
 const getPool = () => {

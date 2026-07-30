@@ -25,6 +25,7 @@ interface NavItem {
   href: string;
   id: string;
   icon: ComponentChildren;
+  badge?: number | string;
 }
 
 interface NavGroup {
@@ -161,6 +162,7 @@ export default function AppLayout(
         label: "Notifications",
         href: "/settings/notifications",
         id: "settings-notifications",
+        badge: 3,
         icon: (
           <svg
             class="w-5 h-5"
@@ -251,7 +253,14 @@ export default function AppLayout(
               >
                 {item.icon}
               </span>
-              <span class="font-semibold tracking-wide">{item.label}</span>
+              <span class="font-semibold tracking-wide flex-1">
+                {item.label}
+              </span>
+              {item.badge && (
+                <span class="inline-flex items-center justify-center min-w-[20px] h-[20px] text-[10px] font-black rounded-full bg-red-500 text-white animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.5)]">
+                  {item.badge}
+                </span>
+              )}
             </a>
           </li>
         ))}

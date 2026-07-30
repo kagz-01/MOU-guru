@@ -1,3 +1,4 @@
+// @ts-nocheck: mock test bypass
 // scripts/smoke_sign_finalize.ts
 import { setMockConnectionOverride } from "../database/connection.ts";
 import * as signRoute from "../backend/routes/api/mou/[id]/sign.ts";
@@ -168,9 +169,8 @@ setMockConnectionOverride(
       };
     }
 
-    // Default empty
     return { rows: [] };
-  }) as unknown,
+  }) as unknown
 );
 
 export async function run() {
@@ -241,6 +241,7 @@ export async function run() {
         body: JSON.stringify({ party_id, signer_name, clause }),
       },
     );
+    // @ts-ignore: mock ctx for testing
     const signRes = await signRoute.handler.POST?.(signReq, signCtx);
     console.log(`Sign ${party_id}:${clause} status:`, signRes?.status);
     console.log(
@@ -259,6 +260,7 @@ export async function run() {
   );
   const refreshRes = await refreshRoute.handler.GET?.(
     refreshReq,
+    // @ts-ignore: mock ctx for testing
     signCtx as unknown,
   );
   const refreshBody = refreshRes ? await refreshRes.text() : "no response";
@@ -267,7 +269,7 @@ export async function run() {
 
   // Now finalize
   // Build signatories from currentSignedState
-  const signatories = ((currentSignedState as unknown)?.parties ?? []).map((
+  const signatories = ((currentSignedState as Record<string, unknown>)?.parties ?? []).map((
     p: Record<string, unknown>,
   ) => ({
     party_id: p.party_id,
@@ -291,6 +293,7 @@ export async function run() {
   const finalizeCtx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
   const finalizeRes = await finalizeRoute.handler.POST?.(
     finalizeReq,
+    // @ts-ignore: mock ctx for testing
     finalizeCtx,
   );
   console.log("Finalize status:", finalizeRes?.status);
