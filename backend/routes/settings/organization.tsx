@@ -93,12 +93,13 @@ export const handler: Handlers<OrganizationData> = {
 };
 
 export default function OrganizationSettings(
-  { data }: PageProps<OrganizationData>,
+  props: PageProps<OrganizationData>,
 ) {
-  const { tenant, error, success, credibility } = data;
+  const { tenant, error, success, credibility } = props.data;
+  const user = (props.state as { user?: { name: string; role: string } }).user;
 
   return (
-    <AppLayout active="settings-organization">
+    <AppLayout active="settings-organization" user={user}>
       <div class="max-w-4xl mx-auto p-6">
         <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight mb-3">
           Organization Profile

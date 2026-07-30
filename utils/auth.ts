@@ -134,14 +134,17 @@ export async function registerTenantAdmin(
   return { token, user };
 }
 
-export async function createJWT(user: User): Promise<string> {
+export async function createJWT(user: unknown): Promise<string> {
+  // Accept unknown to make the helper usable from tests/scripts that pass
+  // loosely-typed fixtures. Cast to `User` for runtime access.
+  const u = user as User;
   const payload = {
     iss: "mou-app",
-    sub: user.user_id.toString(),
-    name: user.full_name,
-    email: user.email,
-    role: user.role,
-    tenant_id: user.tenant_id,
+    sub: String(u.user_id),
+    name: u.full_name,
+    email: u.email,
+    role: u.role,
+    tenant_id: u.tenant_id,
     exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, // 24 hours
   };
   const key = await getSigningKey();

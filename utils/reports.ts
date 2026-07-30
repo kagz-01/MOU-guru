@@ -1,7 +1,7 @@
 // utils/reports.ts
 import { getAllMOUs, type MOU } from "../database/models/mou.ts";
 import { getTenantStats } from "../database/models/engine_views.ts";
-import { execute } from "../database/connection.ts";
+import { execute, queryObject } from "../database/connection.ts";
 
 export const REPORTS_DIR = "reports";
 export type ReportFormat = "json" | "csv" | "md" | "txt" | "html" | "pdf";
@@ -84,13 +84,13 @@ async function getFilteredMOUs(
     params.push(filters.department);
   }
 
-  const result = await execute(
+  const result = await queryObject<MOU>(
     `SELECT * FROM mous m WHERE ${
       conditions.join(" AND ")
     } ORDER BY m.created_at DESC`,
     params,
   );
-  return result.rows as MOU[];
+  return result;
 }
 
 function renderSummaryHeader(

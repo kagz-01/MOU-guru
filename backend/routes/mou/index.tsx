@@ -46,8 +46,10 @@ export default function AgreementsPage(
     <AppLayout user={user} active="mous">
       {/* Ambient Background Orbs */}
       <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full mix-blend-screen opacity-50"></div>
-        <div class="absolute bottom-[-10%] right-[-5%] w-[35%] h-[35%] bg-accent/20 blur-[120px] rounded-full mix-blend-screen opacity-50"></div>
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full mix-blend-screen opacity-50">
+        </div>
+        <div class="absolute bottom-[-10%] right-[-5%] w-[35%] h-[35%] bg-accent/20 blur-[120px] rounded-full mix-blend-screen opacity-50">
+        </div>
       </div>
 
       <div class="min-h-screen bg-transparent text-foreground p-4 md:p-8 relative z-10">
@@ -107,7 +109,9 @@ function SummaryCard(
       <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3 group-hover:text-foreground transition-colors">
         {label}
       </p>
-      <p class={`text-5xl font-serif font-black tracking-tighter ${color}`}>{value}</p>
+      <p class={`text-5xl font-serif font-black tracking-tighter ${color}`}>
+        {value}
+      </p>
     </div>
   );
 }

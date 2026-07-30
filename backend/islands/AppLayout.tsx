@@ -256,7 +256,6 @@ export default function AppLayout(
 
   const sidebar = (
     <nav class="w-[240px] bg-background border-r border-border/50 py-6 px-4 overflow-y-auto flex-shrink-0">
-
       {groups.map((g) => renderNavGroup(g))}
     </nav>
   );

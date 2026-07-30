@@ -239,441 +239,519 @@ export default function MouWizard({ initialData }: MouWizardProps) {
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
           <div class="glass-card p-10 rounded-[2.5rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center max-w-sm space-y-4">
             <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto">
-              <svg class="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+              <svg
+                class="w-8 h-8 text-emerald-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
             </div>
-            <h3 class="text-2xl font-serif font-black text-foreground">Agreement Compiled</h3>
-            <p class="text-sm text-muted-foreground">Your protocol has been anchored. Redirecting to your agreement...</p>
+            <h3 class="text-2xl font-serif font-black text-foreground">
+              Agreement Compiled
+            </h3>
+            <p class="text-sm text-muted-foreground">
+              Your protocol has been anchored. Redirecting to your agreement...
+            </p>
             <div class="w-full bg-border/20 rounded-full h-1 overflow-hidden">
-              <div class="h-full bg-emerald-500 rounded-full animate-pulse" style="width: 100%" />
+              <div
+                class="h-full bg-emerald-500 rounded-full animate-pulse"
+                style="width: 100%"
+              />
             </div>
           </div>
         </div>
       )}
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start relative z-10 text-foreground">
-      {/* Wizard Form Container (2/3 width on desktop) */}
-      <div class="lg:col-span-2 glass-card rounded-[2rem] border border-border/40 overflow-hidden flex flex-col shadow-2xl transition-all">
-        {/* Progress Header */}
-        <div class="bg-foreground/20 px-8 py-8 border-b border-border/40 relative">
-          <div
-            class="absolute bottom-0 left-0 h-1 bg-primary transition-all duration-500 rounded-r-full"
-            style={{ width: `${(step / totalSteps) * 100}%` }}
-          >
-          </div>
-          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
-            <div>
-              <h2 class="text-3xl font-black font-serif tracking-tight mb-1 text-foreground">
-                Initialize Agreement
-              </h2>
-              <p class="text-xs font-bold uppercase tracking-widest text-primary">
-                Phase {step} // {totalSteps}: {step === 1
-                  ? "Base Parameters"
-                  : step === 2
-                  ? "Legal Boundaries"
-                  : "Lifecycle Directives"}
-              </p>
+        {/* Wizard Form Container (2/3 width on desktop) */}
+        <div class="lg:col-span-2 glass-card rounded-[2rem] border border-border/40 overflow-hidden flex flex-col shadow-2xl transition-all">
+          {/* Progress Header */}
+          <div class="bg-foreground/20 px-8 py-8 border-b border-border/40 relative">
+            <div
+              class="absolute bottom-0 left-0 h-1 bg-primary transition-all duration-500 rounded-r-full"
+              style={{ width: `${(step / totalSteps) * 100}%` }}
+            >
             </div>
-            <div class="flex items-center gap-2 font-mono text-sm text-muted-foreground/70">
-              <span
-                class={`w-2 h-2 rounded-full ${
-                  step >= 1
-                    ? "bg-primary shadow-[0_0_8px_var(--primary)]"
-                    : "bg-background/10"
-                }`}
-              >
-              </span>
-              <span
-                class={`w-2 h-2 rounded-full ${
-                  step >= 2
-                    ? "bg-primary shadow-[0_0_8px_var(--primary)]"
-                    : "bg-background/10"
-                }`}
-              >
-              </span>
-              <span
-                class={`w-2 h-2 rounded-full ${
-                  step >= 3
-                    ? "bg-primary shadow-[0_0_8px_var(--primary)]"
-                    : "bg-background/10"
-                }`}
-              >
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} class="p-8">
-          {error && (
-            <div class="mb-8 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-start gap-4 animate-fade-in shadow-lg shadow-rose-500/5">
-              <div class="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 font-bold shrink-0">
-                !
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
+              <div>
+                <h2 class="text-3xl font-black font-serif tracking-tight mb-1 text-foreground">
+                  Initialize Agreement
+                </h2>
+                <p class="text-xs font-bold uppercase tracking-widest text-primary">
+                  Phase {step} // {totalSteps}: {step === 1
+                    ? "Base Parameters"
+                    : step === 2
+                    ? "Legal Boundaries"
+                    : "Lifecycle Directives"}
+                </p>
               </div>
-              <p class="text-sm font-medium text-rose-400 pt-1">{error}</p>
+              <div class="flex items-center gap-2 font-mono text-sm text-muted-foreground/70">
+                <span
+                  class={`w-2 h-2 rounded-full ${
+                    step >= 1
+                      ? "bg-primary shadow-[0_0_8px_var(--primary)]"
+                      : "bg-background/10"
+                  }`}
+                >
+                </span>
+                <span
+                  class={`w-2 h-2 rounded-full ${
+                    step >= 2
+                      ? "bg-primary shadow-[0_0_8px_var(--primary)]"
+                      : "bg-background/10"
+                  }`}
+                >
+                </span>
+                <span
+                  class={`w-2 h-2 rounded-full ${
+                    step >= 3
+                      ? "bg-primary shadow-[0_0_8px_var(--primary)]"
+                      : "bg-background/10"
+                  }`}
+                >
+                </span>
+              </div>
             </div>
-          )}
+          </div>
 
-          {/* Form Steps */}
-          <div class="min-h-[400px]">
-            {/* Step 1: Core Details */}
-            {step === 1 && (
-              <div class="space-y-8 animate-fade-in">
-                {/* AI Document Upload */}
-                <div class="relative overflow-hidden rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors p-6 group cursor-pointer">
-                  <div class="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                  </div>
-                  <div class="flex items-center gap-5 relative z-10">
-                    <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shadow-inner shadow-primary/20">
-                      <svg
-                        class="w-6 h-6 text-primary"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M13 10V3L4 14h7v7l9-11h-7z"
-                        />
-                      </svg>
+          <form onSubmit={handleSubmit} class="p-8">
+            {error && (
+              <div class="mb-8 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-start gap-4 animate-fade-in shadow-lg shadow-rose-500/5">
+                <div class="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 font-bold shrink-0">
+                  !
+                </div>
+                <p class="text-sm font-medium text-rose-400 pt-1">{error}</p>
+              </div>
+            )}
+
+            {/* Form Steps */}
+            <div class="min-h-[400px]">
+              {/* Step 1: Core Details */}
+              {step === 1 && (
+                <div class="space-y-8 animate-fade-in">
+                  {/* AI Document Upload */}
+                  <div class="relative overflow-hidden rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors p-6 group cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                     </div>
-                    <div>
-                      <h4 class="font-bold text-foreground">
-                        AI Auto-Extraction Engine
-                      </h4>
-                      <p class="text-xs text-muted-foreground mt-1">
-                        Upload any document format to auto-populate parameters,
-                        including PDF, Word, ODT, RTF, and more.
-                      </p>
-                    </div>
-                  </div>
-                  <input
-                    type="file"
-                    accept="*/*"
-                    onChange={handleFileUpload}
-                    disabled={isExtracting}
-                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait z-20"
-                  />
-                  {isExtracting && (
-                    <div class="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-30">
-                      <div class="flex items-center gap-3 text-primary font-bold uppercase tracking-widest text-xs">
+                    <div class="flex items-center gap-5 relative z-10">
+                      <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shadow-inner shadow-primary/20">
                         <svg
-                          class="w-4 h-4 animate-spin"
-                          viewBox="0 0 24 24"
+                          class="w-6 h-6 text-primary"
                           fill="none"
+                          viewBox="0 0 24 24"
                           stroke="currentColor"
-                          stroke-width="2"
                         >
-                          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"
+                          />
                         </svg>
-                        Parsing Obligations...
+                      </div>
+                      <div>
+                        <h4 class="font-bold text-foreground">
+                          AI Auto-Extraction Engine
+                        </h4>
+                        <p class="text-xs text-muted-foreground mt-1">
+                          Upload any document format to auto-populate
+                          parameters, including PDF, Word, ODT, RTF, and more.
+                        </p>
                       </div>
                     </div>
+                    <input
+                      type="file"
+                      accept="*/*"
+                      onChange={handleFileUpload}
+                      disabled={isExtracting}
+                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait z-20"
+                    />
+                    {isExtracting && (
+                      <div class="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-30">
+                        <div class="flex items-center gap-3 text-primary font-bold uppercase tracking-widest text-xs">
+                          <svg
+                            class="w-4 h-4 animate-spin"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                          </svg>
+                          Parsing Obligations...
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {extractionSummary && (
+                    <div class="rounded-xl border border-primary/20 bg-primary/10 p-4 text-sm text-foreground">
+                      <p class="font-semibold text-primary">
+                        Extraction review
+                      </p>
+                      <p class="mt-2 text-sm text-muted-foreground">
+                        {extractionSummary}
+                      </p>
+                    </div>
                   )}
-                </div>
 
-                {extractionSummary && (
-                  <div class="rounded-xl border border-primary/20 bg-primary/10 p-4 text-sm text-foreground">
-                    <p class="font-semibold text-primary">Extraction review</p>
-                    <p class="mt-2 text-sm text-muted-foreground">
-                      {extractionSummary}
-                    </p>
-                  </div>
-                )}
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div class="space-y-2 group">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                      Agreement Reference *
-                    </label>
-                    <input
-                      type="text"
-                      name="reference_no"
-                      value={data.reference_no}
-                      onChange={handleChange}
-                      placeholder="e.g. MOU-2026-001"
-                      class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner"
-                    />
-                  </div>
-                  <div class="space-y-2 group">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                      Strategic Designation *
-                    </label>
-                    <input
-                      type="text"
-                      name="title"
-                      value={data.title}
-                      onChange={handleChange}
-                      placeholder="Partnership with..."
-                      class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
-                    />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div class="space-y-2 group">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                      Initiation Vector *
-                    </label>
-                    <input
-                      type="date"
-                      name="start_date"
-                      value={data.start_date}
-                      onChange={handleChange}
-                      class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark]"
-                    />
-                  </div>
-                  <div class="space-y-2 group">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                      Termination Vector *
-                    </label>
-                    <input
-                      type="date"
-                      name="end_date"
-                      value={data.end_date}
-                      onChange={handleChange}
-                      class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark]"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Step 2: Legal Terms */}
-            {step === 2 && (
-              <div class="space-y-8 animate-fade-in">
-                <div class="space-y-2">
-                  <div class="flex justify-between items-center mb-1">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                      Strategic Overview & Intent
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => handleBindingToggle("description")}
-                      class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
-                        data.binding_metadata.description
-                          ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                          : "bg-foreground/5 text-muted-foreground border-border/10 hover:border-border/20"
-                      }`}
-                    >
-                      {data.binding_metadata.description
-                        ? "🔒 IMMUTABLE (BINDING)"
-                        : "📄 ADVISORY (NON-BINDING)"}
-                    </button>
-                  </div>
-                  <textarea
-                    name="description"
-                    value={data.description}
-                    onChange={handleChange}
-                    rows={5}
-                    placeholder="Explicitly define the scope of the partnership..."
-                    class={`w-full px-6 py-4 bg-background/40 border rounded-[1.5rem] focus:outline-none transition-all font-serif text-base resize-none shadow-inner ${
-                      data.binding_metadata.description
-                        ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                        : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
-                    }`}
-                  >
-                  </textarea>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div class="space-y-2">
-                    <div class="flex justify-between items-center mb-1">
-                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                        Governing Law
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2 group">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+                        Agreement Reference *
                       </label>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleBindingToggle("governing_law")}
-                        class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
-                          data.binding_metadata.governing_law
-                            ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                            : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
-                        }`}
-                      >
-                        {data.binding_metadata.governing_law
-                          ? "🔒 BINDING"
-                          : "📄 NON-BINDING"}
-                      </button>
-                    </div>
-                    <input
-                      type="text"
-                      name="governing_law"
-                      value={data.governing_law}
-                      onChange={handleChange}
-                      placeholder="e.g. State of Delaware"
-                      class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
-                        data.binding_metadata.governing_law
-                          ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                          : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
-                      }`}
-                    />
-                  </div>
-
-                  <div class="flex items-end pb-1">
-                    <label class="relative flex items-center px-6 py-5 border border-border/10 bg-background/40 rounded-[1.5rem] w-full hover:border-primary/30 cursor-pointer transition-all group shadow-inner">
                       <input
-                        type="checkbox"
-                        name="confidentiality"
-                        checked={data.confidentiality}
+                        type="text"
+                        name="reference_no"
+                        value={data.reference_no}
                         onChange={handleChange}
-                        class="w-5 h-5 rounded border-border/20 bg-background/60 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
+                        placeholder="e.g. MOU-2026-001"
+                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner"
                       />
-                      <span class="ml-4 block text-[10px] font-bold uppercase tracking-widest flex-1 cursor-pointer group-hover:text-primary transition-colors">
-                        Enforce Strict Confidentiality
-                      </span>
-                    </label>
+                    </div>
+                    <div class="space-y-2 group">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+                        Strategic Designation *
+                      </label>
+                      <input
+                        type="text"
+                        name="title"
+                        value={data.title}
+                        onChange={handleChange}
+                        placeholder="Partnership with..."
+                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2 group">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+                        Initiation Vector *
+                      </label>
+                      <input
+                        type="date"
+                        name="start_date"
+                        value={data.start_date}
+                        onChange={handleChange}
+                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark]"
+                      />
+                    </div>
+                    <div class="space-y-2 group">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+                        Termination Vector *
+                      </label>
+                      <input
+                        type="date"
+                        name="end_date"
+                        value={data.end_date}
+                        onChange={handleChange}
+                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark]"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Step 3: Lifecycle Rules */}
-            {step === 3 && (
-              <div class="space-y-8 animate-fade-in">
-                <div class="space-y-2">
-                  <div class="flex justify-between items-center mb-1">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                      IP Directives
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => handleBindingToggle("ip_terms")}
-                      class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
-                        data.binding_metadata.ip_terms
-                          ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                          : "bg-foreground/5 text-muted-foreground border-border/10 hover:border-border/20"
+              {/* Step 2: Legal Terms */}
+              {step === 2 && (
+                <div class="space-y-8 animate-fade-in">
+                  <div class="space-y-2">
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        Strategic Overview & Intent
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => handleBindingToggle("description")}
+                        class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
+                          data.binding_metadata.description
+                            ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                            : "bg-foreground/5 text-muted-foreground border-border/10 hover:border-border/20"
+                        }`}
+                      >
+                        {data.binding_metadata.description
+                          ? "🔒 IMMUTABLE (BINDING)"
+                          : "📄 ADVISORY (NON-BINDING)"}
+                      </button>
+                    </div>
+                    <textarea
+                      name="description"
+                      value={data.description}
+                      onChange={handleChange}
+                      rows={5}
+                      placeholder="Explicitly define the scope of the partnership..."
+                      class={`w-full px-6 py-4 bg-background/40 border rounded-[1.5rem] focus:outline-none transition-all font-serif text-base resize-none shadow-inner ${
+                        data.binding_metadata.description
+                          ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                          : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                       }`}
                     >
-                      {data.binding_metadata.ip_terms
-                        ? "🔒 BINDING"
-                        : "📄 NON-BINDING"}
-                    </button>
+                    </textarea>
                   </div>
-                  <textarea
-                    name="ip_terms"
-                    value={data.ip_terms}
-                    onChange={handleChange}
-                    rows={4}
-                    placeholder="Specify ownership of co-developed IP..."
-                    class={`w-full px-6 py-4 bg-background/40 border rounded-[1.5rem] focus:outline-none transition-all font-serif text-base resize-none shadow-inner ${
-                      data.binding_metadata.ip_terms
-                        ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                        : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
-                    }`}
-                  >
-                  </textarea>
-                </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                      <div class="flex justify-between items-center mb-1">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                          Governing Law
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => handleBindingToggle("governing_law")}
+                          class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
+                            data.binding_metadata.governing_law
+                              ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                              : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
+                          }`}
+                        >
+                          {data.binding_metadata.governing_law
+                            ? "🔒 BINDING"
+                            : "📄 NON-BINDING"}
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        name="governing_law"
+                        value={data.governing_law}
+                        onChange={handleChange}
+                        placeholder="e.g. State of Delaware"
+                        class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
+                          data.binding_metadata.governing_law
+                            ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                            : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+                        }`}
+                      />
+                    </div>
+
+                    <div class="flex items-end pb-1">
+                      <label class="relative flex items-center px-6 py-5 border border-border/10 bg-background/40 rounded-[1.5rem] w-full hover:border-primary/30 cursor-pointer transition-all group shadow-inner">
+                        <input
+                          type="checkbox"
+                          name="confidentiality"
+                          checked={data.confidentiality}
+                          onChange={handleChange}
+                          class="w-5 h-5 rounded border-border/20 bg-background/60 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
+                        />
+                        <span class="ml-4 block text-[10px] font-bold uppercase tracking-widest flex-1 cursor-pointer group-hover:text-primary transition-colors">
+                          Enforce Strict Confidentiality
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Lifecycle Rules */}
+              {step === 3 && (
+                <div class="space-y-8 animate-fade-in">
                   <div class="space-y-2">
                     <div class="flex justify-between items-center mb-1">
                       <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                        Renewal Matrix
+                        IP Directives
                       </label>
                       <button
                         type="button"
-                        onClick={() => handleBindingToggle("renewal_terms")}
+                        onClick={() => handleBindingToggle("ip_terms")}
                         class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
+                          data.binding_metadata.ip_terms
+                            ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                            : "bg-foreground/5 text-muted-foreground border-border/10 hover:border-border/20"
+                        }`}
+                      >
+                        {data.binding_metadata.ip_terms
+                          ? "🔒 BINDING"
+                          : "📄 NON-BINDING"}
+                      </button>
+                    </div>
+                    <textarea
+                      name="ip_terms"
+                      value={data.ip_terms}
+                      onChange={handleChange}
+                      rows={4}
+                      placeholder="Specify ownership of co-developed IP..."
+                      class={`w-full px-6 py-4 bg-background/40 border rounded-[1.5rem] focus:outline-none transition-all font-serif text-base resize-none shadow-inner ${
+                        data.binding_metadata.ip_terms
+                          ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                          : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+                      }`}
+                    >
+                    </textarea>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                      <div class="flex justify-between items-center mb-1">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                          Renewal Matrix
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => handleBindingToggle("renewal_terms")}
+                          class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
+                            data.binding_metadata.renewal_terms
+                              ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                              : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
+                          }`}
+                        >
+                          {data.binding_metadata.renewal_terms
+                            ? "🔒 BINDING"
+                            : "📄 NON-BINDING"}
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        name="renewal_terms"
+                        value={data.renewal_terms}
+                        onChange={handleChange}
+                        placeholder="e.g. Annual Auto-Renewal"
+                        class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
                           data.binding_metadata.renewal_terms
-                            ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                            : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
+                            ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                            : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                         }`}
-                      >
-                        {data.binding_metadata.renewal_terms
-                          ? "🔒 BINDING"
-                          : "📄 NON-BINDING"}
-                      </button>
+                      />
                     </div>
-                    <input
-                      type="text"
-                      name="renewal_terms"
-                      value={data.renewal_terms}
-                      onChange={handleChange}
-                      placeholder="e.g. Annual Auto-Renewal"
-                      class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
-                        data.binding_metadata.renewal_terms
-                          ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                          : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
-                      }`}
-                    />
-                  </div>
 
-                  <div class="space-y-2">
-                    <div class="flex justify-between items-center mb-1">
-                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                        Termination Clause
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleBindingToggle("termination_clause")}
-                        class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
+                    <div class="space-y-2">
+                      <div class="flex justify-between items-center mb-1">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                          Termination Clause
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleBindingToggle("termination_clause")}
+                          class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
+                            data.binding_metadata.termination_clause
+                              ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                              : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
+                          }`}
+                        >
+                          {data.binding_metadata.termination_clause
+                            ? "🔒 BINDING"
+                            : "📄 NON-BINDING"}
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        name="termination_clause"
+                        value={data.termination_clause}
+                        onChange={handleChange}
+                        placeholder="e.g. 30 Days Zero-Fault"
+                        class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
                           data.binding_metadata.termination_clause
-                            ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                            : "bg-background/5 text-muted-foreground border-border/10 hover:border-border/20"
+                            ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                            : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                         }`}
-                      >
-                        {data.binding_metadata.termination_clause
-                          ? "🔒 BINDING"
-                          : "📄 NON-BINDING"}
-                      </button>
+                      />
                     </div>
-                    <input
-                      type="text"
-                      name="termination_clause"
-                      value={data.termination_clause}
-                      onChange={handleChange}
-                      placeholder="e.g. 30 Days Zero-Fault"
-                      class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
-                        data.binding_metadata.termination_clause
-                          ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
-                          : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
-                      }`}
-                    />
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+
+            {/* Navigation Controls */}
+            <div class="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center mt-10 pt-6 border-t border-border/40 gap-4">
+              <button
+                type="button"
+                onClick={prevStep}
+                disabled={step === 1 || isSubmitting}
+                class={`text-sm font-bold text-muted-foreground hover:text-foreground px-6 py-2.5 rounded-full transition-colors ${
+                  step === 1 ? "opacity-0 pointer-events-none" : ""
+                }`}
+              >
+                ← Retreat
+              </button>
+
+              {step < totalSteps
+                ? (
+                  <button
+                    type="button"
+                    onClick={nextStep}
+                    class="bg-background/10 hover:bg-background/20 text-foreground font-bold py-2.5 px-8 rounded-full transition-colors"
+                  >
+                    Proceed Phase {step + 1} →
+                  </button>
+                )
+                : (
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    class="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2.5 px-8 rounded-full transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20 disabled:opacity-50"
+                  >
+                    {isSubmitting
+                      ? (
+                        <>
+                          <svg
+                            class="w-4 h-4 animate-spin"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                          </svg>
+                          Executing...
+                        </>
+                      )
+                      : (
+                        "Compile & Anchor Agreement"
+                      )}
+                  </button>
+                )}
+            </div>
+          </form>
+        </div>
+
+        {/* AI Playbook Audit Sidebar (1/3 width on desktop) */}
+        <div class="lg:col-span-1 glass-card rounded-[2rem] border border-border/40 p-6 shadow-2xl space-y-6">
+          <div class="border-b border-border/40 pb-4">
+            <h3 class="text-xl font-black font-serif tracking-tight flex items-center gap-2 text-foreground">
+              <svg
+                class="w-5 h-5 text-accent"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                />
+              </svg>
+              Playbook Audit
+            </h3>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-1">
+              Pre-Signature Engine
+            </p>
           </div>
 
-          {/* Navigation Controls */}
-          <div class="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center mt-10 pt-6 border-t border-border/40 gap-4">
-            <button
-              type="button"
-              onClick={prevStep}
-              disabled={step === 1 || isSubmitting}
-              class={`text-sm font-bold text-muted-foreground hover:text-foreground px-6 py-2.5 rounded-full transition-colors ${
-                step === 1 ? "opacity-0 pointer-events-none" : ""
-              }`}
-            >
-              ← Retreat
-            </button>
-
-            {step < totalSteps
-              ? (
+          {riskScore === null
+            ? (
+              <div class="p-6 border border-dashed border-border/10 rounded-xl bg-foreground/20 text-center space-y-4">
+                <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  Agreement Not Audited
+                </p>
                 <button
                   type="button"
-                  onClick={nextStep}
-                  class="bg-background/10 hover:bg-background/20 text-foreground font-bold py-2.5 px-8 rounded-full transition-colors"
+                  onClick={handleAiAudit}
+                  disabled={isAnalyzing}
+                  class="w-full bg-background/5 hover:bg-background/10 border border-border/10 text-foreground font-bold py-2.5 px-4 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  Proceed Phase {step + 1} →
-                </button>
-              )
-              : (
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  class="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2.5 px-8 rounded-full transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20 disabled:opacity-50"
-                >
-                  {isSubmitting
+                  {isAnalyzing
                     ? (
                       <>
                         <svg
-                          class="w-4 h-4 animate-spin"
+                          class="w-3 h-3 animate-spin text-accent"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -681,214 +759,154 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                         >
                           <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
                         </svg>
-                        Executing...
+                        Analyzing Syntax...
                       </>
                     )
                     : (
-                      "Compile & Anchor Agreement"
+                      "Verify Compliance"
                     )}
                 </button>
-              )}
-          </div>
-        </form>
-      </div>
-
-      {/* AI Playbook Audit Sidebar (1/3 width on desktop) */}
-      <div class="lg:col-span-1 glass-card rounded-[2rem] border border-border/40 p-6 shadow-2xl space-y-6">
-        <div class="border-b border-border/40 pb-4">
-          <h3 class="text-xl font-black font-serif tracking-tight flex items-center gap-2 text-foreground">
-            <svg
-              class="w-5 h-5 text-accent"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-              />
-            </svg>
-            Playbook Audit
-          </h3>
-          <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-1">
-            Pre-Signature Engine
-          </p>
-        </div>
-
-        {riskScore === null
-          ? (
-            <div class="p-6 border border-dashed border-border/10 rounded-xl bg-foreground/20 text-center space-y-4">
-              <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                Agreement Not Audited
-              </p>
-              <button
-                type="button"
-                onClick={handleAiAudit}
-                disabled={isAnalyzing}
-                class="w-full bg-background/5 hover:bg-background/10 border border-border/10 text-foreground font-bold py-2.5 px-4 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {isAnalyzing
-                  ? (
-                    <>
-                      <svg
-                        class="w-3 h-3 animate-spin text-accent"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-                      </svg>
-                      Analyzing Syntax...
-                    </>
-                  )
-                  : (
-                    "Verify Compliance"
-                  )}
-              </button>
-            </div>
-          )
-          : (
-            <div class="space-y-6 animate-fade-in">
-              {/* Risk Gauge */}
-              <div class="p-5 border border-border/10 bg-foreground/20 rounded-xl relative overflow-hidden">
-                <div
-                  class={`absolute inset-0 opacity-10 ${
-                    riskScore > 60
-                      ? "bg-rose-500"
-                      : riskScore > 30
-                      ? "bg-amber-500"
-                      : "bg-emerald-500"
-                  }`}
-                >
-                </div>
-                <div class="relative z-10">
-                  <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                      Risk Level
-                    </span>
-                    <span
-                      class={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                        riskScore > 60
-                          ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
-                          : riskScore > 30
-                          ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                          : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                      }`}
-                    >
-                      {riskScore > 60
-                        ? "CRITICAL"
-                        : riskScore > 30
-                        ? "WARNING"
-                        : "SAFE"}
-                    </span>
-                  </div>
-                  <div class="text-5xl font-serif font-black text-foreground tracking-tighter">
-                    {riskScore}%
-                  </div>
-                </div>
               </div>
+            )
+            : (
+              <div class="space-y-6 animate-fade-in">
+                {/* Risk Gauge */}
+                <div class="p-5 border border-border/10 bg-foreground/20 rounded-xl relative overflow-hidden">
+                  <div
+                    class={`absolute inset-0 opacity-10 ${
+                      riskScore > 60
+                        ? "bg-rose-500"
+                        : riskScore > 30
+                        ? "bg-amber-500"
+                        : "bg-emerald-500"
+                    }`}
+                  >
+                  </div>
+                  <div class="relative z-10">
+                    <div class="flex justify-between items-center mb-2">
+                      <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                        Risk Level
+                      </span>
+                      <span
+                        class={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                          riskScore > 60
+                            ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                            : riskScore > 30
+                            ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                            : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                        }`}
+                      >
+                        {riskScore > 60
+                          ? "CRITICAL"
+                          : riskScore > 30
+                          ? "WARNING"
+                          : "SAFE"}
+                      </span>
+                    </div>
+                    <div class="text-5xl font-serif font-black text-foreground tracking-tighter">
+                      {riskScore}%
+                    </div>
+                  </div>
+                </div>
 
-              {/* Flagged Risks */}
-              <div class="space-y-4">
-                <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">
-                  Flagged Deviations ({flaggedRisks.length})
-                </h4>
-                {flaggedRisks.length === 0
-                  ? (
-                    <p class="text-xs text-muted-foreground italic bg-foreground/20 p-4 rounded-xl border border-border/5">
-                      Zero playbook deviations detected. The protocol is
-                      compliant.
-                    </p>
-                  )
-                  : (
-                    <div class="space-y-3 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar">
-                      {flaggedRisks.map((risk, idx) => (
-                        <div
-                          key={idx}
-                          class="p-4 bg-foreground/40 border border-border/5 rounded-xl space-y-2"
-                        >
-                          <div class="flex justify-between items-center mb-1">
-                            <span class="text-[10px] font-mono font-bold uppercase text-primary">
-                              {risk.field}
-                            </span>
-                            <span
-                              class={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${
-                                risk.severity === "HIGH"
-                                  ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                                  : "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                              }`}
-                            >
-                              {risk.severity}
-                            </span>
-                          </div>
-                          <p class="text-xs font-medium text-foreground leading-relaxed">
-                            {risk.message}
-                          </p>
-                          {risk.option && (
-                            <div class="mt-2 p-2 bg-primary/10 border border-primary/20 rounded-md">
-                              <p class="text-[10px] text-primary leading-normal font-medium">
-                                <span class="font-bold uppercase tracking-wider">
-                                  Fix:
-                                </span>{" "}
-                                {risk.option}
-                              </p>
+                {/* Flagged Risks */}
+                <div class="space-y-4">
+                  <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">
+                    Flagged Deviations ({flaggedRisks.length})
+                  </h4>
+                  {flaggedRisks.length === 0
+                    ? (
+                      <p class="text-xs text-muted-foreground italic bg-foreground/20 p-4 rounded-xl border border-border/5">
+                        Zero playbook deviations detected. The protocol is
+                        compliant.
+                      </p>
+                    )
+                    : (
+                      <div class="space-y-3 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar">
+                        {flaggedRisks.map((risk, idx) => (
+                          <div
+                            key={idx}
+                            class="p-4 bg-foreground/40 border border-border/5 rounded-xl space-y-2"
+                          >
+                            <div class="flex justify-between items-center mb-1">
+                              <span class="text-[10px] font-mono font-bold uppercase text-primary">
+                                {risk.field}
+                              </span>
+                              <span
+                                class={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${
+                                  risk.severity === "HIGH"
+                                    ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                                    : "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                                }`}
+                              >
+                                {risk.severity}
+                              </span>
                             </div>
-                          )}
+                            <p class="text-xs font-medium text-foreground leading-relaxed">
+                              {risk.message}
+                            </p>
+                            {risk.option && (
+                              <div class="mt-2 p-2 bg-primary/10 border border-primary/20 rounded-md">
+                                <p class="text-[10px] text-primary leading-normal font-medium">
+                                  <span class="font-bold uppercase tracking-wider">
+                                    Fix:
+                                  </span>{" "}
+                                  {risk.option}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                </div>
+
+                {/* Smart Suggestions */}
+                {Object.keys(suggestions).length > 0 && (
+                  <div class="space-y-4 border-t border-border/40 pt-4">
+                    <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      Quick Remedies
+                    </h4>
+                    <div class="space-y-3">
+                      {Object.entries(suggestions).map(([field, text]) => (
+                        <div
+                          key={field}
+                          class="p-4 bg-foreground/40 border border-border/5 rounded-xl space-y-3"
+                        >
+                          <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
+                              {field}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                applySuggestion(field as keyof MouFormData)}
+                              class="text-[9px] font-black uppercase tracking-wider text-primary bg-primary/10 hover:bg-primary hover:text-primary-foreground border border-primary/20 px-2.5 py-1 rounded transition-colors"
+                            >
+                              Inject Clause
+                            </button>
+                          </div>
+                          <p class="text-xs italic text-muted-foreground line-clamp-3">
+                            "{text}"
+                          </p>
                         </div>
                       ))}
                     </div>
-                  )}
-              </div>
-
-              {/* Smart Suggestions */}
-              {Object.keys(suggestions).length > 0 && (
-                <div class="space-y-4 border-t border-border/40 pt-4">
-                  <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    Quick Remedies
-                  </h4>
-                  <div class="space-y-3">
-                    {Object.entries(suggestions).map(([field, text]) => (
-                      <div
-                        key={field}
-                        class="p-4 bg-foreground/40 border border-border/5 rounded-xl space-y-3"
-                      >
-                        <div class="flex justify-between items-center">
-                          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                            {field}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              applySuggestion(field as keyof MouFormData)}
-                            class="text-[9px] font-black uppercase tracking-wider text-primary bg-primary/10 hover:bg-primary hover:text-primary-foreground border border-primary/20 px-2.5 py-1 rounded transition-colors"
-                          >
-                            Inject Clause
-                          </button>
-                        </div>
-                        <p class="text-xs italic text-muted-foreground line-clamp-3">
-                          "{text}"
-                        </p>
-                      </div>
-                    ))}
                   </div>
-                </div>
-              )}
+                )}
 
-              <button
-                type="button"
-                onClick={handleAiAudit}
-                disabled={isAnalyzing}
-                class="w-full bg-transparent hover:bg-background/5 border border-border/10 text-muted-foreground hover:text-foreground font-bold py-3 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {isAnalyzing ? "Re-Evaluating..." : "Refresh Audit Metrics"}
-              </button>
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={handleAiAudit}
+                  disabled={isAnalyzing}
+                  class="w-full bg-transparent hover:bg-background/5 border border-border/10 text-muted-foreground hover:text-foreground font-bold py-3 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {isAnalyzing ? "Re-Evaluating..." : "Refresh Audit Metrics"}
+                </button>
+              </div>
+            )}
+        </div>
       </div>
-    </div>
     </div>
   );
 }

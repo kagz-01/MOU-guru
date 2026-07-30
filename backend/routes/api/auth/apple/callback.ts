@@ -47,9 +47,9 @@ export const handler: Handlers = {
     if (userJson && !profile.full_name) {
       try {
         const appleUser = JSON.parse(userJson);
-        profile.full_name = `${appleUser.name?.firstName || ""} ${
-          appleUser.name?.lastName || ""
-        }`.trim() || profile.email.split("@")[0];
+        profile.full_name =
+          `${appleUser.name?.firstName || ""} ${appleUser.name?.lastName || ""}`
+            .trim() || profile.email.split("@")[0];
       } catch {
         // Keep what we have
       }

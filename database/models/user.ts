@@ -87,7 +87,7 @@ export async function createUser(
         user.email,
         user.full_name,
         user.password_hash,
-        user.auth_provider || 'email',
+        user.auth_provider || "email",
         user.provider_id,
         user.role,
         user.tenant_id,

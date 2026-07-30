@@ -100,7 +100,8 @@ export default function SemanticSearch() {
     <div class="space-y-8">
       {/* Search Input */}
       <div class="relative group">
-        <div class="flex items-center p-2 rounded-2xl glass-card border border-border/40 shadow-2xl focus-within:border-primary/50 transition-all duration-500 bg-background/50 backdrop-blur-xl">
+        <div class="absolute -inset-1 bg-gradient-to-r from-primary/10 to-accent/10 rounded-[2rem] blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+        <div class="relative flex items-center p-2.5 rounded-[2rem] bg-background/50 backdrop-blur-2xl border border-border/40 shadow-[0_8px_32px_rgba(0,0,0,0.12)] focus-within:border-primary/50 focus-within:shadow-[0_8px_32px_rgba(var(--primary),0.2)] transition-all duration-500">
           <div class="flex items-center pl-5 text-muted-foreground shrink-0">
             <svg
               class="w-5 h-5"
@@ -210,9 +211,10 @@ export default function SemanticSearch() {
                     <a
                       key={result.mou.mou_id}
                       href={`/mou/${result.mou.mou_id}`}
-                      class="block p-6 rounded-[1.5rem] glass-card border border-border/40 bg-background/40 backdrop-blur-xl hover:border-primary/30 hover:shadow-2xl transition-all duration-300 group"
+                      class="relative block p-7 rounded-[2rem] bg-background/40 backdrop-blur-xl border border-border/30 hover:border-primary/40 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 overflow-hidden group"
                     >
-                      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                      <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                      <div class="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6">
                         {/* Left: MOU info */}
                         <div class="flex-1 space-y-2">
                           <div class="flex items-center gap-3 flex-wrap">

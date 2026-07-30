@@ -13,7 +13,9 @@ type PartyWithStats = {
   active_count: number;
 };
 
-export const handler: Handlers<{ parties: PartyWithStats[]; tenantId: string }> = {
+export const handler: Handlers<
+  { parties: PartyWithStats[]; tenantId: string }
+> = {
   async GET(_, ctx) {
     // @ts-ignore: Fresh ctx state typing
     const user = ctx.state.user as { tenant_id: string } | undefined;
@@ -25,8 +27,8 @@ export const handler: Handlers<{ parties: PartyWithStats[]; tenantId: string }> 
             p.party_id::text,
             p.name,
             CASE
-              WHEN p.type = 'individual' THEN 'Individual'
-              WHEN p.type = 'organization' THEN 'Organization'
+              WHEN p.party_type = 'individual' THEN 'Individual'
+              WHEN p.party_type = 'organization' THEN 'Organization'
               ELSE 'External Entity'
             END AS type,
             MAX(c.email) AS email,
@@ -38,13 +40,16 @@ export const handler: Handlers<{ parties: PartyWithStats[]; tenantId: string }> 
            LEFT JOIN mous m ON mp.mou_id = m.mou_id AND m.tenant_id = $1
            LEFT JOIN contacts c ON p.party_id = c.party_id
            WHERE p.tenant_id = $1
-           GROUP BY p.party_id, p.name, p.type, p.address
+           GROUP BY p.party_id, p.name, p.party_type, p.address
            ORDER BY mou_count DESC`,
         [tenantId],
       )
       : { rows: [] };
 
-    return ctx.render({ parties: (parties as { rows: PartyWithStats[] }).rows ?? [], tenantId });
+    return ctx.render({
+      parties: (parties as { rows: PartyWithStats[] }).rows ?? [],
+      tenantId,
+    });
   },
 };
 
@@ -73,13 +78,17 @@ export default function EntityDirectory(
                   Partner Directory
                 </h1>
                 <p class="text-muted-foreground mt-2 text-base leading-relaxed max-w-xl">
-                  Live view of partner relationships, agreement coverage, and credibility signals.
+                  Live view of partner relationships, agreement coverage, and
+                  credibility signals.
                 </p>
               </div>
             </div>
           </header>
 
-          <PartnerDirectoryIsland parties={parties} userRole={user?.role ?? "user"} />
+          <PartnerDirectoryIsland
+            parties={parties}
+            userRole={user?.role ?? "user"}
+          />
         </div>
       </div>
     </AppLayout>

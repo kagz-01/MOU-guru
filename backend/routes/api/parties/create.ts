@@ -9,7 +9,9 @@ export const handler: Handlers = {
     const cookies = req.headers.get("cookie") || "";
     const tokenMatch = cookies.match(/auth_token=([^;]+)/);
     if (!tokenMatch) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+      });
     }
 
     const user = await verifyJWT(tokenMatch[1]) as {
@@ -17,7 +19,9 @@ export const handler: Handlers = {
       user_id?: string;
     } | null;
     if (!user?.tenant_id) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+      });
     }
 
     const body = await req.json();
@@ -27,7 +31,9 @@ export const handler: Handlers = {
     const address = (body.address || "").trim() || null;
 
     if (!name) {
-      return new Response(JSON.stringify({ error: "Name is required" }), { status: 400 });
+      return new Response(JSON.stringify({ error: "Name is required" }), {
+        status: 400,
+      });
     }
 
     try {
@@ -43,7 +49,9 @@ export const handler: Handlers = {
         { status: 201, headers: { "Content-Type": "application/json" } },
       );
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to create partner";
+      const msg = err instanceof Error
+        ? err.message
+        : "Failed to create partner";
       return new Response(JSON.stringify({ error: msg }), { status: 500 });
     }
   },

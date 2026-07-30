@@ -14,6 +14,8 @@ type MouEvent = {
   author_party_id?: number | null;
   recipient_party_ids?: number[] | null;
   created_at?: string;
+  // optional reaction payload
+  _reaction?: unknown;
 };
 
 // Map: mou_id → Set of active SSE stream controllers

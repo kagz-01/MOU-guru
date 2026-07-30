@@ -45,6 +45,7 @@ import * as $api_mou_id_export from "./routes/api/mou/[id]/export.ts";
 import * as $api_mou_id_finalize from "./routes/api/mou/[id]/finalize.ts";
 import * as $api_mou_id_flags from "./routes/api/mou/[id]/flags.ts";
 import * as $api_mou_id_generate from "./routes/api/mou/[id]/generate.ts";
+import * as $api_mou_id_invite_history from "./routes/api/mou/[id]/invite-history.ts";
 import * as $api_mou_id_invite from "./routes/api/mou/[id]/invite.ts";
 import * as $api_mou_id_participants from "./routes/api/mou/[id]/participants.ts";
 import * as $api_mou_id_parties from "./routes/api/mou/[id]/parties.ts";
@@ -129,6 +130,7 @@ import * as $DisputeSimulationPanel from "./islands/DisputeSimulationPanel.tsx";
 import * as $DisputeSimulator from "./islands/DisputeSimulator.tsx";
 import * as $ExperienceRefreshIsland from "./islands/ExperienceRefreshIsland.tsx";
 import * as $InviteForm from "./islands/InviteForm.tsx";
+import * as $InviteModal from "./islands/InviteModal.tsx";
 import * as $LanguageToggle from "./islands/LanguageToggle.tsx";
 import * as $MOUDownloader from "./islands/MOUDownloader.tsx";
 import * as $MOUEditor from "./islands/MOUEditor.tsx";
@@ -206,6 +208,7 @@ const manifest = {
     "./routes/api/mou/[id]/finalize.ts": $api_mou_id_finalize,
     "./routes/api/mou/[id]/flags.ts": $api_mou_id_flags,
     "./routes/api/mou/[id]/generate.ts": $api_mou_id_generate,
+    "./routes/api/mou/[id]/invite-history.ts": $api_mou_id_invite_history,
     "./routes/api/mou/[id]/invite.ts": $api_mou_id_invite,
     "./routes/api/mou/[id]/participants.ts": $api_mou_id_participants,
     "./routes/api/mou/[id]/parties.ts": $api_mou_id_parties,
@@ -292,6 +295,7 @@ const manifest = {
     "./islands/DisputeSimulator.tsx": $DisputeSimulator,
     "./islands/ExperienceRefreshIsland.tsx": $ExperienceRefreshIsland,
     "./islands/InviteForm.tsx": $InviteForm,
+    "./islands/InviteModal.tsx": $InviteModal,
     "./islands/LanguageToggle.tsx": $LanguageToggle,
     "./islands/MOUDownloader.tsx": $MOUDownloader,
     "./islands/MOUEditor.tsx": $MOUEditor,

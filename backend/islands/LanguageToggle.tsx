@@ -1,4 +1,4 @@
-import { useState, useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 
 const SUPPORTED_LANGS = [
   { code: "en", label: "English", flag: "🇺🇸" },
@@ -24,7 +24,8 @@ export default function LanguageToggle() {
     window.location.reload();
   };
 
-  const selected = SUPPORTED_LANGS.find((l) => l.code === currentLang) || SUPPORTED_LANGS[0];
+  const selected = SUPPORTED_LANGS.find((l) => l.code === currentLang) ||
+    SUPPORTED_LANGS[0];
 
   return (
     <div class="relative">
@@ -41,7 +42,11 @@ export default function LanguageToggle() {
             <button
               key={lang.code}
               onClick={() => handleSelect(lang.code)}
-              class={`w-full text-left px-4 py-2 text-sm hover:bg-primary/10 flex items-center gap-2 ${currentLang === lang.code ? "bg-primary/5 font-bold text-primary" : "text-foreground"}`}
+              class={`w-full text-left px-4 py-2 text-sm hover:bg-primary/10 flex items-center gap-2 ${
+                currentLang === lang.code
+                  ? "bg-primary/5 font-bold text-primary"
+                  : "text-foreground"
+              }`}
             >
               <span class="text-base">{lang.flag}</span> {lang.label}
             </button>

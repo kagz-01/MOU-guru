@@ -72,7 +72,8 @@ export default function TemplateGallery(
               onClick={() => onSelectTemplate(emptyTemplateData)}
               class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all cursor-pointer flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5"
             >
-              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+              </div>
               <div class="w-14 h-14 rounded-full bg-background flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform shadow-inner shadow-primary/10 relative z-10">
                 ✨
               </div>
@@ -127,7 +128,8 @@ export default function TemplateGallery(
                   });
                 }}
               />
-              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+              </div>
               <div class="w-14 h-14 rounded-full bg-background flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform shadow-inner shadow-primary/10 relative z-10">
                 📄
               </div>
@@ -164,7 +166,8 @@ export default function TemplateGallery(
                   </p>
 
                   <div class="mt-auto pt-5 flex items-center text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                    Use this template <span class="ml-1 tracking-tighter">→</span>
+                    Use this template{" "}
+                    <span class="ml-1 tracking-tighter">→</span>
                   </div>
                 </div>
               ))}

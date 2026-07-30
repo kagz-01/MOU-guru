@@ -81,16 +81,36 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
             {required
               ? (
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-black uppercase tracking-widest mb-4">
-                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  <svg
+                    class="w-3 h-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.5"
+                      d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                    />
                   </svg>
                   Profile Setup Required
                 </div>
               )
               : (
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
-                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                  <svg
+                    class="w-3 h-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.5"
+                      d="M5 13l4 4L19 7"
+                    />
                   </svg>
                   Account Created
                 </div>
@@ -107,8 +127,18 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
 
           {error && (
             <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-6 py-4 rounded-2xl font-bold text-sm mb-8 flex items-center gap-3">
-              <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                class="w-4 h-4 flex-shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               {error}
             </div>
@@ -118,7 +148,10 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
             <input type="hidden" name="required" value={required ? "1" : "0"} />
 
             <div class="space-y-2 group">
-              <label for="org_name" class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+              <label
+                for="org_name"
+                class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4"
+              >
                 Organization / Company Name *
               </label>
               <input
@@ -133,7 +166,10 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div class="space-y-2 group">
-                <label for="sector" class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+                <label
+                  for="sector"
+                  class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4"
+                >
                   Sector
                 </label>
                 <div class="relative">
@@ -143,7 +179,9 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
                     class="block w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full text-foreground font-bold focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all appearance-none shadow-inner"
                   >
                     <option value="">Select Sector</option>
-                    <option value="government">Government / Public Sector</option>
+                    <option value="government">
+                      Government / Public Sector
+                    </option>
                     <option value="university">University / Academic</option>
                     <option value="corporate">Corporate / Enterprise</option>
                     <option value="ngo">NGO / Non-Profit</option>
@@ -152,15 +190,28 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
                     <option value="startup">Startup / SME</option>
                   </select>
                   <div class="pointer-events-none absolute inset-y-0 right-5 flex items-center text-muted-foreground">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    <svg
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 9l-7 7-7-7"
+                      />
                     </svg>
                   </div>
                 </div>
               </div>
 
               <div class="space-y-2 group">
-                <label for="country" class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+                <label
+                  for="country"
+                  class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4"
+                >
                   Country
                 </label>
                 <input
@@ -174,7 +225,10 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
             </div>
 
             <div class="space-y-2 group">
-              <label for="phone" class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+              <label
+                for="phone"
+                class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4"
+              >
                 Phone Number
               </label>
               <input
@@ -191,8 +245,18 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
                 type="submit"
                 class="flex-1 py-4 px-8 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm shadow-lg shadow-primary/20 transition-all hover:shadow-xl hover:shadow-primary/30 flex items-center justify-center gap-2"
               >
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
                 Save & Continue to Dashboard
               </button>

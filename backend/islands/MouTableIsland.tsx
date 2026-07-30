@@ -38,7 +38,6 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
               blockchain status, and next steps for each agreement in flight.
             </p>
           </div>
-
         </div>
       </div>
 

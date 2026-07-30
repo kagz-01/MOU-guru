@@ -19,8 +19,10 @@ const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo";
 const MS_CLIENT_ID = Deno.env.get("MS_CLIENT_ID") || "";
 const MS_CLIENT_SECRET = Deno.env.get("MS_CLIENT_SECRET") || "";
 const MS_TENANT = Deno.env.get("MS_TENANT") || "common"; // 'common' supports any org
-const MS_AUTH_URL = `https://login.microsoftonline.com/${MS_TENANT}/oauth2/v2.0/authorize`;
-const MS_TOKEN_URL = `https://login.microsoftonline.com/${MS_TENANT}/oauth2/v2.0/token`;
+const MS_AUTH_URL =
+  `https://login.microsoftonline.com/${MS_TENANT}/oauth2/v2.0/authorize`;
+const MS_TOKEN_URL =
+  `https://login.microsoftonline.com/${MS_TENANT}/oauth2/v2.0/token`;
 const MS_USERINFO_URL = "https://graph.microsoft.com/v1.0/me";
 
 // ─── Apple ────────────────────────────────────────────────────────────────────
@@ -238,7 +240,9 @@ function decodeAppleIdToken(
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const payload = JSON.parse(
+      atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")),
+    );
     if (!payload.sub) return null;
     return { sub: payload.sub, email: payload.email };
   } catch {

@@ -7,7 +7,9 @@ interface AuthLayoutProps {
   subtitle: string;
 }
 
-export default function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
+export default function AuthLayout(
+  { children, title, subtitle }: AuthLayoutProps,
+) {
   return (
     <div class="min-h-screen w-full flex font-sans">
       {/* Left Branding Side (Hidden on Mobile) */}
@@ -19,9 +21,15 @@ export default function AuthLayout({ children, title, subtitle }: AuthLayoutProp
         <div class="p-12 relative z-10 flex-1 flex flex-col items-center justify-center text-center">
           <div class="flex items-center gap-3 mb-8">
             <div class="bg-white p-2 rounded-xl">
-              <img src="/logo.png" alt="MOU-Guru Logo" class="h-8 w-8 object-contain" />
+              <img
+                src="/logo.png"
+                alt="MOU-Guru Logo"
+                class="h-8 w-8 object-contain"
+              />
             </div>
-            <span class="text-2xl font-black tracking-tighter uppercase">MOU-Guru</span>
+            <span class="text-2xl font-black tracking-tighter uppercase">
+              MOU-Guru
+            </span>
           </div>
 
           <h1 class="text-4xl lg:text-5xl font-black tracking-tight mb-4 max-w-lg">
@@ -33,9 +41,9 @@ export default function AuthLayout({ children, title, subtitle }: AuthLayoutProp
 
           {/* Custom generated illustration */}
           <div class="relative w-full max-w-xl aspect-[4/3] transform transition-transform duration-700 hover:scale-105">
-            <img 
-              src="/mou-guru-illustration.png" 
-              alt="MOU-Guru Protocol Intelligence" 
+            <img
+              src="/mou-guru-illustration.png"
+              alt="MOU-Guru Protocol Intelligence"
               class="w-full h-full object-contain filter drop-shadow-2xl"
             />
           </div>
@@ -45,11 +53,15 @@ export default function AuthLayout({ children, title, subtitle }: AuthLayoutProp
       {/* Right Form Side */}
       <div class="flex-1 bg-background flex flex-col relative">
         {/* Dotted pattern background */}
-        <div 
-          class="absolute inset-0 opacity-[0.15] pointer-events-none" 
-          style={{ backgroundImage: 'radial-gradient(circle at center, currentColor 1px, transparent 1px)', backgroundSize: '16px 16px' }}
+        <div
+          class="absolute inset-0 opacity-[0.15] pointer-events-none"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at center, currentColor 1px, transparent 1px)",
+            backgroundSize: "16px 16px",
+          }}
         />
-        
+
         {/* Top bar (Language Toggle) */}
         <div class="absolute top-6 right-6 z-20">
           <LanguageToggle />

@@ -49,7 +49,8 @@ export default function ReportsPage({ data, state }: PageProps<ReportsData>) {
               Generate & Export
             </h1>
             <p class="text-muted-foreground mt-2 text-base leading-relaxed max-w-2xl">
-              Export operational snapshots for your tenant. Choose agreement, partner, expiry, or risk reports in multiple formats.
+              Export operational snapshots for your tenant. Choose agreement,
+              partner, expiry, or risk reports in multiple formats.
             </p>
           </header>
 

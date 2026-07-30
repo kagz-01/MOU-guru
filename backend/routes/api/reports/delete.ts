@@ -9,18 +9,26 @@ export const handler: Handlers = {
     const cookies = req.headers.get("cookie") || "";
     const tokenMatch = cookies.match(/auth_token=([^;]+)/);
     if (!tokenMatch) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+      });
     }
 
-    const user = await verifyJWT(tokenMatch[1]) as { tenant_id?: string } | null;
+    const user = await verifyJWT(tokenMatch[1]) as
+      | { tenant_id?: string }
+      | null;
     if (!user?.tenant_id) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+      });
     }
 
     const url = new URL(req.url);
     const filename = url.searchParams.get("filename");
     if (!filename || filename.includes("/") || filename.includes("..")) {
-      return new Response(JSON.stringify({ error: "Invalid filename" }), { status: 400 });
+      return new Response(JSON.stringify({ error: "Invalid filename" }), {
+        status: 400,
+      });
     }
 
     const filePath = `${tenantReportsDir(user.tenant_id)}/${filename}`;
@@ -33,9 +41,14 @@ export const handler: Handlers = {
       });
     } catch (err) {
       if (err instanceof Deno.errors.NotFound) {
-        return new Response(JSON.stringify({ error: "File not found" }), { status: 404 });
+        return new Response(JSON.stringify({ error: "File not found" }), {
+          status: 404,
+        });
       }
-      return new Response(JSON.stringify({ error: "Failed to delete report" }), { status: 500 });
+      return new Response(
+        JSON.stringify({ error: "Failed to delete report" }),
+        { status: 500 },
+      );
     }
   },
 };

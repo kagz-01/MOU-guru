@@ -107,10 +107,10 @@ export async function translateBatch(
     for (const t of texts) res[t] = t;
     return res;
   }
-  
+
   const result: Record<string, string> = {};
   const toTranslate: string[] = [];
-  
+
   for (const t of texts) {
     const cacheKey = `${targetLang}:${t}`;
     if (translateCache.has(cacheKey)) {
