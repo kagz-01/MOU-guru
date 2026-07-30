@@ -1,0 +1,395 @@
+import { useState, useMemo } from "preact/hooks";
+
+type Party = {
+  party_id: string;
+  name: string;
+  type: string;
+  email: string | null;
+  address: string | null;
+  mou_count: number;
+  active_count: number;
+};
+
+interface Props {
+  parties: Party[];
+  userRole: string;
+}
+
+type FilterType = "All" | "Organization" | "Individual" | "External Entity";
+
+export default function PartnerDirectoryIsland({ parties: initialParties, userRole }: Props) {
+  const [parties, setParties] = useState<Party[]>(initialParties);
+  const [search, setSearch] = useState("");
+  const [filterType, setFilterType] = useState<FilterType>("All");
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [addLoading, setAddLoading] = useState(false);
+  const [newParty, setNewParty] = useState({ name: "", type: "organization", email: "", address: "" });
+
+  const filtered = useMemo(() => {
+    return parties.filter((p) => {
+      const matchesSearch = !search ||
+        p.name.toLowerCase().includes(search.toLowerCase()) ||
+        (p.email || "").toLowerCase().includes(search.toLowerCase());
+      const matchesType = filterType === "All" || p.type === filterType;
+      return matchesSearch && matchesType;
+    });
+  }, [parties, search, filterType]);
+
+  const totalPartners = parties.length;
+  const activePartners = parties.filter((p) => p.active_count > 0).length;
+  const topPartner = parties[0];
+  const organizations = parties.filter((p) => p.type === "Organization").length;
+
+  const handleAddPartner = async () => {
+    if (!newParty.name.trim()) { setAddError("Name is required."); return; }
+    setAddLoading(true);
+    setAddError(null);
+    try {
+      const res = await fetch("/api/parties/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newParty),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to add partner");
+      
+      // Add to local state immediately
+      setParties((prev) => [{
+        party_id: String(data.party_id),
+        name: data.name,
+        type: data.type === "organization" ? "Organization" : data.type === "individual" ? "Individual" : "External Entity",
+        email: data.email,
+        address: data.address,
+        mou_count: 0,
+        active_count: 0,
+      }, ...prev]);
+      setShowAddModal(false);
+      setNewParty({ name: "", type: "organization", email: "", address: "" });
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setAddLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      {/* Summary Cards */}
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-8">
+        {[
+          { label: "Total Partners", value: totalPartners, icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" },
+          { label: "Active Coverage", value: activePartners, icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
+          { label: "Organizations", value: organizations, icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" },
+          { label: "Top Relationship", value: topPartner?.name || "—", isText: true, icon: "M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" },
+        ].map((card) => (
+          <div key={card.label} class="glass-card rounded-[2rem] border border-border/30 p-6 hover:border-primary/30 transition-all duration-300 hover:-translate-y-0.5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">{card.label}</p>
+                <p class={`font-serif font-black ${card.isText ? "text-xl text-foreground leading-tight" : "text-4xl text-primary"}`}>{card.value}</p>
+              </div>
+              <div class="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d={card.icon} />
+                </svg>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Search, Filter, Add */}
+      <div class="flex flex-col sm:flex-row gap-3 mb-8">
+        <div class="relative flex-1">
+          <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search partners by name or email..."
+            value={search}
+            onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
+            class="w-full pl-11 pr-4 py-3 rounded-full bg-background/40 border border-border/30 text-foreground text-sm font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all shadow-inner"
+          />
+        </div>
+
+        <div class="flex gap-2">
+          {(["All", "Organization", "Individual"] as FilterType[]).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setFilterType(t)}
+              class={`px-4 py-2.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all ${
+                filterType === t
+                  ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20"
+                  : "bg-background/40 border-border/30 text-muted-foreground hover:border-primary/30 hover:text-foreground"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAddModal(true)}
+          class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs uppercase tracking-wider shadow-lg shadow-primary/20 transition-all hover:shadow-xl hover:shadow-primary/30 flex-shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+          </svg>
+          Add Partner
+        </button>
+      </div>
+
+      {/* Partner Grid */}
+      {filtered.length === 0 ? (
+        <div class="glass-card rounded-[2rem] p-16 text-center border border-border/30">
+          <div class="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <p class="text-muted-foreground font-bold text-sm mb-2">
+            {search ? "No partners match your search." : "No partner entities registered yet."}
+          </p>
+          {!search && (
+            <button
+              type="button"
+              onClick={() => setShowAddModal(true)}
+              class="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 mt-4 text-sm font-black text-primary-foreground transition hover:bg-primary/90"
+            >
+              Add your first partner
+            </button>
+          )}
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {filtered.map((party) => {
+            const trustScore = party.mou_count === 0 ? 0 : Math.round((party.active_count / party.mou_count) * 100);
+            const trustColor = trustScore >= 70 ? "text-emerald-400" : trustScore >= 40 ? "text-amber-400" : "text-rose-400";
+            const ringColor = trustScore >= 70 ? "stroke-emerald-400" : trustScore >= 40 ? "stroke-amber-400" : "stroke-rose-400";
+            const circumference = 2 * Math.PI * 18;
+            const dashOffset = circumference * (1 - trustScore / 100);
+
+            return (
+              <div key={party.party_id} class="glass-card rounded-[2rem] border border-border/30 p-6 hover:border-primary/20 hover:-translate-y-1 transition-all duration-300 flex flex-col gap-4">
+                {/* Header */}
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex-1 min-w-0">
+                    <span class="inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 mb-2">
+                      {party.type}
+                    </span>
+                    <h3 class="text-xl font-serif font-black text-foreground leading-tight truncate">{party.name}</h3>
+                    <p class="text-sm text-muted-foreground mt-1 truncate">
+                      {party.email || party.address || "No contact registered"}
+                    </p>
+                  </div>
+
+                  {/* Trust Ring */}
+                  <div class="relative w-14 h-14 flex-shrink-0">
+                    <svg viewBox="0 0 40 40" class="w-full h-full -rotate-90">
+                      <circle cx="20" cy="20" r="18" fill="none" class="stroke-border/30" stroke-width="3" />
+                      <circle
+                        cx="20" cy="20" r="18" fill="none"
+                        class={ringColor}
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        stroke-dasharray={circumference}
+                        stroke-dashoffset={dashOffset}
+                        style="transition: stroke-dashoffset 0.6s ease"
+                      />
+                    </svg>
+                    <div class={`absolute inset-0 flex items-center justify-center text-[11px] font-black ${trustColor}`}>
+                      {trustScore}%
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stats row */}
+                <div class="grid grid-cols-2 gap-3 pt-4 border-t border-border/20">
+                  <div class="bg-background/30 rounded-2xl p-3">
+                    <p class="text-2xl font-serif font-black text-foreground">{party.mou_count}</p>
+                    <p class="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">Total MOUs</p>
+                  </div>
+                  <div class="bg-primary/5 rounded-2xl p-3 border border-primary/10">
+                    <p class="text-2xl font-serif font-black text-primary">{party.active_count}</p>
+                    <p class="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">Active now</p>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div class="flex gap-2 mt-auto">
+                  <a
+                    href={`/mou?party=${party.party_id}`}
+                    class="flex-1 text-center py-2.5 px-3 rounded-full text-xs font-bold text-muted-foreground border border-border/30 hover:border-primary/30 hover:text-foreground transition-colors"
+                  >
+                    View MOUs
+                  </a>
+                  <PartnerCredibilityButton partyId={Number(party.party_id)} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add Partner Modal */}
+      {showAddModal && (
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
+          <div class="glass-card rounded-[2rem] border border-border/30 shadow-2xl w-full max-w-md p-8 space-y-6 animate-fade-in">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-2xl font-serif font-black text-foreground">Add Partner</h2>
+                <p class="text-sm text-muted-foreground mt-1">Register a new partner entity in your directory.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setShowAddModal(false); setAddError(null); }}
+                class="w-9 h-9 rounded-full border border-border/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {addError && (
+              <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-2xl text-sm font-bold">
+                {addError}
+              </div>
+            )}
+
+            <div class="space-y-4">
+              <div class="space-y-1.5">
+                <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
+                  Organization / Person Name *
+                </label>
+                <input
+                  type="text"
+                  value={newParty.name}
+                  onInput={(e) => setNewParty((p) => ({ ...p, name: (e.target as HTMLInputElement).value }))}
+                  class="w-full px-5 py-3.5 rounded-full bg-background/40 border border-border/30 text-foreground font-bold text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 shadow-inner transition-all"
+                  placeholder="Ministry of Education"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
+                  Type
+                </label>
+                <div class="relative">
+                  <select
+                    value={newParty.type}
+                    onChange={(e) => setNewParty((p) => ({ ...p, type: (e.target as HTMLSelectElement).value }))}
+                    class="w-full px-5 py-3.5 rounded-full bg-background/40 border border-border/30 text-foreground font-bold text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 shadow-inner appearance-none transition-all"
+                  >
+                    <option value="organization">Organization</option>
+                    <option value="individual">Individual</option>
+                    <option value="external">External Entity</option>
+                  </select>
+                  <div class="pointer-events-none absolute inset-y-0 right-5 flex items-center text-muted-foreground">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
+                  Email (optional)
+                </label>
+                <input
+                  type="email"
+                  value={newParty.email}
+                  onInput={(e) => setNewParty((p) => ({ ...p, email: (e.target as HTMLInputElement).value }))}
+                  class="w-full px-5 py-3.5 rounded-full bg-background/40 border border-border/30 text-foreground font-bold text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 shadow-inner transition-all"
+                  placeholder="contact@partner.org"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
+                  Address (optional)
+                </label>
+                <input
+                  type="text"
+                  value={newParty.address}
+                  onInput={(e) => setNewParty((p) => ({ ...p, address: (e.target as HTMLInputElement).value }))}
+                  class="w-full px-5 py-3.5 rounded-full bg-background/40 border border-border/30 text-foreground font-bold text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 shadow-inner transition-all"
+                  placeholder="Nairobi, Kenya"
+                />
+              </div>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={handleAddPartner}
+                disabled={addLoading}
+                class="flex-1 py-3.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm shadow-lg shadow-primary/20 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {addLoading ? (
+                  <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                  </svg>
+                ) : (
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                  </svg>
+                )}
+                {addLoading ? "Adding..." : "Add Partner"}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShowAddModal(false); setAddError(null); }}
+                class="px-6 py-3.5 rounded-full border border-border/30 text-muted-foreground hover:text-foreground hover:border-border font-bold text-sm transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Inline credibility button (replaces old PartnerCredibility embed in card)
+function PartnerCredibilityButton({ partyId }: { partyId: number }) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [score, setScore] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    if (score !== null) { setOpen(!open); return; }
+    setOpen(true);
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/credibility/partner?party_id=${partyId}`);
+      const data = await res.json();
+      if (data.summary?.score != null) setScore(data.summary.score);
+      else setError("No data");
+    } catch { setError("Failed"); }
+    finally { setLoading(false); }
+  };
+
+  const scoreColor = score === null ? "" : score >= 70 ? "text-emerald-400" : score >= 40 ? "text-amber-400" : "text-rose-400";
+
+  return (
+    <button
+      type="button"
+      onClick={load}
+      class="flex items-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-bold border border-border/30 hover:border-primary/30 hover:text-foreground text-muted-foreground transition-colors"
+      title="Load credibility score"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+      {loading ? "..." : score !== null ? <span class={scoreColor}>{score}%</span> : error ? "N/A" : "Trust"}
+    </button>
+  );
+}

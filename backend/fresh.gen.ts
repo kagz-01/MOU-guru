@@ -67,8 +67,10 @@ import * as $api_notifications_index from "./routes/api/notifications/index.ts";
 import * as $api_notifications_preferences from "./routes/api/notifications/preferences.ts";
 import * as $api_notifications_stream from "./routes/api/notifications/stream.ts";
 import * as $api_parties from "./routes/api/parties.ts";
+import * as $api_parties_create from "./routes/api/parties/create.ts";
 import * as $api_reminders_calendar from "./routes/api/reminders/calendar.ts";
 import * as $api_reminders_index from "./routes/api/reminders/index.ts";
+import * as $api_reports_delete from "./routes/api/reports/delete.ts";
 import * as $api_reports_generate from "./routes/api/reports/generate.ts";
 import * as $api_search_index from "./routes/api/search/index.ts";
 import * as $api_settings_billing from "./routes/api/settings/billing.ts";
@@ -138,6 +140,7 @@ import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $NegotiationDrawer from "./islands/NegotiationDrawer.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $PartnerCredibility from "./islands/PartnerCredibility.tsx";
+import * as $PartnerDirectoryIsland from "./islands/PartnerDirectoryIsland.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
 import * as $PasswordInput from "./islands/PasswordInput.tsx";
 import * as $PublicHeader from "./islands/PublicHeader.tsx";
@@ -225,8 +228,10 @@ const manifest = {
     "./routes/api/notifications/preferences.ts": $api_notifications_preferences,
     "./routes/api/notifications/stream.ts": $api_notifications_stream,
     "./routes/api/parties.ts": $api_parties,
+    "./routes/api/parties/create.ts": $api_parties_create,
     "./routes/api/reminders/calendar.ts": $api_reminders_calendar,
     "./routes/api/reminders/index.ts": $api_reminders_index,
+    "./routes/api/reports/delete.ts": $api_reports_delete,
     "./routes/api/reports/generate.ts": $api_reports_generate,
     "./routes/api/search/index.ts": $api_search_index,
     "./routes/api/settings/billing.ts": $api_settings_billing,
@@ -298,6 +303,7 @@ const manifest = {
     "./islands/NegotiationDrawer.tsx": $NegotiationDrawer,
     "./islands/NotificationBell.tsx": $NotificationBell,
     "./islands/PartnerCredibility.tsx": $PartnerCredibility,
+    "./islands/PartnerDirectoryIsland.tsx": $PartnerDirectoryIsland,
     "./islands/PartyManager.tsx": $PartyManager,
     "./islands/PasswordInput.tsx": $PasswordInput,
     "./islands/PublicHeader.tsx": $PublicHeader,
