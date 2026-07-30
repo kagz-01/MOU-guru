@@ -20,23 +20,23 @@ export default function About(_props: PageProps) {
               <p class="text-xs uppercase tracking-[0.35em] text-primary font-semibold mb-3">
                 About MOU-Guru
               </p>
-              <h1 class="text-5xl md:text-6xl font-serif font-black text-foreground tracking-tight leading-[1.05]">
-                Agreements that keep working.
+              <h1 class="text-3xl md:text-4xl font-serif font-black text-foreground tracking-tight leading-[1.06]">
+                Contracts that stay active after signing.
               </h1>
-              <p class="mt-6 text-lg md:text-xl text-muted-foreground leading-8 max-w-2xl">
-                We turn signed contracts into living workflows so your team never misses a deadline, a review, or the final proof.
+              <p class="mt-6 text-base md:text-lg text-muted-foreground leading-8 max-w-2xl">
+                We give every agreement a clear path: deadlines, approvals, and proof are visible to the right people at the right time.
               </p>
-              <div class="mt-8 flex flex-wrap gap-3">
-                <span class="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/15 px-4 py-2 text-xs font-semibold text-foreground/90">
-                  <span class="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
+              <div class="mt-6 flex flex-wrap gap-3">
+                <span class="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/15 px-3 py-1.5 text-xs font-semibold text-foreground/90">
+                  <span class="h-2.5 w-2.5 rounded-full bg-primary" />
                   Active deadlines
                 </span>
-                <span class="inline-flex items-center gap-2 rounded-full bg-background/80 border border-border/10 px-4 py-2 text-xs font-semibold text-foreground/90">
-                  <span class="h-2.5 w-2.5 rounded-full bg-accent animate-pulse" />
+                <span class="inline-flex items-center gap-2 rounded-full bg-background/80 border border-border/10 px-3 py-1.5 text-xs font-semibold text-foreground/90">
+                  <span class="h-2.5 w-2.5 rounded-full bg-accent" />
                   Approval visibility
                 </span>
-                <span class="inline-flex items-center gap-2 rounded-full bg-background/80 border border-border/10 px-4 py-2 text-xs font-semibold text-foreground/90">
-                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span class="inline-flex items-center gap-2 rounded-full bg-background/80 border border-border/10 px-3 py-1.5 text-xs font-semibold text-foreground/90">
+                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-500" />
                   Signed proof
                 </span>
               </div>
@@ -44,16 +44,16 @@ export default function About(_props: PageProps) {
 
             <div class="grid gap-4 sm:grid-cols-3">
               <div class="rounded-[2rem] border border-border/20 bg-background/80 p-6 text-center">
-                <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">See what’s due</p>
+                <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">What gets done</p>
                 <p class="text-lg font-semibold text-foreground">Deadlines stay visible.</p>
               </div>
               <div class="rounded-[2rem] border border-border/20 bg-background/80 p-6 text-center">
-                <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">Track approvals</p>
-                <p class="text-lg font-semibold text-foreground">Everyone knows who needs to sign.</p>
+                <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">Who acts next</p>
+                <p class="text-lg font-semibold text-foreground">Approvals are tracked clearly.</p>
               </div>
               <div class="rounded-[2rem] border border-border/20 bg-background/80 p-6 text-center">
-                <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">Store proof</p>
-                <p class="text-lg font-semibold text-foreground">Signed agreements are protected.</p>
+                <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">What is final</p>
+                <p class="text-lg font-semibold text-foreground">Signed agreements are ready to use.</p>
               </div>
             </div>
           </ScrollReveal>
@@ -63,24 +63,24 @@ export default function About(_props: PageProps) {
               <div class="space-y-6">
                 <p class="text-xs uppercase tracking-[0.35em] text-primary font-semibold">The gap today</p>
                 <h2 class="text-3xl md:text-4xl font-serif font-black text-foreground">
-                  Most contracts stop being useful after signing.
+                  Most agreements go quiet after signing.
                 </h2>
                 <div class="space-y-4 text-base leading-7 text-muted-foreground">
                   <p>
-                    Agreements are filed away, reminders get lost, and the people who must act never see the next step.
+                    Deadlines disappear into inboxes, approvals stall in chat, and the contract itself stops guiding the work.
                   </p>
                   <p>
-                    That gap turns commitments into risk because the contract is no longer a workflow.
+                    That gap turns commitments into risk because the agreement is no longer an active workflow.
                   </p>
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
                   <div class="rounded-2xl border border-border/20 bg-background/70 p-4">
                     <p class="text-sm font-semibold text-foreground">Hidden deadlines</p>
-                    <p class="text-sm text-muted-foreground">Due dates are scattered across email, chat, and notes.</p>
+                    <p class="text-sm text-muted-foreground">Key dates slip through disconnected systems.</p>
                   </div>
                   <div class="rounded-2xl border border-border/20 bg-background/70 p-4">
                     <p class="text-sm font-semibold text-foreground">Split approvals</p>
-                    <p class="text-sm text-muted-foreground">Comments and signoff are disconnected from the contract terms.</p>
+                    <p class="text-sm text-muted-foreground">Signoff happens outside the contract context.</p>
                   </div>
                 </div>
               </div>
@@ -89,11 +89,11 @@ export default function About(_props: PageProps) {
                 <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.08),_transparent_35%)]" />
                 <div class="absolute -left-8 top-12 h-20 w-20 rounded-full bg-primary/10 blur-2xl animate-float" />
                 <div class="absolute right-8 bottom-16 h-16 w-16 rounded-full bg-accent/10 blur-2xl animate-float" />
-                <div class="relative space-y-4">
-                  <div class="h-14 rounded-[1.5rem] bg-background/80 border border-border/20" />
-                  <div class="h-14 rounded-[1.5rem] bg-background/80 border border-border/20" />
-                  <div class="h-14 rounded-[1.5rem] bg-background/80 border border-border/20" />
-                  <div class="h-14 rounded-[1.5rem] bg-background/80 border border-border/20" />
+                <div class="relative space-y-3">
+                  <div class="h-10 rounded-[1.25rem] bg-background/80 border border-border/20" />
+                  <div class="h-10 rounded-[1.25rem] bg-background/80 border border-border/20" />
+                  <div class="h-10 rounded-[1.25rem] bg-background/80 border border-border/20" />
+                  <div class="h-10 rounded-[1.25rem] bg-background/80 border border-border/20" />
                 </div>
                 <div class="absolute bottom-8 left-8 text-sm uppercase tracking-[0.35em] text-primary font-bold">
                   Lost in the workflow
@@ -115,24 +115,24 @@ export default function About(_props: PageProps) {
               <div class="space-y-6">
                 <p class="text-xs uppercase tracking-[0.35em] text-primary font-semibold">The working contract</p>
                 <h2 class="text-3xl md:text-4xl font-serif font-black text-foreground">
-                  A contract that watches itself.
+                  A contract that keeps itself on track.
                 </h2>
                 <div class="space-y-4 text-base leading-7 text-muted-foreground">
                   <p>
                     MOU-Guru reads every clause, tracks obligations, and alerts the right people when action is needed.
                   </p>
                   <p>
-                    The agreement stays active instead of sitting forgotten.
+                    The agreement stays active and connected instead of getting filed away.
                   </p>
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
                   <div class="rounded-2xl border border-border/20 bg-background/70 p-4">
                     <p class="text-sm font-semibold text-foreground">Clause search</p>
-                    <p class="text-sm text-muted-foreground">Find the right term without opening the whole file.</p>
+                    <p class="text-sm text-muted-foreground">Find the right term without opening the whole contract.</p>
                   </div>
                   <div class="rounded-2xl border border-border/20 bg-background/70 p-4">
                     <p class="text-sm font-semibold text-foreground">Live alerts</p>
-                    <p class="text-sm text-muted-foreground">Get notified when dates arrive or approvals stall.</p>
+                    <p class="text-sm text-muted-foreground">Receive notices when critical steps stall.</p>
                   </div>
                 </div>
               </div>
@@ -163,16 +163,16 @@ export default function About(_props: PageProps) {
             </ScrollReveal>
           </div>
 
-          <ScrollReveal animation="fade-in" delay={200} class="mt-16 rounded-[2.5rem] border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+          <ScrollReveal animation="fade-in" delay={200} class="mt-16 rounded-[2.5rem] border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent p-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
               <p class="text-xs uppercase tracking-[0.35em] text-primary font-semibold">What we offer</p>
-              <h3 class="text-3xl font-serif font-black text-foreground mt-3">Build stronger partnerships with active agreements.</h3>
-              <p class="mt-4 text-sm text-muted-foreground max-w-2xl">
-                From government deals to enterprise contracts, we keep signed agreements visible, accountable, and ready to act on.
+              <h3 class="text-2xl md:text-3xl font-serif font-black text-foreground mt-3">Make every agreement easy to use after signing.</h3>
+              <p class="mt-3 text-sm text-muted-foreground max-w-2xl">
+                From government deals to enterprise partnerships, MOU-Guru keeps signed contracts visible, accountable, and ready to act on.
               </p>
             </div>
-            <a href="/solutions" class="btn rounded-full px-12 py-5 shadow-xl shadow-primary/20 animate-pulse">
-              View solutions
+            <a href="/solutions" class="btn rounded-full px-10 py-4 shadow-xl shadow-primary/20">
+              Explore solutions
             </a>
           </ScrollReveal>
         </div>
