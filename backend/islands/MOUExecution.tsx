@@ -6,6 +6,7 @@ import ReportBreachModal from "./ReportBreachModal.tsx";
 import RemindersManager from "./RemindersManager.tsx";
 import MOUEditor from "./MOUEditor.tsx";
 import MOUDownloader from "./MOUDownloader.tsx";
+import InviteModal from "./InviteModal.tsx";
 
 type MOUExecutionParty = {
   party_id?: number | string;
@@ -151,6 +152,41 @@ export default function MOUExecution({
   >(null);
   const [showEditor, setShowEditor] = useState(false);
 
+  // Invite Welcome Overlay State
+  const [welcomeData, setWelcomeData] = useState<
+    {
+      mou_title: string;
+      inviting_org: string;
+      role: string;
+      party_name: string;
+    } | null
+  >(null);
+  const [showWelcome, setShowWelcome] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get("invite_token");
+    if (token) {
+      fetch(`/api/mou/${mouId}/accept-invite`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invite_token: token }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.mou_title) {
+            setWelcomeData(data);
+            setShowWelcome(true);
+          }
+          // Clean up the URL
+          url.searchParams.delete("invite_token");
+          window.history.replaceState({}, "", url.toString());
+        })
+        .catch(console.error);
+    }
+  }, [mouId]);
+
   useEffect(() => {
     if (
       !endDate || status === "Active" || status === "Expired" ||
@@ -277,16 +313,6 @@ export default function MOUExecution({
     ),
   );
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  const [inviteChannel, setInviteChannel] = useState<
-    "whatsapp" | "sms" | "email" | "in_app"
-  >("whatsapp");
-  const [invitePartyId, setInvitePartyId] = useState<number | string>(
-    partyOptions[0]?.party_id ?? 0,
-  );
-  const [inviteRecipient, setInviteRecipient] = useState("");
-  const [inviteMessage, setInviteMessage] = useState<string | null>(null);
-  const [inviteStatusText, setInviteStatusText] = useState<string | null>(null);
-  const [isSendingInvite, setIsSendingInvite] = useState(false);
   // In-App search state
   const [userSearchQuery, setUserSearchQuery] = useState("");
   const [userSearchResults, setUserSearchResults] = useState<
@@ -779,91 +805,7 @@ export default function MOUExecution({
   };
 
   const openInviteModal = () => {
-    setInvitePartyId(partyOptions[0]?.party_id ?? 0);
-    setInviteChannel("whatsapp");
-    setInviteRecipient("");
-    setInviteMessage(null);
-    setInviteStatusText(null);
-    setSelectedInAppUser(null);
-    setUserSearchQuery("");
-    setUserSearchResults([]);
     setInviteModalOpen(true);
-  };
-
-  const searchUsers = async (q: string) => {
-    if (q.length < 2) {
-      setUserSearchResults([]);
-      return;
-    }
-    setIsSearching(true);
-    try {
-      const res = await fetch(`/api/users/search?q=${encodeURIComponent(q)}`);
-      if (res.ok) setUserSearchResults(await res.json());
-    } catch (_) {
-      /* silent */
-    } finally {
-      setIsSearching(false);
-    }
-  };
-
-  const sendInvite = async () => {
-    if (!invitePartyId) {
-      setInviteStatusText("Please select a party to invite.");
-      return;
-    }
-    if (inviteChannel === "in_app" && !selectedInAppUser) {
-      setInviteStatusText(
-        "Please search and select a platform user to invite.",
-      );
-      return;
-    }
-    setIsSendingInvite(true);
-    setInviteStatusText(null);
-    try {
-      const payload: Record<string, unknown> = {
-        party_id: invitePartyId,
-        channel: inviteChannel,
-        message: inviteMessage || undefined,
-      };
-      if (inviteChannel === "in_app" && selectedInAppUser) {
-        payload.recipient = selectedInAppUser.email;
-        payload.invited_user_id = selectedInAppUser.user_id;
-      } else {
-        payload.recipient = inviteRecipient || undefined;
-      }
-      const res = await fetch(`/api/mou/${mouId}/invite`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(body?.message || "Failed to send invite.");
-      }
-
-      // Channel-specific success messages
-      const channelIcon: Record<string, string> = {
-        whatsapp: "✅ WhatsApp invite sent",
-        sms: "✅ SMS invite sent",
-        email: "✅ Email invite sent",
-        in_app:
-          `✅ In-app notification sent to ${selectedInAppUser?.full_name}`,
-      };
-      const waId = body?.invite?.wa_message_id;
-      const fallbackUsed = body?.invite?.delivery_status === "sms";
-      let statusMsg = channelIcon[inviteChannel] || "✅ Invite sent.";
-      if (waId) statusMsg += ` (Meta ID: ${waId.substring(0, 12)}...)`;
-      if (fallbackUsed) statusMsg += " — SMS fallback used.";
-
-      setInviteStatusText(statusMsg);
-      setTimeout(() => setInviteModalOpen(false), 2200);
-    } catch (err) {
-      setInviteStatusText(
-        err instanceof Error ? err.message : "Failed to send invite.",
-      );
-    } finally {
-      setIsSendingInvite(false);
-    }
   };
 
   const openPaymentModal = () => {
@@ -2234,280 +2176,75 @@ export default function MOUExecution({
             </div>
           )}
 
-          {inviteModalOpen && (
-            <div class="rounded-2xl border border-border/10 bg-background/60 backdrop-blur-xl shadow-2xl overflow-hidden animate-slide-up">
-              <div class="p-6 border-b border-border/5">
-                <h4 class="font-black font-serif text-lg uppercase tracking-wider text-foreground">
-                  Invite Counterparty
-                </h4>
-                <p class="text-xs text-muted-foreground mt-1">
-                  Choose a channel. Counterparties are always redirected to the
-                  MOU Execution Hub.
-                </p>
-              </div>
+          <InviteModal
+            isOpen={inviteModalOpen}
+            onClose={() => setInviteModalOpen(false)}
+            mouId={mouId}
+            mouTitle={_referenceNo} // Or if there is a real title, but _referenceNo works
+            parties={partyOptions as any}
+          />
 
-              <div class="p-6 space-y-5">
-                {/* Channel Tabs */}
-                <div class="flex gap-2 p-1 rounded-xl bg-background/40 border border-border/5">
-                  {(["whatsapp", "sms", "email", "in_app"] as const).map((
-                    ch,
-                  ) => (
-                    <button
-                      key={ch}
-                      type="button"
-                      onClick={() => {
-                        setInviteChannel(ch);
-                        setSelectedInAppUser(null);
-                        setUserSearchQuery("");
-                        setUserSearchResults([]);
-                      }}
-                      class={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
-                        inviteChannel === ch
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
-                      }`}
-                    >
-                      {ch === "in_app"
-                        ? "In-App"
-                        : ch === "whatsapp"
-                        ? "WhatsApp"
-                        : ch === "sms"
-                        ? "SMS"
-                        : "Email"}
-                    </button>
-                  ))}
-                </div>
-
-                {/* WhatsApp template notice */}
-                {inviteChannel === "whatsapp" && (
-                  <div class="flex items-start gap-2 bg-primary/10 border border-primary/20 rounded-xl px-3 py-2.5">
-                    <svg
-                      class="w-4 h-4 text-primary mt-0.5 shrink-0"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    <p class="text-[10px] text-primary leading-relaxed">
-                      Uses Meta-approved template{" "}
-                      <strong>mou_guru_invite_v1</strong>. Falls back to SMS
-                      automatically if delivery fails.
-                    </p>
+          {showWelcome && welcomeData && (
+            <>
+              <div class="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] animate-fade-in" />
+              <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                <div class="w-full max-w-md bg-background/80 backdrop-blur-2xl border border-border/20 rounded-3xl shadow-2xl p-8 text-center animate-slide-up flex flex-col items-center">
+                  <div class="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center text-3xl mb-6 shadow-inner shadow-emerald-500/20">
+                    🎉
                   </div>
-                )}
+                  <h2 class="text-2xl font-bold tracking-tight mb-2">
+                    You've been invited
+                  </h2>
+                  <p class="text-sm text-muted-foreground mb-6 leading-relaxed">
+                    <strong class="text-foreground">
+                      {welcomeData.inviting_org}
+                    </strong>{" "}
+                    has invited you to review and sign an agreement.
+                  </p>
 
-                {/* Party Selector */}
-                <div>
-                  <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
-                    Recipient Party
-                  </label>
-                  <select
-                    class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors"
-                    value={invitePartyId}
-                    onChange={(e) =>
-                      setInvitePartyId(Number(e.currentTarget.value))}
-                  >
-                    {partyOptions.map((party) => (
-                      <option key={party.party_id} value={party.party_id}>
-                        {party.name} ({party.role})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Channel-specific Input */}
-                {inviteChannel === "in_app"
-                  ? (
+                  <div class="w-full bg-background/50 border border-border/10 rounded-2xl p-5 mb-8 text-left space-y-3">
                     <div>
-                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
-                        Search MOU-Guru User
-                      </label>
-                      <div class="relative">
-                        <input
-                          type="text"
-                          value={userSearchQuery}
-                          onInput={(e) => {
-                            const q = (e.target as HTMLInputElement).value;
-                            setUserSearchQuery(q);
-                            setSelectedInAppUser(null);
-                            searchUsers(q);
-                          }}
-                          placeholder="Search by name or email..."
-                          class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none pr-8"
-                        />
-                        {isSearching && (
-                          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                            ...
-                          </span>
-                        )}
+                      <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-1">
+                        Agreement
+                      </span>
+                      <div class="font-medium text-sm leading-snug">
+                        "{welcomeData.mou_title}"
                       </div>
-                      {userSearchResults.length > 0 && !selectedInAppUser && (
-                        <div class="mt-2 rounded-xl border border-border/10 bg-background/60 overflow-hidden divide-y divide-white/5">
-                          {userSearchResults.map((u) => (
-                            <button
-                              key={u.user_id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedInAppUser(u);
-                                setUserSearchQuery(u.full_name);
-                                setUserSearchResults([]);
-                              }}
-                              class="w-full flex items-center gap-3 px-4 py-3 hover:bg-foreground/5 transition-colors text-left"
-                            >
-                              <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-black text-primary flex-shrink-0">
-                                {u.initials}
-                              </div>
-                              <div class="min-w-0">
-                                <p class="text-sm font-bold text-foreground truncate">
-                                  {u.full_name}
-                                </p>
-                                <p class="text-[10px] text-muted-foreground truncate">
-                                  {u.email}
-                                </p>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {selectedInAppUser && (
-                        <div class="mt-2 flex items-center gap-3 p-3 rounded-xl bg-primary/10 border border-primary/20">
-                          <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-black text-primary flex-shrink-0">
-                            {selectedInAppUser.initials}
-                          </div>
-                          <div class="flex-1 min-w-0">
-                            <p class="text-sm font-bold text-foreground">
-                              {selectedInAppUser.full_name}
-                            </p>
-                            <p class="text-[10px] text-muted-foreground">
-                              {selectedInAppUser.email}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedInAppUser(null);
-                              setUserSearchQuery("");
-                            }}
-                            class="text-xs text-muted-foreground hover:text-foreground"
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      )}
+                      <div class="text-[11px] text-muted-foreground mt-0.5">
+                        REF: {mouId}
+                      </div>
                     </div>
-                  )
-                  : (
-                    <div>
-                      <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
-                        {inviteChannel === "email"
-                          ? "Email Address"
-                          : "Phone Number"}
-                      </label>
-                      <input
-                        type="text"
-                        value={inviteRecipient}
-                        onInput={(e) =>
-                          setInviteRecipient(
-                            (e.target as HTMLInputElement).value,
-                          )}
-                        placeholder={inviteChannel === "email"
-                          ? "party@company.com"
-                          : "+254 7XX XXX XXX"}
-                        class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none"
-                      />
-                      <p class="mt-1 text-[9px] text-muted-foreground">
-                        Leave blank to use the party's default contact on file.
-                      </p>
+                    <div class="pt-3 border-t border-border/10">
+                      <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-1">
+                        Your Role
+                      </span>
+                      <div class="font-medium text-sm">
+                        {welcomeData.role}{" "}
+                        <span class="text-muted-foreground font-normal">
+                          as
+                        </span>{" "}
+                        {welcomeData.party_name}
+                      </div>
                     </div>
-                  )}
-
-                {/* Custom Message */}
-                {inviteChannel !== "in_app" && (
-                  <div>
-                    <label class="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1.5">
-                      Custom Message (optional)
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={inviteMessage ?? ""}
-                      onInput={(e) =>
-                        setInviteMessage(
-                          (e.target as HTMLTextAreaElement).value,
-                        )}
-                      class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none resize-none"
-                      placeholder="Add a personal note..."
-                    />
                   </div>
-                )}
 
-                {inviteStatusText && (
-                  <div
-                    class={`text-sm px-4 py-3 rounded-xl border ${
-                      inviteStatusText.startsWith("✅")
-                        ? "bg-primary/10 border-primary/30 text-primary"
-                        : "bg-red-950/20 border-red-500/30 text-red-400"
-                    }`}
-                  >
-                    {inviteStatusText}
+                  <div class="w-full flex flex-col gap-3">
+                    <button
+                      onClick={() => setShowWelcome(false)}
+                      class="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all text-sm"
+                    >
+                      Accept & Review Agreement →
+                    </button>
+                    <button
+                      onClick={() => setShowWelcome(false)}
+                      class="w-full py-3 rounded-xl border border-border/10 text-muted-foreground text-sm font-bold hover:bg-foreground/5 transition-colors"
+                    >
+                      I'll do this later
+                    </button>
                   </div>
-                )}
-
-                <div class="flex gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={sendInvite}
-                    disabled={isSendingInvite}
-                    class="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest transition-colors hover:bg-primary/90 disabled:opacity-50"
-                  >
-                    {isSendingInvite
-                      ? (
-                        <>
-                          <svg
-                            class="animate-spin w-4 h-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              class="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              stroke-width="4"
-                            />
-                            <path
-                              class="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8v8H4z"
-                            />
-                          </svg>
-                          Sending...
-                        </>
-                      )
-                      : inviteChannel === "in_app"
-                      ? "Send In-App Invite"
-                      : inviteChannel === "whatsapp"
-                      ? "📲 Send WhatsApp"
-                      : inviteChannel === "sms"
-                      ? "💬 Send SMS"
-                      : "✉ Send Email"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInviteModalOpen(false)}
-                    class="px-4 py-3 rounded-xl border border-border/10 text-muted-foreground text-xs font-bold uppercase hover:bg-foreground/5 transition-colors"
-                  >
-                    Cancel
-                  </button>
                 </div>
               </div>
-            </div>
+            </>
           )}
 
           {paymentModalOpen && (

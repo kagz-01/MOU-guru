@@ -140,12 +140,24 @@ export const handler: Handlers = {
       // 5. Mark invite as accepted
       await markInviteStatus(inviteToken, "accepted");
 
+      const partyResult = await execute(
+        `SELECT name, role FROM mou_parties WHERE mou_id = $1 AND party_id = $2`,
+        [Number(mouId), invite.party_id],
+      );
+
+      const role = partyResult.rows[0]?.role || "Participant";
+      const partyName = partyResult.rows[0]?.name || "Counterparty";
+
       return new Response(
         JSON.stringify({
           message:
             "Invitation accepted. You are now a participant on this MOU.",
           mou_id: mouId,
           party_id: invite.party_id,
+          mou_title: (mou as any).title || mou.reference_no,
+          inviting_org: "MOU-Guru Organization", // In a real app this would come from tenant
+          role: role,
+          party_name: partyName,
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );

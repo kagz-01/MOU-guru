@@ -15,7 +15,13 @@ import { sendEmail } from "../../../../services/notifications.ts";
 import { createNotification } from "../../../../../database/models/notification.ts";
 import { getUserByEmail } from "../../../../../database/models/user.ts";
 
-const allowedChannels = ["whatsapp", "sms", "email", "in_app"] as const;
+const allowedChannels = [
+  "whatsapp",
+  "sms",
+  "email",
+  "in_app",
+  "copy_link",
+] as const;
 export type InviteChannel = (typeof allowedChannels)[number];
 
 const WA_TEMPLATE = Deno.env.get("WHATSAPP_INVITE_TEMPLATE") ||
@@ -65,12 +71,44 @@ function buildSmsMessage(mouTitle: string, link: string): string {
 }
 
 function buildEmailMessage(link: string, mouRef: string): string {
-  return `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px">
-    <h2>You have been invited to sign a Memorandum of Understanding</h2>
-    <p>MOU Reference: <strong>${mouRef}</strong></p>
-    <p><a href="${link}" style="background:#5B5B9F;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none">Review & Sign Agreement</a></p>
-    <p style="color:#888;font-size:12px">This invite expires in 7 days. If you were not expecting this, please ignore it.</p>
-  </body></html>`;
+  return `<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <style>
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; padding: 40px 20px; margin: 0; color: #111827; }
+      .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e7eb; }
+      .header { padding: 32px 32px 24px; text-align: center; border-bottom: 1px solid #f3f4f6; }
+      .logo { font-size: 24px; font-weight: 900; font-family: serif; color: #4338ca; letter-spacing: -0.5px; }
+      .content { padding: 32px; text-align: center; }
+      .title { font-size: 20px; font-weight: 700; margin: 0 0 16px; color: #111827; }
+      .subtitle { font-size: 15px; line-height: 1.6; color: #4b5563; margin: 0 0 8px; }
+      .ref-badge { display: inline-block; background-color: #f3f4f6; padding: 6px 12px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 13px; color: #374151; font-weight: 600; margin: 0 0 32px; }
+      .button { display: inline-block; background-color: #4f46e5; color: #ffffff !important; font-weight: 600; font-size: 15px; padding: 14px 28px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(79, 70, 229, 0.3); transition: all 0.2s; }
+      .footer { padding: 24px 32px; background-color: #f9fafb; text-align: center; border-top: 1px solid #f3f4f6; }
+      .footer-text { font-size: 12px; color: #6b7280; margin: 0 0 8px; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="logo">MOU-Guru</div>
+      </div>
+      <div class="content">
+        <h1 class="title">You have been invited to sign a Memorandum of Understanding</h1>
+        <p class="subtitle">An organization has prepared a document requiring your review and signature.</p>
+        <div class="ref-badge">REF: ${mouRef}</div>
+        <div>
+          <a href="${link}" class="button">Review & Sign Agreement &rarr;</a>
+        </div>
+      </div>
+      <div class="footer">
+        <p class="footer-text">This invitation will expire in <strong>7 days</strong> for security purposes.</p>
+        <p class="footer-text">If you were not expecting this email, you can safely ignore it.</p>
+      </div>
+    </div>
+  </body>
+</html>`;
 }
 
 export const handler: Handlers = {
@@ -144,20 +182,23 @@ export const handler: Handlers = {
       // Resolve recipient
       const recipientOverride = String(body?.recipient || "").trim();
       let recipient = recipientOverride;
-      if (!recipient) {
-        recipient = channel === "email"
-          ? String(contact.email || "").trim()
-          : String(contact.phone || "").trim();
-      }
-      if (!recipient) {
-        return new Response(
-          JSON.stringify({
-            message: `Recipient ${
-              channel === "email" ? "email" : "phone"
-            } not available`,
-          }),
-          { status: 400 },
-        );
+
+      if (channel !== "copy_link") {
+        if (!recipient) {
+          recipient = channel === "email"
+            ? String(contact.email || "").trim()
+            : String(contact.phone || "").trim();
+        }
+        if (!recipient) {
+          return new Response(
+            JSON.stringify({
+              message: `Recipient ${
+                channel === "email" ? "email" : "phone"
+              } not available`,
+            }),
+            { status: 400 },
+          );
+        }
       }
 
       const tokenValue = generateToken();
@@ -180,7 +221,10 @@ export const handler: Handlers = {
       };
       let outboundMessage = String(body?.message || "");
 
-      if (channel === "whatsapp") {
+      if (channel === "copy_link") {
+        deliveryResult = { success: true, id: null };
+        outboundMessage = "Copied to clipboard";
+      } else if (channel === "whatsapp") {
         // Use approved template for outbound WhatsApp; fall back to SMS if it fails
         const result = await delivery.sendDelivery("whatsapp", recipient, "", {
           templateName: WA_TEMPLATE,
