@@ -124,6 +124,7 @@ import * as $AppLayout from "./islands/AppLayout.tsx";
 import * as $AuthLottie from "./islands/AuthLottie.tsx";
 import * as $ChatMetricsDashboard from "./islands/ChatMetricsDashboard.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
+import * as $CommandPalette from "./islands/CommandPalette.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
 import * as $DisputeResults from "./islands/DisputeResults.tsx";
 import * as $DisputeSimulationPanel from "./islands/DisputeSimulationPanel.tsx";
@@ -289,6 +290,7 @@ const manifest = {
     "./islands/AuthLottie.tsx": $AuthLottie,
     "./islands/ChatMetricsDashboard.tsx": $ChatMetricsDashboard,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
+    "./islands/CommandPalette.tsx": $CommandPalette,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
     "./islands/DisputeResults.tsx": $DisputeResults,
     "./islands/DisputeSimulationPanel.tsx": $DisputeSimulationPanel,

@@ -2,6 +2,7 @@ import { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import ThemeToggle from "../islands/ThemeToggle.tsx";
 import NotificationBell from "../islands/NotificationBell.tsx";
+import CommandPalette from "../islands/CommandPalette.tsx";
 import {
   IconDashboard,
   IconDocument,
@@ -229,21 +230,25 @@ export default function AppLayout(
 
   const renderNavGroup = (group: NavGroup) => (
     <div class="mb-6">
-      <p class="text-[9px] font-black uppercase tracking-[0.25em] text-muted-foreground/60 px-4 mb-3">
+      <p class="text-[9px] font-black uppercase tracking-[0.25em] text-muted-foreground/50 px-4 mb-3">
         {group.title}
       </p>
-      <ul class="space-y-1">
+      <ul class="space-y-0.5">
         {group.items.map((item) => (
           <li key={item.id}>
             <a
               href={item.href}
               class={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-sm ${
                 active === item.id
-                  ? "bg-primary text-primary-foreground font-bold"
-                  : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+                  ? "bg-primary text-primary-foreground font-black shadow-md shadow-primary/20"
+                  : "text-muted-foreground hover:bg-primary/8 hover:text-foreground hover:translate-x-0.5"
               }`}
             >
-              <span class={active === item.id ? "text-primary-foreground" : ""}>
+              <span
+                class={active === item.id
+                  ? "text-primary-foreground"
+                  : "opacity-70"}
+              >
                 {item.icon}
               </span>
               <span class="font-semibold tracking-wide">{item.label}</span>
@@ -311,27 +316,9 @@ export default function AppLayout(
             </a>
           </div>
 
-          {/* Center: search */}
+          {/* Center: Command Palette */}
           <div class="hidden md:flex flex-1 max-w-md mx-8">
-            <a
-              href="/search"
-              class="flex items-center gap-2 w-full px-4 py-1.5 rounded-full border border-border/50 bg-background/50 text-muted-foreground text-sm hover:border-primary/30 transition-colors"
-            >
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width={2}
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
-                />
-              </svg>
-              <span>Search agreements...</span>
-            </a>
+            <CommandPalette />
           </div>
 
           {/* Right: user actions */}
