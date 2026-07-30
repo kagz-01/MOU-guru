@@ -1,5 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../components/AppLayout.tsx";
+import AppLayout from "../islands/AppLayout.tsx";
 import ReportGeneratorIsland from "../islands/ReportGeneratorIsland.tsx";
 import {
   getTenantReports,

@@ -1,5 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../components/AppLayout.tsx";
+import AppLayout from "../../islands/AppLayout.tsx";
 import { requirePermission } from "../../../utils/guards.ts";
 import {
   getTenantById,

@@ -1,7 +1,7 @@
 // routes/mou/[id]/parties.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { getAccessibleMOUById, MOU } from "../../../../database/models/mou.ts";
-import AppLayout from "../../../components/AppLayout.tsx";
+import AppLayout from "../../../islands/AppLayout.tsx";
 import MouPageTabs from "../../../components/MouPageTabs.tsx";
 import PartyManager from "../../../islands/PartyManager.tsx";
 

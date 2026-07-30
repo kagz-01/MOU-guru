@@ -133,12 +133,12 @@ Deno.test({
         }
 
         if (text.startsWith("UPDATE mous SET signed_state")) {
-          currentSignedState = params[0] as any;
+          currentSignedState = params[0] as unknown;
           return { rows: [], rowCount: 1 };
         }
 
         if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-          currentSignedState = params[2] as any;
+          currentSignedState = params[2] as unknown;
           return {
             rows: [{
               mou_id: DEMO_MOU_ID,
@@ -158,7 +158,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      }) as any,
+      }) as unknown,
     );
 
     const demoUser = {
@@ -170,9 +170,9 @@ Deno.test({
       is_active: true,
       created_at: new Date(),
       updated_at: new Date(),
-    } as any;
-    const token = await createJWT(demoUser as any);
-    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+    } as unknown;
+    const token = await createJWT(demoUser as unknown);
+    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
     const verifyReq = new Request(
       `http://localhost/api/mou/${DEMO_MOU_ID}/verify-party`,
@@ -220,7 +220,7 @@ Deno.test({
     });
     const otpRes = await identityVerifyRoute.handler.POST?.(
       otpReq,
-      {} as any,
+      {} as unknown,
     );
     assertEquals(otpRes?.status, 200);
     const otpBody = otpRes ? await otpRes.json() : null;
@@ -377,7 +377,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      }) as any,
+      }) as unknown,
     );
 
     const demoUser = {
@@ -389,9 +389,9 @@ Deno.test({
       is_active: true,
       created_at: new Date(),
       updated_at: new Date(),
-    } as any;
-    const token = await createJWT(demoUser as any);
-    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+    } as unknown;
+    const token = await createJWT(demoUser as unknown);
+    const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
     const verifyReq = new Request(
       `http://localhost/api/mou/${DEMO_MOU_ID}/verify-party`,
@@ -419,7 +419,7 @@ Deno.test({
     });
     const otpRes = await identityVerifyRoute.handler.POST?.(
       otpReq,
-      {} as any,
+      {} as unknown,
     );
     assertEquals(otpRes?.status, 200);
     const otpBody = otpRes ? await otpRes.json() : null;

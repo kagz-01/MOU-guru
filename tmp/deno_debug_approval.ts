@@ -103,7 +103,7 @@ setMockConnectionOverride(
     }
     if (text.includes("FROM mou_stamps")) return { rows: [] };
     return { rows: [] };
-  }) as any,
+  }) as unknown,
 );
 
 const token = await createJWT({
@@ -129,7 +129,7 @@ const blockedReq = new Request(
     body: JSON.stringify({ signed_state: { signatories: [] } }),
   },
 );
-const blockedRes = await finalizeHandler.POST?.(blockedReq, ctx as any);
+const blockedRes = await finalizeHandler.POST?.(blockedReq, ctx as unknown);
 console.log("BLOCKED STATUS", blockedRes?.status);
 console.log("BLOCKED BODY", await blockedRes?.text());
 
@@ -147,7 +147,7 @@ const approveReq = new Request(
     }),
   },
 );
-const approveRes = await approveHandler.POST?.(approveReq, ctx as any);
+const approveRes = await approveHandler.POST?.(approveReq, ctx as unknown);
 console.log("APPROVE STATUS", approveRes?.status);
 console.log("APPROVE BODY", await approveRes?.text());
 
@@ -162,6 +162,6 @@ const successReq = new Request(
     body: JSON.stringify({ signed_state: { signatories: [] } }),
   },
 );
-const successRes = await finalizeHandler.POST?.(successReq, ctx as any);
+const successRes = await finalizeHandler.POST?.(successReq, ctx as unknown);
 console.log("SUCCESS STATUS", successRes?.status);
 console.log("SUCCESS BODY", await successRes?.text());

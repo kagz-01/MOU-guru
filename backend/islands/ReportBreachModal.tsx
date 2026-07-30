@@ -69,6 +69,7 @@ export default function ReportBreachModal(
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
             class="text-muted-foreground hover:text-foreground"
           >

@@ -15,7 +15,7 @@ interface WalletData {
 
 const TOP_UP_PRESETS = [100, 250, 500, 1000, 2500, 5000];
 
-export default function WalletIsland({ tenantId }: { tenantId: string }) {
+export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
   const [wallet, setWallet] = useState<WalletData | null>(null);
   const [loading, setLoading] = useState(true);
   const [phone, setPhone] = useState("");

@@ -149,7 +149,7 @@ export default function TemplateLibrary(
       class="fixed inset-0 bg-foreground/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div class="bg-background border border-border/10 rounded-2xl shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh] overflow-hidden">
+      <div class="bg-background border border-border/10 rounded-[2rem] shadow-2xl w-full max-w-4xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div class="flex items-center justify-between p-6 border-b border-border/10 bg-foreground/20 shrink-0">
           <div>
@@ -164,7 +164,7 @@ export default function TemplateLibrary(
             <button
               type="button"
               onClick={onCreateBlank}
-              class="px-4 py-2 text-xs font-bold bg-background/10 hover:bg-background/20 text-foreground rounded-lg transition-colors border border-border/10"
+              class="px-5 py-2.5 text-xs font-bold bg-background/10 hover:bg-background/20 text-foreground rounded-full transition-all border border-border/10 shadow-sm"
             >
               ✍️ Blank MOU
             </button>
@@ -225,7 +225,7 @@ export default function TemplateLibrary(
                 onInput={(e) =>
                   setSearchQuery((e.target as HTMLInputElement).value)}
                 placeholder="Search templates…"
-                class="flex-1 bg-foreground/40 border border-border/10 rounded-xl px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                class="flex-1 bg-foreground/5 border border-border/10 rounded-full px-5 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all shadow-inner"
               />
             </div>
 
@@ -271,7 +271,7 @@ export default function TemplateLibrary(
                     {filtered.map((t) => (
                       <div
                         key={t.template_id}
-                        class="group relative p-5 rounded-xl border border-border/10 bg-background/5 hover:bg-background/[0.08] hover:border-border/20 transition-all flex flex-col gap-3"
+                        class="glass-card group relative p-6 rounded-[1.5rem] border border-border/10 bg-background/5 hover:bg-background/[0.08] hover:border-primary/40 transition-all flex flex-col gap-4 shadow-sm hover:shadow-lg"
                       >
                         <div class="flex items-start justify-between gap-2">
                           <div class="flex-1 min-w-0">
@@ -339,7 +339,7 @@ export default function TemplateLibrary(
 
                     {/* Create new card */}
                     <div
-                      class="p-5 rounded-xl border-2 border-dashed border-border/10 hover:border-border/20 transition-all flex flex-col items-center justify-center gap-3 min-h-[140px] cursor-pointer group"
+                      class="p-6 rounded-[1.5rem] border-2 border-dashed border-border/10 hover:border-primary/40 bg-background/5 hover:bg-background/10 transition-all flex flex-col items-center justify-center gap-3 min-h-[140px] cursor-pointer group shadow-sm"
                       onClick={onCreateBlank}
                     >
                       <span class="text-3xl opacity-40 group-hover:opacity-70 transition-opacity">

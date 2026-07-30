@@ -156,6 +156,7 @@ export default function TeamManager(
                           ))}
                         </select>
                         <button
+                          type="button"
                           onClick={() => handleRoleChange(member.user_id)}
                           disabled={isSubmitting}
                           class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-white bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50"
@@ -163,6 +164,7 @@ export default function TeamManager(
                           Save
                         </button>
                         <button
+                          type="button"
                           onClick={() => setEditingId(null)}
                           class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
                         >
@@ -173,6 +175,7 @@ export default function TeamManager(
                     : (
                       <>
                         <button
+                          type="button"
                           onClick={() => {
                             setEditingId(member.user_id);
                             setEditRole(member.role);
@@ -182,6 +185,7 @@ export default function TeamManager(
                           Edit Role
                         </button>
                         <button
+                          type="button"
                           onClick={() =>
                             handleDeactivate(member.user_id, member.full_name)}
                           class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition-colors"

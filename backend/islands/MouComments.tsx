@@ -21,9 +21,9 @@ type PresenceUser = {
 };
 
 export default function MouComments(
-  { mouId, currentUserId, currentPartyId }: {
+  { mouId, _currentUserId, currentPartyId }: {
     mouId: string;
-    currentUserId?: string;
+    _currentUserId?: string;
     currentPartyId?: string;
   },
 ) {
@@ -255,6 +255,7 @@ export default function MouComments(
     }
   }
 
+  // deno-lint-ignore no-unused-vars
   const escapeHtml = (s: string) =>
     s
       .replace(/&/g, "&amp;")
@@ -285,6 +286,7 @@ export default function MouComments(
       <div class="flex gap-2 mb-4">
         {(["all", "open", "resolved"] as const).map((f) => (
           <button
+            type="button"
             key={f}
             onClick={() => setResolvedFilter(f)}
             class={`text-[10px] px-3 py-1 border-2 uppercase font-bold border-border ${
@@ -448,6 +450,7 @@ function CommentBubble({
             {new Date(comment.created_at).toLocaleString()}
           </span>
           <button
+            type="button"
             onClick={() => onResolve(comment.comment_id)}
             class="text-[9px] px-2 py-0.5 border border-border bg-background hover:bg-muted uppercase font-mono cursor-pointer"
             title="Toggle resolved"
@@ -456,7 +459,7 @@ function CommentBubble({
           </button>
         </div>
       </div>
-      {comment.status !== "resolved" || true
+      {comment.status !== "resolved"
         ? (
           <p class="text-sm font-medium whitespace-pre-wrap">
             {escapeHtml(comment.comment_text)}

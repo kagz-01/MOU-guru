@@ -47,16 +47,16 @@ export default function TemplateGallery(
 
       <div class="flex flex-col md:flex-row gap-8">
         {/* Sidebar Categories */}
-        <div class="w-full md:w-64 flex-shrink-0 space-y-1">
+        <div class="w-full md:w-64 flex-shrink-0 space-y-2">
           {MOU_TEMPLATE_CATEGORIES.map((cat) => (
             <button
               type="button"
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              class={`w-full text-left px-4 py-3 rounded-xl transition-all ${
+              class={`w-full text-left px-5 py-3 rounded-full transition-all text-sm ${
                 activeCategory === cat.id
-                  ? "bg-primary/10 text-primary font-semibold border border-primary/20"
-                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground border border-transparent"
+                  ? "bg-primary/20 text-primary font-bold shadow-inner"
+                  : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground font-medium"
               }`}
             >
               {cat.title}
@@ -70,21 +70,22 @@ export default function TemplateGallery(
             {/* Blank Canvas Card */}
             <div
               onClick={() => onSelectTemplate(emptyTemplateData)}
-              class="group relative overflow-hidden rounded-2xl border border-dashed border-border hover:border-primary/50 bg-transparent p-6 transition-all hover:bg-primary/5 cursor-pointer flex flex-col justify-center items-center text-center min-h-[12rem] h-auto"
+              class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all cursor-pointer flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5"
             >
-              <div class="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
+              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div class="w-14 h-14 rounded-full bg-background flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform shadow-inner shadow-primary/10 relative z-10">
                 ✨
               </div>
-              <h3 class="font-bold text-foreground mb-1">
+              <h3 class="font-bold text-foreground mb-1 relative z-10">
                 Start Blank (AI Assisted)
               </h3>
-              <p class="text-sm text-muted-foreground">
+              <p class="text-xs text-muted-foreground relative z-10">
                 Draft a custom MOU from scratch or use AI to generate terms.
               </p>
             </div>
 
             {/* Upload Document Card */}
-            <label class="group relative overflow-hidden rounded-2xl border border-dashed border-border hover:border-primary/50 bg-transparent p-6 transition-all hover:bg-primary/5 cursor-pointer flex flex-col justify-center items-center text-center min-h-[12rem] h-auto">
+            <label class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all cursor-pointer flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5">
               <input
                 type="file"
                 accept=".txt,.md,.pdf,.docx"
@@ -126,13 +127,14 @@ export default function TemplateGallery(
                   });
                 }}
               />
-              <div class="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
+              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div class="w-14 h-14 rounded-full bg-background flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform shadow-inner shadow-primary/10 relative z-10">
                 📄
               </div>
-              <h3 class="font-bold text-foreground mb-1">
+              <h3 class="font-bold text-foreground mb-1 relative z-10">
                 Upload Local File
               </h3>
-              <p class="text-sm text-muted-foreground">
+              <p class="text-xs text-muted-foreground relative z-10">
                 Browse your system to import an existing MOU.
               </p>
             </label>
@@ -143,13 +145,13 @@ export default function TemplateGallery(
                 <div
                   key={template.id}
                   onClick={() => handleSelect(template)}
-                  class="group relative overflow-hidden rounded-2xl border border-border/40 bg-card hover:border-primary/50 p-6 transition-all shadow-sm hover:shadow-md cursor-pointer flex flex-col min-h-[12rem] h-auto"
+                  class="glass-card group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/40 hover:border-primary/40 p-6 transition-all shadow-lg hover:shadow-xl hover:shadow-primary/10 cursor-pointer flex flex-col min-h-[12rem] h-auto"
                 >
-                  <div class="flex items-start justify-between mb-4">
-                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0">
+                  <div class="flex items-start justify-between mb-5">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20">
                       {template.icon}
                     </div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full bg-muted text-muted-foreground shrink-0 ml-2">
+                    <span class="text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-foreground/5 text-muted-foreground shrink-0 ml-2">
                       Template
                     </span>
                   </div>
@@ -157,12 +159,12 @@ export default function TemplateGallery(
                   <h3 class="font-bold text-lg text-foreground mb-2 group-hover:text-primary transition-colors">
                     {template.title}
                   </h3>
-                  <p class="text-sm text-muted-foreground line-clamp-3">
+                  <p class="text-xs text-muted-foreground/80 line-clamp-3 leading-relaxed">
                     {template.description}
                   </p>
 
-                  <div class="mt-auto pt-4 flex items-center text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                    Use this template <span class="ml-1">→</span>
+                  <div class="mt-auto pt-5 flex items-center text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                    Use this template <span class="ml-1 tracking-tighter">→</span>
                   </div>
                 </div>
               ))}

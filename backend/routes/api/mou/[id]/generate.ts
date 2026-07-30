@@ -32,7 +32,7 @@ Structure EVERY MOU with these sections:
 Make it professional, legally sound, and specific to the user's description. Use [PARTY A NAME] and [PARTY B NAME] as placeholders. Output ONLY the HTML — no markdown code fences.`;
 
 export const handler: Handlers = {
-  async POST(req, ctx) {
+  async POST(req, _ctx) {
     try {
       const token = getToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });

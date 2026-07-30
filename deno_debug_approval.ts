@@ -105,7 +105,7 @@ setMockConnectionOverride(
     }
     if (text.includes("FROM mou_stamps")) return { rows: [] };
     return { rows: [] };
-  }) as any,
+  }) as unknown,
 );
 
 const token = await createJWT({
@@ -129,7 +129,7 @@ async function runRoute(
   },
   req: Request,
 ) {
-  const res = await route.POST?.(req, ctx as any);
+  const res = await route.POST?.(req, ctx as unknown);
   console.log("RESULT STATUS", res?.status);
   const body = await res?.text();
   try {
@@ -142,7 +142,7 @@ async function runRoute(
 
 console.log("--- BLOCKED FINALIZE ---");
 await runRoute(
-  finalizeHandler as any,
+  finalizeHandler as unknown,
   new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/finalize`, {
     method: "POST",
     headers: {
@@ -155,7 +155,7 @@ await runRoute(
 
 console.log("--- APPROVE PARTY ---");
 await runRoute(
-  approveHandler as any,
+  approveHandler as unknown,
   new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/approve-party`, {
     method: "POST",
     headers: {
@@ -171,7 +171,7 @@ await runRoute(
 
 console.log("--- SUCCESS FINALIZE ---");
 await runRoute(
-  finalizeHandler as any,
+  finalizeHandler as unknown,
   new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/finalize`, {
     method: "POST",
     headers: {

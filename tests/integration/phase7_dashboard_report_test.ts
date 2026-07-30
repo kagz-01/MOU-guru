@@ -70,7 +70,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      }) as any,
+      }) as unknown,
     );
 
     try {
@@ -91,7 +91,7 @@ Deno.test({
           }),
       } as unknown;
 
-      const dashboardRes = await (dashboardMod.handler as any).GET(
+      const dashboardRes = await (dashboardMod.handler as unknown).GET(
         dashboardReq,
         dashboardCtx,
       );
@@ -109,7 +109,7 @@ Deno.test({
         },
       );
       const reportCtx = { state: { user } } as unknown;
-      const reportRes = await (reportsMod.handler as any).POST(
+      const reportRes = await (reportsMod.handler as unknown).POST(
         reportReq,
         reportCtx,
       );

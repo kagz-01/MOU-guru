@@ -62,7 +62,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      }) as any,
+      }) as unknown,
     );
 
     try {

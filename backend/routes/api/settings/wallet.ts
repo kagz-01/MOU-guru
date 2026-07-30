@@ -6,7 +6,7 @@ import {
 } from "../../../../database/models/wallet.ts";
 
 export const handler: Handlers = {
-  async GET(req, ctx) {
+  async GET(_req, ctx) {
     try {
       const tenantId = ctx.state.tenant_id as string;
       if (!tenantId) {

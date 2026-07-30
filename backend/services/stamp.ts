@@ -29,6 +29,7 @@ export interface StampProvider {
 export const MockKRAStampProvider: StampProvider = {
   name: "mock_kra",
   async registerStamp(reference: string, mouData: Record<string, unknown>) {
+    await Promise.resolve(); // Satisfy require-await
     console.log(`[Mock KRA Stamp] Registering stamp: ${reference}`);
     console.log(`[Mock KRA Stamp] MOU Data:`, mouData);
 
@@ -42,6 +43,7 @@ export const MockKRAStampProvider: StampProvider = {
     };
   },
   async verifyStamp(stampId: string) {
+    await Promise.resolve(); // Satisfy require-await
     console.log(`[Mock KRA Stamp] Verifying stamp: ${stampId}`);
     return {
       verified: true,

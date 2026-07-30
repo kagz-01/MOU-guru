@@ -40,7 +40,7 @@ export default function AmendmentModal(
       if (res.ok) {
         onClose();
         // Option: refresh the page or show success toast
-        window.location.reload();
+        globalThis.location.reload();
       } else {
         const errText = await res.text();
         setError(`Failed to propose amendment: ${errText}`);
@@ -66,6 +66,7 @@ export default function AmendmentModal(
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
             class="text-muted-foreground hover:text-foreground"
           >

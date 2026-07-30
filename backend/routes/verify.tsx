@@ -89,7 +89,7 @@ export const handler: Handlers<VerifyData> = {
       };
 
       return ctx.render({ mou, verification, error: null });
-    } catch (err) {
+    } catch (_err) {
       return ctx.render({
         mou: null,
         verification: null,

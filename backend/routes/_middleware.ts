@@ -282,6 +282,41 @@ export async function handler(
     return forbiddenResponse;
   }
 
+  // Profile completeness check: if tenant org name is missing, redirect to complete-profile
+  // Only for page requests (not API calls), and skip if already on complete-profile
+  const isPageRequest = !url.pathname.startsWith("/api") &&
+    !isStaticAsset &&
+    !url.pathname.startsWith("/_frsh/");
+  const isCompleteProfilePage = url.pathname === "/complete-profile";
+
+  if (isPageRequest && !isCompleteProfilePage && tenantId) {
+    try {
+      const { getTenantById } = await import("../../database/models/tenant.ts");
+      const tenant = await getTenantById(tenantId);
+      // If tenant name is missing or is the auto-generated workspace name
+      if (
+        tenant && (
+          !tenant.name ||
+          tenant.name === `${ctx.state.user?.name}'s Workspace` ||
+          tenant.name.endsWith("'s Workspace")
+        ) && !tenant.industry && !tenant.country
+      ) {
+        logger.info("incomplete tenant profile, redirecting", {
+          ...requestMeta,
+          tenantId,
+        });
+        return applySecurityHeaders(
+          new Response("", {
+            status: 303,
+            headers: { Location: "/complete-profile?required=1" },
+          }),
+        );
+      }
+    } catch {
+      // If DB check fails, allow the request (fail open for availability)
+    }
+  }
+
   // For admin-only routes, check user role
   if (
     (url.pathname.startsWith("/admin") ||

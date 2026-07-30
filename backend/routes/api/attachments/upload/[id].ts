@@ -3,7 +3,6 @@ import { Handlers } from "$fresh/server.ts";
 import { createAttachment } from "../../../../../database/models/attachment.ts";
 import { forbidGuestWrites } from "../../../../../utils/guards.ts";
 import { getMOUById } from "../../../../../database/models/mou.ts";
-import { verifyJWT } from "../../../../../utils/auth.ts";
 
 const ALLOWED_TYPES = new Set([
   "application/pdf",

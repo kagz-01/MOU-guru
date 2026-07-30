@@ -106,6 +106,7 @@ export default function AmendmentManager(
           >
             {/* Header - always visible */}
             <button
+              type="button"
               onClick={() =>
                 setExpandedId(isExpanded ? null : amend.amendment_id)}
               class="w-full text-left p-4 hover:bg-foreground/60 transition-colors"
@@ -180,6 +181,7 @@ export default function AmendmentManager(
                         <div class="space-y-3">
                           <div class="flex gap-2">
                             <button
+                              type="button"
                               onClick={() => setReviewAction("Accepted")}
                               class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-lg border transition-colors ${
                                 reviewAction === "Accepted"
@@ -190,6 +192,7 @@ export default function AmendmentManager(
                               Accept
                             </button>
                             <button
+                              type="button"
                               onClick={() => setReviewAction("Rejected")}
                               class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-lg border transition-colors ${
                                 reviewAction === "Rejected"
@@ -212,6 +215,7 @@ export default function AmendmentManager(
                           />
                           <div class="flex gap-2">
                             <button
+                              type="button"
                               onClick={() => {
                                 setReviewingId(null);
                                 setReviewComments("");
@@ -221,6 +225,7 @@ export default function AmendmentManager(
                               Cancel
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleReview(amend.amendment_id)}
                               disabled={isSubmitting}
                               class={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white rounded-lg disabled:opacity-50 ${
@@ -238,6 +243,7 @@ export default function AmendmentManager(
                       )
                       : (
                         <button
+                          type="button"
                           onClick={() => {
                             setReviewingId(amend.amendment_id);
                             setReviewAction("Accepted");

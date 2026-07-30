@@ -2,7 +2,6 @@ import { setMockConnectionOverride } from "../database/connection.ts";
 import { createJWT } from "../utils/auth.ts";
 import * as verifyPartyRoute from "../backend/routes/api/mou/[id]/verify-party.ts";
 import * as identityVerifyRoute from "../backend/routes/api/identity/verify.ts";
-import * as refreshRoute from "../backend/routes/api/mou/[id]/refresh.ts";
 import * as signRoute from "../backend/routes/api/mou/[id]/sign.ts";
 import * as finalizeRoute from "../backend/routes/api/mou/[id]/finalize.ts";
 
@@ -61,9 +60,11 @@ const contactByEmail: Record<
 };
 setMockConnectionOverride(
   ((query: unknown, ...args: unknown[]) => {
-    const text = typeof query === "string" ? query : (query as any).text ?? "";
+    const text = typeof query === "string"
+      ? query
+      : (query as unknown).text ?? "";
     const params = typeof query === "object" && query !== null
-      ? (query as any).args ?? args
+      ? (query as unknown).args ?? args
       : args;
     if (text.includes("FROM mou_parties")) return { rows: parties };
     if (text.includes("FROM contacts")) {
@@ -110,7 +111,7 @@ setMockConnectionOverride(
       const newStatus = params[0] as string;
       const mouId = String(params[2]);
       const partyId = Number(params[3]);
-      const row = parties.find((p: any) =>
+      const row = parties.find((p: { mou_id: string; party_id: number }) =>
         p.mou_id === mouId && p.party_id === partyId
       );
       if (row) {
@@ -121,11 +122,11 @@ setMockConnectionOverride(
       return { rows: [], rowCount: 1 };
     }
     if (text.startsWith("UPDATE mous SET signed_state")) {
-      currentSignedState = params[0] as any;
+      currentSignedState = params[0] as unknown;
       return { rows: [], rowCount: 1 };
     }
     if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-      currentSignedState = params[2] as any;
+      currentSignedState = params[2] as unknown;
       return {
         rows: [{
           mou_id: DEMO_MOU_ID,
@@ -141,7 +142,7 @@ setMockConnectionOverride(
       text.includes("INSERT INTO audit_logs")
     ) return { rows: [] };
     return { rows: [] };
-  }) as any,
+  }) as unknown,
 );
 const demoUser = {
   user_id: "demo-user",
@@ -152,9 +153,9 @@ const demoUser = {
   is_active: true,
   created_at: new Date(),
   updated_at: new Date(),
-} as any;
+} as unknown;
 const token = await createJWT(demoUser);
-const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 const verifyReq = new Request(
   `http://localhost/api/mou/${DEMO_MOU_ID}/verify-party`,
   {
@@ -176,7 +177,7 @@ const otpReq = new Request("http://localhost/api/identity/verify", {
     otp: "123456",
   }),
 });
-const otpRes = await identityVerifyRoute.handler.POST?.(otpReq, {} as any);
+const otpRes = await identityVerifyRoute.handler.POST?.(otpReq, {} as unknown);
 console.log("otp status", otpRes?.status, await otpRes?.json());
 const signReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/sign`, {
   method: "POST",

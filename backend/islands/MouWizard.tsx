@@ -19,6 +19,8 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   );
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [createdMouId, setCreatedMouId] = useState<string | null>(null);
 
   // AI Analyzer State
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -216,7 +218,12 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       }
 
       const result = await response.json();
-      globalThis.location.href = `/mou/${result.mou_id}`;
+      setCreatedMouId(result.mou_id);
+      setIsSubmitted(true);
+      // Brief success flash then redirect
+      setTimeout(() => {
+        globalThis.location.href = `/mou/${result.mou_id}`;
+      }, 1500);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to create protocol",
@@ -226,7 +233,26 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   };
 
   return (
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start relative z-10 text-foreground">
+    <div class="relative">
+      {/* Success Toast Overlay */}
+      {isSubmitted && (
+        <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
+          <div class="glass-card p-10 rounded-[2.5rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center max-w-sm space-y-4">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto">
+              <svg class="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 class="text-2xl font-serif font-black text-foreground">Agreement Compiled</h3>
+            <p class="text-sm text-muted-foreground">Your protocol has been anchored. Redirecting to your agreement...</p>
+            <div class="w-full bg-border/20 rounded-full h-1 overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full animate-pulse" style="width: 100%" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start relative z-10 text-foreground">
       {/* Wizard Form Container (2/3 width on desktop) */}
       <div class="lg:col-span-2 glass-card rounded-[2rem] border border-border/40 overflow-hidden flex flex-col shadow-2xl transition-all">
         {/* Progress Header */}
@@ -358,8 +384,8 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                 )}
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div class="space-y-2">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <div class="space-y-2 group">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
                       Agreement Reference *
                     </label>
                     <input
@@ -368,11 +394,11 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.reference_no}
                       onChange={handleChange}
                       placeholder="e.g. MOU-2026-001"
-                      class="w-full px-4 py-3 bg-foreground/20 border border-border/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm"
+                      class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner"
                     />
                   </div>
-                  <div class="space-y-2">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <div class="space-y-2 group">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
                       Strategic Designation *
                     </label>
                     <input
@@ -381,14 +407,14 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.title}
                       onChange={handleChange}
                       placeholder="Partnership with..."
-                      class="w-full px-4 py-3 bg-foreground/20 border border-border/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-serif text-base"
+                      class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
                     />
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div class="space-y-2">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <div class="space-y-2 group">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
                       Initiation Vector *
                     </label>
                     <input
@@ -396,11 +422,11 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       name="start_date"
                       value={data.start_date}
                       onChange={handleChange}
-                      class="w-full px-4 py-3 bg-foreground/20 border border-border/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm [color-scheme:dark]"
+                      class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark]"
                     />
                   </div>
-                  <div class="space-y-2">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <div class="space-y-2 group">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
                       Termination Vector *
                     </label>
                     <input
@@ -408,7 +434,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       name="end_date"
                       value={data.end_date}
                       onChange={handleChange}
-                      class="w-full px-4 py-3 bg-foreground/20 border border-border/10 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:outline-none transition-all font-mono text-sm [color-scheme:dark]"
+                      class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark]"
                     />
                   </div>
                 </div>
@@ -443,7 +469,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                     onChange={handleChange}
                     rows={5}
                     placeholder="Explicitly define the scope of the partnership..."
-                    class={`w-full px-4 py-3 bg-foreground/20 border rounded-xl focus:outline-none transition-all font-serif text-base resize-none ${
+                    class={`w-full px-6 py-4 bg-background/40 border rounded-[1.5rem] focus:outline-none transition-all font-serif text-base resize-none shadow-inner ${
                       data.binding_metadata.description
                         ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
                         : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
@@ -479,7 +505,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.governing_law}
                       onChange={handleChange}
                       placeholder="e.g. State of Delaware"
-                      class={`w-full px-4 py-3 bg-background/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
+                      class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
                         data.binding_metadata.governing_law
                           ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
                           : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
@@ -488,15 +514,15 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                   </div>
 
                   <div class="flex items-end pb-1">
-                    <label class="relative flex items-center p-4 border border-border/10 bg-foreground/20 rounded-xl w-full hover:border-primary/30 cursor-pointer transition-all group">
+                    <label class="relative flex items-center px-6 py-5 border border-border/10 bg-background/40 rounded-[1.5rem] w-full hover:border-primary/30 cursor-pointer transition-all group shadow-inner">
                       <input
                         type="checkbox"
                         name="confidentiality"
                         checked={data.confidentiality}
                         onChange={handleChange}
-                        class="w-5 h-5 rounded border-border/20 bg-foreground/40 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
+                        class="w-5 h-5 rounded border-border/20 bg-background/60 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
                       />
-                      <span class="ml-3 block text-[10px] font-bold uppercase tracking-widest flex-1 cursor-pointer group-hover:text-primary transition-colors">
+                      <span class="ml-4 block text-[10px] font-bold uppercase tracking-widest flex-1 cursor-pointer group-hover:text-primary transition-colors">
                         Enforce Strict Confidentiality
                       </span>
                     </label>
@@ -533,7 +559,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                     onChange={handleChange}
                     rows={4}
                     placeholder="Specify ownership of co-developed IP..."
-                    class={`w-full px-4 py-3 bg-foreground/20 border rounded-xl focus:outline-none transition-all font-serif text-base resize-none ${
+                    class={`w-full px-6 py-4 bg-background/40 border rounded-[1.5rem] focus:outline-none transition-all font-serif text-base resize-none shadow-inner ${
                       data.binding_metadata.ip_terms
                         ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
                         : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
@@ -568,7 +594,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.renewal_terms}
                       onChange={handleChange}
                       placeholder="e.g. Annual Auto-Renewal"
-                      class={`w-full px-4 py-3 bg-background/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
+                      class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
                         data.binding_metadata.renewal_terms
                           ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
                           : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
@@ -602,7 +628,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       value={data.termination_clause}
                       onChange={handleChange}
                       placeholder="e.g. 30 Days Zero-Fault"
-                      class={`w-full px-4 py-3 bg-background/20 border rounded-xl focus:outline-none transition-all font-serif text-base ${
+                      class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-serif text-base shadow-inner ${
                         data.binding_metadata.termination_clause
                           ? "border-rose-500/30 focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
                           : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
@@ -862,6 +888,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
             </div>
           )}
       </div>
+    </div>
     </div>
   );
 }

@@ -36,7 +36,7 @@ export const handler: Handlers = {
 
       const body = await req.json();
       const action = String(body.action || "");
-      const isTyping = Boolean(body.is_typing);
+      const _isTyping = Boolean(body.is_typing);
       const userName = (decoded as { name?: string }).name || "User";
 
       if (action === "typing") {
@@ -63,7 +63,7 @@ export const handler: Handlers = {
         JSON.stringify({ success: true }),
         { headers: { "Content-Type": "application/json" } },
       );
-    } catch (err) {
+    } catch (_err) {
       return new Response(
         JSON.stringify({ error: "Internal error" }),
         { status: 500, headers: { "Content-Type": "application/json" } },
@@ -114,7 +114,7 @@ export const handler: Handlers = {
       return new Response(JSON.stringify(users), {
         headers: { "Content-Type": "application/json" },
       });
-    } catch (err) {
+    } catch (_err) {
       return new Response(
         JSON.stringify({ error: "Internal error" }),
         { status: 500, headers: { "Content-Type": "application/json" } },

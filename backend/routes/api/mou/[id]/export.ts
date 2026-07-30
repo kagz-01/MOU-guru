@@ -102,9 +102,9 @@ export const handler: Handlers = {
         y: PAGE_H / 2 - 40,
         size: 48,
         font: fontBold,
-        color: { ...color, type: "RGB" } as any,
+        color: { ...color, type: "RGB" },
         opacity: 0.07,
-        rotate: { type: "degrees", angle: 45 } as any,
+        rotate: { type: "degrees", angle: 45 },
       });
     };
 

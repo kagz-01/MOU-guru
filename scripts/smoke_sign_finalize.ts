@@ -170,7 +170,7 @@ setMockConnectionOverride(
 
     // Default empty
     return { rows: [] };
-  }) as any,
+  }) as unknown,
 );
 
 export async function run() {
@@ -186,7 +186,7 @@ export async function run() {
     updated_at: new Date(),
   } as unknown;
 
-  const token1 = await createJWT(demoUser as any);
+  const token1 = await createJWT(demoUser as unknown);
   const demoUser2 = {
     user_id: "demo-user-2",
     email: "other@example.com",
@@ -197,10 +197,10 @@ export async function run() {
     created_at: new Date(),
     updated_at: new Date(),
   } as unknown;
-  const token2 = await createJWT(demoUser2 as any);
+  const token2 = await createJWT(demoUser2 as unknown);
   console.log("Tokens created for two signing parties.");
 
-  const signCtx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const signCtx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const signRequests = [
     {
@@ -259,7 +259,7 @@ export async function run() {
   );
   const refreshRes = await refreshRoute.handler.GET?.(
     refreshReq,
-    signCtx as any,
+    signCtx as unknown,
   );
   const refreshBody = refreshRes ? await refreshRes.text() : "no response";
   console.log("Refresh status:", refreshRes?.status);
@@ -267,7 +267,7 @@ export async function run() {
 
   // Now finalize
   // Build signatories from currentSignedState
-  const signatories = ((currentSignedState as any)?.parties ?? []).map((
+  const signatories = ((currentSignedState as unknown)?.parties ?? []).map((
     p: Record<string, unknown>,
   ) => ({
     party_id: p.party_id,
@@ -288,7 +288,7 @@ export async function run() {
       body: JSON.stringify({ signed_state: { signatories } }),
     },
   );
-  const finalizeCtx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const finalizeCtx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
   const finalizeRes = await finalizeRoute.handler.POST?.(
     finalizeReq,
     finalizeCtx,

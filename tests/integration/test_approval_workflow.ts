@@ -132,7 +132,7 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
       }
 
       return { rows: [] };
-    }) as any,
+    }) as unknown,
   );
 
   const token = await createJWT({
@@ -144,9 +144,9 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any);
+  } as unknown);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const blockedFinalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,
@@ -342,7 +342,7 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
       }
 
       return { rows: [] };
-    }) as any,
+    }) as unknown,
   );
 
   const token = await createJWT({
@@ -354,9 +354,9 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any);
+  } as unknown);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const rejectReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/approve-party`,
@@ -523,7 +523,7 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
       }
 
       return { rows: [] };
-    }) as any,
+    }) as unknown,
   );
 
   const token = await createJWT({
@@ -535,9 +535,9 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any);
+  } as unknown);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const blockedFinalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,
@@ -626,7 +626,7 @@ Deno.test("MOU finalize succeeds when only participant approval roles are pendin
       const rawParams: unknown[] = typeof query === "object" && query !== null
         ? ((query as Record<string, unknown>).args ?? args) as unknown[]
         : args;
-      const params: unknown[] =
+      const _params: unknown[] =
         Array.isArray(rawParams) && rawParams.length === 1 &&
           Array.isArray(rawParams[0])
           ? rawParams[0] as unknown[] as unknown[]
@@ -726,7 +726,7 @@ Deno.test("MOU finalize succeeds when only participant approval roles are pendin
       }
 
       return { rows: [] };
-    }) as any,
+    }) as unknown,
   );
 
   const token = await createJWT({
@@ -738,9 +738,9 @@ Deno.test("MOU finalize succeeds when only participant approval roles are pendin
     is_active: true,
     created_at: new Date(),
     updated_at: new Date(),
-  } as any);
+  } as unknown);
 
-  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+  const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 
   const finalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,

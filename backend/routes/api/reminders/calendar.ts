@@ -1,6 +1,5 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../database/connection.ts";
-import { verifyJWT } from "../../../../utils/auth.ts";
 
 export const handler: Handlers = {
   async GET(req) {

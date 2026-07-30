@@ -81,7 +81,7 @@ Deno.test("invite flow creates and sends a party invite", async () => {
       }
 
       return { rows: [] };
-    }) as any,
+    }) as unknown,
   );
 
   const demoUser = {
@@ -90,10 +90,10 @@ Deno.test("invite flow creates and sends a party invite", async () => {
     full_name: "Demo User",
     role: "admin",
     tenant_id: "tenant-1",
-  } as any;
+  } as unknown;
 
   const token = await createJWT(demoUser);
-  const ctx = { params: { id: DEMO_MOU_ID } } as any;
+  const ctx = { params: { id: DEMO_MOU_ID } } as unknown;
 
   const req = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/invite`, {
     method: "POST",
@@ -182,7 +182,7 @@ Deno.test("invite flow creates and sends a WhatsApp party invite", async () => {
       }
 
       return { rows: [] };
-    }) as any,
+    }) as unknown,
   );
 
   const demoUser = {
@@ -191,10 +191,10 @@ Deno.test("invite flow creates and sends a WhatsApp party invite", async () => {
     full_name: "Demo User",
     role: "admin",
     tenant_id: "tenant-1",
-  } as any;
+  } as unknown;
 
   const token = await createJWT(demoUser);
-  const ctx = { params: { id: DEMO_MOU_ID } } as any;
+  const ctx = { params: { id: DEMO_MOU_ID } } as unknown;
 
   const req = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/invite`, {
     method: "POST",

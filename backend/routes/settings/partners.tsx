@@ -1,5 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../components/AppLayout.tsx";
+import AppLayout from "../../islands/AppLayout.tsx";
 import { getPartiesByTenant } from "../../../database/models/party.ts";
 import { verifyJWT } from "../../../utils/auth.ts";
 

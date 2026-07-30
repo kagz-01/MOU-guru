@@ -101,11 +101,11 @@ setMockConnectionOverride(
       return { rows: [], rowCount: 1 };
     }
     if (text.startsWith("UPDATE mous SET signed_state")) {
-      currentSignedState = params[0] as any;
+      currentSignedState = params[0] as unknown;
       return { rows: [], rowCount: 1 };
     }
     if (text.startsWith("UPDATE mous") && text.includes("is_finalized")) {
-      currentSignedState = params[2] as any;
+      currentSignedState = params[2] as unknown;
       return {
         rows: [{
           mou_id: DEMO_MOU_ID,
@@ -131,7 +131,7 @@ setMockConnectionOverride(
       return { rows: [], rowCount: 1 };
     }
     return { rows: [] };
-  }) as any,
+  }) as unknown,
 );
 
 const demoUser = {
@@ -143,9 +143,9 @@ const demoUser = {
   is_active: true,
   created_at: new Date(),
   updated_at: new Date(),
-} as any;
+} as unknown;
 const token = await createJWT(demoUser);
-const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 const verifyReq = new Request(
   `http://localhost/api/mou/${DEMO_MOU_ID}/verify-party`,
   {
@@ -168,7 +168,7 @@ const otpReq = new Request("http://localhost/api/identity/verify", {
     otp: "123456",
   }),
 });
-const otpRes = await identityVerifyRoute.handler.POST?.(otpReq, {} as any);
+const otpRes = await identityVerifyRoute.handler.POST?.(otpReq, {} as unknown);
 console.log("otp", otpRes?.status, await otpRes?.json());
 const signReq = new Request(`http://localhost/api/mou/${DEMO_MOU_ID}/sign`, {
   method: "POST",

@@ -12,6 +12,8 @@ import * as $api_amendments_id_review from "./routes/api/amendments/[id]/review.
 import * as $api_analytics_activity from "./routes/api/analytics/activity.ts";
 import * as $api_analytics_kpi from "./routes/api/analytics/kpi.ts";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
+import * as $api_auth_apple from "./routes/api/auth/apple.ts";
+import * as $api_auth_apple_callback from "./routes/api/auth/apple/callback.ts";
 import * as $api_auth_google from "./routes/api/auth/google.ts";
 import * as $api_auth_google_callback from "./routes/api/auth/google/callback.ts";
 import * as $api_auth_invite from "./routes/api/auth/invite.ts";
@@ -168,6 +170,8 @@ const manifest = {
     "./routes/api/analytics/activity.ts": $api_analytics_activity,
     "./routes/api/analytics/kpi.ts": $api_analytics_kpi,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
+    "./routes/api/auth/apple.ts": $api_auth_apple,
+    "./routes/api/auth/apple/callback.ts": $api_auth_apple_callback,
     "./routes/api/auth/google.ts": $api_auth_google,
     "./routes/api/auth/google/callback.ts": $api_auth_google_callback,
     "./routes/api/auth/invite.ts": $api_auth_invite,

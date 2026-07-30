@@ -1,8 +1,8 @@
 import { Handlers } from "$fresh/server.ts";
-import { invalidateToken, verifyJWT } from "../../../../utils/auth.ts";
+import { invalidateToken } from "../../../../utils/auth.ts";
 
 export const handler: Handlers = {
-  async POST(req) {
+  POST(req) {
     const cookies = req.headers.get("cookie") || "";
     const tokenMatch = cookies.match(/auth_token=([^;]+)/);
     const token = tokenMatch ? tokenMatch[1] : null;

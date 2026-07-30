@@ -2,7 +2,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { getMOUById, updateMOU } from "../../../../database/models/mou.ts";
 import { MOU } from "../../../../database/models/mou.ts";
-import AppLayout from "../../../components/AppLayout.tsx";
+import AppLayout from "../../../islands/AppLayout.tsx";
 
 export const handler: Handlers<MOU | null> = {
   async GET(_, ctx) {

@@ -68,7 +68,7 @@ export const handler: Handlers<PageData | null> = {
   },
 };
 
-import AppLayout from "../../../components/AppLayout.tsx";
+import AppLayout from "../../../islands/AppLayout.tsx";
 import MouPageTabs from "../../../components/MouPageTabs.tsx";
 
 export default function MOUAttachments({ data, state }: PageProps<PageData>) {

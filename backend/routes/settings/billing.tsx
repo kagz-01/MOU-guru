@@ -1,5 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../components/AppLayout.tsx";
+import AppLayout from "../../islands/AppLayout.tsx";
 import DarajaBillingIsland from "../../islands/DarajaBillingIsland.tsx";
 import WalletIsland from "../../islands/WalletIsland.tsx";
 import { queryObject } from "../../../database/connection.ts";

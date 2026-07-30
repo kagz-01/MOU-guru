@@ -30,7 +30,7 @@ import {
   getStampByMou,
   type MOUStamp,
 } from "../../../database/models/stamp.ts";
-import AppLayout from "../../components/AppLayout.tsx";
+import AppLayout from "../../islands/AppLayout.tsx";
 import MouPageTabs from "../../components/MouPageTabs.tsx";
 import ExperienceRefreshIsland from "../../islands/ExperienceRefreshIsland.tsx";
 import { DisputeSimulation } from "../../../database/models/engine_views.ts";
@@ -1150,7 +1150,7 @@ export default function MOUOperativeDossier(
                 isAdmin={["admin", "superadmin"].includes(
                   (ctx.state.user as { role?: string })?.role || "",
                 )}
-                onAmendmentReviewed={() => window.location.reload()}
+                onAmendmentReviewed={() => globalThis.location.reload()}
               />
             </section>
 

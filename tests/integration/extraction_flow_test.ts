@@ -56,7 +56,7 @@ Deno.test({
         }
 
         return { rows: [], rowCount: 0 };
-      }) as any,
+      }) as unknown,
     );
 
     const { handler } = await import("../../backend/routes/api/mou/analyze.ts");

@@ -27,7 +27,7 @@ Deno.test({
         }),
     } as unknown;
 
-    const response = await (handler as any).GET(req, ctx);
+    const response = await (handler as unknown).GET(req, ctx);
     assertEquals(response.status, 200);
 
     const payload = await response.json();

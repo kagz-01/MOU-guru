@@ -11,7 +11,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Lato", "sans-serif"],
+        sans: ["'DM Sans'", "sans-serif"],
         serif: ["'EB Garamond'", "serif"],
       },
       colors: {

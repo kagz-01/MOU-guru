@@ -22,6 +22,7 @@ export interface DBConnection {
   release(): void;
 }
 
+// deno-lint-ignore no-unused-vars
 const MOCK_DB = Deno.env.get("MOCK_DB") === "true";
 let connectionPool: Pool | null = null;
 
@@ -39,15 +40,13 @@ function normalizeDatabaseUrl(value?: string | null): string {
 }
 
 export type MockQueryResult<T = unknown> = { rows: T[]; rowCount?: number };
-// deno-lint-ignore no-explicit-any
-type MockHandler = <T = any>(
+type MockHandler = <T = unknown>(
   query: unknown,
   ...args: unknown[]
 ) => MockQueryResult<T> | Promise<MockQueryResult<T>>;
 let mockConnectionOverride: MockHandler | null = null;
 
 export function setMockConnectionOverride(
-  // deno-lint-ignore no-explicit-any
   handler: MockHandler | null,
 ) {
   mockConnectionOverride = handler;
@@ -137,7 +136,7 @@ function createMockConnection(): DBConnection {
     queryArray: async <T>(query: unknown, ...args: unknown[]) => {
       const normalizedArgs = normalizeMockArgs(args);
       if (mockConnectionOverride) {
-        const result = await mockConnectionOverride<any>(
+        const result = await mockConnectionOverride<unknown>(
           query,
           ...normalizedArgs,
         );

@@ -38,24 +38,7 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
               blockchain status, and next steps for each agreement in flight.
             </p>
           </div>
-          <div class="grid gap-3 sm:grid-cols-2 text-right">
-            <div>
-              <p class="text-3xl font-serif font-black text-primary">
-                {activeCount}
-              </p>
-              <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                Active protocols
-              </p>
-            </div>
-            <div>
-              <p class="text-3xl font-serif font-black text-foreground">
-                {draftCount}
-              </p>
-              <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                In draft
-              </p>
-            </div>
-          </div>
+
         </div>
       </div>
 
@@ -88,7 +71,7 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
               placeholder="Search agreements..."
               value={search}
               onInput={(e) => setSearch(e.currentTarget.value)}
-              class="w-full bg-background/80 border border-border/50 rounded-full py-2.5 pl-11 pr-5 text-sm text-foreground focus:outline-none focus:border-primary/70 focus:bg-background transition-all placeholder:text-muted-foreground/60"
+              class="w-full bg-background/40 border border-border/30 rounded-full py-3 pl-12 pr-5 text-sm text-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all placeholder:text-muted-foreground/50 shadow-inner"
             />
           </div>
         </div>
@@ -96,16 +79,16 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-background/5 border-b border-border/40 text-[10px] uppercase tracking-widest text-muted-foreground">
-                <th class="px-6 py-4 font-bold">Agreement Details</th>
-                <th class="px-6 py-4 font-bold">Status</th>
-                <th class="px-6 py-4 font-bold hidden md:table-cell">
+              <tr class="bg-background/10 border-b border-border/20 text-[10px] uppercase tracking-[0.2em] text-muted-foreground/80">
+                <th class="px-6 py-5 font-semibold">Agreement Details</th>
+                <th class="px-6 py-5 font-semibold">Status</th>
+                <th class="px-6 py-5 font-semibold hidden md:table-cell">
                   Next Deadline
                 </th>
-                <th class="px-6 py-4 font-bold hidden sm:table-cell">
+                <th class="px-6 py-5 font-semibold hidden sm:table-cell">
                   Immutable State
                 </th>
-                <th class="px-6 py-4 font-bold text-right">Actions</th>
+                <th class="px-6 py-5 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border/20">
@@ -228,9 +211,9 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
                         <td class="px-6 py-4 text-right">
                           <a
                             href={`/mou/${mou.mou_id}`}
-                            class="inline-flex items-center justify-center text-xs font-bold px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
+                            class="inline-flex items-center justify-center text-[10px] font-bold uppercase tracking-wider px-5 py-2.5 rounded-full bg-primary/10 border border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 transition-all"
                           >
-                            View
+                            View Details
                           </a>
                         </td>
                       </tr>

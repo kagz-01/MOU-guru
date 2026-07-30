@@ -18,7 +18,7 @@ Deno.test("buildSecurityHeaders includes basic hardening headers", () => {
   );
 });
 
-Deno.test("applySecurityHeaders preserves status and adds security headers", async () => {
+Deno.test("applySecurityHeaders preserves status and adds security headers", () => {
   const res = new Response(JSON.stringify({ ok: true }), { status: 200 });
   const wrapped = applySecurityHeaders(res);
   assertEquals(wrapped.status, 200);
@@ -31,7 +31,7 @@ Deno.test("jsonError returns JSON payload for guard failures", async () => {
   assertEquals((await res.json()).message, "blocked");
 });
 
-Deno.test("createInMemoryRateLimiter blocks excess requests", async () => {
+Deno.test("createInMemoryRateLimiter blocks excess requests", () => {
   const limiter = createInMemoryRateLimiter({
     windowMs: 60_000,
     maxRequests: 2,

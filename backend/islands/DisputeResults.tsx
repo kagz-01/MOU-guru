@@ -83,6 +83,7 @@ export default function DisputeResults(
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
             class="text-muted-foreground hover:text-foreground p-1"
           >
@@ -169,12 +170,14 @@ export default function DisputeResults(
           {/* Action Buttons */}
           <div class="flex justify-end gap-3 pt-2">
             <button
+              type="button"
               onClick={onClose}
               class="px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-muted-foreground bg-foreground/5 hover:bg-foreground/10 rounded-xl transition-colors border border-border/10"
             >
               Close
             </button>
             <button
+              type="button"
               onClick={() => {
                 const text =
                   `Dispute Simulation: ${simulation.scenario_title}\n\nRisk Level: ${simulation.legal_risk_level}\n\nAI Analysis:\n${simulation.ai_analysis}\n\nRecommended Remedies:\n${simulation.recommended_remedies}\n\nEstimated Financial Impact: ${

@@ -358,9 +358,10 @@ async function checkOverdueObligations() {
   }
 }
 
-// Start the cron job immediately
-log.info("Starting MOU-Guru Phase 3 Autonomous Reminder Scheduler...");
-runCronTasks();
+export function startScheduler() {
+  log.info("Starting MOU-Guru Phase 3 Autonomous Reminder Scheduler...");
+  runCronTasks();
+}
 
 export function stopScheduler() {
   isShuttingDown = true;

@@ -1,5 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../components/AppLayout.tsx";
+import AppLayout from "../../islands/AppLayout.tsx";
 import { requirePermission } from "../../../utils/guards.ts";
 import { getConnection } from "../../../database/connection.ts";
 import { User } from "../../../database/models/user.ts";
@@ -86,7 +86,7 @@ export default function TeamSettings(props: PageProps<TeamData>) {
               }))}
               currentUserId={currentUserId}
               isAdmin={isAdmin}
-              onMemberUpdated={() => window.location.reload()}
+              onMemberUpdated={() => globalThis.location.reload()}
             />
           </div>
 

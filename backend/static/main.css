@@ -3,92 +3,88 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=EB+Garamond:wght@400;500;600;700&display=swap");
 
 @layer base {
   /* ─────────────────────────────────────────────
-     1. DARK — Pure OLED Black  (#080808)
-        Like Muse's deepest night. Max contrast.
+     1. DARK — Liquid Glass Deep  (#080B14)
      ───────────────────────────────────────────── */
   :root,
   [data-theme="dark"] {
-    --background: 0 0% 3%; /* #080808 — near-OLED black */
-    --foreground: 0 0% 96%; /* #f5f5f5 — crisp off-white */
-    --primary: 0 0% 90%; /* #e5e5e5 — light gray for contrast */
-    --primary-foreground: 0 0% 3%;
-    --secondary: 0 0% 8%; /* #141414 — subtle card lift */
-    --secondary-foreground: 0 0% 96%;
-    --accent: 0 0% 75%; /* #bfbfbf — medium-light gray */
-    --accent-foreground: 0 0% 3%;
-    --border: 0 0% 12%; /* #1e1e1e */
-    --muted: 0 0% 7%;
-    --muted-foreground: 0 0% 45%;
-    --card: 0 0% 5%; /* #0d0d0d — card surface */
-    --card-foreground: 0 0% 96%;
-    --radius: 1rem;
+    --background: 226 43% 5%; /* #080B14 */
+    --foreground: 210 40% 98%; /* #F8FAFC */
+    --primary: 221 83% 53%; /* #2563EB */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 217 91% 60%; /* #3B82F6 */
+    --secondary-foreground: 210 40% 98%;
+    --accent: 25 95% 53%; /* #F97316 */
+    --accent-foreground: 210 40% 98%;
+    --border: 215 28% 17%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --radius: 1.5rem;
   }
 
   /* ─────────────────────────────────────────────
-     2. SEMI-DARK — Charcoal  (#1c1c1c)
-        Warm carbon. The "working mode".
+     2. SEMI-DARK
      ───────────────────────────────────────────── */
   [data-theme="semi-dark"] {
-    --background: 0 0% 11%; /* #1c1c1c — charcoal */
-    --foreground: 0 0% 94%; /* #f0f0f0 */
-    --primary: 0 0% 85%; /* #d9d9d9 — light gray */
-    --primary-foreground: 0 0% 5%;
-    --secondary: 0 0% 15%; /* #262626 */
-    --secondary-foreground: 0 0% 94%;
-    --accent: 0 0% 70%; /* #b3b3b3 */
-    --accent-foreground: 0 0% 5%;
-    --border: 0 0% 20%; /* #333 */
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 50%;
-    --card: 0 0% 13%; /* #212121 — slightly lighter than bg */
-    --card-foreground: 0 0% 94%;
-    --radius: 1rem;
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 217 91% 60%;
+    --secondary-foreground: 210 40% 98%;
+    --accent: 25 95% 53%;
+    --accent-foreground: 210 40% 98%;
+    --border: 215 28% 25%;
+    --muted: 215 28% 25%;
+    --muted-foreground: 215 20% 70%;
+    --card: 215 28% 17%;
+    --card-foreground: 210 40% 98%;
+    --radius: 1.5rem;
   }
 
   /* ─────────────────────────────────────────────
-     3. SEMI-LIGHT — Warm Stone  (#f2f0eb)
-        Parchment-like. Easy on the eyes.
+     3. SEMI-LIGHT
      ───────────────────────────────────────────── */
   [data-theme="semi-light"] {
-    --background: 40 18% 95%; /* #f2f0eb — warm stone (cream) */
-    --foreground: 0 0% 10%; /* #1a1a1a */
-    --primary: 0 0% 18%; /* #2e2e2e — dark gray */
-    --primary-foreground: 0 0% 98%;
-    --secondary: 40 12% 90%; /* #e8e5df */
-    --secondary-foreground: 0 0% 10%;
-    --accent: 0 0% 30%; /* #4d4d4d */
-    --accent-foreground: 0 0% 98%;
-    --border: 40 10% 82%; /* #d4d0c8 */
-    --muted: 40 12% 92%;
-    --muted-foreground: 0 0% 42%;
-    --card: 0 0% 100%; /* #ffffff — white card on cream bg */
-    --card-foreground: 0 0% 10%;
-    --radius: 1rem;
+    --background: 210 40% 96%;
+    --foreground: 215 28% 17%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 217 91% 60%;
+    --secondary-foreground: 215 28% 17%;
+    --accent: 25 95% 53%;
+    --accent-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --muted: 214 32% 91%;
+    --muted-foreground: 215 16% 47%;
+    --card: 210 40% 98%;
+    --card-foreground: 215 28% 17%;
+    --radius: 1.5rem;
   }
 
   /* ─────────────────────────────────────────────
-     4. LIGHT — Pure White  (#ffffff)
-        Stark. Clinical. Maximum clarity.
+     4. LIGHT — Liquid Glass Light (#F8FAFC)
      ───────────────────────────────────────────── */
   [data-theme="light"] {
-    --background: 0 0% 100%; /* #ffffff — pure white */
-    --foreground: 0 0% 8%; /* #141414 — near-black */
-    --primary: 0 0% 15%; /* #262626 — dark gray */
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96%; /* #f5f5f5 */
-    --secondary-foreground: 0 0% 8%;
-    --accent: 0 0% 28%; /* #474747 */
-    --accent-foreground: 0 0% 98%;
-    --border: 0 0% 88%; /* #e0e0e0 */
-    --muted: 0 0% 97%;
-    --muted-foreground: 0 0% 40%;
-    --card: 0 0% 100%; /* #ffffff */
-    --card-foreground: 0 0% 8%;
-    --radius: 1rem;
+    --background: 210 40% 98%; /* #F8FAFC */
+    --foreground: 215 28% 17%; /* #1E293B */
+    --primary: 221 83% 53%; /* #2563EB */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 217 91% 60%; /* #3B82F6 */
+    --secondary-foreground: 210 40% 98%;
+    --accent: 25 95% 53%; /* #F97316 */
+    --accent-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 28% 17%;
+    --radius: 1.5rem;
   }
 }
 

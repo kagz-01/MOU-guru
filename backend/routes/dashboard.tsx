@@ -1,6 +1,6 @@
 // routes/dashboard.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../components/AppLayout.tsx";
+import AppLayout from "../islands/AppLayout.tsx";
 import {
   DashboardStats,
   DisputeSimulation,
@@ -74,420 +74,211 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
 
   return (
     <AppLayout user={user} active="dashboard">
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
-        <header class="mb-12 flex flex-col gap-8">
-          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 border-b border-border/50 pb-8">
-            <div>
-              <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
-                Dashboard {tenant?.organization_type
-                  ? `— ${tenant.organization_type.toUpperCase()}`
-                  : ""}
-              </p>
-              <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight">
+      <div class="min-h-screen bg-background text-foreground p-4 md:p-8 xl:p-12 relative overflow-hidden">
+        
+        {/* Subtle Ambient Background Gradients for Liquid Glass Effect */}
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto space-y-8">
+          
+          {/* HERO SECTION */}
+          <header class="glass-card p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8 border-b-0">
+            <div class="flex-1">
+              <div class="inline-flex items-center gap-3 mb-4">
+                <span class="text-xs uppercase tracking-[0.2em] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
+                  {tenant?.organization_type ? tenant.organization_type : "Workspace"}
+                </span>
+                <span class="text-sm font-medium text-muted-foreground">Welcome back, {user?.name}</span>
+              </div>
+              <h1 class="text-4xl md:text-5xl font-black tracking-tight mb-4">
                 Operational control for every agreement.
               </h1>
-              <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
+              <p class="max-w-2xl text-lg text-muted-foreground leading-relaxed">
                 {segmentMessage}
               </p>
             </div>
 
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div class="rounded-3xl border border-primary/20 bg-primary/5 px-5 py-4 shadow-sm animate-fade-in flex gap-6">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <div class="flex items-center justify-between gap-6 px-6 py-4 rounded-2xl bg-background/50 border border-white/5 shadow-inner">
                 <div>
-                  <p class="text-sm uppercase tracking-[0.35em] text-muted-foreground">
-                    Welcome back
-                  </p>
-                  <p class="text-xl font-bold text-foreground mt-2">
-                    {user?.name}
-                  </p>
-                </div>
-                <div class="border-l border-primary/20 pl-6">
-                  <p class="text-sm uppercase tracking-[0.35em] text-muted-foreground">
-                    Wallet
-                  </p>
-                  <p class="text-xl font-bold text-amber-500 mt-2 flex items-center gap-2">
-                    {tenant?.wallet_balance ?? 0} Tokens
-                    <a
-                      href="/settings/billing"
-                      class="text-[10px] bg-amber-500/20 text-amber-500 px-2 py-1 rounded-full hover:bg-amber-500/40 uppercase tracking-widest"
-                    >
-                      Top Up
-                    </a>
+                  <p class="text-[10px] uppercase tracking-[0.25em] text-muted-foreground font-bold">Wallet</p>
+                  <p class="text-xl font-black text-foreground mt-1 flex items-center gap-2">
+                    {tenant?.wallet_balance ?? 0}
+                    <span class="text-sm text-muted-foreground font-medium">Tokens</span>
                   </p>
                 </div>
+                <a
+                  href="/settings/billing"
+                  class="bg-foreground/5 hover:bg-foreground/10 transition-colors text-foreground text-xs font-bold px-4 py-2 rounded-xl uppercase tracking-widest"
+                >
+                  Top Up
+                </a>
               </div>
               <a
                 href="/mou/new"
-                class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-primary-foreground shadow-lg shadow-primary/10 transition hover:bg-primary/90"
+                class="btn h-full py-4 text-sm"
               >
                 New Agreement
               </a>
             </div>
-          </div>
+          </header>
 
-          <div class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
-              <StatCard
-                title="Active agreements"
-                value={stats?.active_mous || 0}
-                color="text-primary"
-              />
-              <StatCard
-                title="Pending signatures"
-                value={stats?.pending_signatures || 0}
-                color="text-accent"
-              />
-              <StatCard
-                title="Pending approvals"
-                value={stats?.pending_approvals || 0}
-                color="text-primary"
-              />
-              <StatCard
-                title="Reminder queue"
-                value={stats?.pending_reminders || 0}
-                color="text-accent"
-              />
-              <StatCard
-                title="Overdue obligations"
-                value={stats?.overdue_obligations || 0}
-                color="text-rose-400"
-              />
-              <StatCard
-                title="Finalization rate"
-                value={stats?.finalization_rate || 0}
-                suffix="%"
-                color="text-foreground"
-              />
-            </div>
-
-            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-6 shadow-sm">
-              <div class="flex items-center justify-between gap-4 mb-5">
-                <div>
-                  <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-                    Live risk pulse
-                  </p>
-                  <h2 class="text-2xl font-semibold text-foreground mt-3">
-                    {recentSimulations.length > 0
-                      ? `Latest AI risk review`
-                      : "No recent alerts"}
-                  </h2>
-                </div>
-                <div class="inline-flex items-center gap-2 rounded-full bg-accent/10 px-3 py-2 text-[11px] uppercase tracking-[0.35em] text-accent">
-                  <span class="h-2 w-2 rounded-full bg-accent animate-pulse" />
-                  Active
-                </div>
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+            
+            {/* MAIN CONTENT AREA */}
+            <div class="xl:col-span-8 space-y-8">
+              
+              {/* PULSE METRICS */}
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <StatCard title="Active Agreements" value={stats?.active_mous || 0} color="text-primary" />
+                <StatCard title="Pending Signatures" value={stats?.pending_signatures || 0} color="text-accent" />
+                <StatCard title="Pending Approvals" value={stats?.pending_approvals || 0} color="text-primary" />
+                <StatCard title="Reminder Queue" value={stats?.pending_reminders || 0} color="text-accent" />
+                <StatCard title="Overdue Obligations" value={stats?.overdue_obligations || 0} color="text-rose-500" />
+                <StatCard title="Finalization Rate" value={stats?.finalization_rate || 0} suffix="%" color="text-foreground" />
               </div>
 
-              <div class="space-y-4">
-                {recentSimulations.length === 0
-                  ? (
-                    <p class="text-sm text-muted-foreground leading-relaxed">
-                      The engine is ready to surface disputes, credibility gaps,
-                      and signature risks as soon as an MOU requires review.
-                    </p>
-                  )
-                  : recentSimulations.map((simulation) => (
-                    <div
-                      key={simulation.simulation_id}
-                      class="rounded-3xl border border-border/50 bg-background/80 p-4 transition hover:border-primary/40"
-                    >
-                      <div class="flex items-center justify-between gap-4">
-                        <div>
-                          <p class="text-sm font-bold text-foreground">
-                            {simulation.scenario_title}
-                          </p>
-                          <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground mt-1">
-                            {simulation.legal_risk_level.toUpperCase()} RISK •
-                            {" "}
-                            {new Date(simulation.created_at)
-                              .toLocaleDateString()}
-                          </p>
-                        </div>
-                        <span class="rounded-full bg-rose-500/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-rose-400">
-                          Review now
-                        </span>
-                      </div>
-                      <p class="mt-3 text-sm text-muted-foreground leading-relaxed line-clamp-3">
-                        {simulation.ai_analysis}
+              {/* ACTION HUB (Consolidated) */}
+              <div class="glass-card p-8">
+                <div class="flex items-center justify-between mb-8">
+                  <div>
+                    <h2 class="text-2xl font-bold text-foreground">Action Hub</h2>
+                    <p class="text-sm text-muted-foreground mt-2">Launch workflows and review network credibility</p>
+                  </div>
+                  <div class="hidden sm:flex h-12 w-12 rounded-2xl bg-primary/10 items-center justify-center text-primary">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                  <ActionCard 
+                    title="Draft New Agreement" 
+                    subtitle="Create an AI-assisted protocol" 
+                    href="/mou/new" 
+                    icon="mou"
+                  />
+                  <ActionCard 
+                    title="Partner Network" 
+                    subtitle="Review credibility signals & history" 
+                    href="/parties" 
+                    icon="network"
+                  />
+                  <ActionCard 
+                    title="Active Agreements" 
+                    subtitle="Track execution & finalization" 
+                    href="/mou" 
+                    icon="folder"
+                  />
+                  <ActionCard 
+                    title="Risk Synthesis" 
+                    subtitle="Run deep AI review on drafts" 
+                    href="/synthesis" 
+                    icon="shield"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* SIDEBAR */}
+            <div class="xl:col-span-4 space-y-8">
+              
+              {/* TIMELINE / RISK ALERTS */}
+              <div class="glass-card p-8 h-full">
+                <div class="flex items-center justify-between mb-6">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">Live Pulse</p>
+                    <h3 class="text-lg font-bold text-foreground">Recent Risk Alerts</h3>
+                  </div>
+                  <div class="inline-flex items-center gap-2 rounded-full bg-rose-500/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] font-bold text-rose-500">
+                    <span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
+                    Active
+                  </div>
+                </div>
+
+                <div class="relative border-l border-white/10 ml-3 space-y-6 pb-4">
+                  {recentSimulations.length === 0 ? (
+                    <div class="pl-6 pt-2">
+                      <p class="text-sm text-muted-foreground">
+                        System monitoring is active. No immediate risks detected in pending agreements.
                       </p>
                     </div>
-                  ))}
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <div class="space-y-12">
-          <section class="grid gap-6 lg:grid-cols-[0.7fr_1.3fr]">
-            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
-              <div class="flex items-center gap-3 mb-6">
-                <div class="h-12 w-12 rounded-3xl bg-primary/10 flex items-center justify-center text-primary">
-                  <svg
-                    class="w-6 h-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-                    Confidence summary
-                  </p>
-                  <h3 class="text-2xl font-semibold text-foreground mt-2">
-                    Partner credibility and anchor status
-                  </h3>
-                </div>
-              </div>
-              <p class="text-sm text-muted-foreground leading-relaxed">
-                This board highlights the biggest operational risks in your
-                partner universe and lets you use the platform’s credible
-                agreement history as a single source of truth.
-              </p>
-              <div class="mt-8 grid gap-4 md:grid-cols-2">
-                <ActionCard
-                  title="Review partner network"
-                  subtitle="Detect partners with weak credibility signals."
-                  href="/parties"
-                />
-                <ActionCard
-                  title="Verify on-chain anchors"
-                  subtitle="Confirm finalized MOUs are sealed and consistent."
-                  href="/mou"
-                />
-              </div>
-            </div>
-
-            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
-              <div class="flex items-center gap-3 mb-6">
-                <div class="h-12 w-12 rounded-3xl bg-accent/10 flex items-center justify-center text-accent">
-                  <svg
-                    class="w-6 h-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 8c1.657 0 3-1.343 3-3S13.657 2 12 2 9 3.343 9 5s1.343 3 3 3zm0 2c-2.761 0-5 2.239-5 5v3h10v-3c0-2.761-2.239-5-5-5z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-                    Quick actions
-                  </p>
-                  <h3 class="text-2xl font-semibold text-foreground mt-2">
-                    Start your next workflow
-                  </h3>
-                </div>
-              </div>
-              <div class="space-y-4">
-                <a
-                  href="/mou/new"
-                  class="w-full block rounded-3xl bg-primary px-5 py-4 text-left text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
-                >
-                  Draft new agreement
-                </a>
-                <a
-                  href="/parties"
-                  class="w-full block rounded-3xl border border-border/50 bg-background px-5 py-4 text-left text-sm font-semibold text-foreground transition hover:border-primary/50"
-                >
-                  Review partner credibility
-                </a>
-                <a
-                  href="/analytics"
-                  class="w-full block rounded-3xl border border-border/50 bg-background px-5 py-4 text-left text-sm font-semibold text-foreground transition hover:border-accent/50"
-                >
-                  Explore agreement health
-                </a>
-              </div>
-            </div>
-          </section>
-
-          <section class="grid gap-6 lg:grid-cols-[0.75fr_1.25fr]">
-            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
-              <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
-                Workflow dispatch
-              </p>
-              <h2 class="text-2xl font-semibold text-foreground mb-4">
-                Take immediate action on agreement operations
-              </h2>
-              <p class="text-sm text-muted-foreground leading-relaxed mb-6">
-                Choose the next operational step from your live dashboard. This
-                keeps the flow from partner risk into action and verification.
-              </p>
-              <div class="grid gap-4">
-                <ActionCard
-                  title="Open agreements"
-                  subtitle="Inspect status, deadlines, and finalization state for all protocols."
-                  href="/mou"
-                />
-                <ActionCard
-                  title="Inspect partners"
-                  subtitle="See partner credibility summaries and active relationship coverage."
-                  href="/parties"
-                />
-                <ActionCard
-                  title="Run risk review"
-                  subtitle="View the latest AI insights that matter for execution and compliance."
-                  href="/synthesis"
-                />
-              </div>
-            </div>
-
-            <div class="rounded-[2rem] border border-border/50 bg-foreground/5 p-8 shadow-sm">
-              <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
-                Current status
-              </p>
-              <h2 class="text-2xl font-semibold text-foreground mb-4">
-                Active operational alerts
-              </h2>
-              <div class="space-y-4">
-                {recentSimulations.length === 0
-                  ? (
-                    <p class="text-sm text-muted-foreground leading-relaxed">
-                      No alerts have been generated yet. The platform will flag
-                      high-risk agreements once the engine detects issues.
-                    </p>
-                  )
-                  : recentSimulations.map((simulation) => (
-                    <div
-                      key={simulation.simulation_id}
-                      class="rounded-3xl bg-background/90 border border-border/50 p-4"
-                    >
-                      <div class="flex items-center justify-between gap-3">
-                        <div>
-                          <p class="text-sm font-semibold text-foreground">
+                  ) : (
+                    recentSimulations.map((simulation) => (
+                      <div key={simulation.simulation_id} class="relative pl-6">
+                        {/* Timeline Node */}
+                        <span class="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-4 ring-background/50" />
+                        
+                        <div class="bg-background/40 p-4 rounded-2xl border border-white/5 hover:bg-background/60 transition-colors">
+                          <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold mb-1">
+                            {new Date(simulation.created_at).toLocaleDateString()}
+                          </p>
+                          <h4 class="text-sm font-bold text-foreground mb-2">
                             {simulation.scenario_title}
+                          </h4>
+                          <p class="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
+                            {simulation.ai_analysis}
                           </p>
-                          <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground mt-1">
-                            {simulation.legal_risk_level.toUpperCase()} RISK
-                          </p>
+                          <button class="mt-3 text-[11px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors">
+                            Review Details →
+                          </button>
                         </div>
-                        <span class="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-                          {new Date(simulation.created_at).toLocaleDateString()}
-                        </span>
                       </div>
-                      <p class="mt-3 text-sm text-muted-foreground leading-relaxed line-clamp-4">
-                        {simulation.ai_analysis}
-                      </p>
-                    </div>
-                  ))}
+                    ))
+                  )}
+                </div>
               </div>
+
             </div>
-          </section>
 
-          <section class="grid md:grid-cols-2 gap-6">
-            {/* Agreements Quick Card */}
-            <a
-              href="/mou"
-              class="glass-card p-8 border-l-4 border-primary/50 hover:border-primary transition-all group"
-            >
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground">
-                  Agreements
-                </h3>
-                <span class="text-primary text-xs font-bold group-hover:translate-x-1 transition-transform">
-                  View All →
-                </span>
-              </div>
-              <p class="text-4xl font-serif font-black mb-2">{mous.length}</p>
-              <p class="text-xs text-muted-foreground font-bold uppercase tracking-widest">
-                {mous.filter((m) => m.status === "Active").length} active ·{" "}
-                {mous.filter((m) => m.status === "Pending Approval").length}
-                {" "}
-                pending
-              </p>
-            </a>
-
-            {/* Reports Quick Card */}
-            <a
-              href="/reports"
-              class="glass-card p-8 border-l-4 border-accent/50 hover:border-accent transition-all group"
-            >
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground">
-                  Reports
-                </h3>
-                <span class="text-accent text-xs font-bold group-hover:translate-x-1 transition-transform">
-                  Generate →
-                </span>
-              </div>
-              <p class="text-lg font-bold mb-2">Report Generator</p>
-              <p class="text-xs text-muted-foreground font-bold uppercase tracking-widest">
-                Export agreements, analytics, and compliance data
-              </p>
-            </a>
-          </section>
+          </div>
         </div>
       </div>
     </AppLayout>
   );
 }
 
-function StatCard(
-  { title, value, color, suffix }: {
-    title: string;
-    value: number;
-    color: string;
-    suffix?: string;
-  },
-) {
+function StatCard({ title, value, color, suffix }: { title: string; value: number; color: string; suffix?: string; }) {
   return (
-    <div class="glass-card p-6 border-l-4 border-transparent hover:border-primary/50 transition-colors cursor-default">
-      <h3 class="text-muted-foreground text-xs font-bold tracking-widest uppercase mb-3">
+    <div class="glass-card p-5 hover:bg-white/[0.02] dark:hover:bg-white/[0.02] transition-colors group">
+      <h3 class="text-muted-foreground text-[10px] font-bold tracking-[0.2em] uppercase mb-2 truncate">
         {title}
       </h3>
-      <div class={`text-5xl font-serif font-black ${color}`}>
+      <div class={`text-3xl font-black ${color} flex items-baseline gap-1`}>
         {value}
-        {suffix ? <span class="text-2xl align-super">{suffix}</span> : null}
+        {suffix && <span class="text-lg opacity-80">{suffix}</span>}
       </div>
     </div>
   );
 }
 
-function ActionCard(
-  { title, subtitle, href }: {
-    title: string;
-    subtitle: string;
-    href?: string;
-  },
-) {
-  const CardContent = (
-    <div class="rounded-3xl border border-border/40 bg-background/90 p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 h-full">
-      <p class="text-sm uppercase tracking-[0.35em] text-muted-foreground mb-3">
-        Action
-      </p>
-      <h3 class="text-xl font-semibold text-foreground mb-3">{title}</h3>
-      <p class="text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
-      {href && (
-        <p class="mt-6">
-          <a
-            href={href}
-            class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80 transition"
-          >
-            Open
-            <span aria-hidden="true">→</span>
-          </a>
-        </p>
-      )}
-    </div>
-  );
+function ActionCard({ title, subtitle, href, icon }: { title: string; subtitle: string; href: string; icon: string }) {
+  const getIcon = () => {
+    switch (icon) {
+      case 'mou':
+        return <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>;
+      case 'network':
+        return <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>;
+      case 'shield':
+        return <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>;
+      default:
+        return <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>;
+    }
+  };
 
-  return href
-    ? (
-      <a href={href} class="block h-full no-underline hover:no-underline">
-        {CardContent}
-      </a>
-    )
-    : CardContent;
+  return (
+    <a href={href} class="block p-5 rounded-2xl bg-background/30 border border-white/5 hover:bg-background/60 hover:border-primary/30 transition-all group">
+      <div class="flex items-start gap-4">
+        <div class="p-2 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+          {getIcon()}
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-foreground mb-1 group-hover:text-primary transition-colors">{title}</h4>
+          <p class="text-xs text-muted-foreground">{subtitle}</p>
+        </div>
+      </div>
+    </a>
+  );
 }

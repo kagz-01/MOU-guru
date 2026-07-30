@@ -256,18 +256,7 @@ export default function AppLayout(
 
   const sidebar = (
     <nav class="w-[240px] bg-background border-r border-border/50 py-6 px-4 overflow-y-auto flex-shrink-0">
-      <a href="/" class="flex items-center gap-3 px-4 mb-8">
-        <div class="w-9 h-9 bg-primary/10 flex items-center justify-center rounded-lg border border-primary/20 overflow-hidden">
-          <img
-            src="/logo.png"
-            alt="MOU-Guru"
-            class="w-full h-full object-cover p-0.5"
-          />
-        </div>
-        <span class="font-black text-sm tracking-tight uppercase">
-          MOU-Guru
-        </span>
-      </a>
+
       {groups.map((g) => renderNavGroup(g))}
     </nav>
   );
@@ -384,18 +373,7 @@ export default function AppLayout(
             />
             <div class="absolute left-0 top-0 bottom-0 w-[260px] bg-background border-r border-border shadow-2xl overflow-y-auto">
               <div class="flex items-center justify-between px-4 py-4 border-b border-border">
-                <a href="/" class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 bg-primary/10 flex items-center justify-center rounded-lg border border-primary/20 overflow-hidden">
-                    <img
-                      src="/logo.png"
-                      alt="MOU-Guru"
-                      class="w-full h-full object-cover p-0.5"
-                    />
-                  </div>
-                  <span class="font-black text-xs tracking-tight uppercase">
-                    MOU-Guru
-                  </span>
-                </a>
+                <div></div>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}

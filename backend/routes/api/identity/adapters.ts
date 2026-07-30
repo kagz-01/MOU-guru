@@ -2,7 +2,7 @@ import { Handlers } from "$fresh/server.ts";
 import identity from "../../../services/identity.ts";
 
 export const handler: Handlers = {
-  async GET(_req, _ctx) {
+  GET(_req, _ctx) {
     try {
       return new Response(
         JSON.stringify({ adapters: identity.listAdapters() }),

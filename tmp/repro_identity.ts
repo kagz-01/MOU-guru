@@ -124,7 +124,7 @@ setMockConnectionOverride(
       };
     }
     return { rows: [] };
-  }) as any,
+  }) as unknown,
 );
 
 const demoUser = {
@@ -136,9 +136,9 @@ const demoUser = {
   is_active: true,
   created_at: new Date(),
   updated_at: new Date(),
-} as any;
+} as unknown;
 const token = await createJWT(demoUser);
-const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as any;
+const ctx = { params: { id: DEMO_MOU_ID }, state: {} } as unknown;
 const verifyReq = new Request(
   `http://localhost/api/mou/${DEMO_MOU_ID}/verify-party`,
   {
@@ -161,7 +161,7 @@ const otpReq = new Request("http://localhost/api/identity/verify", {
     otp: "123456",
   }),
 });
-const otpRes = await identityVerifyRoute.handler.POST?.(otpReq, {} as any);
+const otpRes = await identityVerifyRoute.handler.POST?.(otpReq, {} as unknown);
 const otpBody = otpRes ? await otpRes.json() : null;
 console.log("otp", otpRes?.status, otpBody);
 console.log("party status", parties[0].verification_status);

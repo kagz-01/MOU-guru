@@ -19,7 +19,7 @@ interface NegotiationDrawerProps {
   onClose: () => void;
   currentPartyId: number | null;
   parties: { party_id: number; name: string; role: string }[];
-  sseEvent?: any; // To receive new messages from SSE bus
+  sseEvent?: Record<string, unknown> | null; // To receive new messages from SSE bus
 }
 
 export default function NegotiationDrawer(
@@ -160,6 +160,7 @@ export default function NegotiationDrawer(
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
             class="text-muted-foreground hover:text-foreground transition-colors"
           >
@@ -170,6 +171,7 @@ export default function NegotiationDrawer(
         {/* Tabs */}
         <div class="flex overflow-x-auto no-scrollbar border-b border-border/10 bg-foreground/20 px-2">
           <button
+            type="button"
             onClick={() => setActiveTabPartyId(0)}
             class={`whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${
               activeTabPartyId === 0
@@ -181,6 +183,7 @@ export default function NegotiationDrawer(
           </button>
           {otherParties.map((p) => (
             <button
+              type="button"
               key={p.party_id}
               onClick={() => setActiveTabPartyId(p.party_id)}
               class={`whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${

@@ -1,6 +1,6 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { queryObject } from "../../database/connection.ts";
-import AppLayout from "../components/AppLayout.tsx";
+import AppLayout from "../islands/AppLayout.tsx";
 import PartnerCredibility from "../islands/PartnerCredibility.tsx";
 
 type PartyWithStats = {

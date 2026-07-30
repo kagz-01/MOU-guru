@@ -1,6 +1,6 @@
 // utils/reminders.ts
 import { getConnection } from "../database/connection.ts";
-import { createReminder, Reminder } from "../database/models/reminder.ts";
+import { createReminder } from "../database/models/reminder.ts";
 
 export async function createMOUExpiryReminders() {
   const conn = await getConnection();

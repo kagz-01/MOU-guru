@@ -73,6 +73,7 @@ export default function DisputeSimulationPanel(
       {/* Button */}
       <div class="flex items-center gap-3 mb-6">
         <button
+          type="button"
           onClick={() => setSimulatorOpen(true)}
           disabled={!isFinalized}
           class="px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-white bg-primary hover:bg-primary/90 rounded-xl transition-colors shadow-lg shadow-primary/20 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
@@ -119,6 +120,7 @@ export default function DisputeSimulationPanel(
                 RISK_COLORS.medium;
               return (
                 <button
+                  type="button"
                   key={sim.simulation_id}
                   onClick={() => setActiveResult(sim)}
                   class="w-full text-left p-4 rounded-xl border border-border/10 bg-foreground/40 hover:bg-foreground/60 transition-all group"

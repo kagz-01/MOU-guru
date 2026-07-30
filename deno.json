@@ -4,14 +4,15 @@
     "check": "deno fmt --check && deno lint && deno check main.ts dev.ts backend/fresh.config.ts backend/tailwind.config.ts backend/**/*.ts backend/**/*.tsx frontend/**/*.ts frontend/**/*.tsx database/**/*.ts utils/**/*.ts automation/**/*.ts",
     "cli": "echo \"import '\\$fresh/src/dev/cli.ts'\" | deno run --unstable -A -",
     "manifest": "deno task cli manifest \"$(pwd)\"",
-    "css": "npx tailwindcss -i backend/static/main.css -o backend/static/styles.css --config backend/tailwind.config.ts",
-    "css:watch": "npx tailwindcss -i backend/static/main.css -o backend/static/styles.css --config backend/tailwind.config.ts --watch",
+    "css": "cd backend && npx tailwindcss -i static/main.css -o static/styles.css --config tailwind.config.ts",
+    "css:watch": "cd backend && npx tailwindcss -i static/main.css -o static/styles.css --config tailwind.config.ts --watch",
     "start": "deno run -A --env --watch=backend/static/,backend/routes/,backend/islands/,backend/components/ dev.ts",
-    "build": "deno task css && deno run -A dev.ts build",
+    "build": "deno task css:prod && deno run -A dev.ts build",
     "preview": "deno run -A main.ts",
     "update": "deno run -A -r https://fresh.deno.dev/update .",
     "db:setup": "deno run -A --env scripts/setup_dev_db.ts",
-    "db:migrate": "deno run -A --env scripts/run_migrations_and_seed.ts"
+    "db:migrate": "deno run -A --env scripts/run_migrations_and_seed.ts",
+    "css:prod": "cd backend && npx tailwindcss -i static/main.css -o static/styles.css --config tailwind.config.ts --minify"
   },
   "lint": {
     "rules": {

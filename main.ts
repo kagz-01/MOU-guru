@@ -60,6 +60,52 @@ async function checkDBReadiness(): Promise<boolean> {
   }
 }
 
+import { start } from "$fresh/server.ts";
+import manifest from "./backend/fresh.gen.ts";
+import config from "./backend/fresh.config.ts";
+
+import { closePool } from "./database/connection.ts";
+
+let shuttingDown = false;
+const shutdownController = new AbortController();
+let stopSchedulerRef: (() => void) | undefined;
+
+const shutdown = async () => {
+  if (shuttingDown) {
+    return;
+  }
+  shuttingDown = true;
+
+  log.info("Received termination signal. Shutting down gracefully...");
+  shutdownController.abort();
+
+  try {
+    stopSchedulerRef?.();
+  } catch {
+    // Scheduler may not have been started.
+  }
+  try {
+    await closePool();
+  } catch (_) {
+    log.error("Failed to close DB pool during shutdown", _);
+  }
+};
+
+Deno.addSignalListener("SIGINT", () => {
+  void shutdown();
+});
+Deno.addSignalListener("SIGTERM", () => {
+  void shutdown();
+});
+
+const runtimeConfig = {
+  ...config,
+  server: {
+    ...(config as { server?: Record<string, unknown> }).server,
+    signal: shutdownController.signal,
+  },
+};
+
 const enableCron = Deno.env.get("ENABLE_CRON") === "true";
 
 if (isProductionEnvironment()) {
@@ -88,7 +134,9 @@ if (enableCron) {
   const dbReady = await checkDBReadiness();
   if (dbReady) {
     log.info("DB readiness check passed. Starting scheduler...");
-    await import("./automation/cron/scheduler.ts");
+    const scheduler = await import("./automation/cron/scheduler.ts");
+    stopSchedulerRef = scheduler.stopScheduler;
+    scheduler.startScheduler();
   } else {
     log.warn("Skipping scheduler because DB is not ready", {
       hint:
@@ -101,36 +149,4 @@ if (enableCron) {
   );
 }
 
-import { start } from "$fresh/server.ts";
-import manifest from "./backend/fresh.gen.ts";
-import config from "./backend/fresh.config.ts";
-
-import { closePool } from "./database/connection.ts";
-
-let shuttingDown = false;
-
-const shutdown = async () => {
-  if (shuttingDown) {
-    return;
-  }
-  shuttingDown = true;
-
-  log.info("Received termination signal. Shutting down gracefully...");
-  try {
-    const { stopScheduler } = await import("./automation/cron/scheduler.ts");
-    stopScheduler();
-  } catch {
-    // Scheduler is only loaded when cron is enabled and DB is ready.
-  }
-  try {
-    await closePool();
-  } catch (_) {
-    log.error("Failed to close DB pool during shutdown", _);
-  }
-  Deno.exit(0);
-};
-
-Deno.addSignalListener("SIGINT", shutdown);
-Deno.addSignalListener("SIGTERM", shutdown);
-
-await start(manifest, config);
+await start(manifest, runtimeConfig);

@@ -128,6 +128,7 @@ export default function DisputeSimulator(
               </p>
             </div>
             <button
+              type="button"
               onClick={onClose}
               disabled={isAnalyzing}
               class="text-muted-foreground hover:text-foreground p-1"
@@ -157,6 +158,7 @@ export default function DisputeSimulator(
           <div class="grid grid-cols-2 gap-2">
             {riskPresets.map((preset) => (
               <button
+                type="button"
                 key={preset.title}
                 onClick={() => {
                   setTitle(preset.title);

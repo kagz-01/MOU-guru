@@ -34,7 +34,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      }) as any,
+      }) as unknown,
     );
 
     const partyId = await createParty({
@@ -74,7 +74,7 @@ Deno.test({
           };
         }
         return { rows: [] };
-      }) as any,
+      }) as unknown,
     );
 
     const mous = await getAccessibleMOUsForTenant("tenant-123");
@@ -105,7 +105,7 @@ Deno.test({
           };
         }
         return { rows: [] };
-      }) as any,
+      }) as unknown,
     );
 
     const mou = await getAccessibleMOUById("mou-2", "tenant-123");

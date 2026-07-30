@@ -32,7 +32,7 @@ Deno.test({
           updated_at: new Date(),
         };
         return { rows: [row], rowCount: 1 };
-      }) as any,
+      }) as unknown,
     );
 
     try {

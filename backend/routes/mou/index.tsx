@@ -1,5 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import AppLayout from "../../components/AppLayout.tsx";
+import AppLayout from "../../islands/AppLayout.tsx";
 import MouTableIsland from "../../islands/MouTableIsland.tsx";
 import {
   getAccessibleMOUsForTenant,
@@ -44,9 +44,15 @@ export default function AgreementsPage(
 
   return (
     <AppLayout user={user} active="mous">
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
+      {/* Ambient Background Orbs */}
+      <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full mix-blend-screen opacity-50"></div>
+        <div class="absolute bottom-[-10%] right-[-5%] w-[35%] h-[35%] bg-accent/20 blur-[120px] rounded-full mix-blend-screen opacity-50"></div>
+      </div>
+
+      <div class="min-h-screen bg-transparent text-foreground p-4 md:p-8 relative z-10">
         <header class="mb-12 space-y-8">
-          <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-border/50 pb-8">
+          <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-border/40 pb-8">
             <div>
               <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
                 Agreement Registry
@@ -62,9 +68,9 @@ export default function AgreementsPage(
             </div>
             <a
               href="/mou/new"
-              class="rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-[0.28em] text-primary-foreground shadow-lg shadow-primary/10 transition hover:bg-primary/90"
+              class="rounded-full bg-primary px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.2em] text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:scale-105"
             >
-              Create agreement
+              Create Agreement
             </a>
           </div>
 
@@ -97,11 +103,11 @@ function SummaryCard(
   { label, value, color }: { label: string; value: number; color: string },
 ) {
   return (
-    <div class="rounded-[2rem] border border-border/40 bg-background/90 p-6 shadow-sm transition hover:border-primary/40">
-      <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
+    <div class="glass-card rounded-[2rem] border border-border/40 bg-background/20 p-6 shadow-xl transition-all hover:border-primary/40 group">
+      <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3 group-hover:text-foreground transition-colors">
         {label}
       </p>
-      <p class={`text-4xl font-serif font-black ${color}`}>{value}</p>
+      <p class={`text-5xl font-serif font-black tracking-tighter ${color}`}>{value}</p>
     </div>
   );
 }
