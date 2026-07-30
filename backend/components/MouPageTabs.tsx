@@ -10,65 +10,92 @@ type MouPageTabsProps = {
 };
 
 const tabs = [
-  { label: "Overview", href: (id: string) => `/mou/${id}`, id: "Overview" },
+  {
+    label: "Overview",
+    href: (id: string) => `/mou/${id}`,
+    id: "Overview",
+    icon: "🗂",
+  },
   {
     label: "Parties",
     href: (id: string) => `/mou/${id}/parties`,
     id: "Parties",
+    icon: "👥",
   },
   {
     label: "Milestones",
     href: (id: string) => `/mou/${id}/milestones`,
     id: "Milestones",
+    icon: "📅",
   },
   {
     label: "Documents",
     href: (id: string) => `/mou/${id}/attachments`,
     id: "Documents",
+    icon: "📎",
   },
-  { label: "Edit", href: (id: string) => `/mou/${id}/edit`, id: "Edit" },
+  {
+    label: "Edit",
+    href: (id: string) => `/mou/${id}/edit`,
+    id: "Edit",
+    icon: "✏️",
+  },
 ];
 
 export default function MouPageTabs(
   { mouId, active, counts }: MouPageTabsProps,
 ) {
   return (
-    <div class="mb-6 flex flex-wrap gap-3">
-      {tabs.map((tab) => {
-        const milestoneBadge =
-          tab.id === "Milestones" && (counts?.overdue || counts?.dueSoon)
-            ? counts?.overdue
-              ? `${counts.overdue} overdue`
-              : `${counts.dueSoon} due soon`
-            : null;
-        const partiesBadge =
-          tab.id === "Parties" && typeof counts?.parties === "number"
-            ? `${counts.parties} parties`
-            : null;
+    <div class="mb-8">
+      {/* Glassmorphic floating tab bar */}
+      <div class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-[2rem] bg-background/40 backdrop-blur-2xl border border-border/30 shadow-xl">
+        {tabs.map((tab) => {
+          const isActive = active === tab.id;
 
-        return (
-          <a
-            key={tab.id}
-            href={tab.href(mouId)}
-            class={`rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
-              active === tab.id
-                ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/10"
-                : "bg-background/90 text-muted-foreground border-border hover:bg-primary/10 hover:text-foreground"
-            }`}
-          >
-            <span class="inline-flex items-center gap-2">
-              {tab.label}
-              {(milestoneBadge || partiesBadge)
-                ? (
-                  <span class="rounded-full bg-foreground/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground border border-border/10">
-                    {milestoneBadge ?? partiesBadge}
-                  </span>
-                )
-                : null}
-            </span>
-          </a>
-        );
-      })}
+          const badge =
+            tab.id === "Milestones" && (counts?.overdue || counts?.dueSoon)
+              ? counts?.overdue
+                ? {
+                  label: `${counts.overdue}`,
+                  color: "bg-rose-500 text-white",
+                }
+                : {
+                  label: `${counts.dueSoon}`,
+                  color: "bg-amber-500 text-white",
+                }
+              : tab.id === "Parties" && typeof counts?.parties === "number"
+              ? {
+                label: `${counts.parties}`,
+                color: "bg-primary/20 text-primary",
+              }
+              : null;
+
+          return (
+            <a
+              key={tab.id}
+              href={tab.href(mouId)}
+              class={`relative flex items-center gap-2 px-5 py-2.5 rounded-[1.5rem] text-[11px] font-black uppercase tracking-widest transition-all duration-300 ${
+                isActive
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                  : "text-muted-foreground hover:text-foreground hover:bg-background/60"
+              }`}
+            >
+              <span class="text-sm leading-none">{tab.icon}</span>
+              <span>{tab.label}</span>
+              {badge && (
+                <span
+                  class={`min-w-[1.2rem] h-5 px-1.5 rounded-full text-[9px] font-black flex items-center justify-center ${badge.color}`}
+                >
+                  {badge.label}
+                </span>
+              )}
+              {isActive && (
+                <span class="absolute inset-0 rounded-[1.5rem] ring-1 ring-primary/40 pointer-events-none" />
+              )}
+            </a>
+          );
+        })}
+      </div>
     </div>
   );
 }
