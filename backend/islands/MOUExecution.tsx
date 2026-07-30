@@ -1378,8 +1378,8 @@ export default function MOUExecution({
       )}
       {/* 1. Split Signing Interface */}
       {status !== "Active" && status !== "Expired" && (
-        <section class="border-4 border-foreground bg-background p-8 shadow-[8px_8px_0px_0px_currentColor] space-y-6">
-          <div class="border-b-2 border-foreground pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <section class="glass-card rounded-[2rem] p-8 border border-border/40 shadow-2xl relative overflow-hidden group space-y-6 bg-background/40 backdrop-blur-xl">
+          <div class="border-b border-border/10 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h3 class="text-3xl font-black font-serif uppercase tracking-tight flex items-center gap-4">
                 Split Sign-Off Console
@@ -1410,14 +1410,14 @@ export default function MOUExecution({
             <button
               type="button"
               onClick={openInviteModal}
-              class="btn text-xs px-6 py-3 border-primary bg-primary text-background"
+              class="inline-flex items-center gap-2 px-6 py-3 font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all shadow-lg shadow-primary/20 text-xs"
             >
               Send Invite
             </button>
             <button
               type="button"
               onClick={openPaymentModal}
-              class="btn text-xs px-6 py-3 border-amber-600 bg-amber-600 text-background"
+              class="inline-flex items-center gap-2 px-6 py-3 font-bold bg-amber-600 hover:bg-amber-500 text-white rounded-xl transition-all shadow-lg shadow-amber-600/20 text-xs"
             >
               💳 Pay Now
             </button>
@@ -2018,7 +2018,7 @@ export default function MOUExecution({
           )}
 
           {verificationModalOpen && (
-            <div class="p-6 border-4 border-foreground bg-background shadow-[6px_6px_0px_0px_currentColor] space-y-5 animate-slide-up">
+            <div class="glass-card rounded-2xl p-6 border border-border/40 shadow-2xl space-y-5 animate-slide-up bg-background/40 backdrop-blur-xl">
               <div>
                 <h4 class="font-black font-serif text-xl uppercase">
                   Confirm Party Identity
@@ -2510,7 +2510,7 @@ export default function MOUExecution({
           )}
 
           {paymentModalOpen && (
-            <div class="p-6 border-4 border-amber-600 bg-background shadow-[6px_6px_0px_0px_currentColor] space-y-4 animate-slide-up">
+            <div class="glass-card rounded-2xl p-6 border border-amber-500/40 shadow-[0_8px_30px_rgb(245,158,11,0.2)] space-y-4 animate-slide-up bg-amber-500/10 backdrop-blur-xl">
               <h4 class="font-black font-serif text-xl uppercase">
                 💳 Finalize with Tokens
               </h4>
@@ -2709,7 +2709,7 @@ export default function MOUExecution({
       )}
 
       {/* 2. Cryptographic Audit Log / Ledger Details */}
-      <section class="border-4 border-foreground bg-background p-8 shadow-[8px_8px_0px_0px_currentColor] space-y-6">
+      <section class="glass-card rounded-[2rem] p-8 border border-border/40 shadow-2xl relative overflow-hidden group space-y-6 bg-background/40 backdrop-blur-xl">
         <div class="border-b-2 border-foreground pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h3 class="text-3xl font-black font-serif uppercase tracking-tight">

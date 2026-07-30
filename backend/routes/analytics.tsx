@@ -607,8 +607,10 @@ export default function AnalyticsHub(
     >
       <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
         {/* ── Header ── */}
-        <header class="mb-10 border-b-4 border-foreground pb-8">
-          <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <header class="mb-10 relative overflow-hidden p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent">
+          </div>
+          <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p class="text-xs font-black uppercase tracking-[0.35em] text-primary mb-3">
                 Agreement Intelligence
@@ -625,7 +627,7 @@ export default function AnalyticsHub(
             <div class="flex items-center gap-3">
               <a
                 href="/dashboard"
-                class="px-6 py-3 border-4 border-foreground bg-background text-sm font-black uppercase tracking-[0.28em] shadow-[6px_6px_0px_0px_currentColor] shadow-foreground hover:shadow-[3px_3px_0px_0px_currentColor] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                class="inline-flex items-center gap-2 px-6 py-3 font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all shadow-lg shadow-primary/20 text-xs uppercase tracking-[0.28em]"
               >
                 Dashboard
               </a>
@@ -1253,7 +1255,7 @@ function KPICard(
   },
 ) {
   return (
-    <div class="border-4 border-foreground bg-background p-4 shadow-[6px_6px_0px_0px_currentColor] shadow-foreground">
+    <div class="glass-card rounded-[1.5rem] p-5 border border-border/40 shadow-xl relative overflow-hidden group hover:border-primary/30 transition-all bg-background/50 backdrop-blur-xl">
       <p class="text-[9px] font-black uppercase tracking-[0.25em] text-muted-foreground mb-2">
         {label}
       </p>
@@ -1282,8 +1284,8 @@ function SectionCard(
   },
 ) {
   return (
-    <div class="border-4 border-foreground bg-background p-6 md:p-8 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-      <h3 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-6 pb-4 border-b-2 border-foreground">
+    <div class="glass-card rounded-[2rem] p-6 md:p-8 border border-border/40 shadow-2xl relative overflow-hidden group bg-background/50 backdrop-blur-xl">
+      <h3 class="text-xs font-bold uppercase tracking-[0.35em] text-muted-foreground mb-6 pb-4 border-b border-border/20">
         {title}
       </h3>
       {children}

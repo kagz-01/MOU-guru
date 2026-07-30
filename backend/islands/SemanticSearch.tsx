@@ -100,7 +100,7 @@ export default function SemanticSearch() {
     <div class="space-y-8">
       {/* Search Input */}
       <div class="relative group">
-        <div class="flex border-4 border-foreground bg-background shadow-[6px_6px_0px_0px_currentColor] focus-within:shadow-[8px_8px_0px_0px_currentColor] transition-all duration-200">
+        <div class="flex items-center p-2 rounded-2xl glass-card border border-border/40 shadow-2xl focus-within:border-primary/50 transition-all duration-500 bg-background/50 backdrop-blur-xl">
           <div class="flex items-center pl-5 text-muted-foreground shrink-0">
             <svg
               class="w-5 h-5"
@@ -123,13 +123,13 @@ export default function SemanticSearch() {
             onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
             onKeyDown={handleKeyDown}
             placeholder='e.g. "data sharing agreements with government bodies"'
-            class="flex-1 px-4 py-5 bg-transparent text-lg font-serif focus:outline-none placeholder:text-muted-foreground/50"
+            class="flex-1 px-4 py-3 bg-transparent text-lg font-serif focus:outline-none placeholder:text-muted-foreground/50"
           />
           <button
             type="button"
             onClick={() => runSearch(query)}
             disabled={isSearching || query.trim().length < 3}
-            class="shrink-0 px-8 py-4 bg-foreground text-background font-black uppercase tracking-widest text-sm border-l-4 border-foreground hover:bg-primary hover:border-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            class="shrink-0 px-8 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold uppercase tracking-wider text-sm rounded-xl transition-all shadow-lg shadow-primary/20 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {isSearching ? "..." : "Search"}
           </button>
@@ -153,7 +153,7 @@ export default function SemanticSearch() {
                 key={ex}
                 type="button"
                 onClick={() => handleExample(ex)}
-                class="text-xs px-4 py-2 border-2 border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors font-medium"
+                class="text-xs px-4 py-2 rounded-full border border-border/40 bg-background/30 backdrop-blur-sm text-muted-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-colors font-medium"
               >
                 {ex}
               </button>
@@ -164,7 +164,7 @@ export default function SemanticSearch() {
 
       {/* Error */}
       {response?.error && (
-        <div class="p-5 border-2 border-rose-500 bg-rose-500/10 text-rose-400 text-sm font-bold uppercase tracking-wider animate-fade-in">
+        <div class="p-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 backdrop-blur-md text-rose-400 text-sm font-bold uppercase tracking-wider animate-fade-in">
           {response.error}
         </div>
       )}
@@ -210,7 +210,7 @@ export default function SemanticSearch() {
                     <a
                       key={result.mou.mou_id}
                       href={`/mou/${result.mou.mou_id}`}
-                      class="block p-6 border-2 border-border hover:border-primary bg-background hover:shadow-[4px_4px_0px_0px] hover:shadow-primary transition-all duration-200 group"
+                      class="block p-6 rounded-[1.5rem] glass-card border border-border/40 bg-background/40 backdrop-blur-xl hover:border-primary/30 hover:shadow-2xl transition-all duration-300 group"
                     >
                       <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
                         {/* Left: MOU info */}

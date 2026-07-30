@@ -344,28 +344,18 @@ export default function MOUOperativeDossier(
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
           {/* ── Main Column ── */}
           <div class="xl:col-span-2 space-y-8">
-            {/* Header Dossier */}
-            <header
-              class={`relative overflow-hidden p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 ${
-                isCritical
-                  ? "border-rose-500/30 shadow-[0_0_40px_-10px_rgba(244,63,94,0.15)]"
-                  : "shadow-2xl"
-              }`}
-            >
-              <div
-                class={`absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] ${
-                  isCritical
-                    ? "from-rose-500 via-transparent to-transparent"
-                    : "from-primary via-transparent to-transparent"
-                }`}
-              >
+            {/* Liquid Glass Header Dossier */}
+            <header class="relative overflow-hidden p-8 md:p-12 rounded-[2rem] glass-card border border-border/30 shadow-2xl group">
+              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-700">
+              </div>
+              <div class="absolute -top-32 -right-32 w-96 h-96 bg-primary/10 rounded-full blur-[100px] pointer-events-none">
               </div>
 
-              <div class="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-8">
+              <div class="relative z-10 flex flex-col lg:flex-row justify-between gap-8">
                 <div class="flex-1">
-                  <div class="flex flex-wrap items-center gap-3 mb-6">
+                  <div class="flex items-center gap-3 mb-6">
                     <span
-                      class={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border flex items-center gap-2 ${
+                      class={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${
                         mou.status === "Active"
                           ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                           : mou.status === "Draft"
@@ -374,45 +364,33 @@ export default function MOUOperativeDossier(
                       }`}
                     >
                       {mou.status === "Active" && (
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse">
-                        </span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       )}
                       {mou.status}
                     </span>
-
                     {isExpiringSoon && (
-                      <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/20 flex items-center gap-1.5">
-                        <svg
-                          class="w-3 h-3"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
-                        </svg>
+                      <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-400 border border-amber-500/20">
                         Expiring in {daysUntilExpiry} days
                       </span>
                     )}
                   </div>
 
-                  {/* PDF Export Button */}
-                  <div class="mt-2 mb-1">
+                  <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight mb-4">
+                    {mou.title}
+                  </h1>
+                  <p class="text-lg text-muted-foreground max-w-2xl leading-relaxed mb-8">
+                    {mou.description ||
+                      "No strategic overview provided for this documentation."}
+                  </p>
+
+                  <div class="flex flex-wrap items-center gap-3">
                     <a
                       href={`/api/mou/${mou.mou_id}/export`}
                       download
-                      class={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full border transition-all ${
-                        mou.status === "Active"
-                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20"
-                          : "bg-muted/30 text-muted-foreground border-border/40 hover:bg-muted/50"
-                      }`}
+                      class="flex items-center gap-2 px-6 py-3 rounded-full bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-primary-foreground font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-primary/5"
                     >
                       <svg
-                        class="w-3.5 h-3.5"
+                        class="w-4 h-4"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -420,196 +398,73 @@ export default function MOUOperativeDossier(
                         <path
                           stroke-linecap="round"
                           stroke-linejoin="round"
-                          stroke-width={2}
-                          d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                          stroke-width="2"
+                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                         />
                       </svg>
-                      Download PDF
+                      Export PDF
                     </a>
-                  </div>
 
-                  <p class="text-xs uppercase tracking-[0.35em] text-primary/80 font-semibold mb-3">
-                    Agreement Execution Hub
-                  </p>
-                  <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight mb-4 leading-tight">
-                    {mou.title}
-                  </h1>
-                  <p class="text-lg text-muted-foreground max-w-3xl leading-relaxed">
-                    {mou.description ||
-                      "No strategic overview provided for this documentation."}
-                  </p>
-
-                  <div class="mt-8 grid gap-3 sm:grid-cols-3">
-                    <div class="rounded-3xl border border-border/40 bg-foreground/10 p-4">
-                      <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
-                        Lifecycle stage
-                      </p>
-                      <p class="font-semibold text-foreground">
-                        {mou.status}
-                      </p>
-                    </div>
-                    <div class="rounded-3xl border border-border/40 bg-foreground/10 p-4">
-                      <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
-                        Agreement window
-                      </p>
-                      <p class="font-semibold text-foreground">
-                        {mou.start_date
-                          ? new Date(mou.start_date).toLocaleDateString()
-                          : "TBD"} — {mou.end_date
-                          ? new Date(mou.end_date).toLocaleDateString()
-                          : "TBD"}
-                      </p>
-                    </div>
-                    <div class="rounded-3xl border border-border/40 bg-foreground/10 p-4">
-                      <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
-                        Priority guide
-                      </p>
-                      <p class="font-semibold text-foreground">
-                        {isExpiringSoon ? "Review soon" : "On schedule"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="mt-8 grid gap-4 sm:grid-cols-2">
-                    <div class="rounded-3xl border border-border/40 bg-foreground/20 p-5">
-                      <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
-                        Agreement timeline
-                      </p>
-                      <div class="grid gap-3 text-sm">
-                        <div>
-                          <p class="text-muted-foreground uppercase tracking-widest text-[10px] mb-1">
-                            Start
-                          </p>
-                          <p class="font-semibold text-foreground">
-                            {mou.start_date
-                              ? new Date(mou.start_date).toLocaleDateString()
-                              : "TBD"}
-                          </p>
+                    {mou.is_finalized && mou.blockchain_tx_hash && (
+                      <div
+                        class="flex items-center gap-3 px-5 py-2.5 rounded-full bg-background/50 border border-border/30 backdrop-blur-sm"
+                        title="Immutable Ledger State"
+                      >
+                        <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse">
                         </div>
-                        <div>
-                          <p class="text-muted-foreground uppercase tracking-widest text-[10px] mb-1">
-                            End
-                          </p>
-                          <p class="font-semibold text-foreground">
-                            {mou.end_date
-                              ? new Date(mou.end_date).toLocaleDateString()
-                              : "TBD"}
-                          </p>
-                        </div>
+                        <span class="text-xs font-mono text-muted-foreground truncate max-w-[150px]">
+                          {mou.blockchain_tx_hash}
+                        </span>
                       </div>
-                    </div>
-
-                    <div class="rounded-3xl border border-border/40 bg-foreground/20 p-5">
-                      <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
-                        What to check
-                      </p>
-                      <div class="grid gap-3 text-sm">
-                        <div>
-                          <p class="text-muted-foreground uppercase tracking-widest text-[10px] mb-1">
-                            Tracked obligations
-                          </p>
-                          <p class="font-semibold text-foreground">
-                            {obligations.length}
-                          </p>
-                        </div>
-                        <div>
-                          <p class="text-muted-foreground uppercase tracking-widest text-[10px] mb-1">
-                            Recent risk notes
-                          </p>
-                          <p class="font-semibold text-foreground">
-                            {simulations.length}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                    )}
                   </div>
                 </div>
 
-                <div class="flex flex-col items-start md:items-end gap-4 shrink-0 bg-foreground/40 p-6 rounded-2xl border border-border/5">
-                  <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                    Agreement Health
-                  </p>
-                  <div class="text-5xl font-serif font-black text-primary tracking-tighter">
-                    {stats?.completion_percentage || 0}%
+                <div class="flex flex-col gap-4 lg:w-72 shrink-0">
+                  <div class="glass-card rounded-3xl p-6 border border-border/30 relative overflow-hidden group-hover:border-primary/20 transition-colors">
+                    <div class="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 relative z-10">
+                      Agreement Health
+                    </p>
+                    <div class="flex items-end gap-2 mb-3 relative z-10">
+                      <span class="text-5xl font-serif font-black text-foreground leading-none">
+                        {stats?.completion_percentage || 0}
+                      </span>
+                      <span class="text-xl text-primary font-bold mb-1">%</span>
+                    </div>
+                    <div class="h-1.5 w-full bg-background/50 rounded-full overflow-hidden relative z-10">
+                      <div
+                        class="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full"
+                        style={{
+                          width: `${stats?.completion_percentage || 0}%`,
+                        }}
+                      >
+                      </div>
+                    </div>
                   </div>
-                  <div class="h-2 w-full overflow-hidden rounded-full bg-background/10 mt-2">
-                    <div
-                      class="h-full rounded-full bg-gradient-to-r from-primary to-foreground/80"
-                      style={{ width: `${stats?.completion_percentage || 0}%` }}
-                    />
+
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-card rounded-2xl p-4 border border-border/30">
+                      <p class="text-2xl font-serif font-black text-foreground">
+                        {obligations.length}
+                      </p>
+                      <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1">
+                        Obligations
+                      </p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 border border-border/30">
+                      <p class="text-2xl font-serif font-black text-foreground">
+                        {parties.length}
+                      </p>
+                      <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1">
+                        Parties
+                      </p>
+                    </div>
                   </div>
-                  <p class="text-xs font-mono text-muted-foreground mt-2">
-                    {stats?.completed || 0} / {stats?.total || 0}{" "}
-                    obligations complete
-                  </p>
-                  <p class="text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Last updated {new Date(mou.updated_at).toLocaleDateString()}
-                  </p>
                 </div>
               </div>
             </header>
-
-            {/* Immutable Ledger Verification */}
-            <section class="glass-card rounded-[2rem] p-8 border border-border/40 relative overflow-hidden group">
-              <div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-              </div>
-
-              <div class="flex items-start md:items-center justify-between flex-col md:flex-row gap-6 relative z-10">
-                <div class="flex items-center gap-5">
-                  <div
-                    class={`w-12 h-12 rounded-xl flex items-center justify-center shadow-inner ${
-                      mou.is_finalized
-                        ? "bg-primary/20 text-primary shadow-primary/20"
-                        : "bg-background/5 text-muted-foreground"
-                    }`}
-                  >
-                    <svg
-                      class="w-6 h-6"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <h2 class="text-lg font-bold text-foreground mb-1">
-                      Immutable Ledger State
-                    </h2>
-                    {mou.is_finalized
-                      ? (
-                        <p class="text-xs text-muted-foreground">
-                          Anchored to blockchain on {mou.finalized_at
-                            ? new Date(mou.finalized_at).toLocaleString()
-                            : "N/A"}
-                        </p>
-                      )
-                      : (
-                        <p class="text-xs text-muted-foreground">
-                          Agreement is currently pending cryptographic
-                          anchoring.
-                        </p>
-                      )}
-                  </div>
-                </div>
-
-                {mou.is_finalized && mou.blockchain_tx_hash && (
-                  <div class="bg-foreground/40 p-3 rounded-lg border border-border/5 w-full md:w-auto">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                      TX Hash
-                    </p>
-                    <p class="text-xs font-mono text-primary break-all">
-                      {mou.blockchain_tx_hash}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </section>
 
             <MOUExecution
               mouId={`${mou.mou_id}`}
