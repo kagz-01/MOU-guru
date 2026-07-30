@@ -110,7 +110,7 @@ export default function TeamManager(
         return (
           <div
             key={member.user_id}
-            class="p-4 border border-border/10 bg-foreground/40 rounded-xl"
+            class="p-5 rounded-[1.5rem] glass-card border border-border/40 bg-background/60 backdrop-blur-xl hover:border-primary/30 hover:shadow-lg transition-all"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
@@ -147,7 +147,7 @@ export default function TeamManager(
                           value={editRole}
                           onChange={(e) =>
                             setEditRole((e.target as HTMLSelectElement).value)}
-                          class="px-2 py-1 bg-foreground/40 border border-border/10 rounded-lg text-xs text-foreground focus:outline-none focus:border-primary/50"
+                          class="px-3 py-1.5 bg-background/40 border border-border/40 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                         >
                           {ROLE_OPTIONS.map((r) => (
                             <option key={r.value} value={r.value}>

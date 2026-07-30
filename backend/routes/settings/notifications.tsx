@@ -73,12 +73,12 @@ export default function NotificationsSettings(
 
   return (
     <AppLayout user={user} active="settings-notifications">
-      <div class="max-w-4xl mx-auto p-6 space-y-12">
-        <header class="border-b-4 border-foreground pb-8">
-          <h1 class="text-6xl md:text-7xl font-serif font-black tracking-tighter uppercase leading-none">
+      <div class="max-w-6xl mx-auto p-8 space-y-12 animate-fade-in">
+        <header>
+          <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight mb-3">
             Notifications.
           </h1>
-          <p class="text-xl md:text-2xl font-bold text-muted-foreground mt-6 uppercase tracking-widest max-w-2xl">
+          <p class="text-muted-foreground font-mono mt-2 max-w-2xl">
             Control how and when you receive alerts.
           </p>
         </header>
@@ -93,8 +93,8 @@ export default function NotificationsSettings(
 
         <form method="POST" class="space-y-10">
           {/* Channel Toggles */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-8 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               Notification Channels
             </h2>
             <div class="grid gap-6 md:grid-cols-2">
@@ -126,8 +126,8 @@ export default function NotificationsSettings(
           </section>
 
           {/* Quiet Hours */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-8 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               Quiet Hours
             </h2>
             <p class="text-sm text-muted-foreground mb-6">
@@ -135,34 +135,34 @@ export default function NotificationsSettings(
             </p>
             <div class="grid gap-6 md:grid-cols-3">
               <div>
-                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                   Start Time
                 </label>
                 <input
                   type="time"
                   name="quietHoursStart"
                   value={prefs.quiet_hours_start}
-                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm font-mono appearance-none"
                 />
               </div>
               <div>
-                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                   End Time
                 </label>
                 <input
                   type="time"
                   name="quietHoursEnd"
                   value={prefs.quiet_hours_end}
-                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm font-mono appearance-none"
                 />
               </div>
               <div>
-                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                   Timezone
                 </label>
                 <select
                   name="timezone"
-                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm appearance-none"
                 >
                   <option
                     value="Africa/Nairobi"
@@ -191,18 +191,18 @@ export default function NotificationsSettings(
           </section>
 
           {/* Reminder Defaults */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-8 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               Reminder Defaults
             </h2>
             <div class="grid gap-6 md:grid-cols-2">
               <div>
-                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                   Days Before Obligation Due
                 </label>
                 <select
                   name="reminderDaysBefore"
-                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm appearance-none"
                 >
                   <option value="7" selected={prefs.reminder_days_before === 7}>
                     7 days
@@ -233,7 +233,7 @@ export default function NotificationsSettings(
           <div class="flex gap-4">
             <button
               type="submit"
-              class="px-8 py-3 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-sm border-2 border-foreground shadow-[4px_4px_0px_0px_currentColor] shadow-foreground hover:shadow-[2px_2px_0px_0px_currentColor] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+              class="btn bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm disabled:opacity-50"
             >
               Save Preferences
             </button>
@@ -253,7 +253,7 @@ function ToggleCard(
   },
 ) {
   return (
-    <label class="flex items-start gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+    <label class="flex items-start gap-4 p-5 rounded-2xl border border-border/40 bg-background/40 hover:bg-background/60 hover:border-primary/40 cursor-pointer transition-colors backdrop-blur-sm">
       <input
         type="checkbox"
         name={name}

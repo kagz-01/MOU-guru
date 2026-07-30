@@ -126,12 +126,12 @@ export default function IntegrationsSettings(
 
   return (
     <AppLayout user={user} active="settings-integrations">
-      <div class="max-w-4xl mx-auto p-6 space-y-12">
-        <header class="border-b-4 border-foreground pb-8">
-          <h1 class="text-6xl md:text-7xl font-serif font-black tracking-tighter uppercase leading-none">
+      <div class="max-w-6xl mx-auto p-8 space-y-12 animate-fade-in">
+        <header>
+          <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight mb-3">
             Integrations.
           </h1>
-          <p class="text-xl md:text-2xl font-bold text-muted-foreground mt-6 uppercase tracking-widest max-w-2xl">
+          <p class="text-muted-foreground font-mono mt-2 max-w-2xl">
             Providers, APIs, and AI configuration.
           </p>
         </header>
@@ -146,8 +146,8 @@ export default function IntegrationsSettings(
 
         <form method="POST" class="space-y-10">
           {/* Messaging Providers */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               Messaging Providers
             </h2>
             <p class="text-sm text-muted-foreground mb-8">
@@ -164,8 +164,8 @@ export default function IntegrationsSettings(
           </section>
 
           {/* AI Configuration */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               AI Provider
             </h2>
             <p class="text-sm text-muted-foreground mb-8">
@@ -189,7 +189,7 @@ export default function IntegrationsSettings(
               />
             </div>
 
-            <h3 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-6 pb-4 border-b-2 border-border">
+            <h3 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               AI Feature Toggles
             </h3>
             <div class="grid gap-4 md:grid-cols-2">
@@ -223,7 +223,7 @@ export default function IntegrationsSettings(
           <div class="flex gap-4">
             <button
               type="submit"
-              class="px-8 py-3 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-sm border-2 border-foreground shadow-[4px_4px_0px_0px_currentColor] shadow-foreground hover:shadow-[2px_2px_0px_0px_currentColor] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+              class="btn bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm disabled:opacity-50"
             >
               Save Integration Settings
             </button>
@@ -239,16 +239,16 @@ function ProviderCard(
 ) {
   return (
     <div
-      class={`p-5 border-2 ${
+      class={`p-6 rounded-2xl border backdrop-blur-md transition-all ${
         status.connected
-          ? "border-primary/40 bg-primary/5"
-          : "border-border bg-foreground/5"
+          ? "border-primary/30 bg-primary/10 shadow-lg shadow-primary/10"
+          : "border-border/40 bg-background/40 hover:bg-background/60"
       }`}
     >
       <div class="flex items-center justify-between mb-3">
         <span class="text-sm font-bold">{status.provider}</span>
         <span
-          class={`text-[10px] font-black uppercase tracking-widest px-2 py-1 ${
+          class={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md ${
             status.connected
               ? "bg-primary/20 text-primary border border-primary/30"
               : "bg-muted text-muted-foreground border border-border"
@@ -274,7 +274,7 @@ function ProviderRadio(
   },
 ) {
   return (
-    <label class="flex items-start gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+    <label class="flex items-start gap-4 p-5 rounded-2xl border border-border/40 bg-background/40 hover:bg-background/60 hover:border-primary/40 cursor-pointer transition-colors backdrop-blur-sm">
       <input
         type="radio"
         name={name}
@@ -299,7 +299,7 @@ function AiToggle(
   },
 ) {
   return (
-    <label class="flex items-start gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+    <label class="flex items-start gap-4 p-5 rounded-2xl border border-border/40 bg-background/40 hover:bg-background/60 hover:border-primary/40 cursor-pointer transition-colors backdrop-blur-sm">
       <input
         type="checkbox"
         name={name}

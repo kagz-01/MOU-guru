@@ -87,7 +87,7 @@ export default function InviteForm() {
       <button
         type="submit"
         disabled={loading}
-        class="w-full bg-primary text-primary-foreground font-bold uppercase tracking-widest py-3 mt-4 hover:bg-transparent hover:border hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
+        class="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm mt-4 disabled:opacity-50"
       >
         {loading ? "Sending..." : "Send Invitation"}
       </button>

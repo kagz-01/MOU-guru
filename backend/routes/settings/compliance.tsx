@@ -179,8 +179,8 @@ export default function ComplianceSettings(
 
         <form method="POST" class="space-y-10">
           {/* Identity Verification */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               Identity Verification (KYC)
             </h2>
             <p class="text-sm text-muted-foreground mb-8">
@@ -228,15 +228,15 @@ export default function ComplianceSettings(
           </section>
 
           {/* E-Stamp */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               E-Stamp & Stamp Duty
             </h2>
             <p class="text-sm text-muted-foreground mb-8">
               Configure KRA stamp duty calculation and e-stamp registration.
             </p>
             <div class="space-y-6">
-              <label class="flex items-center gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+              <label class="flex items-center gap-4 p-5 rounded-2xl border border-border/40 bg-background/40 hover:bg-background/60 hover:border-primary/40 cursor-pointer transition-colors backdrop-blur-sm">
                 <input
                   type="checkbox"
                   name="eStampEnabled"
@@ -251,12 +251,12 @@ export default function ComplianceSettings(
                 </div>
               </label>
               <div>
-                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                   Stamp Provider
                 </label>
                 <select
                   name="eStampProvider"
-                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm appearance-none"
                 >
                   <option
                     value="mock"
@@ -276,15 +276,15 @@ export default function ComplianceSettings(
           </section>
 
           {/* Blockchain Anchoring */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               Blockchain Anchoring
             </h2>
             <p class="text-sm text-muted-foreground mb-8">
               Configure Polygon blockchain anchoring for finalized agreements.
             </p>
             <div class="space-y-6">
-              <label class="flex items-center gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+              <label class="flex items-center gap-4 p-5 rounded-2xl border border-border/40 bg-background/40 hover:bg-background/60 hover:border-primary/40 cursor-pointer transition-colors backdrop-blur-sm">
                 <input
                   type="checkbox"
                   name="blockchainEnabled"
@@ -300,12 +300,12 @@ export default function ComplianceSettings(
               </label>
               <div class="grid gap-6 md:grid-cols-2">
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                  <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                     Network
                   </label>
                   <select
                     name="blockchainNetwork"
-                    class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm appearance-none"
                   >
                     <option
                       value="amoy-testnet"
@@ -322,12 +322,12 @@ export default function ComplianceSettings(
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                  <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                     Anchoring Policy
                   </label>
                   <select
                     name="anchoringPolicy"
-                    class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm appearance-none"
                   >
                     <option
                       value="auto"
@@ -348,8 +348,8 @@ export default function ComplianceSettings(
           </section>
 
           {/* Legal Defaults */}
-          <section class="border-4 border-foreground bg-background p-8 md:p-10 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-            <h2 class="text-xs font-black uppercase tracking-[0.35em] text-muted-foreground mb-2 pb-4 border-b-2 border-foreground">
+          <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
               Legal Defaults
             </h2>
             <p class="text-sm text-muted-foreground mb-8">
@@ -357,12 +357,12 @@ export default function ComplianceSettings(
             </p>
             <div class="grid gap-6 md:grid-cols-3">
               <div>
-                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                   Default Jurisdiction
                 </label>
                 <select
                   name="defaultJurisdiction"
-                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm appearance-none"
                 >
                   <option
                     value="Kenya"
@@ -397,23 +397,23 @@ export default function ComplianceSettings(
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                   Governing Law
                 </label>
                 <input
                   type="text"
                   name="defaultGoverningLaw"
                   defaultValue={config.defaultGoverningLaw}
-                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm appearance-none"
                 />
               </div>
               <div>
-                <label class="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2">
                   Confidentiality Level
                 </label>
                 <select
                   name="defaultConfidentiality"
-                  class="w-full px-4 py-3 border-2 border-foreground bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm appearance-none"
                 >
                   <option
                     value="public"
@@ -447,7 +447,7 @@ export default function ComplianceSettings(
           <div class="flex gap-4">
             <button
               type="submit"
-              class="px-8 py-3 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-sm border-2 border-foreground shadow-[4px_4px_0px_0px_currentColor] shadow-foreground hover:shadow-[2px_2px_0px_0px_currentColor] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+              class="btn bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm disabled:opacity-50"
             >
               Save Compliance Settings
             </button>
@@ -467,7 +467,7 @@ function KycToggle(
   },
 ) {
   return (
-    <label class="flex items-start gap-4 p-4 border-2 border-border hover:border-primary/40 cursor-pointer transition-colors">
+    <label class="flex items-start gap-4 p-5 rounded-2xl border border-border/40 bg-background/40 hover:bg-background/60 hover:border-primary/40 cursor-pointer transition-colors backdrop-blur-sm">
       <input
         type="checkbox"
         name={name}

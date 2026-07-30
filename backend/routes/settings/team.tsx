@@ -61,7 +61,7 @@ export default function TeamSettings(props: PageProps<TeamData>) {
     <AppLayout active="settings-team" user={user}>
       <div class="p-8 max-w-6xl mx-auto space-y-12 animate-fade-in">
         <header>
-          <h1 class="text-4xl font-serif font-black uppercase tracking-tighter">
+          <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight mb-3">
             Team & Access
           </h1>
           <p class="text-muted-foreground font-mono mt-2">
@@ -72,7 +72,7 @@ export default function TeamSettings(props: PageProps<TeamData>) {
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main User List */}
           <div class="lg:col-span-2 space-y-6">
-            <h2 class="text-xl font-bold uppercase tracking-widest border-b border-border pb-2">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20">
               Active Personnel
             </h2>
             <TeamManager
@@ -92,8 +92,8 @@ export default function TeamSettings(props: PageProps<TeamData>) {
 
           {/* Invite Form */}
           <div>
-            <div class="border border-border p-6 sticky top-8 bg-background/50 backdrop-blur-sm">
-              <h2 class="text-xl font-bold uppercase tracking-widest mb-6">
+            <div class="p-8 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl sticky top-8">
+              <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
                 Provision Access
               </h2>
               <InviteForm />

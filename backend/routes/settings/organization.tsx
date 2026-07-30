@@ -100,7 +100,9 @@ export default function OrganizationSettings(
   return (
     <AppLayout active="settings-organization">
       <div class="max-w-4xl mx-auto p-6">
-        <h1 class="text-3xl font-bold mb-2">Organization Profile</h1>
+        <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight mb-3">
+          Organization Profile
+        </h1>
         <p class="text-muted-foreground mb-6">
           Manage your organization's professional details and contact
           information.
@@ -121,7 +123,7 @@ export default function OrganizationSettings(
         )}
 
         {credibility && (
-          <section class="mb-8 rounded-xl border border-border bg-secondary p-6 shadow-sm">
+          <section class="mb-10 p-8 rounded-[2rem] glass-card border border-border/40 shadow-xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
             <div class="flex items-center justify-between gap-4 mb-4">
               <div>
                 <h2 class="text-xl font-semibold">Credibility Summary</h2>
@@ -136,7 +138,7 @@ export default function OrganizationSettings(
             <div class="grid gap-4 sm:grid-cols-2">
               {credibility.evidence.map((item: CredibilityEvidence) => (
                 <div
-                  class="rounded-xl border border-border bg-card p-4"
+                  class="rounded-[1.5rem] p-5 border border-border/40 shadow-lg relative overflow-hidden group hover:border-primary/30 transition-all bg-background/60 backdrop-blur-xl"
                   key={item.title}
                 >
                   <div class="flex items-center justify-between gap-2 mb-2">
@@ -161,7 +163,7 @@ export default function OrganizationSettings(
               ))}
             </div>
             {credibility.recommended_actions.length > 0 && (
-              <div class="mt-6 rounded-xl bg-secondary/50 p-4 text-sm text-foreground/80">
+              <div class="mt-8 rounded-2xl bg-primary/5 p-5 text-sm text-foreground/80 border border-primary/10">
                 <h3 class="mb-2 font-semibold">Recommended actions</h3>
                 <ul class="list-disc pl-5 space-y-1">
                   {credibility.recommended_actions.map((action: string) => (
@@ -175,13 +177,13 @@ export default function OrganizationSettings(
 
         <form
           method="POST"
-          class="space-y-8 bg-card rounded-lg border border-border p-8"
+          class="space-y-10 p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl"
         >
           {/* Organization Legal Name */}
           <div>
             <label
               htmlFor="name"
-              class="block text-sm font-semibold text-foreground mb-2"
+              class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
             >
               Organization Name
             </label>
@@ -191,7 +193,7 @@ export default function OrganizationSettings(
               name="name"
               value={tenant?.name || ""}
               required
-              class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+              class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
               placeholder="Your organization's full legal name"
             />
             <p class="text-xs text-muted-foreground mt-1">
@@ -204,7 +206,7 @@ export default function OrganizationSettings(
             <div>
               <label
                 htmlFor="registration_number"
-                class="block text-sm font-semibold text-foreground mb-2"
+                class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
               >
                 Company Registration Number
               </label>
@@ -213,7 +215,7 @@ export default function OrganizationSettings(
                 id="registration_number"
                 name="registration_number"
                 value={tenant?.registration_number || ""}
-                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                 placeholder="e.g., 123456"
               />
               <p class="text-xs text-muted-foreground mt-1">
@@ -224,7 +226,7 @@ export default function OrganizationSettings(
             <div>
               <label
                 htmlFor="tax_id"
-                class="block text-sm font-semibold text-foreground mb-2"
+                class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
               >
                 KRA PIN (Tax ID)
               </label>
@@ -233,7 +235,7 @@ export default function OrganizationSettings(
                 id="tax_id"
                 name="tax_id"
                 value={tenant?.tax_id || ""}
-                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                 placeholder="e.g., A001234567X"
               />
               <p class="text-xs text-muted-foreground mt-1">
@@ -244,14 +246,14 @@ export default function OrganizationSettings(
 
           {/* Contact Person Section */}
           <div class="space-y-4">
-            <h2 class="text-lg font-semibold text-foreground">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20">
               Primary Contact
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label
                   htmlFor="contact_person_name"
-                  class="block text-sm font-semibold text-foreground mb-2"
+                  class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
                 >
                   Contact Person Name
                 </label>
@@ -260,7 +262,7 @@ export default function OrganizationSettings(
                   id="contact_person_name"
                   name="contact_person_name"
                   value={tenant?.contact_person_name || ""}
-                  class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                   placeholder="Full name"
                 />
               </div>
@@ -268,7 +270,7 @@ export default function OrganizationSettings(
               <div>
                 <label
                   htmlFor="contact_email"
-                  class="block text-sm font-semibold text-foreground mb-2"
+                  class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
                 >
                   Contact Email
                 </label>
@@ -277,7 +279,7 @@ export default function OrganizationSettings(
                   id="contact_email"
                   name="contact_email"
                   value={tenant?.contact_email || ""}
-                  class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                   placeholder="email@example.com"
                 />
               </div>
@@ -286,7 +288,7 @@ export default function OrganizationSettings(
             <div>
               <label
                 htmlFor="contact_phone"
-                class="block text-sm font-semibold text-foreground mb-2"
+                class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
               >
                 Contact Phone Number
               </label>
@@ -295,7 +297,7 @@ export default function OrganizationSettings(
                 id="contact_phone"
                 name="contact_phone"
                 value={tenant?.contact_phone || ""}
-                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                 placeholder="+254 712 345 678"
               />
             </div>
@@ -303,14 +305,14 @@ export default function OrganizationSettings(
 
           {/* Organization Details Section */}
           <div class="space-y-4">
-            <h2 class="text-lg font-semibold text-foreground">
+            <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20">
               Organization Details
             </h2>
 
             <div>
               <label
                 htmlFor="physical_address"
-                class="block text-sm font-semibold text-foreground mb-2"
+                class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
               >
                 Physical Address
               </label>
@@ -319,7 +321,7 @@ export default function OrganizationSettings(
                 name="physical_address"
                 value={tenant?.physical_address || ""}
                 rows={3}
-                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                 placeholder="Street address, city, postal code"
               />
             </div>
@@ -328,7 +330,7 @@ export default function OrganizationSettings(
               <div>
                 <label
                   htmlFor="industry"
-                  class="block text-sm font-semibold text-foreground mb-2"
+                  class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
                 >
                   Industry/Sector
                 </label>
@@ -336,7 +338,7 @@ export default function OrganizationSettings(
                   id="industry"
                   name="industry"
                   value={tenant?.industry || ""}
-                  class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                 >
                   <option value="">Select an industry</option>
                   <option value="Finance">Finance & Banking</option>
@@ -356,7 +358,7 @@ export default function OrganizationSettings(
               <div>
                 <label
                   htmlFor="company_size"
-                  class="block text-sm font-semibold text-foreground mb-2"
+                  class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
                 >
                   Company Size
                 </label>
@@ -364,7 +366,7 @@ export default function OrganizationSettings(
                   id="company_size"
                   name="company_size"
                   value={tenant?.company_size || ""}
-                  class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                 >
                   <option value="">Select company size</option>
                   <option value="1-10">1-10 employees</option>
@@ -379,7 +381,7 @@ export default function OrganizationSettings(
             <div>
               <label
                 htmlFor="description"
-                class="block text-sm font-semibold text-foreground mb-2"
+                class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
               >
                 Organization Description
               </label>
@@ -388,7 +390,7 @@ export default function OrganizationSettings(
                 name="description"
                 value={tenant?.description || ""}
                 rows={4}
-                class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+                class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                 placeholder="Brief description of your organization and what you do"
               />
             </div>
@@ -398,13 +400,13 @@ export default function OrganizationSettings(
           <div class="flex gap-4">
             <button
               type="submit"
-              class="btn text-sm"
+              class="btn bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm"
             >
               Save Changes
             </button>
             <a
               href="/dashboard"
-              class="btn-outline text-sm"
+              class="btn-outline font-bold px-8 py-3 rounded-xl transition-all text-sm"
             >
               Cancel
             </a>
