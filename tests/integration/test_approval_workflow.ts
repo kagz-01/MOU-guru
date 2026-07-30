@@ -191,7 +191,7 @@ Deno.test("MOU finalize is blocked until institutional approver approves and the
     },
   );
 
-  const approveRes = await approvePartyRoute.handler.POST?.(approveReq, ctx);
+  const approveRes = await approvePartyRoute.handler.POST?.(approveReq, ctx as any);
   assertEquals(approveRes?.status, 200);
 
   const successFinalizeReq = new Request(
@@ -373,7 +373,7 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
     },
   );
 
-  const rejectRes = await approvePartyRoute.handler.POST?.(rejectReq, ctx);
+  const rejectRes = await approvePartyRoute.handler.POST?.(rejectReq, ctx as any);
   assertEquals(rejectRes?.status, 200);
 
   const finalizeReq = new Request(
@@ -388,7 +388,7 @@ Deno.test("MOU finalize is blocked when approver rejects the MOU", async () => {
     },
   );
 
-  const finalizeRes = await finalizeRoute.handler.POST?.(finalizeReq, ctx);
+  const finalizeRes = await finalizeRoute.handler.POST?.(finalizeReq, ctx as any);
   assertEquals(finalizeRes?.status, 400);
   const finalizeBody = finalizeRes ? await finalizeRes.json() : null;
   assertStringIncludes(
@@ -581,7 +581,7 @@ Deno.test("MOU finalize succeeds when only reviewer approval roles are pending",
     },
   );
 
-  const approveRes = await approvePartyRoute.handler.POST?.(approveReq, ctx);
+  const approveRes = await approvePartyRoute.handler.POST?.(approveReq, ctx as any);
   assertEquals(approveRes?.status, 200);
 
   const successFinalizeReq = new Request(
@@ -754,7 +754,7 @@ Deno.test("MOU finalize succeeds when only participant approval roles are pendin
     },
   );
 
-  const finalizeRes = await finalizeRoute.handler.POST?.(finalizeReq, ctx);
+  const finalizeRes = await finalizeRoute.handler.POST?.(finalizeReq, ctx as any);
   assertEquals(finalizeRes?.status, 200);
   const finalizeBody = finalizeRes ? await finalizeRes.json() : null;
   assertEquals(finalizeBody?.status, "Active");

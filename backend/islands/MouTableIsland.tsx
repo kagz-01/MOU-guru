@@ -24,31 +24,34 @@ export default function MouTableIsland({ mous }: { mous: MOU[] }) {
 
   return (
     <div class="space-y-6">
-      <div class="rounded-[2rem] border border-border/40 bg-background/5 p-8 shadow-sm">
-        <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3">
-          Live operations
-        </p>
-        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-          <div>
-            <h2 class="text-3xl font-serif font-black text-foreground">
-              Agreement Registry
-            </h2>
-            <p class="text-sm text-muted-foreground max-w-2xl mt-3">
-              Complete view of all protocols. Identify deadlines, partners,
-              blockchain status, and next steps for each agreement in flight.
-            </p>
+      <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-8 shadow-lg overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-60 pointer-events-none" />
+        <div class="relative z-10">
+          <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">
+            Live operations
+          </p>
+          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div>
+              <h2 class="text-3xl font-serif font-black text-foreground">
+                Agreement Registry
+              </h2>
+              <p class="text-sm text-muted-foreground max-w-2xl mt-3">
+                Complete view of all protocols. Identify deadlines, partners,
+                blockchain status, and next steps for each agreement in flight.
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="glass-card rounded-[2rem] border border-border/40 overflow-hidden flex flex-col">
-        <div class="p-6 md:p-8 border-b border-border/40 flex flex-col md:flex-row gap-4 justify-between items-start bg-foreground/20">
+      <div class="bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 overflow-hidden shadow-2xl">
+        <div class="p-6 md:p-8 border-b border-border/20 flex flex-col md:flex-row gap-4 justify-between items-start bg-background/20">
           <div>
-            <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-2">
+            <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">
               Agreements
             </p>
-            <h3 class="text-2xl font-semibold text-foreground">
-              {filteredMous.length} of {mous.length} agreements
+            <h3 class="text-2xl font-serif font-black text-foreground">
+              {filteredMous.length} of {mous.length} protocols
             </h3>
           </div>
           <div class="relative w-full md:w-80 md:ml-auto">

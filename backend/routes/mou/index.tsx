@@ -105,13 +105,16 @@ function SummaryCard(
   { label, value, color }: { label: string; value: number; color: string },
 ) {
   return (
-    <div class="glass-card rounded-[2rem] border border-border/40 bg-background/20 p-6 shadow-xl transition-all hover:border-primary/40 group">
-      <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-3 group-hover:text-foreground transition-colors">
-        {label}
-      </p>
-      <p class={`text-5xl font-serif font-black tracking-tighter ${color}`}>
-        {value}
-      </p>
+    <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-hidden group">
+      <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+      <div class="relative z-10">
+        <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 group-hover:text-foreground transition-colors">
+          {label}
+        </p>
+        <p class={`text-6xl font-serif font-black tracking-tighter ${color}`}>
+          {value}
+        </p>
+      </div>
     </div>
   );
 }

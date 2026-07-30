@@ -185,7 +185,7 @@ Deno.test({
         body: JSON.stringify({ party_id: 1, method: "otp" }),
       },
     );
-    const verifyRes = await verifyPartyRoute.handler.POST?.(verifyReq, ctx);
+    const verifyRes = await verifyPartyRoute.handler.POST?.(verifyReq, ctx as any);
     assertEquals(verifyRes?.status, 201);
     const verifyBody = verifyRes ? await verifyRes.json() : null;
     assertExists(verifyBody?.verification_id);
@@ -205,7 +205,7 @@ Deno.test({
         }),
       },
     );
-    const preSignRes = await signRoute.handler.POST?.(preSignReq, ctx);
+    const preSignRes = await signRoute.handler.POST?.(preSignReq, ctx as any);
     assertEquals(preSignRes?.status, 400);
     const preSignBody = preSignRes ? await preSignRes.json() : null;
     assertStringIncludes(preSignBody?.message ?? "", "verified before signing");
@@ -233,7 +233,7 @@ Deno.test({
         headers: { cookie: `auth_token=${token}` },
       },
     );
-    const refreshRes = await refreshRoute.handler.GET?.(refreshReq, ctx);
+    const refreshRes = await refreshRoute.handler.GET?.(refreshReq, ctx as any);
     assertEquals(refreshRes?.status, 200);
     const refreshBody = refreshRes ? await refreshRes.json() : null;
     assertEquals(refreshBody?.parties?.[0]?.verification_status, "verified");
@@ -253,7 +253,7 @@ Deno.test({
         }),
       },
     );
-    const signRes = await signRoute.handler.POST?.(signReq, ctx);
+    const signRes = await signRoute.handler.POST?.(signReq, ctx as any);
     assertEquals(signRes?.status, 200);
     const signBody = signRes ? await signRes.json() : null;
     assertEquals(signBody?.signed_state?.parties?.[0]?.party_id, "1");
@@ -281,7 +281,7 @@ Deno.test({
         }),
       },
     );
-    const finalizeRes = await finalizeRoute.handler.POST?.(finalizeReq, ctx);
+    const finalizeRes = await finalizeRoute.handler.POST?.(finalizeReq, ctx as any);
     assertEquals(finalizeRes?.status, 200);
     const finalizeBody = finalizeRes ? await finalizeRes.json() : null;
     assertEquals(finalizeBody?.status, "Active");
@@ -404,7 +404,7 @@ Deno.test({
         body: JSON.stringify({ party_id: 1, method: "whatsapp" }),
       },
     );
-    const verifyRes = await verifyPartyRoute.handler.POST?.(verifyReq, ctx);
+    const verifyRes = await verifyPartyRoute.handler.POST?.(verifyReq, ctx as any);
     assertEquals(verifyRes?.status, 201);
     const verifyBody = verifyRes ? await verifyRes.json() : null;
     assertExists(verifyBody?.verification_id);

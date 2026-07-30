@@ -104,7 +104,7 @@ Deno.test("invite flow creates and sends a party invite", async () => {
     body: JSON.stringify({ party_id: 1, channel: "sms" }),
   });
 
-  const res = await inviteRoute.handler.POST?.(req, ctx);
+  const res = await inviteRoute.handler.POST?.(req, ctx as any);
   assertEquals(res?.status, 201);
   const body = res ? await res.json() : null;
   assertExists(body?.invite);
@@ -205,7 +205,7 @@ Deno.test("invite flow creates and sends a WhatsApp party invite", async () => {
     body: JSON.stringify({ party_id: 1, channel: "whatsapp" }),
   });
 
-  const res = await inviteRoute.handler.POST?.(req, ctx);
+  const res = await inviteRoute.handler.POST?.(req, ctx as any);
   assertEquals(res?.status, 201);
   const body = res ? await res.json() : null;
   assertExists(body?.invite);

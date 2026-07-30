@@ -25,7 +25,7 @@ Deno.test({
         }),
     } as unknown;
 
-    const response = await (handler as unknown).POST(req, ctx);
+    const response = await (handler as unknown).POST(req, ctx as any);
     assertEquals(response.status, 303);
     assertEquals(response.headers.get("location"), "/dashboard");
     assertEquals(
