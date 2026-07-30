@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState, useRef } from "preact/hooks";
 
 const SOLUTIONS = [
   {
@@ -39,11 +39,13 @@ const SOLUTIONS = [
 export default function SolutionsCarousel() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [step, setStep] = useState(0);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
 
   // Auto advance solution and simulate activity
   useEffect(() => {
     const solutionTimer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % SOLUTIONS.length);
+      if (!isPaused) setActiveIdx((prev) => (prev + 1) % SOLUTIONS.length);
     }, 9000);
     const activityTimer = setInterval(() => {
       setStep((prev) => (prev + 1) % 3);
@@ -52,7 +54,19 @@ export default function SolutionsCarousel() {
       clearInterval(solutionTimer);
       clearInterval(activityTimer);
     };
-  }, []);
+  }, [isPaused]);
+
+  // Scroll the active card into center view when it changes
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const cards = el.querySelectorAll<HTMLElement>("[data-card]");
+    const target = cards[activeIdx];
+    if (target) {
+      const left = target.offsetLeft - (el.clientWidth - target.clientWidth) / 2;
+      el.scrollTo({ left, behavior: "smooth" });
+    }
+  }, [activeIdx]);
 
   const active = SOLUTIONS[activeIdx];
 
@@ -129,107 +143,78 @@ export default function SolutionsCarousel() {
         </div>
 
         {/* Right: Abstract UI Representation */}
-        <div class="lg:col-span-7 h-[400px] md:h-[500px] bg-background/40 backdrop-blur-2xl rounded-[2.5rem] relative overflow-hidden border border-border/30 shadow-2xl transition-colors duration-1000 p-8 flex items-center justify-center">
+        <div class="lg:col-span-7 h-[400px] md:h-[460px] bg-background/40 backdrop-blur-2xl rounded-[2.5rem] relative overflow-hidden border border-border/30 shadow-2xl transition-colors duration-1000 p-6">
           <div
             class="absolute inset-0 opacity-30 pointer-events-none transition-all duration-1000"
             style={{ background: active.background }}
           />
 
-          <div class="relative z-10 w-full max-w-md bg-background/80 backdrop-blur-3xl rounded-[2rem] border border-border/20 shadow-2xl p-6 overflow-hidden">
-            {active.illustration === "compliance" && (
-              <div class="space-y-5 animate-fade-in">
-                <div class="flex items-center gap-3 mb-4">
-                  <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-xl">
-                    📋
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold">Supplier tracking</div>
-                    <div class="text-[10px] text-muted-foreground uppercase tracking-widest">
-                      Watch the bar fill as each step completes
-                    </div>
-                  </div>
-                </div>
-                <div class="space-y-4">
-                  <div class="flex items-center justify-between text-xs text-muted-foreground uppercase tracking-[0.18em]">
-                    <span>Current step</span>
-                    <span class="font-bold text-foreground">{complianceSteps[step].label}</span>
-                  </div>
-                  <div class="h-4 rounded-full bg-foreground/10 overflow-hidden">
-                    <div
-                      class="h-full rounded-full bg-emerald-500/70 transition-all duration-700"
-                      style={{ width: complianceSteps[step].width }}
-                    />
-                  </div>
-                </div>
-                <div class="grid grid-cols-3 gap-3 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {complianceSteps.map((item, idx) => (
-                    <div key={item.label} class={`rounded-xl border px-2 py-2 text-center ${idx === step ? "border-emerald-500/40 bg-emerald-500/10 text-foreground" : "border-border/20 bg-background/60"}`}>
-                      {item.label}
-                    </div>
-                  ))}
-                </div>
-                <div class="text-xs uppercase tracking-[0.2em] text-foreground/50">
-                  This panel updates automatically every few seconds.
-                </div>
+          <div class="relative z-10 w-full h-full flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Showcase</div>
+              <div class="flex items-center gap-2">
+                <button
+                  aria-label="Prev"
+                  class="btn ghost rounded-full p-2"
+                  onClick={() => {
+                    const prev = (activeIdx - 1 + SOLUTIONS.length) % SOLUTIONS.length;
+                    setActiveIdx(prev);
+                  }}
+                >
+                  ‹
+                </button>
+                <button
+                  aria-label="Next"
+                  class="btn ghost rounded-full p-2"
+                  onClick={() => {
+                    const next = (activeIdx + 1) % SOLUTIONS.length;
+                    setActiveIdx(next);
+                  }}
+                >
+                  ›
+                </button>
               </div>
-            )}
+            </div>
 
-            {active.illustration === "negotiation" && (
-              <div class="space-y-4 animate-fade-in">
-                <div class="flex items-center gap-3 mb-4">
-                  <div class="w-10 h-10 rounded-xl bg-primary/20 text-primary flex items-center justify-center text-xl">
-                    💬
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold">Deal coordination</div>
-                    <div class="text-[10px] text-muted-foreground uppercase tracking-widest">
-                      Active chat actions move across the screen
-                    </div>
-                  </div>
-                </div>
-                <div class="relative h-40 overflow-hidden rounded-[1.5rem] bg-background/70 border border-border/20 p-4 flex items-center">
+            <div class="flex-1 flex items-center">
+              <div
+                ref={(el) => (carouselRef.current = el)}
+                onMouseEnter={() => setIsPaused(true)}
+                onMouseLeave={() => setIsPaused(false)}
+                class="w-full overflow-x-auto hide-scrollbar snap-x snap-mandatory flex gap-4 py-4"
+                role="listbox"
+                aria-label="Solutions carousel"
+              >
+                {SOLUTIONS.map((s, i) => (
                   <div
-                    class="w-[70%] rounded-2xl bg-primary/15 border border-primary/30 p-4 text-sm text-foreground shadow-lg shadow-primary/10 transition-all duration-700"
-                    style={{ transform: `translateX(${negotiationPositions[step]})` }}
+                    data-card
+                    role="option"
+                    aria-selected={activeIdx === i}
+                    key={s.id}
+                    onClick={() => setActiveIdx(i)}
+                    class={`min-w-[220px] sm:min-w-[260px] md:min-w-[300px] lg:min-w-[320px] snap-center rounded-2xl p-4 border border-border/20 bg-background/80 shadow-md cursor-pointer transition-transform duration-300 ${activeIdx === i ? "scale-105 shadow-lg" : "hover:scale-102"}`}
                   >
-                    {negotiationMessages[step]}
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-foreground/50">
-                  {negotiationMessages.map((_, idx) => (
-                    <span key={idx} class={`h-2 w-2 rounded-full ${idx === step ? "bg-primary" : "bg-border"}`} />
-                  ))}
-                  Current chat step updates automatically.
-                </div>
-              </div>
-            )}
-
-            {active.illustration === "governance" && (
-              <div class="space-y-4 animate-fade-in">
-                <div class="flex items-center gap-3 mb-6">
-                  <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center text-xl">
-                    🔐
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold">Approval trail</div>
-                    <div class="text-[10px] text-muted-foreground uppercase tracking-widest">
-                      Every edit and signature in one clean view
-                    </div>
-                  </div>
-                </div>
-                <div class="space-y-4">
-                  {currentGovernance.map((stage, idx) => (
-                    <div key={stage.label} class="flex items-center gap-3">
-                      <div class={`w-4 h-4 rounded-full transition-all duration-500 ${stage.active ? "bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.35)]" : "bg-border"}`} />
-                      <div class={`flex-1 rounded-2xl border p-3 transition-all duration-500 ${stage.active ? "border-amber-500/40 bg-amber-500/10 text-foreground" : "border-border/20 bg-background/40 text-muted-foreground"}`}>
-                        <div class="text-xs uppercase tracking-[0.18em]">{stage.label}</div>
-                        {stage.active && <div class="mt-2 text-[11px] text-muted-foreground">Next step is final sign-off.</div>}
+                    <div class="flex items-start gap-3">
+                      <div class={`w-10 h-10 rounded-lg flex items-center justify-center ${s.accent}`}> 
+                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <div class="flex-1">
+                        <div class="text-sm font-bold text-foreground">{s.title}</div>
+                        <div class="text-xs text-muted-foreground mt-1">{s.description}</div>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                          {s.features.map((f) => (
+                            <span key={f} class="text-[11px] px-2 py-1 rounded-md bg-background/60 border border-border/20">{f}</span>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
