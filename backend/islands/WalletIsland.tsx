@@ -139,11 +139,11 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
   return (
     <div class="space-y-12">
       {/* Balance Card */}
-      <div class="border-4 border-foreground bg-background p-8 md:p-12 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-        <p class="text-[10px] font-black uppercase tracking-[0.35em] text-muted-foreground mb-4">
+      <div class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+        <p class="text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-4">
           Available Balance
         </p>
-        <p class="text-6xl md:text-7xl font-serif font-black tracking-tighter">
+        <p class="text-5xl md:text-6xl font-serif font-black tracking-tight">
           {formatAmount(wallet?.balance ?? 0)}{" "}
           <span class="text-2xl font-bold text-muted-foreground">tokens</span>
         </p>
@@ -155,15 +155,15 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
       </div>
 
       {/* Top-up Section */}
-      <div class="border-4 border-foreground bg-background p-8 md:p-12 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-        <h2 class="text-3xl font-serif font-black uppercase tracking-tighter mb-8">
+      <div class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+        <h2 class="text-2xl font-bold tracking-tight mb-8">
           Top Up Wallet
         </h2>
 
         <form onSubmit={handleTopUp} class="space-y-8">
           {/* Amount Presets */}
           <div>
-            <p class="text-[10px] font-black uppercase tracking-[0.35em] text-muted-foreground mb-4">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-4">
               Select Amount (KES)
             </p>
             <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
@@ -175,10 +175,10 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
                     setSelectedAmount(preset);
                     setCustomAmount("");
                   }}
-                  class={`p-4 border-4 text-center font-black text-lg transition-all ${
+                  class={`p-4 rounded-xl border backdrop-blur-sm text-center font-bold text-lg transition-all ${
                     selectedAmount === preset
-                      ? "border-primary shadow-[4px_4px_0px_0px_currentColor] shadow-primary bg-primary/5"
-                      : "border-border hover:border-foreground"
+                      ? "border-primary/40 bg-primary/10 shadow-lg shadow-primary/10 text-primary"
+                      : "border-border/40 bg-background/40 hover:bg-background/60"
                   }`}
                 >
                   {formatAmount(preset)}
@@ -189,7 +189,7 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
 
           {/* Custom Amount */}
           <div>
-            <p class="text-[10px] font-black uppercase tracking-[0.35em] text-muted-foreground mb-4">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-4">
               Or Enter Custom Amount
             </p>
             <input
@@ -201,13 +201,13 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
                 setCustomAmount((e.target as HTMLInputElement).value);
                 setSelectedAmount(null);
               }}
-              class="w-full md:w-64 px-4 py-3 bg-background border-4 border-border text-foreground font-bold text-lg focus:border-primary focus:outline-none transition-colors"
+              class="w-full md:w-64 px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm font-medium"
             />
           </div>
 
           {/* Phone Number */}
           <div>
-            <p class="text-[10px] font-black uppercase tracking-[0.35em] text-muted-foreground mb-4">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-4">
               M-Pesa Phone Number
             </p>
             <input
@@ -215,7 +215,7 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
               placeholder="0712 345 678"
               value={phone}
               onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
-              class="w-full md:w-80 px-4 py-3 bg-background border-4 border-border text-foreground font-bold text-lg focus:border-primary focus:outline-none transition-colors"
+              class="w-full md:w-80 px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm font-medium"
             />
           </div>
 
@@ -223,7 +223,7 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
           <button
             type="submit"
             disabled={toppingUp || !phone || (!selectedAmount && !customAmount)}
-            class="btn disabled:opacity-40 disabled:cursor-not-allowed"
+            class="btn w-full md:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm disabled:opacity-50"
           >
             {toppingUp
               ? (
@@ -247,10 +247,10 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
         {/* Message */}
         {message && (
           <div
-            class={`mt-6 p-4 border-4 text-sm font-bold ${
+            class={`mt-6 p-4 rounded-xl text-sm font-medium border backdrop-blur-sm ${
               message.type === "success"
-                ? "border-primary bg-primary/5 text-primary"
-                : "border-rose-500 bg-rose-500/5 text-rose-400"
+                ? "border-primary/30 bg-primary/10 text-primary"
+                : "border-rose-500/30 bg-rose-500/10 text-rose-400"
             }`}
           >
             {message.text}
@@ -259,8 +259,8 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
       </div>
 
       {/* Transaction History */}
-      <div class="border-4 border-foreground bg-background p-8 md:p-12 shadow-[12px_12px_0px_0px_currentColor] shadow-foreground">
-        <h2 class="text-3xl font-serif font-black uppercase tracking-tighter mb-8">
+      <div class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
+        <h2 class="text-2xl font-bold tracking-tight mb-8">
           Recent Transactions
         </h2>
 
@@ -270,11 +270,11 @@ export default function WalletIsland({ _tenantId }: { _tenantId: string }) {
               {wallet.transactions.map((tx) => (
                 <div
                   key={tx.transaction_id}
-                  class="flex items-center justify-between py-4 border-b border-border/50 last:border-0"
+                  class="flex items-center justify-between py-4 border-b border-border/20 last:border-0"
                 >
                   <div class="flex items-center gap-4">
                     <div
-                      class={`w-10 h-10 flex items-center justify-center text-lg font-black ${
+                      class={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold ${
                         tx.type === "deposit"
                           ? "bg-primary/10 text-primary"
                           : "bg-rose-500/10 text-rose-400"

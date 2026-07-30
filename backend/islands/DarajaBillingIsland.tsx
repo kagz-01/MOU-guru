@@ -57,30 +57,30 @@ export default function DarajaBillingIsland(
       <div class="grid md:grid-cols-2 gap-8">
         {/* Pro Tier */}
         <div
-          class={`p-8 border-4 transition-all cursor-pointer group ${
+          class={`p-8 rounded-[1.5rem] border backdrop-blur-xl transition-all cursor-pointer group ${
             selectedTier === "pro"
-              ? "border-primary shadow-[8px_8px_0px_0px_currentColor] shadow-primary bg-primary/5"
-              : "border-border hover:border-foreground"
+              ? "border-primary/40 bg-primary/10 shadow-xl shadow-primary/10"
+              : "border-border/40 bg-background/40 hover:bg-background/60 hover:border-primary/30"
           }`}
           onClick={() => setSelectedTier("pro")}
         >
           <div class="flex justify-between items-start mb-6">
-            <h3 class="text-3xl font-serif font-black uppercase tracking-tighter">
+            <h3 class="text-2xl font-bold tracking-tight">
               Professional
             </h3>
             {currentTier === "pro" && (
-              <span class="px-4 py-2 border-2 border-primary text-[10px] font-black uppercase tracking-widest text-primary">
+              <span class="px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-[10px] font-bold uppercase tracking-widest text-primary">
                 Current Plan
               </span>
             )}
           </div>
-          <p class="text-4xl font-black mb-8">
+          <p class="text-3xl md:text-4xl font-black tracking-tight mb-8">
             KES 4,999{" "}
             <span class="text-base font-bold text-muted-foreground uppercase tracking-widest">
               /mo
             </span>
           </p>
-          <ul class="text-sm font-bold uppercase tracking-widest space-y-4 mb-4">
+          <ul class="text-sm space-y-4 text-muted-foreground">
             <li class="flex items-center gap-3">
               <span class="text-primary">✓</span> Up to 50 Agreements
             </li>
@@ -95,56 +95,44 @@ export default function DarajaBillingIsland(
 
         {/* Enterprise Tier */}
         <div
-          class={`p-8 border-4 transition-all cursor-pointer group ${
+          class={`p-8 rounded-[1.5rem] border backdrop-blur-xl transition-all cursor-pointer group ${
             selectedTier === "enterprise"
-              ? "border-foreground shadow-[8px_8px_0px_0px_currentColor] shadow-foreground bg-foreground text-background"
-              : "border-border hover:border-foreground"
+              ? "border-primary/40 bg-primary/10 shadow-xl shadow-primary/10"
+              : "border-border/40 bg-background/40 hover:bg-background/60 hover:border-primary/30"
           }`}
           onClick={() => setSelectedTier("enterprise")}
         >
           <div class="flex justify-between items-start mb-6">
-            <h3 class="text-3xl font-serif font-black uppercase tracking-tighter">
+            <h3 class="text-2xl font-bold tracking-tight">
               Enterprise
             </h3>
             {currentTier === "enterprise" && (
-              <span class="px-4 py-2 border-2 border-background text-[10px] font-black uppercase tracking-widest text-background">
+              <span class="px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-[10px] font-bold uppercase tracking-widest text-primary">
                 Current Plan
               </span>
             )}
           </div>
-          <p class="text-4xl font-black mb-8">
+          <p class="text-3xl md:text-4xl font-black tracking-tight mb-8">
             KES 14,999{" "}
             <span class="text-base font-bold opacity-70 uppercase tracking-widest">
               /mo
             </span>
           </p>
-          <ul class="text-sm font-bold uppercase tracking-widest space-y-4 mb-4">
+          <ul class="text-sm space-y-4 text-muted-foreground">
             <li class="flex items-center gap-3">
-              <span
-                class={selectedTier === "enterprise"
-                  ? "text-primary"
-                  : "text-foreground"}
-              >
+              <span class="text-primary">
                 ✓
               </span>{" "}
               Unlimited Agreements
             </li>
             <li class="flex items-center gap-3">
-              <span
-                class={selectedTier === "enterprise"
-                  ? "text-primary"
-                  : "text-foreground"}
-              >
+              <span class="text-primary">
                 ✓
               </span>{" "}
               Smart Semantic Search
             </li>
             <li class="flex items-center gap-3">
-              <span
-                class={selectedTier === "enterprise"
-                  ? "text-primary"
-                  : "text-foreground"}
-              >
+              <span class="text-primary">
                 ✓
               </span>{" "}
               Priority Support
@@ -153,8 +141,8 @@ export default function DarajaBillingIsland(
         </div>
       </div>
 
-      <div class="mt-8 border-t-2 border-border pt-8">
-        <p class="text-sm uppercase tracking-widest text-muted-foreground mb-3">
+      <div class="mt-12 border-t border-border/30 pt-8">
+        <p class="text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-4">
           Billing model
         </p>
         <div class="flex flex-wrap gap-4 mb-6">
@@ -165,10 +153,10 @@ export default function DarajaBillingIsland(
           ].map((model) => (
             <button
               type="button"
-              class={`px-5 py-3 border-2 uppercase tracking-widest font-black text-xs transition-all ${
+              class={`px-5 py-2.5 rounded-full border transition-all text-sm font-medium ${
                 billingModel === model.value
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border text-foreground hover:border-foreground"
+                  ? "border-primary/40 bg-primary/10 text-primary shadow-lg shadow-primary/5"
+                  : "border-border/40 bg-background/40 hover:bg-background/60"
               }`}
               onClick={() => setBillingModel(model.value)}
             >
@@ -216,7 +204,7 @@ export default function DarajaBillingIsland(
               setLoading(false);
             }
           }}
-          class="bg-foreground text-background px-8 py-4 uppercase tracking-widest font-black text-xs border-2 border-foreground hover:bg-transparent hover:text-foreground transition-all"
+          class="btn bg-foreground text-background hover:bg-foreground/90 font-bold px-6 py-2.5 rounded-xl transition-all shadow-lg text-sm"
           disabled={loading}
         >
           {loading ? "Saving..." : "Save Billing Model"}
@@ -224,8 +212,8 @@ export default function DarajaBillingIsland(
       </div>
 
       {currentTier !== selectedTier && (
-        <div class="mt-12 border-t-4 border-foreground pt-12">
-          <h4 class="text-2xl font-serif font-black uppercase tracking-tighter mb-8">
+        <div class="mt-12 border-t border-border/30 pt-12">
+          <h4 class="text-xl font-bold tracking-tight mb-6">
             Secure Upgrade via M-Pesa
           </h4>
           <form
@@ -233,14 +221,14 @@ export default function DarajaBillingIsland(
             class="flex flex-col md:flex-row gap-6"
           >
             <div class="flex-1 group space-y-2">
-              <label class="block text-xs font-black uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors">
+              <label class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2 transition-colors">
                 M-Pesa Number
               </label>
               <input
                 type="text"
                 placeholder="e.g. 0712345678"
                 required
-                class="block w-full px-4 py-4 bg-transparent border-4 border-border text-foreground font-bold focus:outline-none focus:border-primary focus:shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] focus:shadow-primary/20 transition-all duration-300"
+                class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm text-sm"
                 value={phone}
                 onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
               />
@@ -249,7 +237,7 @@ export default function DarajaBillingIsland(
               <button
                 type="submit"
                 disabled={loading}
-                class="bg-primary text-primary-foreground border-4 border-primary hover:bg-transparent hover:text-primary font-black uppercase tracking-widest px-12 py-4 transition-all duration-300 active:scale-95 shadow-[8px_8px_0px_0px_var(--tw-shadow-color)] shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="w-full md:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm disabled:opacity-50"
               >
                 {loading
                   ? "Processing..."
@@ -259,10 +247,10 @@ export default function DarajaBillingIsland(
           </form>
           {message && (
             <div
-              class={`mt-8 p-6 border-4 text-sm font-bold uppercase tracking-widest ${
+              class={`mt-8 p-4 rounded-xl text-sm font-medium border backdrop-blur-sm ${
                 message.type === "success"
-                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500"
-                  : "bg-red-500/10 text-red-600 border-red-500"
+                  ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                  : "bg-rose-500/10 text-rose-400 border-rose-500/20"
               }`}
             >
               {message.text}
