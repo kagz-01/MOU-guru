@@ -49,21 +49,29 @@ export default function Contact({ data }: PageProps<ContactData>) {
           {/* Header */}
           <ScrollReveal
             animation="slide-up"
-            class="text-center space-y-8 mb-24 max-w-4xl mx-auto"
+            class="text-center space-y-8 mb-20 max-w-4xl mx-auto"
           >
-            <div class="inline-flex items-center gap-3 bg-primary/10 border border-primary/20 px-6 py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-primary">
-              Communications
-            </div>
-            <h1 class="text-5xl md:text-7xl font-serif font-black text-foreground tracking-tight leading-[1.1]">
-              Initialize{" "}
-              <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
-                Contact
-              </span>
+            <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight leading-[1.1]">
+              Reach the team that keeps agreements moving.
             </h1>
-            <h3 class="text-xl md:text-2xl font-serif text-muted-foreground font-medium max-w-2xl mx-auto">
-              Connect with our protocol intelligence team to start your
-              autonomous transformation.
+            <h3 class="text-lg md:text-xl font-serif text-muted-foreground font-medium max-w-2xl mx-auto">
+              Tell us what you need and we’ll connect you with the right team for pilots, deployment, or support.
             </h3>
+
+            <div class="mt-4 grid gap-3 sm:grid-cols-3 text-left">
+              <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
+                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">Fast response</p>
+                <p class="font-semibold text-foreground">We reply within one business day.</p>
+              </div>
+              <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
+                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">Trusted partners</p>
+                <p class="font-semibold text-foreground">We work with government, enterprise, and NGOs.</p>
+              </div>
+              <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
+                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">Clear next step</p>
+                <p class="font-semibold text-foreground">We match you with the right solution path.</p>
+              </div>
+            </div>
           </ScrollReveal>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
@@ -71,12 +79,12 @@ export default function Contact({ data }: PageProps<ContactData>) {
             <ScrollReveal animation="slide-right" class="space-y-10">
               <div class="glass-card p-10 space-y-6">
                 <h2 class="text-2xl font-serif font-black uppercase tracking-wide text-foreground">
-                  Enterprise Sales
+                  Enterprise Deployment
                 </h2>
                 <p class="text-muted-foreground font-bold leading-relaxed">
-                  Looking to deploy MOU-Guru across your organisation? Our team
-                  specialises in enterprise onboarding for government entities,
-                  B2B corporates, and NGOs.
+                  Planning a rollout across your team? We help government,
+                  corporate, and NGO partners move from contract filing to
+                  active agreement management.
                 </p>
                 <a
                   href="mailto:sales@mou-guru.co.ke"
@@ -87,11 +95,11 @@ export default function Contact({ data }: PageProps<ContactData>) {
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
-                    stroke-width="2"
+                    strokeWidth="2"
                   >
                     <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                     />
                   </svg>
@@ -101,12 +109,11 @@ export default function Contact({ data }: PageProps<ContactData>) {
 
               <div class="glass-card p-10 space-y-6">
                 <h2 class="text-2xl font-serif font-black uppercase tracking-wide text-foreground">
-                  Technical Support
+                  Support & Services
                 </h2>
                 <p class="text-muted-foreground font-bold leading-relaxed">
-                  Already a client and need technical assistance? Our
-                  engineering team is available to ensure your autonomous engine
-                  is running at full precision.
+                  Need setup help, system tuning, or follow-up support? Our
+                  team is ready to keep your agreement engine running smoothly.
                 </p>
                 <a
                   href="mailto:support@mou-guru.co.ke"
@@ -117,11 +124,11 @@ export default function Contact({ data }: PageProps<ContactData>) {
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
-                    stroke-width="2"
+                    strokeWidth="2"
                   >
                     <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"
                     />
                   </svg>
@@ -133,9 +140,10 @@ export default function Contact({ data }: PageProps<ContactData>) {
             {/* Right: Contact Form */}
             <ScrollReveal
               animation="slide-left"
-              class="glass-card p-12 border border-primary/20 bg-primary/5 shadow-2xl relative"
+              class="glass-card p-12 border border-primary/20 bg-primary/5 shadow-2xl relative overflow-hidden"
             >
               <div class="absolute inset-0 bg-primary/5 blur-3xl rounded-[3rem] pointer-events-none" />
+              <div class="absolute -top-16 right-12 h-40 w-40 rounded-full bg-accent/10 blur-3xl animate-float" />
               <div class="relative z-10">
                 {data.success
                   ? (
@@ -146,11 +154,11 @@ export default function Contact({ data }: PageProps<ContactData>) {
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
-                          stroke-width="2"
+                          strokeWidth="2"
                         >
                           <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                           />
                         </svg>
@@ -172,6 +180,9 @@ export default function Contact({ data }: PageProps<ContactData>) {
                   )
                   : (
                     <form method="POST" class="space-y-6">
+                      <div class="rounded-3xl bg-background/80 border border-border/10 p-4 text-sm text-muted-foreground">
+                        Fields marked with * are required.
+                      </div>
                       {data.error && (
                         <div class="bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl px-4 py-3 text-sm font-bold">
                           {data.error}
@@ -182,7 +193,7 @@ export default function Contact({ data }: PageProps<ContactData>) {
                         <div class="space-y-2">
                           <label
                             class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                            for="name"
+                            htmlFor="name"
                           >
                             Full Name *
                           </label>
@@ -198,7 +209,7 @@ export default function Contact({ data }: PageProps<ContactData>) {
                         <div class="space-y-2">
                           <label
                             class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                            for="email"
+                            htmlFor="email"
                           >
                             Email Address *
                           </label>
@@ -216,7 +227,7 @@ export default function Contact({ data }: PageProps<ContactData>) {
                       <div class="space-y-2">
                         <label
                           class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                          for="subject"
+                          htmlFor="subject"
                         >
                           Subject
                         </label>
@@ -232,7 +243,7 @@ export default function Contact({ data }: PageProps<ContactData>) {
                       <div class="space-y-2">
                         <label
                           class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                          for="message"
+                          htmlFor="message"
                         >
                           Message *
                         </label>
