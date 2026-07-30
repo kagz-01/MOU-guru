@@ -15,7 +15,9 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
       </div>
 
       <main class="flex-1 overflow-x-hidden">
-        {children}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10">
+          {children}
+        </div>
       </main>
 
       {/* Clean Minimal Footer */}

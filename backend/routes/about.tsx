@@ -14,7 +14,7 @@ export default function About(_props: PageProps) {
       <div class="relative min-h-screen bg-background pb-20 overflow-hidden">
         <div class="absolute top-0 right-0 w-[560px] h-[560px] bg-primary/5 rounded-full blur-[120px] pointer-events-none translate-x-1/2 -translate-y-1/2" />
 
-        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 pt-28 space-y-20">
+        <div class="relative z-10 pt-28 space-y-20">
           <ScrollReveal animation="slide-up" class="space-y-8">
             <div class="max-w-3xl">
               <p class="text-xs uppercase tracking-[0.35em] text-primary font-semibold mb-3">

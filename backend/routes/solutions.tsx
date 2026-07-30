@@ -16,17 +16,17 @@ export default function Solutions(_props: PageProps) {
         {/* Background glow */}
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[400px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
 
-        <div class="relative z-10 w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 pt-20 pb-16">
+        <div class="relative z-10 w-full pt-20 pb-16">
           {/* Header */}
           <ScrollReveal
             animation="slide-up"
             class="text-center space-y-4 mb-10 max-w-4xl mx-auto"
           >
             <p class="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight leading-[1.1]">
-              See contracts move from idea to done.
+              Solutions for every agreement workflow.
             </p>
             <p class="text-sm md:text-base text-muted-foreground max-w-3xl mx-auto">
-              Tap a card and watch the workflow animate in real time.
+              Tap each scenario to see how approvals, reviews, and sign-off move faster.
             </p>
           </ScrollReveal>
 
@@ -46,14 +46,13 @@ export default function Solutions(_props: PageProps) {
           >
             <div>
               <span class="text-xs font-bold uppercase tracking-widest text-primary">
-                Next Step
+                Need help choosing?
               </span>
               <h3 class="text-2xl font-serif font-black mt-2 text-foreground">
-                Not sure which solution fits your needs?
+                We’ll help you match the right workflow to your team.
               </h3>
               <p class="text-muted-foreground font-bold mt-3 text-base">
-                Our team will assess your agreement portfolio and recommend the
-                right deployment path.
+                Share your agreement priorities and get a tailored deployment plan.
               </p>
             </div>
             <a

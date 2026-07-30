@@ -42,21 +42,21 @@ export default function Home(_props: PageProps) {
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.08),_transparent_45%)]" />
         </div>
 
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 space-y-20">
-          <section class="text-center space-y-6 max-w-4xl mx-auto">
+        <div class="relative z-10 py-8 lg:py-14 space-y-16">
+          <section class="text-center space-y-6 max-w-3xl mx-auto">
             <ScrollReveal animation="slide-up" class="space-y-6">
-              <p class="text-4xl sm:text-5xl md:text-5xl font-serif font-black leading-[1.05] tracking-tight text-foreground max-w-3xl mx-auto">
-                Manage contracts that actually move.
+              <p class="text-3xl sm:text-4xl md:text-5xl font-serif font-black leading-[1.1] tracking-tight text-foreground max-w-3xl mx-auto">
+                Move agreements forward with clarity and control.
               </p>
-              <p class="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-8">
-                One place for deadlines, approvals, and signatures.
+              <p class="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-7">
+                A single workspace for deadlines, approvals, signatures, and auditable proof.
               </p>
             </ScrollReveal>
 
             <ScrollReveal
               animation="slide-up"
               delay={200}
-              class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
+              class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3"
             >
               <a
                 href="/login"
@@ -70,49 +70,53 @@ export default function Home(_props: PageProps) {
                 id="hero-cta-secondary"
                 class="btn-outline bg-background/40 backdrop-blur-xl rounded-full px-8 py-3.5 text-sm font-bold hover:bg-background/80 transition-all duration-300"
               >
-                See examples
+                View solution examples
               </a>
             </ScrollReveal>
+
+            <p class="text-sm text-muted-foreground max-w-2xl mx-auto leading-7 pt-4">
+              Designed for public sector teams, enterprise partners, and multi-party agreements.
+            </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8">
               <div class="rounded-[1.75rem] border border-border/50 bg-background/70 p-5 shadow-sm">
                 <p class="text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-2">
                   Track
                 </p>
-                <p class="font-semibold text-foreground">Deadlines, approvals, and next steps in one timeline</p>
+                <p class="font-semibold text-foreground">Never miss another contract milestone.</p>
               </div>
               <div class="rounded-[1.75rem] border border-border/50 bg-background/70 p-5 shadow-sm">
                 <p class="text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-2">
                   Review
                 </p>
-                <p class="font-semibold text-foreground">Partner comments and redlines without email</p>
+                <p class="font-semibold text-foreground">Capture partner feedback and approvals in one place.</p>
               </div>
               <div class="rounded-[1.75rem] border border-border/50 bg-background/70 p-5 shadow-sm">
                 <p class="text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-2">
                   Sign
                 </p>
-                <p class="font-semibold text-foreground">Complete agreements with secure proof</p>
+                <p class="font-semibold text-foreground">Finish agreements with secure, searchable proof.</p>
               </div>
             </div>
           </section>
 
           <section>
             <ScrollReveal animation="fade-in" delay={100}>
-              <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr] mt-8">
-                <div class="group rounded-[2rem] border border-border/50 bg-background/70 p-6 hover:border-accent/60 hover:bg-foreground/5 transition-colors duration-300 shadow-sm">
+              <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr] mt-6">
+                <div class="group rounded-[2rem] border border-border/50 bg-background/70 p-5 hover:border-accent/60 hover:bg-foreground/5 transition-colors duration-300 shadow-sm">
                   <p class="text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-3">
-                    Live preview
+                    Workflow preview
                   </p>
                   <h2 class="text-3xl font-serif font-black text-foreground mb-4">
-                    See the workflow at a glance
+                    See your agreement flow in one place
                   </h2>
                   <p class="text-sm text-muted-foreground leading-relaxed">
-                    Due dates, approvals, and the signed contract, all visible in one place.
+                    Due dates, approvals, and the signed contract are all visible in a single dashboard.
                   </p>
                 </div>
 
                 <div class="grid gap-4">
-                  <div class="rounded-[1.75rem] border border-border/50 bg-background/75 p-5 shadow-sm hover:-translate-y-1 transition-transform duration-300">
+                  <div class="rounded-[1.75rem] border border-border/50 bg-background/75 p-4 shadow-sm hover:-translate-y-1 transition-transform duration-300">
                     <p class="text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-2">
                       Next deadline
                     </p>
@@ -150,14 +154,20 @@ export default function Home(_props: PageProps) {
             </ScrollReveal>
           </section>
 
-          <section class="max-w-7xl mx-auto py-12">
+          <section class="max-w-7xl mx-auto py-10">
             <ScrollReveal animation="slide-up">
+              <div class="text-center mb-8">
+                <p class="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-3">Capabilities</p>
+                <h2 class="text-3xl sm:text-4xl font-serif font-black text-foreground">
+                  Autonomous agreement intelligence
+                </h2>
+              </div>
               <SystemShowcase />
             </ScrollReveal>
           </section>
 
-          <section class="rounded-[2.5rem] border border-border/40 bg-gradient-to-br from-primary/5 via-transparent to-transparent p-12 text-center shadow-2xl">
-            <h2 class="text-4xl font-serif font-black text-foreground mb-4">
+          <section class="rounded-[2.5rem] border border-border/40 bg-gradient-to-br from-primary/5 via-transparent to-transparent p-10 text-center shadow-2xl">
+            <h2 class="text-3xl sm:text-4xl font-serif font-black text-foreground mb-4">
               One workspace for every agreement.
             </h2>
             <p class="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-8">

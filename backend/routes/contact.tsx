@@ -45,7 +45,7 @@ export default function Contact({ data }: PageProps<ContactData>) {
         {/* Background glow */}
         <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -translate-x-1/2 translate-y-1/2" />
 
-        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-32">
+        <div class="relative z-10 pt-32">
           {/* Header */}
           <ScrollReveal
             animation="slide-up"
