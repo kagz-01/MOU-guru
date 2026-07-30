@@ -12,8 +12,12 @@ import * as $api_amendments_id_review from "./routes/api/amendments/[id]/review.
 import * as $api_analytics_activity from "./routes/api/analytics/activity.ts";
 import * as $api_analytics_kpi from "./routes/api/analytics/kpi.ts";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
+import * as $api_auth_google from "./routes/api/auth/google.ts";
+import * as $api_auth_google_callback from "./routes/api/auth/google/callback.ts";
 import * as $api_auth_invite from "./routes/api/auth/invite.ts";
 import * as $api_auth_logout from "./routes/api/auth/logout.ts";
+import * as $api_auth_microsoft from "./routes/api/auth/microsoft.ts";
+import * as $api_auth_microsoft_callback from "./routes/api/auth/microsoft/callback.ts";
 import * as $api_auth_signup from "./routes/api/auth/signup.ts";
 import * as $api_billing_mpesa_callback from "./routes/api/billing/mpesa-callback.ts";
 import * as $api_billing_subscribe from "./routes/api/billing/subscribe.ts";
@@ -76,6 +80,7 @@ import * as $api_templates_index from "./routes/api/templates/index.ts";
 import * as $api_templates_parse from "./routes/api/templates/parse.ts";
 import * as $api_users_search from "./routes/api/users/search.ts";
 import * as $api_webhooks_whatsapp from "./routes/api/webhooks/whatsapp.ts";
+import * as $complete_profile from "./routes/complete-profile.tsx";
 import * as $contact from "./routes/contact.tsx";
 import * as $dashboard from "./routes/dashboard.tsx";
 import * as $index from "./routes/index.tsx";
@@ -104,11 +109,13 @@ import * as $settings_wallet from "./routes/settings/wallet.tsx";
 import * as $signup from "./routes/signup.tsx";
 import * as $solutions from "./routes/solutions.tsx";
 import * as $synthesis from "./routes/synthesis.tsx";
+import * as $terms from "./routes/terms.tsx";
 import * as $verify from "./routes/verify.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
 import * as $AmendmentManager from "./islands/AmendmentManager.tsx";
 import * as $AmendmentModal from "./islands/AmendmentModal.tsx";
 import * as $AnalyticsRefreshIsland from "./islands/AnalyticsRefreshIsland.tsx";
+import * as $AppLayout from "./islands/AppLayout.tsx";
 import * as $AuthLottie from "./islands/AuthLottie.tsx";
 import * as $ChatMetricsDashboard from "./islands/ChatMetricsDashboard.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
@@ -118,6 +125,7 @@ import * as $DisputeSimulationPanel from "./islands/DisputeSimulationPanel.tsx";
 import * as $DisputeSimulator from "./islands/DisputeSimulator.tsx";
 import * as $ExperienceRefreshIsland from "./islands/ExperienceRefreshIsland.tsx";
 import * as $InviteForm from "./islands/InviteForm.tsx";
+import * as $LanguageToggle from "./islands/LanguageToggle.tsx";
 import * as $MOUDownloader from "./islands/MOUDownloader.tsx";
 import * as $MOUEditor from "./islands/MOUEditor.tsx";
 import * as $MOUExecution from "./islands/MOUExecution.tsx";
@@ -129,6 +137,8 @@ import * as $NegotiationDrawer from "./islands/NegotiationDrawer.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $PartnerCredibility from "./islands/PartnerCredibility.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
+import * as $PasswordInput from "./islands/PasswordInput.tsx";
+import * as $PublicHeader from "./islands/PublicHeader.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
 import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
 import * as $RemindersManager from "./islands/RemindersManager.tsx";
@@ -158,8 +168,12 @@ const manifest = {
     "./routes/api/analytics/activity.ts": $api_analytics_activity,
     "./routes/api/analytics/kpi.ts": $api_analytics_kpi,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
+    "./routes/api/auth/google.ts": $api_auth_google,
+    "./routes/api/auth/google/callback.ts": $api_auth_google_callback,
     "./routes/api/auth/invite.ts": $api_auth_invite,
     "./routes/api/auth/logout.ts": $api_auth_logout,
+    "./routes/api/auth/microsoft.ts": $api_auth_microsoft,
+    "./routes/api/auth/microsoft/callback.ts": $api_auth_microsoft_callback,
     "./routes/api/auth/signup.ts": $api_auth_signup,
     "./routes/api/billing/mpesa-callback.ts": $api_billing_mpesa_callback,
     "./routes/api/billing/subscribe.ts": $api_billing_subscribe,
@@ -222,6 +236,7 @@ const manifest = {
     "./routes/api/templates/parse.ts": $api_templates_parse,
     "./routes/api/users/search.ts": $api_users_search,
     "./routes/api/webhooks/whatsapp.ts": $api_webhooks_whatsapp,
+    "./routes/complete-profile.tsx": $complete_profile,
     "./routes/contact.tsx": $contact,
     "./routes/dashboard.tsx": $dashboard,
     "./routes/index.tsx": $index,
@@ -250,6 +265,7 @@ const manifest = {
     "./routes/signup.tsx": $signup,
     "./routes/solutions.tsx": $solutions,
     "./routes/synthesis.tsx": $synthesis,
+    "./routes/terms.tsx": $terms,
     "./routes/verify.tsx": $verify,
   },
   islands: {
@@ -257,6 +273,7 @@ const manifest = {
     "./islands/AmendmentManager.tsx": $AmendmentManager,
     "./islands/AmendmentModal.tsx": $AmendmentModal,
     "./islands/AnalyticsRefreshIsland.tsx": $AnalyticsRefreshIsland,
+    "./islands/AppLayout.tsx": $AppLayout,
     "./islands/AuthLottie.tsx": $AuthLottie,
     "./islands/ChatMetricsDashboard.tsx": $ChatMetricsDashboard,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
@@ -266,6 +283,7 @@ const manifest = {
     "./islands/DisputeSimulator.tsx": $DisputeSimulator,
     "./islands/ExperienceRefreshIsland.tsx": $ExperienceRefreshIsland,
     "./islands/InviteForm.tsx": $InviteForm,
+    "./islands/LanguageToggle.tsx": $LanguageToggle,
     "./islands/MOUDownloader.tsx": $MOUDownloader,
     "./islands/MOUEditor.tsx": $MOUEditor,
     "./islands/MOUExecution.tsx": $MOUExecution,
@@ -277,6 +295,8 @@ const manifest = {
     "./islands/NotificationBell.tsx": $NotificationBell,
     "./islands/PartnerCredibility.tsx": $PartnerCredibility,
     "./islands/PartyManager.tsx": $PartyManager,
+    "./islands/PasswordInput.tsx": $PasswordInput,
+    "./islands/PublicHeader.tsx": $PublicHeader,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,
     "./islands/PuterAIDemo.tsx": $PuterAIDemo,
     "./islands/RemindersManager.tsx": $RemindersManager,

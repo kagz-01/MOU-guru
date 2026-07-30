@@ -7,6 +7,8 @@ export type User = {
   email: string;
   full_name: string;
   password_hash?: string;
+  auth_provider?: string;
+  provider_id?: string;
   role: "admin" | "editor" | "viewer" | "signatory" | "superadmin";
   tenant_id: string; // UUID
   department_id?: string; // UUID
@@ -77,14 +79,16 @@ export async function createUser(
     const result = await conn.queryObject(
       `
       INSERT INTO app_users (
-        email, full_name, password_hash, role, tenant_id, department_id, is_active
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+        email, full_name, password_hash, auth_provider, provider_id, role, tenant_id, department_id, is_active
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
       RETURNING *
       `,
       [
         user.email,
         user.full_name,
         user.password_hash,
+        user.auth_provider || 'email',
+        user.provider_id,
         user.role,
         user.tenant_id,
         user.department_id,

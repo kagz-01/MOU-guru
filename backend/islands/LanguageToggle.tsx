@@ -1,0 +1,53 @@
+import { useState, useEffect } from "preact/hooks";
+
+const SUPPORTED_LANGS = [
+  { code: "en", label: "English", flag: "🇺🇸" },
+  { code: "es", label: "Español", flag: "🇪🇸" },
+  { code: "fr", label: "Français", flag: "🇫🇷" },
+  { code: "sw", label: "Swahili", flag: "🇰🇪" },
+];
+
+export default function LanguageToggle() {
+  const [currentLang, setCurrentLang] = useState("en");
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    // Read current lang from cookie
+    const match = document.cookie.match(/lang=([^;]+)/);
+    if (match && match[1]) {
+      setCurrentLang(match[1]);
+    }
+  }, []);
+
+  const handleSelect = (code: string) => {
+    document.cookie = `lang=${code}; path=/; max-age=31536000`;
+    window.location.reload();
+  };
+
+  const selected = SUPPORTED_LANGS.find((l) => l.code === currentLang) || SUPPORTED_LANGS[0];
+
+  return (
+    <div class="relative">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        class="w-10 h-10 flex items-center justify-center rounded-full border border-border/50 bg-background hover:bg-muted transition-colors shadow-sm text-xl"
+        title={selected.label}
+      >
+        {selected.flag}
+      </button>
+      {isOpen && (
+        <div class="absolute right-0 mt-2 w-36 bg-background border border-border rounded-xl shadow-xl z-50 overflow-hidden">
+          {SUPPORTED_LANGS.map((lang) => (
+            <button
+              key={lang.code}
+              onClick={() => handleSelect(lang.code)}
+              class={`w-full text-left px-4 py-2 text-sm hover:bg-primary/10 flex items-center gap-2 ${currentLang === lang.code ? "bg-primary/5 font-bold text-primary" : "text-foreground"}`}
+            >
+              <span class="text-base">{lang.flag}</span> {lang.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

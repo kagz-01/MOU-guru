@@ -77,6 +77,7 @@ if (!_rawSecret || _rawSecret === "your-secret-key") {
 }
 const EFFECTIVE_JWT_SECRET = _rawSecret || crypto.randomUUID();
 
+// deno-lint-ignore no-unused-vars
 const DEFAULT_LOGIN_PASSWORD = Deno.env.get("DEFAULT_LOGIN_PASSWORD") ||
   "password123";
 
@@ -92,11 +93,14 @@ export async function comparePassword(
 }
 
 export interface RegisterTenantAdminOptions {
+  email: string;
+  full_name: string;
   org_name: string;
   organization_type?: string;
-  full_name: string;
-  email: string;
   password: string;
+  industry?: string;
+  country?: string;
+  contact_phone?: string;
 }
 
 export async function registerTenantAdmin(
@@ -111,6 +115,9 @@ export async function registerTenantAdmin(
     options.org_name,
     undefined,
     options.organization_type,
+    options.industry,
+    options.country,
+    options.contact_phone,
   );
 
   const password_hash = await hashPassword(options.password);

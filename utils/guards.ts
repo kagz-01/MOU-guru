@@ -11,12 +11,21 @@ export function jsonError(status: number, error: string, message: string) {
 export function buildSecurityHeaders(extraHeaders: HeadersInit = {}): Headers {
   const headers = new Headers(extraHeaders);
   headers.set("X-Content-Type-Options", "nosniff");
-  headers.set("X-Frame-Options", "DENY");
-  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  headers.set(
-    "Content-Security-Policy",
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
-  );
+  if (Deno.env.get("DENO_ENV") === "production") {
+    headers.set("X-Frame-Options", "DENY");
+    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.set(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
+    );
+  } else {
+    // In dev, allow framing so VS Code preview works
+    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.set(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self';",
+    );
+  }
   return headers;
 }
 
@@ -156,7 +165,7 @@ export function createInMemoryRateLimiter(config: RateLimiterConfig) {
   const entries = new Map<string, RateLimiterEntry>();
 
   return {
-    check(req: Request, key: string): Response | null {
+    check(_req: Request, key: string): Response | null {
       const now = Date.now();
       const entry = entries.get(key);
       if (entry && entry.resetAt > now) {

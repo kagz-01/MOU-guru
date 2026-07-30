@@ -7,14 +7,17 @@ export const handler: Handlers = {
     try {
       const form = await req.formData();
       const org_name = (form.get("org_name") || "").toString().trim();
-      const organization_type = (form.get("organization_type") || "").toString()
-        .trim();
-      const full_name = (form.get("name") || "").toString().trim();
+      const industry = (form.get("sector") || "").toString().trim();
+      const first_name = (form.get("first_name") || "").toString().trim();
+      const last_name = (form.get("last_name") || "").toString().trim();
+      const full_name = `${first_name} ${last_name}`.trim();
       const email = (form.get("email") || "").toString().trim().toLowerCase();
+      const country = (form.get("country") || "").toString().trim();
+      const contact_phone = (form.get("phone") || "").toString().trim();
       const password = (form.get("password") || "").toString();
       const redirectUrl = (form.get("redirect") || "").toString();
 
-      if (!org_name || !full_name || !email || !password) {
+      if (!org_name || !first_name || !last_name || !email || !password) {
         return new Response(
           JSON.stringify({ error: "Missing required fields" }),
           { status: 400 },
@@ -23,7 +26,10 @@ export const handler: Handlers = {
 
       const { token } = await registerTenantAdmin({
         org_name,
-        organization_type,
+        organization_type: industry, // Map sector to organization_type/industry
+        industry,
+        country,
+        contact_phone,
         full_name,
         email,
         password,

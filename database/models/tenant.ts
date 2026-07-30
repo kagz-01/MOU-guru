@@ -17,6 +17,7 @@ export type Tenant = {
   contact_phone?: string;
   physical_address?: string;
   industry?: string;
+  country?: string;
   company_size?: string;
   description?: string;
   logo_url?: string;
@@ -44,17 +45,20 @@ export async function createTenant(
   name: string,
   domain?: string,
   organization_type?: string,
+  industry?: string,
+  country?: string,
+  contact_phone?: string,
 ): Promise<Tenant> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject<Tenant>(
       `
       INSERT INTO tenants (
-        name, domain, organization_type, subscription_tier, billing_model, is_active
-      ) VALUES ($1, $2, $3, 'free', 'free', true)
+        name, domain, organization_type, industry, country, contact_phone, subscription_tier, billing_model, is_active
+      ) VALUES ($1, $2, $3, $4, $5, $6, 'free', 'free', true)
       RETURNING *
     `,
-      [name, domain, organization_type],
+      [name, domain, organization_type, industry, country, contact_phone],
     );
     return result.rows[0]!;
   } finally {
@@ -124,6 +128,10 @@ export async function updateTenant(
     if (updates.industry !== undefined) {
       updateFields.push(`industry = $${paramIndex++}`);
       params.push(updates.industry);
+    }
+    if ((updates as { country?: string }).country !== undefined) {
+      updateFields.push(`country = $${paramIndex++}`);
+      params.push((updates as { country?: string }).country);
     }
     if (updates.company_size !== undefined) {
       updateFields.push(`company_size = $${paramIndex++}`);

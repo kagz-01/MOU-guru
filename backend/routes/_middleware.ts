@@ -50,10 +50,15 @@ export async function handler(
     "/",
     "/login",
     "/signup",
+    "/terms",
     "/explore",
     "/solutions",
     "/about",
     "/contact",
+  ]);
+  // Complete-profile is semi-protected: it requires an auth_token but is a soft redirect
+  const semiPublicPaths = new Set([
+    "/complete-profile",
   ]);
   const isStaticAsset = /\.(css|js|png|jpg|jpeg|svg|gif|ico|woff2?|ttf)$/.test(
     url.pathname,
@@ -73,6 +78,7 @@ export async function handler(
 
   if (
     publicPaths.has(url.pathname) ||
+    semiPublicPaths.has(url.pathname) ||
     url.pathname.startsWith("/static/") ||
     isStaticAsset
   ) {

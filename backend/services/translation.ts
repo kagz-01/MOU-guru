@@ -6,6 +6,7 @@ const LIBRETRANSLATE_URL = Deno.env.get("LIBRETRANSLATE_URL") ||
   "https://libretranslate.com/translate";
 const LIBRETRANSLATE_API_KEY = Deno.env.get("LIBRETRANSLATE_API_KEY") || "";
 
+// deno-lint-ignore no-unused-vars
 const SUPPORTED_SOURCE_LANGS = [
   "en",
   "sw",
@@ -93,4 +94,40 @@ export async function detectLanguage(text: string): Promise<string | null> {
 
 export function isTranslationAvailable(): boolean {
   return LIBRETRANSLATE_URL.length > 0;
+}
+
+const translateCache = new Map<string, string>();
+
+export async function translateBatch(
+  texts: string[],
+  targetLang: string,
+): Promise<Record<string, string>> {
+  if (targetLang === "en" || !isTranslationAvailable()) {
+    const res: Record<string, string> = {};
+    for (const t of texts) res[t] = t;
+    return res;
+  }
+  
+  const result: Record<string, string> = {};
+  const toTranslate: string[] = [];
+  
+  for (const t of texts) {
+    const cacheKey = `${targetLang}:${t}`;
+    if (translateCache.has(cacheKey)) {
+      result[t] = translateCache.get(cacheKey)!;
+    } else {
+      toTranslate.push(t);
+    }
+  }
+
+  for (const t of toTranslate) {
+    const trans = await translateText(t, "en", targetLang);
+    if (trans) {
+      result[t] = trans.translated_text;
+      translateCache.set(`${targetLang}:${t}`, trans.translated_text);
+    } else {
+      result[t] = t;
+    }
+  }
+  return result;
 }

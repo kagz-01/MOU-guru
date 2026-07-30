@@ -1,6 +1,8 @@
-// routes/login.tsx
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { authenticateUser, createJWT } from "../../utils/auth.ts";
+import AuthLayout from "../components/AuthLayout.tsx";
+import ScrollReveal from "../islands/ScrollReveal.tsx";
+import PasswordInput from "../islands/PasswordInput.tsx";
 
 type LoginData = {
   error?: string;
@@ -11,7 +13,10 @@ export const handler: Handlers<LoginData> = {
   GET(req, ctx) {
     const url = new URL(req.url);
     const redirect = url.searchParams.get("redirect") || "";
-    return ctx.render({ redirect });
+    const error = url.searchParams.get("error") === "oauth_failed"
+      ? "OAuth sign-in failed. Please try again."
+      : "";
+    return ctx.render({ redirect, error });
   },
 
   async POST(req, ctx) {
@@ -26,10 +31,7 @@ export const handler: Handlers<LoginData> = {
       return ctx.render({ error: "Invalid email or password", redirect });
     }
 
-    // Create a JWT token
     const token = await createJWT(user);
-
-    // Redirect to ?redirect param if present (e.g. from an invite link), else dashboard
     const redirectTo = form.get("redirect")?.toString() || "/dashboard";
     const safeRedirect = redirectTo.startsWith("/") ? redirectTo : "/dashboard";
 
@@ -40,164 +42,138 @@ export const handler: Handlers<LoginData> = {
       `auth_token=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400`,
     );
 
-    return new Response("", {
-      status: 303,
-      headers,
-    });
+    return new Response("", { status: 303, headers });
   },
 };
-
-import ScrollReveal from "../islands/ScrollReveal.tsx";
 
 export default function Login({ data }: PageProps<LoginData>) {
   const { error, redirect } = data;
 
   return (
-    <div class="min-h-screen bg-background text-foreground flex font-sans selection:bg-primary selection:text-primary-foreground relative overflow-hidden">
-      {/* Background glow */}
-      <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] pointer-events-none translate-x-1/3 -translate-y-1/3" />
-      <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-accent/10 rounded-full blur-[150px] pointer-events-none -translate-x-1/3 translate-y-1/3" />
+    <AuthLayout
+      title="Welcome Back"
+      subtitle="Access your protocol intelligence dashboard and securely manage agreements."
+    >
+      <ScrollReveal animation="slide-up">
+        <div class="glass-card p-8 md:p-10 shadow-2xl border border-primary/20 bg-background rounded-[2.5rem] relative">
+          
+          {/* "Feel free to register" floating card */}
+          <div class="absolute -right-4 -top-8 bg-primary text-primary-foreground p-4 rounded-2xl shadow-xl transform rotate-6 hover:rotate-0 transition-transform hidden lg:block w-48 text-center z-20">
+            <p class="text-sm font-bold mb-1">New here?</p>
+            <a href="/signup" class="text-xs underline font-medium hover:text-white/80">Feel free to register &rarr;</a>
+          </div>
 
-      <div class="w-full flex">
-        {/* Left Form Area */}
-        <div class="flex-1 flex flex-col px-8 md:px-24 py-12 relative z-10">
-          <div class="flex justify-between items-center mb-16">
+          <div class="space-y-4 mb-8">
+            <h1 class="text-3xl md:text-4xl font-serif font-black tracking-tight leading-none text-foreground">
+              Sign In
+            </h1>
+            <p class="text-sm font-bold text-muted-foreground uppercase tracking-widest">
+              Please enter your details
+            </p>
+          </div>
+
+          {error && (
+            <div class="bg-red-500/10 border border-red-500/30 text-red-500 px-6 py-4 rounded-xl font-bold text-sm mb-6">
+              {error}
+            </div>
+          )}
+
+          {/* SSO Buttons */}
+          <div class="space-y-3 mb-6">
             <a
-              href="/"
-              class="flex items-center gap-3 hover:opacity-80 transition-opacity"
+              href="/api/auth/google"
+              class="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-xl border border-border hover:bg-muted transition-colors font-bold text-sm text-foreground"
             >
-              <img
-                src="/logo.png"
-                alt="MOU-Guru"
-                class="h-10 w-10 object-contain"
-              />
-              <span class="text-lg font-serif font-black tracking-tighter">
-                MOU Guru
-              </span>
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              Continue with Google
             </a>
-            <div class="flex items-center gap-6">
-              <a
-                href="/"
-                class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
-              >
-                Exit
-              </a>
-              <a
-                href="/signup"
-                class="text-xs font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
-              >
-                Create Account &rarr;
-              </a>
+
+            <a
+              href="/api/auth/microsoft"
+              class="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-xl border border-border hover:bg-muted transition-colors font-bold text-sm text-foreground"
+            >
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 23 23">
+                <rect x="1" y="1" width="10" height="10" fill="#f25022"/>
+                <rect x="12" y="1" width="10" height="10" fill="#7fba00"/>
+                <rect x="1" y="12" width="10" height="10" fill="#00a4ef"/>
+                <rect x="12" y="12" width="10" height="10" fill="#ffb900"/>
+              </svg>
+              Continue with Microsoft
+            </a>
+
+            <button
+              type="button"
+              disabled
+              class="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-xl border border-border/50 opacity-50 cursor-not-allowed font-bold text-sm text-muted-foreground"
+            >
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+              </svg>
+              Continue with Apple
+              <span class="text-[10px] bg-muted px-2 py-0.5 rounded-full font-bold uppercase tracking-widest">Coming Soon</span>
+            </button>
+          </div>
+
+          {/* Divider */}
+          <div class="relative mb-6">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t border-border" />
+            </div>
+            <div class="relative flex justify-center text-xs">
+              <span class="bg-background px-4 text-muted-foreground font-bold uppercase tracking-widest">
+                or continue with email
+              </span>
             </div>
           </div>
 
-          <div class="w-full max-w-md mx-auto my-auto">
-            <ScrollReveal animation="slide-up">
-              <div class="glass-card p-10 shadow-2xl border border-primary/20 bg-primary/5 rounded-[2.5rem]">
-                <div class="inline-flex items-center gap-3 border border-primary/30 bg-primary/10 px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.25em] text-primary mb-8">
-                  Welcome Back
-                </div>
+          <form method="POST" class="space-y-5">
+            {redirect && (
+              <input type="hidden" name="redirect" value={redirect} />
+            )}
+            <div class="space-y-2">
+              <label for="email" class="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                Email Address
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                class="block w-full px-4 py-3 bg-background border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                placeholder="protocol@institution.edu"
+              />
+            </div>
 
-                <div class="space-y-6 mb-10">
-                  <h1 class="text-4xl md:text-5xl font-serif font-black tracking-tight leading-none text-foreground">
-                    Sign In
-                  </h1>
-                  <p class="text-sm font-bold text-muted-foreground uppercase tracking-widest">
-                    Access your protocol intelligence dashboard.
-                  </p>
-                </div>
-
-                {error && (
-                  <div class="bg-red-500/10 border border-red-500/30 text-red-500 px-6 py-4 rounded-xl font-bold text-sm mb-8">
-                    {error}
-                  </div>
-                )}
-
-                <form method="POST" class="space-y-6">
-                  {redirect && (
-                    <input type="hidden" name="redirect" value={redirect} />
-                  )}
-                  <div class="space-y-2">
-                    <label
-                      for="email"
-                      class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                    >
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      required
-                      class="block w-full px-4 py-4 bg-background/50 border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner"
-                      placeholder="protocol@institution.edu"
-                    />
-                  </div>
-
-                  <div class="space-y-2">
-                    <label
-                      for="password"
-                      class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                    >
-                      Password
-                    </label>
-                    <input
-                      type="password"
-                      id="password"
-                      name="password"
-                      required
-                      class="block w-full px-4 py-4 bg-background/50 border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner"
-                      placeholder="••••••••••••"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    class="btn rounded-full w-full py-4 mt-4 shadow-lg shadow-primary/20"
-                  >
-                    Authenticate
-                  </button>
-                </form>
-              </div>
-            </ScrollReveal>
-          </div>
-        </div>
-
-        {/* Right Decorative Area */}
-        <div class="hidden lg:flex flex-1 items-center justify-center p-12 relative border-l border-border/5 bg-gradient-to-br from-primary/5 to-transparent">
-          <div class="absolute inset-0 bg-[url('/noise.png')] opacity-20 mix-blend-overlay pointer-events-none" />
-
-          <ScrollReveal
-            animation="scale-up"
-            class="w-full max-w-lg aspect-square relative flex items-center justify-center"
-          >
-            <div class="absolute inset-0 border border-primary/20 rounded-full animate-[spin_30s_linear_infinite]" />
-            <div class="absolute inset-8 border border-accent/20 rounded-full animate-[spin_20s_linear_infinite_reverse]" />
-            <div class="absolute inset-16 bg-primary/5 backdrop-blur-3xl rounded-full border border-primary/30 shadow-[0_0_80px_var(--primary)] animate-pulse flex items-center justify-center">
-              <div class="text-center space-y-4">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-primary/20 flex items-center justify-center">
-                  <svg
-                    class="w-8 h-8 text-primary"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    />
-                  </svg>
-                </div>
-                <div class="text-xs font-bold uppercase tracking-[0.25em] text-primary">
-                  Secure Portal
-                </div>
+            <div class="space-y-2">
+              <label for="password" class="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                Password
+              </label>
+              <PasswordInput id="password" name="password" required={true} />
+              <div class="text-right mt-1">
+                <a href="#" class="text-xs font-bold text-primary hover:underline">Forgot Password?</a>
               </div>
             </div>
-          </ScrollReveal>
+
+            <button
+              type="submit"
+              class="btn rounded-xl w-full py-3 mt-2 shadow-lg shadow-primary/20 bg-foreground text-background hover:bg-foreground/90 font-bold"
+            >
+              Sign In
+            </button>
+
+            <div class="mt-4 text-center lg:hidden">
+              <p class="text-sm text-muted-foreground">
+                Don't have an account? <a href="/signup" class="text-primary font-bold hover:underline">Sign up</a>
+              </p>
+            </div>
+          </form>
         </div>
-      </div>
-    </div>
+      </ScrollReveal>
+    </AuthLayout>
   );
 }
