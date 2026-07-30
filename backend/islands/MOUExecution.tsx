@@ -323,6 +323,7 @@ export default function MOUExecution({
 
   // Chat Drawer State
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatUnread, setChatUnread] = useState(0);
   const [lastChatEvent, setLastChatEvent] = useState<
     Record<string, unknown> | null
   >(null);
@@ -2924,6 +2925,7 @@ export default function MOUExecution({
           role: String(p.role),
         }))}
         sseEvent={lastChatEvent}
+        onUnreadChange={(n) => setChatUnread(n)}
       />
 
       {/* Post-Signature Modals */}
@@ -2950,12 +2952,22 @@ export default function MOUExecution({
       {/* Floating Chat Button */}
       {!isChatOpen && (
         <button
-          onClick={() => setIsChatOpen(true)}
+          onClick={() => {
+            setIsChatOpen(true);
+            setChatUnread(0);
+          }}
           type="button"
-          class="fixed bottom-6 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-2xl shadow-primary/40 flex items-center justify-center text-2xl hover:scale-105 transition-transform z-30"
+          class="fixed bottom-6 right-6 z-30 group"
           aria-label="Open Negotiation Chat"
         >
-          💬
+          <div class="relative w-14 h-14 bg-background/60 backdrop-blur-xl border border-border/30 rounded-2xl shadow-2xl shadow-black/20 flex items-center justify-center text-2xl hover:scale-105 hover:shadow-primary/20 transition-all duration-200 active:scale-95">
+            💬
+            {chatUnread > 0 && (
+              <span class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-primary text-primary-foreground text-[10px] font-black rounded-full flex items-center justify-center shadow-lg shadow-primary/40 animate-bounce">
+                {chatUnread > 9 ? "9+" : chatUnread}
+              </span>
+            )}
+          </div>
         </button>
       )}
     </div>
