@@ -14,15 +14,31 @@ const COUNTRIES = [
   { code: "MW", name: "Malawi", dial: "+265" },
 ];
 
-export default function CountryPhoneIsland({ countryInputId = "country", phoneInputId = "phone" }: { countryInputId?: string; phoneInputId?: string }) {
+export default function CountryPhoneIsland(
+  { countryInputId = "country", phoneInputId = "phone" }: {
+    countryInputId?: string;
+    phoneInputId?: string;
+  },
+) {
   const [selected, setSelected] = useState("");
+
+  // Remove any existing non-select input with the same id to avoid overlap
+  // (runs only on client)
+  if (typeof window !== "undefined") {
+    const existing = document.getElementById(countryInputId);
+    if (existing && existing.tagName !== "SELECT") {
+      existing.remove();
+    }
+  }
 
   const onChange = (e: Event) => {
     const val = (e.target as HTMLSelectElement).value;
     setSelected(val);
     const found = COUNTRIES.find((c) => c.code === val);
     if (!found) return;
-    const phoneEl = document.getElementById(phoneInputId) as HTMLInputElement | null;
+    const phoneEl = document.getElementById(phoneInputId) as
+      | HTMLInputElement
+      | null;
     if (!phoneEl) return;
     // Force prefix the dial code and preserve rest of number if present
     const existing = phoneEl.value || "";
@@ -31,14 +47,17 @@ export default function CountryPhoneIsland({ countryInputId = "country", phoneIn
     phoneEl.value = stripped ? `${found.dial} ${stripped}` : `${found.dial} `;
   };
 
+  // Use a distinct select id to avoid clashing with server-rendered inputs
+  const selectId = `${countryInputId}_select`;
+
   return (
     <div>
       <select
-        id={countryInputId}
+        id={selectId}
         name="country"
         value={selected}
         onChange={onChange}
-        class="block w-full px-4 py-3 bg-background border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+        class="block w-full px-4 py-3 bg-background border border-border rounded-xl text-foreground font-bold focus:outline-auto focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
       >
         <option value="">Select country</option>
         {COUNTRIES.map((c) => (
