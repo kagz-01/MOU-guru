@@ -5,10 +5,10 @@ import ScrollReveal from "../islands/ScrollReveal.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
 import {
   AUTH_COPY,
+  type AuthLang,
   DEFAULT_AUTH_LANG,
   getAuthLangFromCookie,
   SUPPORTED_AUTH_LANGS,
-  type AuthLang,
 } from "../utils/auth_locale.ts";
 
 type LoginData = {
@@ -24,10 +24,13 @@ export const handler: Handlers<LoginData> = {
     const error = url.searchParams.get("error") === "oauth_failed"
       ? "OAuth sign-in failed. Please try again."
       : "";
-    const headerLang = req.headers.get("x-user-lang") || req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") || req.headers.get("x-default-lang");
-    const currentLang = headerLang && SUPPORTED_AUTH_LANGS.some(l => l.code === headerLang)
-      ? (headerLang as AuthLang)
-      : getAuthLangFromCookie(req.headers.get("cookie"));
+    const headerLang = req.headers.get("x-user-lang") ||
+      req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") ||
+      req.headers.get("x-default-lang");
+    const currentLang =
+      headerLang && SUPPORTED_AUTH_LANGS.some((l) => l.code === headerLang)
+        ? (headerLang as AuthLang)
+        : getAuthLangFromCookie(req.headers.get("cookie"));
     return ctx.render({ redirect, error, currentLang });
   },
 

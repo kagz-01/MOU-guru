@@ -11,7 +11,9 @@ export const handler: Handlers = {
       const industry = (form.get("sector") || "").toString().trim();
       // validate sector against canonical list
       if (industry && !SECTORS.some((s) => s.value === industry)) {
-        return new Response(JSON.stringify({ error: "Invalid sector" }), { status: 400 });
+        return new Response(JSON.stringify({ error: "Invalid sector" }), {
+          status: 400,
+        });
       }
       const first_name = (form.get("first_name") || "").toString().trim();
       const last_name = (form.get("last_name") || "").toString().trim();

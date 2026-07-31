@@ -89,7 +89,11 @@ export default function ScrollReveal({
   };
 
   return (
-    <div ref={ref} class={`transition-all ease-out ${className}`} style={combinedStyle}>
+    <div
+      ref={ref}
+      class={`transition-all ease-out ${className}`}
+      style={combinedStyle}
+    >
       {children}
     </div>
   );

@@ -26,7 +26,8 @@ export default function Solutions(_props: PageProps) {
               Solutions for every agreement workflow.
             </p>
             <p class="text-sm md:text-base text-muted-foreground max-w-3xl mx-auto">
-              Tap each scenario to see how approvals, reviews, and sign-off move faster.
+              Tap each scenario to see how approvals, reviews, and sign-off move
+              faster.
             </p>
           </ScrollReveal>
 
@@ -52,7 +53,8 @@ export default function Solutions(_props: PageProps) {
                 We’ll help you match the right workflow to your team.
               </h3>
               <p class="text-muted-foreground font-bold mt-3 text-base">
-                Share your agreement priorities and get a tailored deployment plan.
+                Share your agreement priorities and get a tailored deployment
+                plan.
               </p>
             </div>
             <a

@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import {
   emptyTemplateData,
   MOU_TEMPLATE_CATEGORIES,
@@ -17,6 +17,9 @@ export default function TemplateGallery(
     MOU_TEMPLATE_CATEGORIES[0].id,
   );
   const [pending, setPending] = useState<any | null>(null);
+  const [remoteTemplates, setRemoteTemplates] = useState<MouTemplate[] | null>(
+    null,
+  );
 
   const applyTemplate = (template: MouTemplate) => {
     const mergedData: MouFormData = {
@@ -72,9 +75,7 @@ export default function TemplateGallery(
         <div class="flex-1">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Blank Canvas Card */}
-            <div
-              class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5"
-            >
+            <div class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5">
               <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
               </div>
               <div class="w-14 h-14 rounded-full bg-background flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform shadow-inner shadow-primary/10 relative z-10 overflow-hidden">
@@ -89,7 +90,11 @@ export default function TemplateGallery(
               <div class="mt-4 relative z-10">
                 <button
                   type="button"
-                  onClick={() => setPending({ importedData: emptyTemplateData, label: "Start Blank" })}
+                  onClick={() =>
+                    setPending({
+                      importedData: emptyTemplateData,
+                      label: "Start Blank",
+                    })}
                   class="px-4 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all"
                 >
                   Preview & Edit
@@ -132,7 +137,14 @@ export default function TemplateGallery(
                     }
                   }
 
-                  setPending({ importedData: { ...emptyTemplateData, title: `Imported: ${file.name.replace(/\.[^/.]+$/, "")}`, content_html: content }, label: file.name });
+                  setPending({
+                    importedData: {
+                      ...emptyTemplateData,
+                      title: `Imported: ${file.name.replace(/\.[^/.]+$/, "")}`,
+                      content_html: content,
+                    },
+                    label: file.name,
+                  });
                 }}
               />
               <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
@@ -149,7 +161,8 @@ export default function TemplateGallery(
               <div class="mt-4 relative z-10">
                 <button
                   type="button"
-                  onClick={() => document.getElementById("template-upload")?.click()}
+                  onClick={() =>
+                    document.getElementById("template-upload")?.click()}
                   class="px-4 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all"
                 >
                   Upload & Preview
@@ -158,8 +171,9 @@ export default function TemplateGallery(
             </label>
 
             {/* Category Templates */}
-            {MOU_TEMPLATE_CATEGORIES.find((c) => c.id === activeCategory)
-              ?.templates.map((template) => (
+            {((remoteTemplates ??
+              MOU_TEMPLATE_CATEGORIES.find((c) => c.id === activeCategory)
+                ?.templates) || []).map((template) => (
                 <div
                   key={template.id}
                   onClick={() => setPending({ template })}
@@ -182,31 +196,60 @@ export default function TemplateGallery(
                   </p>
 
                   <div class="mt-4 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setPending({ template })}
-                        class="px-3 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all"
-                      >
-                        Preview & Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPending({ template, immediateUse: true })}
-                        class="px-3 py-2 rounded-full bg-background/20 border border-border/20 text-xs font-bold hover:bg-background/30 transition-all"
-                      >
-                        Use Template
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPending({ template })}
+                      class="px-3 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all"
+                    >
+                      Preview & Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPending({ template, immediateUse: true })}
+                      class="px-3 py-2 rounded-full bg-background/20 border border-border/20 text-xs font-bold hover:bg-background/30 transition-all"
+                    >
+                      Use Template
+                    </button>
+                  </div>
                 </div>
-              ))}
+              )
+              )}
           </div>
         </div>
       </div>
+      {/* Load templates from API when available */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+          (async function(){
+            try{
+              const res = await fetch('/api/templates?visibility=public');
+              if(!res.ok) return;
+              const json = await res.json();
+              if(json && json.templates){
+                // hydrate remoteTemplates via window.__REMOTE_TEMPLATES__ for island to pick up
+                (window as any).__REMOTE_TEMPLATES__ = json.templates;
+              }
+            }catch(e){console.warn('failed to load templates', e)}
+          })();
+        `,
+        }}
+      />
       {pending && (
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div class="bg-background rounded-lg p-6 w-[min(800px,92%)] shadow-xl">
-            <h3 class="text-xl font-bold mb-4">{pending.label || pending.template?.title}</h3>
-            <div class="max-h-[60vh] overflow-y-auto mb-4 prose text-sm" dangerouslySetInnerHTML={{ __html: pending.importedData?.content_html || pending.template?.data.content_html || "<p>No preview available</p>" }} />
+            <h3 class="text-xl font-bold mb-4">
+              {pending.label || pending.template?.title}
+            </h3>
+            <div
+              class="max-h-[60vh] overflow-y-auto mb-4 prose text-sm"
+              dangerouslySetInnerHTML={{
+                __html: pending.importedData?.content_html ||
+                  pending.template?.data.content_html ||
+                  "<p>No preview available</p>",
+              }}
+            />
             <div class="flex justify-end gap-2">
               <button
                 type="button"

@@ -4,10 +4,10 @@ import ScrollReveal from "../islands/ScrollReveal.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
 import {
   AUTH_COPY,
+  type AuthLang,
   DEFAULT_AUTH_LANG,
   getAuthLangFromCookie,
   SUPPORTED_AUTH_LANGS,
-  type AuthLang,
 } from "../utils/auth_locale.ts";
 import { SECTORS } from "../utils/sectors.ts";
 import CountryPhoneIsland from "../islands/CountryPhoneIsland.tsx";
@@ -21,10 +21,13 @@ export const handler: Handlers<SignupData> = {
   GET(req, ctx) {
     const url = new URL(req.url);
     const redirect = url.searchParams.get("redirect") || "";
-    const headerLang = req.headers.get("x-user-lang") || req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") || req.headers.get("x-default-lang");
-    const currentLang = headerLang && SUPPORTED_AUTH_LANGS.some(l => l.code === headerLang)
-      ? (headerLang as AuthLang)
-      : getAuthLangFromCookie(req.headers.get("cookie"));
+    const headerLang = req.headers.get("x-user-lang") ||
+      req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") ||
+      req.headers.get("x-default-lang");
+    const currentLang =
+      headerLang && SUPPORTED_AUTH_LANGS.some((l) => l.code === headerLang)
+        ? (headerLang as AuthLang)
+        : getAuthLangFromCookie(req.headers.get("cookie"));
     return ctx.render({ redirect, currentLang });
   },
 };
@@ -34,7 +37,10 @@ export default function Signup({ data }: PageProps<SignupData>) {
   const copy = AUTH_COPY[currentLang ?? DEFAULT_AUTH_LANG];
 
   return (
-    <AuthLayout title={copy.createAccount} subtitle={copy.createAccountSubtitle}>
+    <AuthLayout
+      title={copy.createAccount}
+      subtitle={copy.createAccountSubtitle}
+    >
       <ScrollReveal animation="slide-up">
         <div class="glass-card p-8 md:p-10 shadow-2xl border border-primary/20 bg-background rounded-[2.5rem]">
           <div class="flex justify-between items-center mb-6">
@@ -205,7 +211,9 @@ export default function Signup({ data }: PageProps<SignupData>) {
                     required
                     class="block w-full px-4 py-3 bg-background border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all appearance-none"
                   >
-                    <option value="" disabled selected>{copy.selectSectorPlaceholder}</option>
+                    <option value="" disabled selected>
+                      {copy.selectSectorPlaceholder}
+                    </option>
                     {SECTORS.map((s) => (
                       <option value={s.value}>{s.label}</option>
                     ))}
@@ -234,7 +242,10 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 >
                   {copy.countryLabel}
                 </label>
-                <CountryPhoneIsland countryInputId="country" phoneInputId="phone" />
+                <CountryPhoneIsland
+                  countryInputId="country"
+                  phoneInputId="phone"
+                />
               </div>
             </div>
 

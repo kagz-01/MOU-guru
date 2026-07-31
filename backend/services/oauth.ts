@@ -254,7 +254,9 @@ function decodeAppleIdToken(
  * Build Apple's client_secret (a signed JWT).
  * Requires APPLE_PRIVATE_KEY (ES256 PEM), APPLE_TEAM_ID, APPLE_KEY_ID.
  */
-async function buildAppleClientSecret(_baseUrl: string): Promise<string | null> {
+async function buildAppleClientSecret(
+  _baseUrl: string,
+): Promise<string | null> {
   try {
     // Import the ECDSA key
     const pemContents = APPLE_PRIVATE_KEY

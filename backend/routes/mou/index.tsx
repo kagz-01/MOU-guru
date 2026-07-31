@@ -79,7 +79,13 @@ export default function AgreementsPage(
 
           <div>
             {/* Server-rendered island provides initial counts and then updates */}
-            <SummaryCardsIsland initial={{ total: totalCount, active: activeCount, draft: draftCount }} />
+            <SummaryCardsIsland
+              initial={{
+                total: totalCount,
+                active: activeCount,
+                draft: draftCount,
+              }}
+            />
           </div>
         </header>
 

@@ -19,7 +19,13 @@ export default function SummaryCardsIsland(
         const res = await fetch("/api/mou/summary", { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
-        if (mounted) setCounts({ total: data.total, active: data.active, draft: data.draft });
+        if (mounted) {
+          setCounts({
+            total: data.total,
+            active: data.active,
+            draft: data.draft,
+          });
+        }
       } catch (_) {
         // ignore transient errors
       }

@@ -1229,7 +1229,8 @@ export default function MOUExecution({
   return (
     <div class="space-y-10 relative">
       {/* Quick Jump FAB */}
-      <button type="button"
+      <button
+        type="button"
         onClick={() => setIsDiscussionOpen(true)}
         class="fixed bottom-24 right-8 z-50 w-14 h-14 rounded-full bg-accent text-accent-foreground shadow-2xl shadow-accent/30 flex items-center justify-center hover:scale-105 transition-all"
         title="Live Negotiation Chat"
@@ -1249,7 +1250,10 @@ export default function MOUExecution({
         </svg>
       </button>
       <div class="fixed bottom-8 right-8 z-50 flex flex-col-reverse gap-3 items-end group">
-        <button type="button" class="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-2xl shadow-primary/30 flex items-center justify-center hover:scale-105 transition-all">
+        <button
+          type="button"
+          class="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-2xl shadow-primary/30 flex items-center justify-center hover:scale-105 transition-all"
+        >
           <svg
             class="w-6 h-6"
             fill="none"
@@ -2290,13 +2294,15 @@ export default function MOUExecution({
                   </div>
 
                   <div class="w-full flex flex-col gap-3">
-                    <button type="button"
+                    <button
+                      type="button"
                       onClick={() => setShowWelcome(false)}
                       class="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all text-sm"
                     >
                       Accept & Review Agreement →
                     </button>
-                    <button type="button"
+                    <button
+                      type="button"
                       onClick={() => setShowWelcome(false)}
                       class="w-full py-3 rounded-xl border border-border/10 text-muted-foreground text-sm font-bold hover:bg-foreground/5 transition-colors"
                     >

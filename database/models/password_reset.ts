@@ -29,7 +29,9 @@ export async function createResetToken(
   }
 }
 
-export async function findValidToken(token: string): Promise<PasswordResetToken | null> {
+export async function findValidToken(
+  token: string,
+): Promise<PasswordResetToken | null> {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(

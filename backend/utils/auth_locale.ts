@@ -53,7 +53,9 @@ export interface AuthCopy {
   signInLinkText: string;
 }
 
-export function getAuthLangFromCookie(cookieHeader: string | null | undefined): AuthLang {
+export function getAuthLangFromCookie(
+  cookieHeader: string | null | undefined,
+): AuthLang {
   const match = cookieHeader?.match(/lang=([^;]+)/);
   const code = match?.[1];
   return SUPPORTED_AUTH_LANGS.some((lang) => lang.code === code)
@@ -99,8 +101,7 @@ export const AUTH_COPY: Record<AuthLang, AuthCopy> = {
     confirmPasswordLabel: "Confirm Password",
     termsAgreementPrefix: "I agree to the ",
     termsAgreementLink: "Terms and Conditions",
-    termsAgreementSuffix:
-      " and Privacy Policy of MOU-Guru.",
+    termsAgreementSuffix: " and Privacy Policy of MOU-Guru.",
     signUpButton: "Sign Up",
     alreadyAccountText: "Already have an account?",
     signInLinkText: "Sign in",

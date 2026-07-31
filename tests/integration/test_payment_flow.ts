@@ -106,7 +106,10 @@ Deno.test("payment flow initiates M-Pesa STK Push and records transaction", asyn
   );
 
   // Call payment handler
-  const response = await (handler as unknown as { GET?: (...args: unknown[]) => unknown, POST?: (...args: unknown[]) => unknown }).POST(mockReq, {
+  const response = await (handler as unknown as {
+    GET?: (...args: unknown[]) => unknown;
+    POST?: (...args: unknown[]) => unknown;
+  }).POST(mockReq, {
     params: { id: DEMO_MOU_ID },
   });
 
@@ -144,7 +147,10 @@ Deno.test("payment route rejects unauthorized requests", async () => {
     },
   );
 
-  const response = await (handler as unknown as { GET?: (...args: unknown[]) => unknown, POST?: (...args: unknown[]) => unknown }).POST(mockReq, {} as unknown);
+  const response = await (handler as unknown as {
+    GET?: (...args: unknown[]) => unknown;
+    POST?: (...args: unknown[]) => unknown;
+  }).POST(mockReq, {} as unknown);
   assertEquals(response.status, 401);
 
   const responseBody = await response.json();
@@ -204,7 +210,10 @@ Deno.test("payment route validates required fields", async () => {
     },
   );
 
-  const response = await (handler as unknown as { GET?: (...args: unknown[]) => unknown, POST?: (...args: unknown[]) => unknown }).POST(mockReq, {
+  const response = await (handler as unknown as {
+    GET?: (...args: unknown[]) => unknown;
+    POST?: (...args: unknown[]) => unknown;
+  }).POST(mockReq, {
     params: { id: DEMO_MOU_ID },
   });
   assertEquals(response.status, 400);

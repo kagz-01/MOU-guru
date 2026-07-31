@@ -92,7 +92,10 @@ Deno.test({
           }),
       } as unknown;
 
-      const dashboardRes = await (handler as unknown as { GET?: (...args: unknown[]) => unknown, POST?: (...args: unknown[]) => unknown }).GET(
+      const dashboardRes = await (handler as unknown as {
+        GET?: (...args: unknown[]) => unknown;
+        POST?: (...args: unknown[]) => unknown;
+      }).GET(
         dashboardReq,
         dashboardCtx,
       );
@@ -110,7 +113,10 @@ Deno.test({
         },
       );
       const reportCtx = { state: { user } } as unknown;
-      const reportRes = await (handler as unknown as { GET?: (...args: unknown[]) => unknown, POST?: (...args: unknown[]) => unknown }).POST(
+      const reportRes = await (handler as unknown as {
+        GET?: (...args: unknown[]) => unknown;
+        POST?: (...args: unknown[]) => unknown;
+      }).POST(
         reportReq,
         reportCtx,
       );

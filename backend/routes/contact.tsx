@@ -55,21 +55,34 @@ export default function Contact({ data }: PageProps<ContactData>) {
               Reach the team that keeps agreements moving.
             </h1>
             <h3 class="text-lg md:text-xl font-serif text-muted-foreground font-medium max-w-2xl mx-auto">
-              Tell us what you need and we’ll connect you with the right team for pilots, deployment, or support.
+              Tell us what you need and we’ll connect you with the right team
+              for pilots, deployment, or support.
             </h3>
 
             <div class="mt-4 grid gap-3 sm:grid-cols-3 text-left">
               <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
-                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">Fast response</p>
-                <p class="font-semibold text-foreground">We reply within one business day.</p>
+                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">
+                  Fast response
+                </p>
+                <p class="font-semibold text-foreground">
+                  We reply within one business day.
+                </p>
               </div>
               <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
-                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">Trusted partners</p>
-                <p class="font-semibold text-foreground">We work with government, enterprise, and NGOs.</p>
+                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">
+                  Trusted partners
+                </p>
+                <p class="font-semibold text-foreground">
+                  We work with government, enterprise, and NGOs.
+                </p>
               </div>
               <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
-                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">Clear next step</p>
-                <p class="font-semibold text-foreground">We match you with the right solution path.</p>
+                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">
+                  Clear next step
+                </p>
+                <p class="font-semibold text-foreground">
+                  We match you with the right solution path.
+                </p>
               </div>
             </div>
           </ScrollReveal>
@@ -112,8 +125,8 @@ export default function Contact({ data }: PageProps<ContactData>) {
                   Support & Services
                 </h2>
                 <p class="text-muted-foreground font-bold leading-relaxed">
-                  Need setup help, system tuning, or follow-up support? Our
-                  team is ready to keep your agreement engine running smoothly.
+                  Need setup help, system tuning, or follow-up support? Our team
+                  is ready to keep your agreement engine running smoothly.
                 </p>
                 <a
                   href="mailto:support@mou-guru.co.ke"

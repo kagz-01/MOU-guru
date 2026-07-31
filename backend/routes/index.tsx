@@ -49,7 +49,8 @@ export default function Home(_props: PageProps) {
                 Move agreements forward with clarity and control.
               </p>
               <p class="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-7">
-                A single workspace for deadlines, approvals, signatures, and auditable proof.
+                A single workspace for deadlines, approvals, signatures, and
+                auditable proof.
               </p>
             </ScrollReveal>
 
@@ -75,7 +76,8 @@ export default function Home(_props: PageProps) {
             </ScrollReveal>
 
             <p class="text-sm text-muted-foreground max-w-2xl mx-auto leading-7 pt-4">
-              Designed for public sector teams, enterprise partners, and multi-party agreements.
+              Designed for public sector teams, enterprise partners, and
+              multi-party agreements.
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8">
@@ -83,19 +85,25 @@ export default function Home(_props: PageProps) {
                 <p class="text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-2">
                   Track
                 </p>
-                <p class="font-semibold text-foreground">Never miss another contract milestone.</p>
+                <p class="font-semibold text-foreground">
+                  Never miss another contract milestone.
+                </p>
               </div>
               <div class="rounded-[1.75rem] border border-border/50 bg-background/70 p-5 shadow-sm">
                 <p class="text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-2">
                   Review
                 </p>
-                <p class="font-semibold text-foreground">Capture partner feedback and approvals in one place.</p>
+                <p class="font-semibold text-foreground">
+                  Capture partner feedback and approvals in one place.
+                </p>
               </div>
               <div class="rounded-[1.75rem] border border-border/50 bg-background/70 p-5 shadow-sm">
                 <p class="text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-2">
                   Sign
                 </p>
-                <p class="font-semibold text-foreground">Finish agreements with secure, searchable proof.</p>
+                <p class="font-semibold text-foreground">
+                  Finish agreements with secure, searchable proof.
+                </p>
               </div>
             </div>
           </section>
@@ -111,7 +119,8 @@ export default function Home(_props: PageProps) {
                     See your agreement flow in one place
                   </h2>
                   <p class="text-sm text-muted-foreground leading-relaxed">
-                    Due dates, approvals, and the signed contract are all visible in a single dashboard.
+                    Due dates, approvals, and the signed contract are all
+                    visible in a single dashboard.
                   </p>
                 </div>
 
@@ -157,7 +166,9 @@ export default function Home(_props: PageProps) {
           <section class="max-w-7xl mx-auto py-10">
             <ScrollReveal animation="slide-up">
               <div class="text-center mb-8">
-                <p class="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-3">Capabilities</p>
+                <p class="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-3">
+                  Capabilities
+                </p>
                 <h2 class="text-3xl sm:text-4xl font-serif font-black text-foreground">
                   Autonomous agreement intelligence
                 </h2>
@@ -171,7 +182,8 @@ export default function Home(_props: PageProps) {
               One workspace for every agreement.
             </h2>
             <p class="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-8">
-              Track the deal, speed up approvals, and store the signed version in one place.
+              Track the deal, speed up approvals, and store the signed version
+              in one place.
             </p>
             <div class="flex flex-col sm:flex-row justify-center gap-4">
               <a href="/login" class="btn rounded-full px-10 py-4">

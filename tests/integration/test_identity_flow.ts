@@ -62,7 +62,7 @@ Deno.test({
     };
 
     // @ts-ignore: mock connection
-  setMockConnectionOverride(
+    setMockConnectionOverride(
       ((query: unknown, ...args: unknown[]) => {
         const text = typeof query === "string"
           ? query
@@ -210,7 +210,10 @@ Deno.test({
         }),
       },
     );
-    const preSignRes = await signRoute.handler.POST?.(preSignReq, ctx as unknown);
+    const preSignRes = await signRoute.handler.POST?.(
+      preSignReq,
+      ctx as unknown,
+    );
     assertEquals(preSignRes?.status, 400);
     const preSignBody = preSignRes ? await preSignRes.json() : null;
     assertStringIncludes(preSignBody?.message ?? "", "verified before signing");
@@ -238,7 +241,10 @@ Deno.test({
         headers: { cookie: `auth_token=${token}` },
       },
     );
-    const refreshRes = await refreshRoute.handler.GET?.(refreshReq, ctx as unknown);
+    const refreshRes = await refreshRoute.handler.GET?.(
+      refreshReq,
+      ctx as unknown,
+    );
     assertEquals(refreshRes?.status, 200);
     const refreshBody = refreshRes ? await refreshRes.json() : null;
     assertEquals(refreshBody?.parties?.[0]?.verification_status, "verified");
@@ -329,7 +335,7 @@ Deno.test({
     };
 
     // @ts-ignore: mock connection
-  setMockConnectionOverride(
+    setMockConnectionOverride(
       ((query: unknown, ...args: unknown[]) => {
         const text = typeof query === "string"
           ? query

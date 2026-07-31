@@ -64,6 +64,7 @@ import * as $api_mou_analyze from "./routes/api/mou/analyze.ts";
 import * as $api_mou_create from "./routes/api/mou/create.ts";
 import * as $api_mou_extract from "./routes/api/mou/extract.ts";
 import * as $api_mou_simulate from "./routes/api/mou/simulate.ts";
+import * as $api_mou_summary from "./routes/api/mou/summary.ts";
 import * as $api_notifications_index from "./routes/api/notifications/index.ts";
 import * as $api_notifications_preferences from "./routes/api/notifications/preferences.ts";
 import * as $api_notifications_stream from "./routes/api/notifications/stream.ts";
@@ -90,6 +91,7 @@ import * as $api_webhooks_whatsapp from "./routes/api/webhooks/whatsapp.ts";
 import * as $complete_profile from "./routes/complete-profile.tsx";
 import * as $contact from "./routes/contact.tsx";
 import * as $dashboard from "./routes/dashboard.tsx";
+import * as $forgot from "./routes/forgot.tsx";
 import * as $index from "./routes/index.tsx";
 import * as $invite_token_ from "./routes/invite/[token].tsx";
 import * as $login from "./routes/login.tsx";
@@ -106,6 +108,7 @@ import * as $parties from "./routes/parties.tsx";
 import * as $reminders from "./routes/reminders.tsx";
 import * as $reports from "./routes/reports.tsx";
 import * as $reports_tenantId_filename_ from "./routes/reports/[tenantId]/[filename].ts";
+import * as $reset from "./routes/reset.tsx";
 import * as $search from "./routes/search.tsx";
 import * as $settings_billing from "./routes/settings/billing.tsx";
 import * as $settings_compliance from "./routes/settings/compliance.tsx";
@@ -130,6 +133,7 @@ import * as $AuthLottie from "./islands/AuthLottie.tsx";
 import * as $ChatMetricsDashboard from "./islands/ChatMetricsDashboard.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $CommandPalette from "./islands/CommandPalette.tsx";
+import * as $CountryPhoneIsland from "./islands/CountryPhoneIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
 import * as $DiscussionDrawer from "./islands/DiscussionDrawer.tsx";
 import * as $DisputeResults from "./islands/DisputeResults.tsx";
@@ -161,6 +165,7 @@ import * as $ReportGeneratorIsland from "./islands/ReportGeneratorIsland.tsx";
 import * as $ScrollReveal from "./islands/ScrollReveal.tsx";
 import * as $SemanticSearch from "./islands/SemanticSearch.tsx";
 import * as $SolutionsCarousel from "./islands/SolutionsCarousel.tsx";
+import * as $SummaryCardsIsland from "./islands/SummaryCardsIsland.tsx";
 import * as $SystemShowcase from "./islands/SystemShowcase.tsx";
 import * as $TeamManager from "./islands/TeamManager.tsx";
 import * as $TemplateGallery from "./islands/TemplateGallery.tsx";
@@ -234,6 +239,7 @@ const manifest = {
     "./routes/api/mou/create.ts": $api_mou_create,
     "./routes/api/mou/extract.ts": $api_mou_extract,
     "./routes/api/mou/simulate.ts": $api_mou_simulate,
+    "./routes/api/mou/summary.ts": $api_mou_summary,
     "./routes/api/notifications/index.ts": $api_notifications_index,
     "./routes/api/notifications/preferences.ts": $api_notifications_preferences,
     "./routes/api/notifications/stream.ts": $api_notifications_stream,
@@ -260,6 +266,7 @@ const manifest = {
     "./routes/complete-profile.tsx": $complete_profile,
     "./routes/contact.tsx": $contact,
     "./routes/dashboard.tsx": $dashboard,
+    "./routes/forgot.tsx": $forgot,
     "./routes/index.tsx": $index,
     "./routes/invite/[token].tsx": $invite_token_,
     "./routes/login.tsx": $login,
@@ -276,6 +283,7 @@ const manifest = {
     "./routes/reminders.tsx": $reminders,
     "./routes/reports.tsx": $reports,
     "./routes/reports/[tenantId]/[filename].ts": $reports_tenantId_filename_,
+    "./routes/reset.tsx": $reset,
     "./routes/search.tsx": $search,
     "./routes/settings/billing.tsx": $settings_billing,
     "./routes/settings/compliance.tsx": $settings_compliance,
@@ -302,6 +310,7 @@ const manifest = {
     "./islands/ChatMetricsDashboard.tsx": $ChatMetricsDashboard,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
     "./islands/CommandPalette.tsx": $CommandPalette,
+    "./islands/CountryPhoneIsland.tsx": $CountryPhoneIsland,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
     "./islands/DiscussionDrawer.tsx": $DiscussionDrawer,
     "./islands/DisputeResults.tsx": $DisputeResults,
@@ -333,6 +342,7 @@ const manifest = {
     "./islands/ScrollReveal.tsx": $ScrollReveal,
     "./islands/SemanticSearch.tsx": $SemanticSearch,
     "./islands/SolutionsCarousel.tsx": $SolutionsCarousel,
+    "./islands/SummaryCardsIsland.tsx": $SummaryCardsIsland,
     "./islands/SystemShowcase.tsx": $SystemShowcase,
     "./islands/TeamManager.tsx": $TeamManager,
     "./islands/TemplateGallery.tsx": $TemplateGallery,

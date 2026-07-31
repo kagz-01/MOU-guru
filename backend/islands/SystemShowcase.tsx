@@ -122,21 +122,51 @@ function SmartWalletUI() {
           </div>
         </div>
         <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 font-bold border border-emerald-500/30">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            >
+            </path>
+          </svg>
         </div>
       </div>
 
       <div class="space-y-3">
-        <div class="text-[10px] uppercase font-bold tracking-widest text-primary/70">Pending Milestones</div>
-        
+        <div class="text-[10px] uppercase font-bold tracking-widest text-primary/70">
+          Pending Milestones
+        </div>
+
         <div class="bg-background/40 backdrop-blur-md rounded-xl border border-border/20 p-3 flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                >
+                </path>
+              </svg>
             </div>
             <div>
               <div class="text-xs font-bold">Phase 1 Delivery</div>
-              <div class="text-[10px] text-muted-foreground font-mono">Triggers Daraja Payout</div>
+              <div class="text-[10px] text-muted-foreground font-mono">
+                Triggers Daraja Payout
+              </div>
             </div>
           </div>
           <div class="text-right">
@@ -148,15 +178,34 @@ function SmartWalletUI() {
         <div class="bg-background/40 backdrop-blur-md rounded-xl border border-border/20 p-3 flex items-center justify-between opacity-60">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-border/20 flex items-center justify-center text-muted-foreground">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7z"></path></svg>
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7z"
+                >
+                </path>
+              </svg>
             </div>
             <div>
-              <div class="text-xs font-bold text-muted-foreground">Final Acceptance</div>
-              <div class="text-[10px] text-muted-foreground font-mono">Locked</div>
+              <div class="text-xs font-bold text-muted-foreground">
+                Final Acceptance
+              </div>
+              <div class="text-[10px] text-muted-foreground font-mono">
+                Locked
+              </div>
             </div>
           </div>
           <div class="text-right">
-            <div class="text-xs font-bold text-muted-foreground">+$2,000,000</div>
+            <div class="text-xs font-bold text-muted-foreground">
+              +$2,000,000
+            </div>
           </div>
         </div>
       </div>
@@ -222,17 +271,28 @@ function TimelineUI() {
 // --- Independent Pillar Animations for the Right Side ---
 
 function FeatureIcon(
-  { icon, colorClass, isActive }: { icon: string; colorClass: string, isActive: boolean },
+  { icon, colorClass, isActive }: {
+    icon: string;
+    colorClass: string;
+    isActive: boolean;
+  },
 ) {
   return (
-    <div class="relative w-16 h-16 shrink-0 flex items-center justify-center transition-transform duration-300" style={{ transform: isActive ? "scale(1.1)" : "scale(1)" }}>
+    <div
+      class="relative w-16 h-16 shrink-0 flex items-center justify-center transition-transform duration-300"
+      style={{ transform: isActive ? "scale(1.1)" : "scale(1)" }}
+    >
       <div
-        class={`absolute inset-0 ${colorClass} opacity-10 rounded-2xl ${isActive ? 'animate-pulse' : ''}`}
+        class={`absolute inset-0 ${colorClass} opacity-10 rounded-2xl ${
+          isActive ? "animate-pulse" : ""
+        }`}
       />
       <div
         class={`relative w-full h-full rounded-2xl border ${
           colorClass.replace("bg-", "border-").replace("/10", "/30")
-        } flex items-center justify-center text-2xl ${isActive ? 'shadow-[0_0_15px_rgba(var(--primary),0.5)]' : ''}`}
+        } flex items-center justify-center text-2xl ${
+          isActive ? "shadow-[0_0_15px_rgba(var(--primary),0.5)]" : ""
+        }`}
       >
         {icon}
       </div>
@@ -253,32 +313,37 @@ export default function SystemShowcase() {
       icon: "🔍",
       colorClass: "bg-primary",
       title: "Semantic Search Engine",
-      description: "Search across your entire portfolio using plain language. The engine finds key clauses, deadlines, and risks instantly."
+      description:
+        "Search across your entire portfolio using plain language. The engine finds key clauses, deadlines, and risks instantly.",
     },
     {
       icon: "💬",
       colorClass: "bg-accent",
       title: "Hybrid Negotiation",
-      description: "Discuss terms in one place and keep every comment attached to the exact clause it belongs to."
+      description:
+        "Discuss terms in one place and keep every comment attached to the exact clause it belongs to.",
     },
     {
       icon: "💳",
       colorClass: "bg-emerald-500",
       title: "Smart Escrow & Wallet",
-      description: "Hold funds securely and release payments only when the agreement conditions have been met."
+      description:
+        "Hold funds securely and release payments only when the agreement conditions have been met.",
     },
     {
       icon: "🔔",
       colorClass: "bg-violet-500",
       title: "Partner Alerts",
-      description: "Send trusted reminders and approval notices directly to each party’s dashboard."
+      description:
+        "Send trusted reminders and approval notices directly to each party’s dashboard.",
     },
     {
       icon: "🔐",
       colorClass: "bg-primary",
       title: "Immutable Audit Trail",
-      description: "Every edit and signature is recorded with proof so your execution history is easy to trust."
-    }
+      description:
+        "Every edit and signature is recorded with proof so your execution history is easy to trust.",
+    },
   ];
 
   useEffect(() => {
@@ -291,7 +356,9 @@ export default function SystemShowcase() {
   useEffect(() => {
     const measure = () => {
       const track = trackRef.current;
-      const primaryGroup = track?.querySelector("[data-loop='primary']") as HTMLElement | null;
+      const primaryGroup = track?.querySelector("[data-loop='primary']") as
+        | HTMLElement
+        | null;
       if (primaryGroup) {
         setTrackWidth(primaryGroup.offsetWidth);
       }
@@ -355,7 +422,8 @@ export default function SystemShowcase() {
                   Five capabilities, visible at once.
                 </h2>
                 <p class="max-w-2xl text-sm text-muted-foreground leading-7">
-                  A compact row of cards with enough breathing room so each capability feels clear and purposeful.
+                  A compact row of cards with enough breathing room so each
+                  capability feels clear and purposeful.
                 </p>
               </div>
             </div>
@@ -375,16 +443,28 @@ export default function SystemShowcase() {
                     <button
                       key={tab.title}
                       onClick={() => setEngineState(idx)}
-                      class={`snap-center min-w-[180px] sm:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px] flex-shrink-0 rounded-[1.75rem] border p-4 text-left transition-all duration-300 ${isActive ? "border-primary/50 bg-background/95 shadow-[0_24px_80px_-24px_rgba(var(--primary),0.35)] scale-[1.02]" : "border-border/20 bg-background/80 hover:border-primary/30"}`}
+                      class={`snap-center min-w-[180px] sm:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px] flex-shrink-0 rounded-[1.75rem] border p-4 text-left transition-all duration-300 ${
+                        isActive
+                          ? "border-primary/50 bg-background/95 shadow-[0_24px_80px_-24px_rgba(var(--primary),0.35)] scale-[1.02]"
+                          : "border-border/20 bg-background/80 hover:border-primary/30"
+                      }`}
                     >
                       <div class="flex items-center gap-3 mb-4">
-                        <FeatureIcon icon={tab.icon} colorClass={tab.colorClass} isActive={isActive} />
+                        <FeatureIcon
+                          icon={tab.icon}
+                          colorClass={tab.colorClass}
+                          isActive={isActive}
+                        />
                         <div>
-                          <h3 class={`text-lg font-serif font-black ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          <h3
+                            class={`text-lg font-serif font-black ${
+                              isActive ? "text-primary" : "text-foreground"
+                            }`}
+                          >
                             {tab.title}
                           </h3>
                           <p class="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                            {isActive ? 'Showing now' : 'Hover to slow'}
+                            {isActive ? "Showing now" : "Hover to slow"}
                           </p>
                         </div>
                       </div>
@@ -403,16 +483,28 @@ export default function SystemShowcase() {
                     <button
                       key={`${tab.title}-copy`}
                       onClick={() => setEngineState(idx)}
-                      class={`snap-center min-w-[180px] sm:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px] flex-shrink-0 rounded-[1.75rem] border p-4 text-left transition-all duration-300 ${isActive ? "border-primary/50 bg-background/95 shadow-[0_24px_80px_-24px_rgba(var(--primary),0.35)] scale-[1.02]" : "border-border/20 bg-background/80 hover:border-primary/30"}`}
+                      class={`snap-center min-w-[180px] sm:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px] flex-shrink-0 rounded-[1.75rem] border p-4 text-left transition-all duration-300 ${
+                        isActive
+                          ? "border-primary/50 bg-background/95 shadow-[0_24px_80px_-24px_rgba(var(--primary),0.35)] scale-[1.02]"
+                          : "border-border/20 bg-background/80 hover:border-primary/30"
+                      }`}
                     >
                       <div class="flex items-center gap-3 mb-4">
-                        <FeatureIcon icon={tab.icon} colorClass={tab.colorClass} isActive={isActive} />
+                        <FeatureIcon
+                          icon={tab.icon}
+                          colorClass={tab.colorClass}
+                          isActive={isActive}
+                        />
                         <div>
-                          <h3 class={`text-lg font-serif font-black ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                          <h3
+                            class={`text-lg font-serif font-black ${
+                              isActive ? "text-primary" : "text-foreground"
+                            }`}
+                          >
                             {tab.title}
                           </h3>
                           <p class="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                            {isActive ? 'Showing now' : 'Hover to slow'}
+                            {isActive ? "Showing now" : "Hover to slow"}
                           </p>
                         </div>
                       </div>

@@ -68,7 +68,8 @@ export const handler: Handlers<OrganizationData> = {
         industry: form.get("industry")?.toString() || undefined,
         company_size: form.get("company_size")?.toString() || undefined,
         description: form.get("description")?.toString() || undefined,
-        preferred_language: form.get("preferred_language")?.toString() || undefined,
+        preferred_language: form.get("preferred_language")?.toString() ||
+          undefined,
       };
 
       const updatedTenant = await updateTenant(userState.tenant_id, updates);
@@ -357,10 +358,10 @@ export default function OrganizationSettings(
                     value={tenant?.industry || ""}
                     class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                   >
-                        <option value="">Select an industry</option>
-                        {SECTORS.map((s) => (
-                          <option value={s.value}>{s.label}</option>
-                        ))}
+                    <option value="">Select an industry</option>
+                    {SECTORS.map((s) => (
+                      <option value={s.value}>{s.label}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -406,7 +407,8 @@ export default function OrganizationSettings(
                   ))}
                 </select>
                 <p class="text-xs text-muted-foreground mt-1">
-                  Tenant default used when users haven't set a personal language.
+                  Tenant default used when users haven't set a personal
+                  language.
                 </p>
               </div>
 

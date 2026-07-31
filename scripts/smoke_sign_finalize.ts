@@ -170,7 +170,7 @@ setMockConnectionOverride(
     }
 
     return { rows: [] };
-  }) as unknown
+  }) as unknown,
 );
 
 export async function run() {
@@ -269,15 +269,16 @@ export async function run() {
 
   // Now finalize
   // Build signatories from currentSignedState
-  const signatories = ((currentSignedState as Record<string, unknown>)?.parties ?? []).map((
-    p: Record<string, unknown>,
-  ) => ({
-    party_id: p.party_id,
-    party: { party_id: p.party_id, name: p.name, role: p.role },
-    signer_name: p.signer_name,
-    clause: p.clause,
-    signed_at: p.signed_at,
-  }));
+  const signatories =
+    ((currentSignedState as Record<string, unknown>)?.parties ?? []).map((
+      p: Record<string, unknown>,
+    ) => ({
+      party_id: p.party_id,
+      party: { party_id: p.party_id, name: p.name, role: p.role },
+      signer_name: p.signer_name,
+      clause: p.clause,
+      signed_at: p.signed_at,
+    }));
 
   const finalizeReq = new Request(
     `http://localhost/api/mou/${DEMO_MOU_ID}/finalize`,
