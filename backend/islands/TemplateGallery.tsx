@@ -74,8 +74,10 @@ export default function TemplateGallery(
             >
               <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
               </div>
-              <div class="w-14 h-14 rounded-full bg-background flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform shadow-inner shadow-primary/10 relative z-10">
-                ✨
+              <div class="w-14 h-14 rounded-full bg-background flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform shadow-inner shadow-primary/10 relative z-10 overflow-hidden">
+                <svg viewBox="0 0 24 24" class="w-6 h-6 text-accent-foreground" fill="none" stroke="currentColor" stroke-width="1">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l1.902 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.646 9.174c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69L12 2z" />
+                </svg>
               </div>
               <h3 class="font-bold text-foreground mb-1 relative z-10">
                 Start Blank (AI Assisted)
