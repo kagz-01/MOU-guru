@@ -242,8 +242,11 @@ function FeatureIcon(
 
 export default function SystemShowcase() {
   const [engineState, setEngineState] = useState(0);
-  const carouselRef = useRef<HTMLDivElement | null>(null);
-  const directionRef = useRef(1);
+  const [isHovered, setIsHovered] = useState(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const offsetRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+  const [trackWidth, setTrackWidth] = useState(0);
 
   const featureTabs = [
     {
@@ -265,55 +268,55 @@ export default function SystemShowcase() {
       description: "Hold funds securely and release payments only when the agreement conditions have been met."
     },
     {
-      icon: "�",
+      icon: "🔔",
       colorClass: "bg-violet-500",
       title: "Partner Alerts",
       description: "Send trusted reminders and approval notices directly to each party’s dashboard."
     },
     {
-      icon: "�🔐",
+      icon: "🔐",
       colorClass: "bg-primary",
       title: "Immutable Audit Trail",
       description: "Every edit and signature is recorded with proof so your execution history is easy to trust."
     }
   ];
 
-  const prevFeature = () => setEngineState((prev) => (prev - 1 + featureTabs.length) % featureTabs.length);
-  const nextFeature = () => setEngineState((prev) => (prev + 1) % featureTabs.length);
-
   useEffect(() => {
-    if (!carouselRef.current) return;
-    const timer = setInterval(() => {
+    const interval = setInterval(() => {
       setEngineState((prev) => (prev + 1) % featureTabs.length);
     }, 4500);
-    return () => clearInterval(timer);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-    const activeCard = carousel.children[engineState] as HTMLElement | undefined;
-    if (activeCard) {
-      activeCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-    }
-  }, [engineState]);
-
-  useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-    let raf = 0;
-    const step = () => {
-      if (!carousel) return;
-      const maxScroll = carousel.scrollWidth - carousel.clientWidth;
-      let next = carousel.scrollLeft + directionRef.current * 0.5;
-      if (next >= maxScroll - 1) directionRef.current = -1;
-      else if (next <= 0) directionRef.current = 1;
-      carousel.scrollLeft = next;
-      raf = requestAnimationFrame(step);
+    const measure = () => {
+      const track = trackRef.current;
+      const primaryGroup = track?.querySelector("[data-loop='primary']") as HTMLElement | null;
+      if (primaryGroup) {
+        setTrackWidth(primaryGroup.offsetWidth);
+      }
     };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || trackWidth === 0) return;
+
+    const animate = () => {
+      const speed = isHovered ? 0.18 : 0.72;
+      offsetRef.current = (offsetRef.current + speed) % trackWidth;
+      track.style.transform = `translateX(${-offsetRef.current}px)`;
+      rafRef.current = requestAnimationFrame(animate);
+    };
+
+    rafRef.current = requestAnimationFrame(animate);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [isHovered, trackWidth]);
 
   return (
     <section class="w-full py-12 bg-background/5">
@@ -358,45 +361,72 @@ export default function SystemShowcase() {
             </div>
           </div>
 
-          <div class="relative">
+          <div class="relative overflow-hidden">
             <div
-              ref={carouselRef}
-              class="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth overflow-y-hidden"
-              style={{ WebkitOverflowScrolling: "touch" }}
+              ref={trackRef}
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+              class="flex gap-4 pb-4 overflow-hidden"
             >
-              {featureTabs.map((tab, idx) => {
-                const isActive = engineState === idx;
-                return (
-                  <button
-                    key={tab.title}
-                    onClick={() => setEngineState(idx)}
-                    class={`snap-center min-w-[180px] sm:min-w-[200px] lg:min-w-[220px] flex-shrink-0 rounded-[1.75rem] border p-4 text-left transition-all duration-300 ${isActive ? "border-primary/40 bg-background/90 shadow-[0_20px_80px_-30px_rgba(var(--primary),0.2)] scale-[1.02]" : "border-border/20 bg-background/70 opacity-80 hover:opacity-100 hover:border-primary/30"}`}
-                  >
-                    <div class="flex items-center gap-3 mb-4">
-                      <FeatureIcon icon={tab.icon} colorClass={tab.colorClass} isActive={isActive} />
-                      <div>
-                        <h3 class={`text-lg font-serif font-black ${isActive ? 'text-primary' : 'text-foreground'}`}>
-                          {tab.title}
-                        </h3>
-                        <p class="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                          {isActive ? 'Showing now' : 'Tap to view'}
-                        </p>
+              <div data-loop="primary" class="flex gap-4">
+                {featureTabs.map((tab, idx) => {
+                  const isActive = engineState === idx;
+                  return (
+                    <button
+                      key={tab.title}
+                      onClick={() => setEngineState(idx)}
+                      class={`snap-center min-w-[180px] sm:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px] flex-shrink-0 rounded-[1.75rem] border p-4 text-left transition-all duration-300 ${isActive ? "border-primary/50 bg-background/95 shadow-[0_24px_80px_-24px_rgba(var(--primary),0.35)] scale-[1.02]" : "border-border/20 bg-background/80 hover:border-primary/30"}`}
+                    >
+                      <div class="flex items-center gap-3 mb-4">
+                        <FeatureIcon icon={tab.icon} colorClass={tab.colorClass} isActive={isActive} />
+                        <div>
+                          <h3 class={`text-lg font-serif font-black ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                            {tab.title}
+                          </h3>
+                          <p class="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+                            {isActive ? 'Showing now' : 'Hover to slow'}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <p class="text-sm leading-6 text-muted-foreground">
-                      {tab.description}
-                    </p>
-                  </button>
-                );
-              })}
+                      <p class="text-sm leading-6 text-muted-foreground">
+                        {tab.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div data-loop="secondary" class="flex gap-4">
+                {featureTabs.map((tab, idx) => {
+                  const isActive = engineState === idx;
+                  return (
+                    <button
+                      key={`${tab.title}-copy`}
+                      onClick={() => setEngineState(idx)}
+                      class={`snap-center min-w-[180px] sm:min-w-[200px] lg:min-w-[220px] xl:min-w-[240px] flex-shrink-0 rounded-[1.75rem] border p-4 text-left transition-all duration-300 ${isActive ? "border-primary/50 bg-background/95 shadow-[0_24px_80px_-24px_rgba(var(--primary),0.35)] scale-[1.02]" : "border-border/20 bg-background/80 hover:border-primary/30"}`}
+                    >
+                      <div class="flex items-center gap-3 mb-4">
+                        <FeatureIcon icon={tab.icon} colorClass={tab.colorClass} isActive={isActive} />
+                        <div>
+                          <h3 class={`text-lg font-serif font-black ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                            {tab.title}
+                          </h3>
+                          <p class="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+                            {isActive ? 'Showing now' : 'Hover to slow'}
+                          </p>
+                        </div>
+                      </div>
+                      <p class="text-sm leading-6 text-muted-foreground">
+                        {tab.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div class="absolute left-0 top-1/2 -translate-y-1/2 hidden sm:block">
-              <div class="h-20 w-10 bg-gradient-to-r from-background to-transparent" />
-            </div>
-            <div class="absolute right-0 top-1/2 -translate-y-1/2 hidden sm:block">
-              <div class="h-20 w-10 bg-gradient-to-l from-background to-transparent" />
-            </div>
+            <div class="pointer-events-none absolute left-0 top-0 h-full w-24 bg-gradient-to-r from-background to-transparent" />
+            <div class="pointer-events-none absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-background to-transparent" />
           </div>
         </div>
       </div>
