@@ -16,9 +16,9 @@ export default function TemplateGallery(
   const [activeCategory, setActiveCategory] = useState(
     MOU_TEMPLATE_CATEGORIES[0].id,
   );
+  const [pending, setPending] = useState<any | null>(null);
 
-  const handleSelect = (template: MouTemplate) => {
-    // Merge the empty template with the specific template data to ensure all keys exist
+  const applyTemplate = (template: MouTemplate) => {
     const mergedData: MouFormData = {
       ...emptyTemplateData,
       ...template.data,
@@ -28,6 +28,10 @@ export default function TemplateGallery(
       },
     };
     onSelectTemplate(mergedData);
+  };
+
+  const applyImported = (data: MouFormData) => {
+    onSelectTemplate({ ...emptyTemplateData, ...data });
   };
 
   return (
@@ -85,7 +89,7 @@ export default function TemplateGallery(
               <div class="mt-4 relative z-10">
                 <button
                   type="button"
-                  onClick={() => onSelectTemplate(emptyTemplateData)}
+                  onClick={() => setPending({ importedData: emptyTemplateData, label: "Start Blank" })}
                   class="px-4 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all"
                 >
                   Preview & Edit
@@ -107,10 +111,8 @@ export default function TemplateGallery(
                   let content = "";
 
                   if (file.name.endsWith(".txt") || file.name.endsWith(".md")) {
-                    // Text files can be read client-side
                     content = await file.text();
                   } else {
-                    // PDF/DOCX: upload to server-side parser
                     try {
                       const formData = new FormData();
                       formData.append("file", file);
@@ -130,11 +132,7 @@ export default function TemplateGallery(
                     }
                   }
 
-                  onSelectTemplate({
-                    ...emptyTemplateData,
-                    title: `Imported: ${file.name.replace(/\.[^/.]+$/, "")}`,
-                    content_html: content,
-                  });
+                  setPending({ importedData: { ...emptyTemplateData, title: `Imported: ${file.name.replace(/\.[^/.]+$/, "")}`, content_html: content }, label: file.name });
                 }}
               />
               <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
@@ -164,7 +162,7 @@ export default function TemplateGallery(
               ?.templates.map((template) => (
                 <div
                   key={template.id}
-                  onClick={() => handleSelect(template)}
+                  onClick={() => setPending({ template })}
                   class="backdrop-blur-xl group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/40 hover:border-primary/40 p-6 transition-all shadow-lg hover:shadow-xl hover:shadow-primary/10 cursor-pointer flex flex-col min-h-[12rem] h-auto"
                 >
                   <div class="flex items-start justify-between mb-5">
@@ -184,26 +182,59 @@ export default function TemplateGallery(
                   </p>
 
                   <div class="mt-4 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleSelect(template)}
-                      class="px-3 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all"
-                    >
-                      Preview & Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelect(template)}
-                      class="px-3 py-2 rounded-full bg-background/20 border border-border/20 text-xs font-bold hover:bg-background/30 transition-all"
-                    >
-                      Use Template
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => setPending({ template })}
+                        class="px-3 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all"
+                      >
+                        Preview & Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPending({ template, immediateUse: true })}
+                        class="px-3 py-2 rounded-full bg-background/20 border border-border/20 text-xs font-bold hover:bg-background/30 transition-all"
+                      >
+                        Use Template
+                      </button>
+                    </div>
                 </div>
               ))}
           </div>
         </div>
       </div>
+      {pending && (
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div class="bg-background rounded-lg p-6 w-[min(800px,92%)] shadow-xl">
+            <h3 class="text-xl font-bold mb-4">{pending.label || pending.template?.title}</h3>
+            <div class="max-h-[60vh] overflow-y-auto mb-4 prose text-sm" dangerouslySetInnerHTML={{ __html: pending.importedData?.content_html || pending.template?.data.content_html || "<p>No preview available</p>" }} />
+            <div class="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPending(null)}
+                class="px-4 py-2 rounded bg-background/10 border"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (pending.immediateUse && pending.template) {
+                    applyTemplate(pending.template);
+                  } else if (pending.template) {
+                    applyTemplate(pending.template);
+                  } else if (pending.importedData) {
+                    applyImported(pending.importedData);
+                  }
+                  setPending(null);
+                }}
+                class="px-4 py-2 rounded bg-primary text-primary-foreground"
+              >
+                Open Editor
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
