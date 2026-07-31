@@ -18,7 +18,7 @@ interface Props {
 type FilterType = "All" | "Organization" | "Individual" | "External Entity";
 
 export default function PartnerDirectoryIsland(
-  { parties: initialParties, }: Props,
+  { parties: initialParties }: Props,
 ) {
   const [parties, setParties] = useState<Party[]>(initialParties);
   const [search, setSearch] = useState("");
@@ -229,11 +229,13 @@ export default function PartnerDirectoryIsland(
             <div class="relative z-10 max-w-md mx-auto flex flex-col items-center">
               <div class="relative w-32 h-32 mb-8 group">
                 <div class="absolute inset-0 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-colors duration-500" />
-                <div class="relative w-full h-full rounded-[2rem] bg-background/50 border border-border/40 backdrop-blur-xl flex items-center justify-center -rotate-3 group-hover:rotate-3 transition-transform duration-500 shadow-xl">
+                <div class="relative w-full h-full rounded-[2rem] bg-background/50 border border-border/40 backdrop-blur-xl flex items-center justify-center -rotate-3 group-hover:rotate-3 transition-transform duration-500 shadow-xl overflow-hidden">
                   <span class="text-5xl">🤝</span>
-                </div>
-                <div class="absolute -bottom-4 -left-4 w-16 h-16 rounded-2xl bg-accent/20 border border-accent/30 backdrop-blur-md flex items-center justify-center rotate-6 shadow-lg">
-                  <span class="text-2xl">✨</span>
+                  <div class="absolute bottom-2 left-2 w-6 h-6 rounded-2xl bg-accent/20 border border-accent/30 flex items-center justify-center rotate-6 shadow-lg">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-accent-foreground" fill="none" stroke="currentColor" stroke-width="1">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                    </svg>
+                  </div>
                 </div>
               </div>
               <h3 class="text-2xl font-serif font-black text-foreground mb-3">
