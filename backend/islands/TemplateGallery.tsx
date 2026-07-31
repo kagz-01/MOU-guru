@@ -21,6 +21,32 @@ export default function TemplateGallery(
     null,
   );
 
+  useEffect(() => {
+    // Prefer SSR-provided templates when available
+    try {
+      // @ts-ignore
+      const fromWindow = (window as any).__REMOTE_TEMPLATES__ as MouTemplate[] | undefined;
+      if (fromWindow && Array.isArray(fromWindow)) {
+        setRemoteTemplates(fromWindow as MouTemplate[]);
+        return;
+      }
+
+      // otherwise fetch remotely
+      (async () => {
+        try {
+          const res = await fetch('/api/templates?visibility=public');
+          if (!res.ok) return;
+          const json = await res.json();
+          if (json && json.templates) setRemoteTemplates(json.templates as MouTemplate[]);
+        } catch (e) {
+          console.warn('Failed to load remote templates', e);
+        }
+      })();
+    } catch (e) {
+      // server-side render will not run this
+    }
+  }, []);
+
   const applyTemplate = (template: MouTemplate) => {
     const mergedData: MouFormData = {
       ...emptyTemplateData,

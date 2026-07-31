@@ -6,9 +6,11 @@ import {
   getAccessibleMOUsForTenant,
   MOU,
 } from "../../../database/models/mou.ts";
+import { getAllTemplates, TemplateRow } from "../../../database/models/template.ts";
 
 type AgreementsData = {
   mous: MOU[];
+  templates?: TemplateRow[];
 };
 
 export const handler: Handlers<AgreementsData> = {
@@ -28,7 +30,9 @@ export const handler: Handlers<AgreementsData> = {
     }
 
     const mous = await getAccessibleMOUsForTenant(user.tenant_id);
-    return ctx.render({ mous });
+    // Fetch public templates for SSR hydration into the TemplateGallery
+    const templates = await getAllTemplates();
+    return ctx.render({ mous, templates });
   },
 };
 
@@ -36,6 +40,7 @@ export default function AgreementsPage(
   { data, state }: PageProps<AgreementsData>,
 ) {
   const { mous } = data;
+  const templates = data.templates ?? [];
   // @ts-ignore: Deno Fresh ctx.state typing does not expose custom fields
   const user = state.user as { name: string; role: string } | undefined;
 
@@ -43,8 +48,12 @@ export default function AgreementsPage(
   const totalCount = mous.length;
   const draftCount = mous.filter((m) => m.status === "Draft").length;
 
+  const jsonTemplates = JSON.stringify(templates).replace(/</g, "\\u003c");
+
   return (
     <AppLayout user={user} active="mous">
+      {/* Inject SSR templates for TemplateGallery to hydrate from */}
+      <script dangerouslySetInnerHTML={{ __html: `window.__REMOTE_TEMPLATES__ = ${jsonTemplates};` }} />
       {/* Ambient Background Orbs */}
       <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full mix-blend-screen opacity-50">

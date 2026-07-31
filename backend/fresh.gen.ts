@@ -6,6 +6,9 @@ import * as $_404 from "./routes/_404.tsx";
 import * as $_app from "./routes/_app.tsx";
 import * as $_middleware from "./routes/_middleware.ts";
 import * as $about from "./routes/about.tsx";
+import * as $admin_templates from "./routes/admin/templates.tsx";
+import * as $admin_templates_id_edit from "./routes/admin/templates/[id]/edit.tsx";
+import * as $admin_templates_new from "./routes/admin/templates/new.tsx";
 import * as $admin_users from "./routes/admin/users.tsx";
 import * as $analytics from "./routes/analytics.tsx";
 import * as $api_amendments_id_review from "./routes/api/amendments/[id]/review.ts";
@@ -84,6 +87,7 @@ import * as $api_stamps_id_verify from "./routes/api/stamps/[id]/verify.ts";
 import * as $api_synthesis_index from "./routes/api/synthesis/index.ts";
 import * as $api_team_id_manage from "./routes/api/team/[id]/manage.ts";
 import * as $api_templates_id_ from "./routes/api/templates/[id].ts";
+import * as $api_templates_generate from "./routes/api/templates/generate.ts";
 import * as $api_templates_index from "./routes/api/templates/index.ts";
 import * as $api_templates_parse from "./routes/api/templates/parse.ts";
 import * as $api_users_search from "./routes/api/users/search.ts";
@@ -181,6 +185,9 @@ const manifest = {
     "./routes/_app.tsx": $_app,
     "./routes/_middleware.ts": $_middleware,
     "./routes/about.tsx": $about,
+    "./routes/admin/templates.tsx": $admin_templates,
+    "./routes/admin/templates/[id]/edit.tsx": $admin_templates_id_edit,
+    "./routes/admin/templates/new.tsx": $admin_templates_new,
     "./routes/admin/users.tsx": $admin_users,
     "./routes/analytics.tsx": $analytics,
     "./routes/api/amendments/[id]/review.ts": $api_amendments_id_review,
@@ -259,6 +266,7 @@ const manifest = {
     "./routes/api/synthesis/index.ts": $api_synthesis_index,
     "./routes/api/team/[id]/manage.ts": $api_team_id_manage,
     "./routes/api/templates/[id].ts": $api_templates_id_,
+    "./routes/api/templates/generate.ts": $api_templates_generate,
     "./routes/api/templates/index.ts": $api_templates_index,
     "./routes/api/templates/parse.ts": $api_templates_parse,
     "./routes/api/users/search.ts": $api_users_search,
