@@ -342,8 +342,8 @@ export default function SystemShowcase() {
         </div>
 
         <div class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="space-y-3">
+          <div class="space-y-6">
+            <div class="space-y-3 max-w-3xl">
               <span class="text-xs font-bold uppercase tracking-[0.25em] text-primary">
                 Core Capabilities
               </span>
@@ -356,27 +356,12 @@ export default function SystemShowcase() {
                 </p>
               </div>
             </div>
-
-            <div class="flex gap-3">
-              <button
-                onClick={prevFeature}
-                class="rounded-full border border-border/30 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-background/90"
-              >
-                Prev
-              </button>
-              <button
-                onClick={nextFeature}
-                class="rounded-full border border-border/30 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-background/90"
-              >
-                Next
-              </button>
-            </div>
           </div>
 
           <div class="relative">
             <div
               ref={carouselRef}
-              class="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth overflow-y-hidden"
+              class="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth overflow-y-hidden"
               style={{ WebkitOverflowScrolling: "touch" }}
             >
               {featureTabs.map((tab, idx) => {
@@ -385,20 +370,20 @@ export default function SystemShowcase() {
                   <button
                     key={tab.title}
                     onClick={() => setEngineState(idx)}
-                    class={`snap-center min-w-[190px] sm:min-w-[210px] lg:min-w-[220px] xl:min-w-[240px] flex-shrink-0 rounded-[1.75rem] border p-5 text-left transition-all duration-300 ${isActive ? "border-primary/40 bg-background/90 shadow-[0_20px_80px_-30px_rgba(var(--primary),0.2)] scale-[1.02]" : "border-border/20 bg-background/70 opacity-80 hover:opacity-100 hover:border-primary/30"}`}
+                    class={`snap-center min-w-[180px] sm:min-w-[200px] lg:min-w-[220px] flex-shrink-0 rounded-[1.75rem] border p-4 text-left transition-all duration-300 ${isActive ? "border-primary/40 bg-background/90 shadow-[0_20px_80px_-30px_rgba(var(--primary),0.2)] scale-[1.02]" : "border-border/20 bg-background/70 opacity-80 hover:opacity-100 hover:border-primary/30"}`}
                   >
-                    <div class="flex items-center gap-4 mb-5">
+                    <div class="flex items-center gap-3 mb-4">
                       <FeatureIcon icon={tab.icon} colorClass={tab.colorClass} isActive={isActive} />
                       <div>
-                        <h3 class={`text-xl font-serif font-black ${isActive ? 'text-primary' : 'text-foreground'}`}>
+                        <h3 class={`text-lg font-serif font-black ${isActive ? 'text-primary' : 'text-foreground'}`}>
                           {tab.title}
                         </h3>
-                        <p class="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+                        <p class="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
                           {isActive ? 'Showing now' : 'Tap to view'}
                         </p>
                       </div>
                     </div>
-                    <p class="text-sm leading-7 text-muted-foreground">
+                    <p class="text-sm leading-6 text-muted-foreground">
                       {tab.description}
                     </p>
                   </button>
