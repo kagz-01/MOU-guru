@@ -1,16 +1,25 @@
 import { Handlers } from "$fresh/server.ts";
-import AuthLayout from "./components/AuthLayout.tsx";
-import { AUTH_COPY, DEFAULT_AUTH_LANG, getAuthLangFromCookie, type AuthLang, SUPPORTED_AUTH_LANGS } from "./utils/auth_locale.ts";
+import AuthLayout from "../components/AuthLayout.tsx";
+import {
+  AUTH_COPY,
+  type AuthLang,
+  DEFAULT_AUTH_LANG,
+  getAuthLangFromCookie,
+  SUPPORTED_AUTH_LANGS,
+} from "../utils/auth_locale.ts";
 import { getUserByEmail } from "../../database/models/user.ts";
 import { createResetToken } from "../../database/models/password_reset.ts";
-import { sendEmail } from "../../services/notifications.ts";
+import { sendEmail } from "../services/notifications.ts";
 
 export const handler: Handlers = {
   async GET(req, ctx) {
-    const headerLang = req.headers.get("x-user-lang") || req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") || req.headers.get("x-default-lang");
-    const currentLang = headerLang && SUPPORTED_AUTH_LANGS.some(l => l.code === headerLang)
-      ? (headerLang as AuthLang)
-      : getAuthLangFromCookie(req.headers.get("cookie"));
+    const headerLang = req.headers.get("x-user-lang") ||
+      req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") ||
+      req.headers.get("x-default-lang");
+    const currentLang =
+      headerLang && SUPPORTED_AUTH_LANGS.some((l) => l.code === headerLang)
+        ? (headerLang as AuthLang)
+        : getAuthLangFromCookie(req.headers.get("cookie"));
 
     return ctx.render({ currentLang });
   },
@@ -26,7 +35,10 @@ export const handler: Handlers = {
     const user = await getUserByEmail(email);
     // Always respond with 200 to avoid leaking whether an email is registered
     if (!user) {
-      return new Response(null, { status: 303, headers: { Location: "/forgot?sent=1" } });
+      return new Response(null, {
+        status: 303,
+        headers: { Location: "/forgot?sent=1" },
+      });
     }
 
     // create token, send email
@@ -34,7 +46,9 @@ export const handler: Handlers = {
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60); // 1 hour
     await createResetToken(user.user_id, token, expiresAt);
 
-    const resetUrl = `${new URL(req.url).origin}/reset?token=${encodeURIComponent(token)}`;
+    const resetUrl = `${new URL(req.url).origin}/reset?token=${
+      encodeURIComponent(token)
+    }`;
     // Log reset URL in development for smoke testing (not in production)
     if (Deno.env.get("DENO_ENV") !== "production") {
       console.info("[DEV] Password reset URL:", resetUrl);
@@ -47,7 +61,10 @@ export const handler: Handlers = {
 
     await sendEmail(user.email, subject, html);
 
-    return new Response(null, { status: 303, headers: { Location: "/forgot?sent=1" } });
+    return new Response(null, {
+      status: 303,
+      headers: { Location: "/forgot?sent=1" },
+    });
   },
 };
 
@@ -60,10 +77,19 @@ export default function Forgot({ data }: any) {
       <div class="glass-card p-8 md:p-10 shadow-2xl border border-primary/20 bg-background rounded-[2.5rem] relative">
         <form method="POST" class="space-y-4">
           <div>
-            <label class="text-xs font-bold uppercase text-muted-foreground">{copy.emailAddressLabel}</label>
-            <input type="email" name="email" required class="block w-full px-4 py-3 bg-background border border-border rounded-xl" />
+            <label class="text-xs font-bold uppercase text-muted-foreground">
+              {copy.emailAddressLabel}
+            </label>
+            <input
+              type="email"
+              name="email"
+              required
+              class="block w-full px-4 py-3 bg-background border border-border rounded-xl"
+            />
           </div>
-          <button class="btn rounded-xl w-full py-3 bg-foreground text-background font-bold">Send reset link</button>
+          <button class="btn rounded-xl w-full py-3 bg-foreground text-background font-bold">
+            Send reset link
+          </button>
         </form>
       </div>
     </AuthLayout>
