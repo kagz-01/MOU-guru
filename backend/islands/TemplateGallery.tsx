@@ -69,8 +69,7 @@ export default function TemplateGallery(
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Blank Canvas Card */}
             <div
-              onClick={() => onSelectTemplate(emptyTemplateData)}
-              class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all cursor-pointer flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5"
+              class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5"
             >
               <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
               </div>
@@ -83,11 +82,21 @@ export default function TemplateGallery(
               <p class="text-xs text-muted-foreground relative z-10">
                 Draft a custom MOU from scratch or use AI to generate terms.
               </p>
+              <div class="mt-4 relative z-10">
+                <button
+                  type="button"
+                  onClick={() => onSelectTemplate(emptyTemplateData)}
+                  class="px-4 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all"
+                >
+                  Preview & Edit
+                </button>
+              </div>
             </div>
 
             {/* Upload Document Card */}
-            <label class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all cursor-pointer flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5">
+            <label class="group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/5 hover:bg-background/20 hover:border-primary/40 p-6 transition-all flex flex-col justify-center items-center text-center min-h-[12rem] h-auto shadow-sm hover:shadow-xl hover:shadow-primary/5">
               <input
+                id="template-upload"
                 type="file"
                 accept=".txt,.md,.pdf,.docx"
                 class="hidden"
@@ -139,6 +148,15 @@ export default function TemplateGallery(
               <p class="text-xs text-muted-foreground relative z-10">
                 Browse your system to import an existing MOU.
               </p>
+              <div class="mt-4 relative z-10">
+                <button
+                  type="button"
+                  onClick={() => document.getElementById("template-upload")?.click()}
+                  class="px-4 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all"
+                >
+                  Upload & Preview
+                </button>
+              </div>
             </label>
 
             {/* Category Templates */}
@@ -165,9 +183,21 @@ export default function TemplateGallery(
                     {template.description}
                   </p>
 
-                  <div class="mt-auto pt-5 flex items-center text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                    Use this template{" "}
-                    <span class="ml-1 tracking-tighter">→</span>
+                  <div class="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(template)}
+                      class="px-3 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all"
+                    >
+                      Preview & Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(template)}
+                      class="px-3 py-2 rounded-full bg-background/20 border border-border/20 text-xs font-bold hover:bg-background/30 transition-all"
+                    >
+                      Use Template
+                    </button>
                   </div>
                 </div>
               ))}
