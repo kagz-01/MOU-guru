@@ -24,10 +24,11 @@ export default function CountryPhoneIsland({ countryInputId = "country", phoneIn
     if (!found) return;
     const phoneEl = document.getElementById(phoneInputId) as HTMLInputElement | null;
     if (!phoneEl) return;
-    // If phone is empty or doesn't start with +, prefix the dial code
-    if (!phoneEl.value || !phoneEl.value.trim().startsWith("+")) {
-      phoneEl.value = `${found.dial} `;
-    }
+    // Force prefix the dial code and preserve rest of number if present
+    const existing = phoneEl.value || "";
+    // Remove any leading +digits and spaces
+    const stripped = existing.replace(/^\+?[0-9\s-]+/, "").trim();
+    phoneEl.value = stripped ? `${found.dial} ${stripped}` : `${found.dial} `;
   };
 
   return (
