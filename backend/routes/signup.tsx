@@ -10,6 +10,7 @@ import {
   type AuthLang,
 } from "../utils/auth_locale.ts";
 import { SECTORS } from "../utils/sectors.ts";
+import CountryPhoneIsland from "../islands/CountryPhoneIsland.tsx";
 
 type SignupData = {
   redirect?: string;
