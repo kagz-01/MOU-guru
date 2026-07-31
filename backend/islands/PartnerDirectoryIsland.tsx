@@ -231,11 +231,7 @@ export default function PartnerDirectoryIsland(
                 <div class="absolute inset-0 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-colors duration-500" />
                 <div class="relative w-full h-full rounded-[2rem] bg-background/50 border border-border/40 backdrop-blur-xl flex items-center justify-center -rotate-3 group-hover:rotate-3 transition-transform duration-500 shadow-xl overflow-hidden">
                   <span class="text-5xl">🤝</span>
-                  <div class="absolute bottom-2 left-2 w-6 h-6 rounded-2xl bg-accent/20 border border-accent/30 flex items-center justify-center rotate-6 shadow-lg">
-                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-accent-foreground" fill="none" stroke="currentColor" stroke-width="1">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                    </svg>
-                  </div>
+                  {/* decorative star removed to avoid global spillover */}
                 </div>
               </div>
               <h3 class="text-2xl font-serif font-black text-foreground mb-3">
