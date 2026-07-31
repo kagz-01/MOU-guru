@@ -8,6 +8,7 @@ import {
   jsonError,
 } from "../../utils/guards.ts";
 import { createLogger } from "../../utils/logger.ts";
+import { DEFAULT_AUTH_LANG, SUPPORTED_AUTH_LANGS } from "../utils/auth_locale.ts";
 
 // Cache for user active status (60s TTL) to avoid DB hit per request
 const _activeCache = new Map<
@@ -220,6 +221,45 @@ export async function handler(
     role: typeof payload.role === "string" ? payload.role : "",
     tenant_id: tenantId,
   };
+
+  // Resolve language preference for SSR: user -> tenant -> cookie -> default
+  try {
+    // 1) try per-user preference
+    const userId = ctx.state.user.id;
+    if (userId) {
+      const { getUserById } = await import("../../database/models/user.ts");
+      const dbUser = await getUserById(userId, ctx.state.user.tenant_id);
+      if (dbUser?.preferred_language && SUPPORTED_AUTH_LANGS.some(l => l.code === dbUser.preferred_language)) {
+        // attach as header for downstream renderers
+        req.headers.set("x-user-lang", dbUser.preferred_language);
+      }
+    }
+
+    // 2) tenant preference
+    const { getTenantById } = await import("../../database/models/tenant.ts");
+    const tenant = await getTenantById(ctx.state.user.tenant_id);
+    if (tenant?.preferred_language && SUPPORTED_AUTH_LANGS.some(l => l.code === tenant.preferred_language)) {
+      if (!req.headers.get("x-user-lang")) {
+        req.headers.set("x-tenant-lang", tenant.preferred_language);
+      }
+    }
+
+    // 3) cookie fallback
+    const cookieLangMatch = cookies.match(/lang=([^;]+)/);
+    const cookieLang = cookieLangMatch ? cookieLangMatch[1] : null;
+    if (cookieLang && SUPPORTED_AUTH_LANGS.some(l => l.code === cookieLang)) {
+      if (!req.headers.get("x-user-lang") && !req.headers.get("x-tenant-lang")) {
+        req.headers.set("x-cookie-lang", cookieLang);
+      }
+    }
+
+    // 4) default
+    if (!req.headers.get("x-user-lang") && !req.headers.get("x-tenant-lang") && !req.headers.get("x-cookie-lang")) {
+      req.headers.set("x-default-lang", DEFAULT_AUTH_LANG);
+    }
+  } catch (e) {
+    // ignore language resolution errors
+  }
 
   // Verify user is still active (cached for 60s to avoid DB hit per request)
   const userId = ctx.state.user.id as string;

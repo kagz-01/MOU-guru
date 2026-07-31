@@ -6,6 +6,8 @@ import {
   Tenant,
   updateTenant,
 } from "../../../database/models/tenant.ts";
+import { SUPPORTED_AUTH_LANGS } from "../../utils/auth_locale.ts";
+import { SECTORS } from "../../utils/sectors.ts";
 import {
   buildTenantCredibilitySummary,
   CredibilityEvidence,
@@ -66,6 +68,7 @@ export const handler: Handlers<OrganizationData> = {
         industry: form.get("industry")?.toString() || undefined,
         company_size: form.get("company_size")?.toString() || undefined,
         description: form.get("description")?.toString() || undefined,
+        preferred_language: form.get("preferred_language")?.toString() || undefined,
       };
 
       const updatedTenant = await updateTenant(userState.tenant_id, updates);
@@ -354,22 +357,10 @@ export default function OrganizationSettings(
                     value={tenant?.industry || ""}
                     class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
                   >
-                    <option value="">Select an industry</option>
-                    <option value="Finance">Finance & Banking</option>
-                    <option value="Insurance">Insurance</option>
-                    <option value="Telecommunications">
-                      Telecommunications
-                    </option>
-                    <option value="Energy">Energy & Utilities</option>
-                    <option value="Manufacturing">Manufacturing</option>
-                    <option value="Technology">Technology</option>
-                    <option value="Healthcare">Healthcare</option>
-                    <option value="Education">Education</option>
-                    <option value="Government">
-                      Government & Public Sector
-                    </option>
-                    <option value="NGO">NGO & Non-profit</option>
-                    <option value="Other">Other</option>
+                        <option value="">Select an industry</option>
+                        {SECTORS.map((s) => (
+                          <option value={s.value}>{s.label}</option>
+                        ))}
                   </select>
                 </div>
 
@@ -394,6 +385,29 @@ export default function OrganizationSettings(
                     <option value="501+">501+ employees</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="preferred_language"
+                  class="block text-[11px] font-bold uppercase tracking-widest text-foreground/80 mb-2"
+                >
+                  Default Language
+                </label>
+                <select
+                  id="preferred_language"
+                  name="preferred_language"
+                  value={tenant?.preferred_language || ""}
+                  class="w-full px-4 py-3 bg-background/40 border border-border/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background/80 transition-all backdrop-blur-sm"
+                >
+                  <option value="">Use system default (English)</option>
+                  {SUPPORTED_AUTH_LANGS.map((l) => (
+                    <option value={l.code}>{l.label}</option>
+                  ))}
+                </select>
+                <p class="text-xs text-muted-foreground mt-1">
+                  Tenant default used when users haven't set a personal language.
+                </p>
               </div>
 
               <div>

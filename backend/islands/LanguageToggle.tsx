@@ -1,11 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
+import { SUPPORTED_AUTH_LANGS } from "../utils/auth_locale.ts";
 
-const SUPPORTED_LANGS = [
-  { code: "en", label: "English", flag: "🇺🇸" },
-  { code: "es", label: "Español", flag: "🇪🇸" },
-  { code: "fr", label: "Français", flag: "🇫🇷" },
-  { code: "sw", label: "Swahili", flag: "🇰🇪" },
-];
+const SUPPORTED_LANGS = SUPPORTED_AUTH_LANGS;
 
 export default function LanguageToggle() {
   const [currentLang, setCurrentLang] = useState("en");
@@ -20,8 +16,50 @@ export default function LanguageToggle() {
   }, []);
 
   const handleSelect = (code: string) => {
-    document.cookie = `lang=${code}; path=/; max-age=31536000`;
-    globalThis.location.reload();
+    // Try to update tenant preference via API when user is authenticated
+    const cookies = document.cookie || "";
+    const tokenMatch = cookies.match(/auth_token=([^;]+)/);
+    const token = tokenMatch ? tokenMatch[1] : null;
+
+    if (token) {
+      // Authenticated: prefer updating the user's personal preference first
+      fetch(`/api/settings/user_language`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preferred_language: code }),
+      }).then((userRes) => {
+        if (userRes.ok) {
+          // Also update tenant default only if user is an admin (best-effort check)
+          // We do a silent call to tenant API; server will authorize as needed
+          fetch(`/api/settings/language`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ preferred_language: code }),
+          }).catch(() => {
+            // ignore
+          });
+          document.cookie = `lang=${code}; path=/; max-age=31536000`;
+          globalThis.location.reload();
+        } else {
+          // fallback to tenant-only update then cookie
+          fetch(`/api/settings/language`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ preferred_language: code }),
+          }).finally(() => {
+            document.cookie = `lang=${code}; path=/; max-age=31536000`;
+            globalThis.location.reload();
+          });
+        }
+      }).catch(() => {
+        document.cookie = `lang=${code}; path=/; max-age=31536000`;
+        globalThis.location.reload();
+      });
+    } else {
+      // Not authenticated: use cookie fallback
+      document.cookie = `lang=${code}; path=/; max-age=31536000`;
+      globalThis.location.reload();
+    }
   };
 
   const selected = SUPPORTED_LANGS.find((l) => l.code === currentLang) ||

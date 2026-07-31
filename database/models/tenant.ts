@@ -5,6 +5,7 @@ import { getConnection } from "../connection.ts";
 export type Tenant = {
   tenant_id: string; // UUID
   name: string;
+  preferred_language?: string;
   domain?: string;
   subscription_tier: "free" | "pro" | "enterprise";
   billing_model: "free" | "pay_per_document" | "subscription";
@@ -144,6 +145,10 @@ export async function updateTenant(
     if (updates.logo_url !== undefined) {
       updateFields.push(`logo_url = $${paramIndex++}`);
       params.push(updates.logo_url);
+    }
+    if (updates.preferred_language !== undefined) {
+      updateFields.push(`preferred_language = $${paramIndex++}`);
+      params.push(updates.preferred_language);
     }
     if (updates.billing_model !== undefined) {
       updateFields.push(`billing_model = $${paramIndex++}`);

@@ -2,28 +2,43 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
+import {
+  AUTH_COPY,
+  DEFAULT_AUTH_LANG,
+  getAuthLangFromCookie,
+  SUPPORTED_AUTH_LANGS,
+  type AuthLang,
+} from "../utils/auth_locale.ts";
+import { SECTORS } from "../utils/sectors.ts";
 
-export const handler: Handlers = {
+type SignupData = {
+  redirect?: string;
+  currentLang?: AuthLang;
+};
+
+export const handler: Handlers<SignupData> = {
   GET(req, ctx) {
     const url = new URL(req.url);
     const redirect = url.searchParams.get("redirect") || "";
-    return ctx.render({ redirect });
+    const headerLang = req.headers.get("x-user-lang") || req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") || req.headers.get("x-default-lang");
+    const currentLang = headerLang && SUPPORTED_AUTH_LANGS.some(l => l.code === headerLang)
+      ? (headerLang as AuthLang)
+      : getAuthLangFromCookie(req.headers.get("cookie"));
+    return ctx.render({ redirect, currentLang });
   },
 };
 
-export default function Signup({ data }: PageProps<{ redirect?: string }>) {
-  const { redirect } = data || {};
+export default function Signup({ data }: PageProps<SignupData>) {
+  const { redirect, currentLang } = data || {};
+  const copy = AUTH_COPY[currentLang ?? DEFAULT_AUTH_LANG];
 
   return (
-    <AuthLayout
-      title="Create Your Account"
-      subtitle="Join MOU-Guru today. Set up your organization's secure workspace for managing agreements."
-    >
+    <AuthLayout title={copy.createAccount} subtitle={copy.createAccountSubtitle}>
       <ScrollReveal animation="slide-up">
         <div class="glass-card p-8 md:p-10 shadow-2xl border border-primary/20 bg-background rounded-[2.5rem]">
           <div class="flex justify-between items-center mb-6">
             <h1 class="text-3xl md:text-4xl font-serif font-black tracking-tight leading-none text-foreground">
-              Register
+              {copy.registerHeading}
             </h1>
             <a
               href="/login"
@@ -42,7 +57,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   d="M15 19l-7-7 7-7"
                 />
               </svg>
-              Back to Login
+              {copy.backToLogin}
             </a>
           </div>
 
@@ -70,7 +85,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                 />
               </svg>
-              Sign up with Google
+              {copy.googleButton}
             </a>
 
             <a
@@ -83,7 +98,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                 <rect x="1" y="12" width="10" height="10" fill="#00a4ef" />
                 <rect x="12" y="12" width="10" height="10" fill="#ffb900" />
               </svg>
-              Sign up with Microsoft
+              {copy.microsoftButton}
             </a>
 
             <a
@@ -97,7 +112,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
               >
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
               </svg>
-              Sign up with Apple
+              {copy.appleButton}
             </a>
           </div>
 
@@ -108,7 +123,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
             </div>
             <div class="relative flex justify-center text-xs">
               <span class="bg-background px-4 text-muted-foreground font-bold uppercase tracking-widest">
-                or register with email
+                {copy.orRegisterWithEmail}
               </span>
             </div>
           </div>
@@ -128,7 +143,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   for="first_name"
                   class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  First Name
+                  {copy.firstNameLabel}
                 </label>
                 <input
                   type="text"
@@ -144,7 +159,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   for="last_name"
                   class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  Last Name
+                  {copy.lastNameLabel}
                 </label>
                 <input
                   type="text"
@@ -162,7 +177,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                 for="org_name"
                 class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
               >
-                Company Name
+                {copy.companyNameLabel}
               </label>
               <input
                 type="text"
@@ -180,7 +195,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   for="sector"
                   class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  Sector
+                  {copy.sectorLabel}
                 </label>
                 <div class="relative">
                   <select
@@ -189,13 +204,10 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                     required
                     class="block w-full px-4 py-3 bg-background border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all appearance-none"
                   >
-                    <option value="" disabled selected>Select Sector</option>
-                    <option value="government">
-                      Government / Public Sector
-                    </option>
-                    <option value="university">University / Academic</option>
-                    <option value="corporate">Corporate / Enterprise</option>
-                    <option value="ngo">NGO / Non-Profit</option>
+                    <option value="" disabled selected>{copy.selectSectorPlaceholder}</option>
+                    {SECTORS.map((s) => (
+                      <option value={s.value}>{s.label}</option>
+                    ))}
                   </select>
                   <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-muted-foreground">
                     <svg
@@ -219,16 +231,9 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   for="country"
                   class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  Country
+                  {copy.countryLabel}
                 </label>
-                <input
-                  type="text"
-                  id="country"
-                  name="country"
-                  required
-                  class="block w-full px-4 py-3 bg-background border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-                  placeholder="Kenya"
-                />
+                <CountryPhoneIsland countryInputId="country" phoneInputId="phone" />
               </div>
             </div>
 
@@ -238,7 +243,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   for="email"
                   class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  Work Email
+                  {copy.workEmailLabel}
                 </label>
                 <input
                   type="email"
@@ -254,7 +259,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   for="phone"
                   class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  Phone
+                  {copy.phoneLabel}
                 </label>
                 <input
                   type="tel"
@@ -273,7 +278,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   for="password"
                   class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  Password
+                  {copy.passwordLabel}
                 </label>
                 <PasswordInput id="password" name="password" required={true} />
               </div>
@@ -282,7 +287,7 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                   for="confirm_password"
                   class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  Confirm Password
+                  {copy.confirmPasswordLabel}
                 </label>
                 <PasswordInput
                   id="confirm_password"
@@ -300,23 +305,15 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
                 class="mt-1 accent-primary"
               />
               <label for="terms" class="text-xs text-muted-foreground">
-                I agree to the{" "}
+                {copy.termsAgreementPrefix}
                 <a
                   href="/terms"
                   class="text-primary font-bold hover:underline"
                   target="_blank"
                 >
-                  Terms and Conditions
-                </a>{" "}
-                and{" "}
-                <a
-                  href="/terms"
-                  class="text-primary font-bold hover:underline"
-                  target="_blank"
-                >
-                  Privacy Policy
-                </a>{" "}
-                of MOU-Guru.
+                  {copy.termsAgreementLink}
+                </a>
+                {copy.termsAgreementSuffix}
               </label>
             </div>
 
@@ -324,13 +321,13 @@ export default function Signup({ data }: PageProps<{ redirect?: string }>) {
               type="submit"
               class="btn rounded-xl w-full py-3 mt-2 shadow-lg shadow-primary/20 bg-foreground text-background hover:bg-foreground/90 font-bold"
             >
-              Sign Up
+              {copy.signUpButton}
             </button>
 
             <p class="text-center text-sm text-muted-foreground mt-4">
-              Already have an account?{" "}
+              {copy.alreadyAccountText}{" "}
               <a href="/login" class="text-primary font-bold hover:underline">
-                Sign in
+                {copy.signInLinkText}
               </a>
             </p>
           </form>

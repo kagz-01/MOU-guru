@@ -6,6 +6,7 @@ export type User = {
   user_id: string; // UUID
   email: string;
   full_name: string;
+  preferred_language?: string;
   password_hash?: string;
   auth_provider?: string;
   provider_id?: string;
@@ -114,6 +115,10 @@ export async function updateUser(
     if (updates.full_name !== undefined) {
       updateFields.push(`full_name = $${paramIndex++}`);
       params.push(updates.full_name);
+    }
+    if (updates.preferred_language !== undefined) {
+      updateFields.push(`preferred_language = $${paramIndex++}`);
+      params.push(updates.preferred_language);
     }
     if (updates.role !== undefined) {
       updateFields.push(`role = $${paramIndex++}`);

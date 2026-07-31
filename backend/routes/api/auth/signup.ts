@@ -1,6 +1,7 @@
 // routes/api/auth/signup.ts
 import { Handlers } from "$fresh/server.ts";
 import { registerTenantAdmin } from "../../../../utils/auth.ts";
+import { SECTORS } from "../../../utils/sectors.ts";
 
 export const handler: Handlers = {
   async POST(req) {
@@ -8,6 +9,10 @@ export const handler: Handlers = {
       const form = await req.formData();
       const org_name = (form.get("org_name") || "").toString().trim();
       const industry = (form.get("sector") || "").toString().trim();
+      // validate sector against canonical list
+      if (industry && !SECTORS.some((s) => s.value === industry)) {
+        return new Response(JSON.stringify({ error: "Invalid sector" }), { status: 400 });
+      }
       const first_name = (form.get("first_name") || "").toString().trim();
       const last_name = (form.get("last_name") || "").toString().trim();
       const full_name = `${first_name} ${last_name}`.trim();

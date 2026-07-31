@@ -75,6 +75,8 @@ import * as $api_reports_delete from "./routes/api/reports/delete.ts";
 import * as $api_reports_generate from "./routes/api/reports/generate.ts";
 import * as $api_search_index from "./routes/api/search/index.ts";
 import * as $api_settings_billing from "./routes/api/settings/billing.ts";
+import * as $api_settings_language from "./routes/api/settings/language.ts";
+import * as $api_settings_user_language from "./routes/api/settings/user_language.ts";
 import * as $api_settings_wallet_topup from "./routes/api/settings/wallet-topup.ts";
 import * as $api_settings_wallet from "./routes/api/settings/wallet.ts";
 import * as $api_stamps_id_verify from "./routes/api/stamps/[id]/verify.ts";
@@ -112,6 +114,7 @@ import * as $settings_notifications from "./routes/settings/notifications.tsx";
 import * as $settings_organization from "./routes/settings/organization.tsx";
 import * as $settings_partners from "./routes/settings/partners.tsx";
 import * as $settings_team from "./routes/settings/team.tsx";
+import * as $settings_user from "./routes/settings/user.tsx";
 import * as $settings_wallet from "./routes/settings/wallet.tsx";
 import * as $signup from "./routes/signup.tsx";
 import * as $solutions from "./routes/solutions.tsx";
@@ -242,6 +245,8 @@ const manifest = {
     "./routes/api/reports/generate.ts": $api_reports_generate,
     "./routes/api/search/index.ts": $api_search_index,
     "./routes/api/settings/billing.ts": $api_settings_billing,
+    "./routes/api/settings/language.ts": $api_settings_language,
+    "./routes/api/settings/user_language.ts": $api_settings_user_language,
     "./routes/api/settings/wallet-topup.ts": $api_settings_wallet_topup,
     "./routes/api/settings/wallet.ts": $api_settings_wallet,
     "./routes/api/stamps/[id]/verify.ts": $api_stamps_id_verify,
@@ -279,6 +284,7 @@ const manifest = {
     "./routes/settings/organization.tsx": $settings_organization,
     "./routes/settings/partners.tsx": $settings_partners,
     "./routes/settings/team.tsx": $settings_team,
+    "./routes/settings/user.tsx": $settings_user,
     "./routes/settings/wallet.tsx": $settings_wallet,
     "./routes/signup.tsx": $signup,
     "./routes/solutions.tsx": $solutions,

@@ -3,10 +3,18 @@ import { authenticateUser, createJWT } from "../../utils/auth.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
+import {
+  AUTH_COPY,
+  DEFAULT_AUTH_LANG,
+  getAuthLangFromCookie,
+  SUPPORTED_AUTH_LANGS,
+  type AuthLang,
+} from "../utils/auth_locale.ts";
 
 type LoginData = {
   error?: string;
   redirect?: string;
+  currentLang?: AuthLang;
 };
 
 export const handler: Handlers<LoginData> = {
@@ -16,7 +24,11 @@ export const handler: Handlers<LoginData> = {
     const error = url.searchParams.get("error") === "oauth_failed"
       ? "OAuth sign-in failed. Please try again."
       : "";
-    return ctx.render({ redirect, error });
+    const headerLang = req.headers.get("x-user-lang") || req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") || req.headers.get("x-default-lang");
+    const currentLang = headerLang && SUPPORTED_AUTH_LANGS.some(l => l.code === headerLang)
+      ? (headerLang as AuthLang)
+      : getAuthLangFromCookie(req.headers.get("cookie"));
+    return ctx.render({ redirect, error, currentLang });
   },
 
   async POST(req, ctx) {
@@ -47,32 +59,30 @@ export const handler: Handlers<LoginData> = {
 };
 
 export default function Login({ data }: PageProps<LoginData>) {
-  const { error, redirect } = data;
+  const { error, redirect, currentLang } = data;
+  const copy = AUTH_COPY[currentLang ?? DEFAULT_AUTH_LANG];
 
   return (
-    <AuthLayout
-      title="Welcome Back"
-      subtitle="Access your protocol intelligence dashboard and securely manage agreements."
-    >
+    <AuthLayout title={copy.welcomeBack} subtitle={copy.welcomeBackSubtitle}>
       <ScrollReveal animation="slide-up">
         <div class="glass-card p-8 md:p-10 shadow-2xl border border-primary/20 bg-background rounded-[2.5rem] relative">
           {/* "Feel free to register" floating card */}
           <div class="absolute -right-4 -top-8 bg-primary text-primary-foreground p-4 rounded-2xl shadow-xl transform rotate-6 hover:rotate-0 transition-transform hidden lg:block w-48 text-center z-20">
-            <p class="text-sm font-bold mb-1">New here?</p>
+            <p class="text-sm font-bold mb-1">{copy.newHereTitle}</p>
             <a
               href="/signup"
               class="text-xs underline font-medium hover:text-white/80"
             >
-              Feel free to register &rarr;
+              {copy.newHereLink}
             </a>
           </div>
 
           <div class="space-y-4 mb-8">
             <h1 class="text-3xl md:text-4xl font-serif font-black tracking-tight leading-none text-foreground">
-              Sign In
+              {copy.signInHeading}
             </h1>
             <p class="text-sm font-bold text-muted-foreground uppercase tracking-widest">
-              Please enter your details
+              {copy.signInInstruction}
             </p>
           </div>
 
@@ -106,7 +116,7 @@ export default function Login({ data }: PageProps<LoginData>) {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                 />
               </svg>
-              Continue with Google
+              {copy.googleButton}
             </a>
 
             <a
@@ -119,7 +129,7 @@ export default function Login({ data }: PageProps<LoginData>) {
                 <rect x="1" y="12" width="10" height="10" fill="#00a4ef" />
                 <rect x="12" y="12" width="10" height="10" fill="#ffb900" />
               </svg>
-              Continue with Microsoft
+              {copy.microsoftButton}
             </a>
 
             <a
@@ -133,7 +143,7 @@ export default function Login({ data }: PageProps<LoginData>) {
               >
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
               </svg>
-              Continue with Apple
+              {copy.appleButton}
             </a>
           </div>
 
@@ -144,7 +154,7 @@ export default function Login({ data }: PageProps<LoginData>) {
             </div>
             <div class="relative flex justify-center text-xs">
               <span class="bg-background px-4 text-muted-foreground font-bold uppercase tracking-widest">
-                or continue with email
+                {copy.orContinueWithEmail}
               </span>
             </div>
           </div>
@@ -158,7 +168,7 @@ export default function Login({ data }: PageProps<LoginData>) {
                 for="email"
                 class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
               >
-                Email Address
+                {copy.emailAddressLabel}
               </label>
               <input
                 type="email"
@@ -175,15 +185,15 @@ export default function Login({ data }: PageProps<LoginData>) {
                 for="password"
                 class="block text-xs font-bold uppercase tracking-widest text-muted-foreground"
               >
-                Password
+                {copy.passwordLabel}
               </label>
               <PasswordInput id="password" name="password" required={true} />
               <div class="text-right mt-1">
                 <a
-                  href="#"
+                  href="/forgot"
                   class="text-xs font-bold text-primary hover:underline"
                 >
-                  Forgot Password?
+                  {copy.forgotPassword}
                 </a>
               </div>
             </div>
@@ -197,12 +207,12 @@ export default function Login({ data }: PageProps<LoginData>) {
 
             <div class="mt-4 text-center lg:hidden">
               <p class="text-sm text-muted-foreground">
-                Don't have an account?{" "}
+                {copy.noAccountText}{" "}
                 <a
                   href="/signup"
                   class="text-primary font-bold hover:underline"
                 >
-                  Sign up
+                  {copy.signUpLink}
                 </a>
               </p>
             </div>
