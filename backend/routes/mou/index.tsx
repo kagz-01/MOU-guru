@@ -1,6 +1,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../islands/AppLayout.tsx";
 import MouTableIsland from "../../islands/MouTableIsland.tsx";
+import SummaryCardsIsland from "../../islands/SummaryCardsIsland.tsx";
 import {
   getAccessibleMOUsForTenant,
   MOU,
@@ -76,22 +77,9 @@ export default function AgreementsPage(
             </a>
           </div>
 
-          <div class="grid gap-4 md:grid-cols-3">
-            <SummaryCard
-              label="Total agreements"
-              value={totalCount}
-              color="text-foreground"
-            />
-            <SummaryCard
-              label="Active protocols"
-              value={activeCount}
-              color="text-primary"
-            />
-            <SummaryCard
-              label="In draft"
-              value={draftCount}
-              color="text-amber-400"
-            />
+          <div>
+            {/* Server-rendered island provides initial counts and then updates */}
+            <SummaryCardsIsland initial={{ total: totalCount, active: activeCount, draft: draftCount }} />
           </div>
         </header>
 

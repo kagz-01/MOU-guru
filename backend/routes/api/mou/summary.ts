@@ -1,0 +1,17 @@
+import { Handlers } from "$fresh/server.ts";
+import { getAccessibleMOUsForTenant } from "../../../../database/models/mou.ts";
+
+export const handler: Handlers = {
+  async GET(req, ctx) {
+    // @ts-ignore
+    const user = ctx.state.user as { tenant_id?: string } | undefined;
+    if (!user || !user.tenant_id) return new Response(JSON.stringify({ total: 0, active: 0, draft: 0 }), { status: 200 });
+
+    const mous = await getAccessibleMOUsForTenant(user.tenant_id);
+    const total = mous.length;
+    const active = mous.filter((m: any) => m.status === "Active").length;
+    const draft = mous.filter((m: any) => m.status === "Draft").length;
+
+    return new Response(JSON.stringify({ total, active, draft }), { status: 200, headers: { "Content-Type": "application/json" } });
+  },
+};
