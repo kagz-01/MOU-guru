@@ -105,7 +105,7 @@ function SummaryCard(
   { label, value, color }: { label: string; value: number; color: string },
 ) {
   return (
-    <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-hidden group">
+    <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
       <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
       <div class="relative z-10">
         <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 group-hover:text-foreground transition-colors">
