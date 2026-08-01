@@ -160,12 +160,10 @@ import * as $LanguageToggle from "./islands/LanguageToggle.tsx";
 import * as $MOUDownloader from "./islands/MOUDownloader.tsx";
 import * as $MOUEditor from "./islands/MOUEditor.tsx";
 import * as $MOUExecution from "./islands/MOUExecution.tsx";
-import * as $MouComments from "./islands/MouComments.tsx";
 import * as $MouFlow from "./islands/MouFlow.tsx";
 import * as $MouTableIsland from "./islands/MouTableIsland.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $NegotiationCanvas from "./islands/NegotiationCanvas.tsx";
-import * as $NegotiationDrawer from "./islands/NegotiationDrawer.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $NotificationManager from "./islands/NotificationManager.tsx";
 import * as $ObligationTracker from "./islands/ObligationTracker.tsx";
@@ -361,12 +359,10 @@ const manifest = {
     "./islands/MOUDownloader.tsx": $MOUDownloader,
     "./islands/MOUEditor.tsx": $MOUEditor,
     "./islands/MOUExecution.tsx": $MOUExecution,
-    "./islands/MouComments.tsx": $MouComments,
     "./islands/MouFlow.tsx": $MouFlow,
     "./islands/MouTableIsland.tsx": $MouTableIsland,
     "./islands/MouWizard.tsx": $MouWizard,
     "./islands/NegotiationCanvas.tsx": $NegotiationCanvas,
-    "./islands/NegotiationDrawer.tsx": $NegotiationDrawer,
     "./islands/NotificationBell.tsx": $NotificationBell,
     "./islands/NotificationManager.tsx": $NotificationManager,
     "./islands/ObligationTracker.tsx": $ObligationTracker,
