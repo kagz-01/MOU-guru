@@ -12,7 +12,11 @@ async function callOpenAI(prompt: string) {
   const body = {
     model: Deno.env.get("OPENAI_MODEL") || "gpt-4o-mini",
     messages: [
-      { role: "system", content: "You are a helpful assistant that generates production-ready MOU HTML templates. Respond with JSON: { title, description, category, content_html }" },
+      {
+        role: "system",
+        content:
+          "You are a helpful assistant that generates production-ready MOU HTML templates. Respond with JSON: { title, description, category, content_html }",
+      },
       { role: "user", content: prompt },
     ],
     max_tokens: 1500,
@@ -40,11 +44,20 @@ async function callOpenAI(prompt: string) {
     return JSON.parse(content);
   } catch {
     // fallback: wrap content as content_html
-    return { title: "Generated MOU", description: "", category: "Generated", content_html: content };
+    return {
+      title: "Generated MOU",
+      description: "",
+      category: "Generated",
+      content_html: content,
+    };
   }
 }
 
-export async function generateTemplate(prompt: string, baseTemplateId?: string, opts?: GenerateOptions) {
+export async function generateTemplate(
+  prompt: string,
+  baseTemplateId?: string,
+  opts?: GenerateOptions,
+) {
   // If a base template id is provided, seed the prompt with its content
   let base = null;
   if (baseTemplateId) {

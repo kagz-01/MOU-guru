@@ -29,16 +29,33 @@ export default function EditTemplate({ data, state }: PageProps<{ tpl: any }>) {
         <div class="grid grid-cols-1 gap-4">
           <div class="p-4 rounded border bg-background/30">
             <label class="block mb-2 font-semibold">Title</label>
-            <input id="title" class="w-full p-2 rounded border" value={tpl.title} />
+            <input
+              id="title"
+              class="w-full p-2 rounded border"
+              value={tpl.title}
+            />
             <label class="block mb-2 font-semibold mt-3">Preview</label>
-            <div id="preview" class="p-2 bg-white rounded min-h-[200px] overflow-auto" dangerouslySetInnerHTML={{ __html: tpl.content_html || "" }} />
+            <div
+              id="preview"
+              class="p-2 bg-white rounded min-h-[200px] overflow-auto"
+              dangerouslySetInnerHTML={{ __html: tpl.content_html || "" }}
+            />
             <div class="mt-3 flex gap-2">
-              <button id="save" class="px-4 py-2 rounded bg-primary text-primary-foreground">Save</button>
-              <a href="/admin/templates" class="px-4 py-2 rounded border">Back</a>
+              <button
+                id="save"
+                class="px-4 py-2 rounded bg-primary text-primary-foreground"
+              >
+                Save
+              </button>
+              <a href="/admin/templates" class="px-4 py-2 rounded border">
+                Back
+              </a>
             </div>
           </div>
         </div>
-        <script dangerouslySetInnerHTML={{ __html: `
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
           (function(){
             const save = document.getElementById('save');
             save?.addEventListener('click', async ()=>{
@@ -48,7 +65,9 @@ export default function EditTemplate({ data, state }: PageProps<{ tpl: any }>) {
               if(res.ok) window.location.href = '/admin/templates'; else alert('Save failed');
             });
           })();
-        ` }} />
+        `,
+          }}
+        />
       </div>
     </AppLayout>
   );

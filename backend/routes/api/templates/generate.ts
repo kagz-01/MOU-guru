@@ -24,7 +24,10 @@ export const handler: Handlers = {
       }
 
       const generated = await generateTemplate(prompt.trim(), base_template_id);
-      return new Response(JSON.stringify({ success: true, template: generated }), { headers: { "Content-Type": "application/json" } });
+      return new Response(
+        JSON.stringify({ success: true, template: generated }),
+        { headers: { "Content-Type": "application/json" } },
+      );
     } catch (err) {
       console.error("Template generation failed", err);
       return new Response("Internal Error", { status: 500 });

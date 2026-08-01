@@ -6,7 +6,10 @@ import {
   getAccessibleMOUsForTenant,
   MOU,
 } from "../../../database/models/mou.ts";
-import { getAllTemplates, TemplateRow } from "../../../database/models/template.ts";
+import {
+  getAllTemplates,
+  TemplateRow,
+} from "../../../database/models/template.ts";
 
 type AgreementsData = {
   mous: MOU[];
@@ -53,7 +56,11 @@ export default function AgreementsPage(
   return (
     <AppLayout user={user} active="mous">
       {/* Inject SSR templates for TemplateGallery to hydrate from */}
-      <script dangerouslySetInnerHTML={{ __html: `window.__REMOTE_TEMPLATES__ = ${jsonTemplates};` }} />
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `window.__REMOTE_TEMPLATES__ = ${jsonTemplates};`,
+        }}
+      />
       {/* Ambient Background Orbs */}
       <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full mix-blend-screen opacity-50">

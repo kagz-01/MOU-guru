@@ -24,21 +24,39 @@ export default function NewTemplatePage({ state }: PageProps<null>) {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 rounded border bg-background/30">
             <label class="block mb-2 font-semibold">Prompt</label>
-            <textarea id="prompt" class="w-full h-40 p-2 rounded border" placeholder="Describe the template you want..." />
+            <textarea
+              id="prompt"
+              class="w-full h-40 p-2 rounded border"
+              placeholder="Describe the template you want..."
+            />
             <div class="mt-3 flex gap-2">
-              <button id="generate" class="px-4 py-2 rounded bg-primary text-primary-foreground">Generate</button>
-              <a href="/admin/templates" class="px-4 py-2 rounded border">Cancel</a>
+              <button
+                id="generate"
+                class="px-4 py-2 rounded bg-primary text-primary-foreground"
+              >
+                Generate
+              </button>
+              <a href="/admin/templates" class="px-4 py-2 rounded border">
+                Cancel
+              </a>
             </div>
-            <div id="genStatus" class="mt-3 text-sm text-muted-foreground"></div>
+            <div id="genStatus" class="mt-3 text-sm text-muted-foreground">
+            </div>
           </div>
 
           <div class="p-4 rounded border bg-background/30">
             <label class="block mb-2 font-semibold">Preview</label>
-            <div id="preview" class="p-2 bg-white rounded min-h-[200px] overflow-auto"></div>
+            <div
+              id="preview"
+              class="p-2 bg-white rounded min-h-[200px] overflow-auto"
+            >
+            </div>
           </div>
         </div>
 
-        <script dangerouslySetInnerHTML={{ __html: `
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
           (function(){
             const genBtn = document.getElementById('generate');
             const promptEl = document.getElementById('prompt');
@@ -72,7 +90,9 @@ export default function NewTemplatePage({ state }: PageProps<null>) {
               }catch(e){ status.textContent = 'Generation error'; console.error(e); }
             });
           })();
-        ` }} />
+        `,
+          }}
+        />
       </div>
     </AppLayout>
   );
