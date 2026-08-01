@@ -13,100 +13,164 @@ export const handler: Handlers = {
 export default function Home(_props: PageProps) {
   return (
     <PublicLayout>
-      <div class="bg-background text-foreground space-y-0">
+      <div class="bg-background text-foreground space-y-0 selection:bg-primary/20">
 
         {/* ─────────────────────────────────────────────────────────────
           SECTION 1 · THE HOOK
-          Message: "You have a problem you haven't fully named yet."
-          The moment a visitor lands, they feel seen. The particle
-          network shows living connections — parties, clauses, trust.
+          A living, interactive space-optimized hero. 
+          Combines a custom status widget mock + particle canvas.
         ──────────────────────────────────────────────────────────────── */}
-        <section class="relative rounded-[2.5rem] overflow-hidden border border-border/15 min-h-[600px] flex items-center mt-8">
-          <div class="absolute inset-0 bg-background/70">
+        <section class="relative rounded-[2.5rem] overflow-hidden border border-border/15 min-h-[650px] flex items-center mt-8 group/hero bg-black/20">
+          {/* Particle background */}
+          <div class="absolute inset-0 bg-background/60">
             <HeroCanvas />
           </div>
-          {/* Gradient overlay so text stays crisp */}
-          <div class="absolute inset-0 bg-gradient-to-r from-background/95 via-background/60 to-transparent pointer-events-none" />
+          {/* Ambient grid lines */}
+          <div class="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
+          
+          {/* Radial mask overlay for deep readability */}
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(9,9,11,0.92)_0%,rgba(9,9,11,0.5)_50%,transparent_100%)] pointer-events-none" />
 
-          <div class="relative z-10 w-full grid lg:grid-cols-2 gap-12 p-8 sm:p-12 lg:p-16">
+          <div class="relative z-10 w-full grid lg:grid-cols-[1.1fr_0.9fr] gap-12 p-8 sm:p-12 lg:p-16 items-center">
+            
+            {/* Left Content Column */}
             <ScrollReveal animation="slide-up" class="flex flex-col justify-center space-y-8">
               <div class="space-y-6">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-[0.22em]">
-                  <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-[10px] font-bold uppercase tracking-[0.22em] w-fit shadow-[0_0_15px_rgba(var(--primary),0.05)]">
+                  <span class="relative flex h-1.5 w-1.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
+                  </span>
                   Operational Intelligence Layer
                 </div>
-                <h1 class="text-5xl sm:text-6xl lg:text-7xl font-serif font-black leading-[1.02] tracking-tight text-foreground">
+                <h1 class="text-5xl sm:text-6xl lg:text-7xl font-serif font-black leading-[0.98] tracking-tight text-foreground">
                   Your agreements should<br />
-                  <span class="text-primary">run themselves.</span>
+                  <span class="bg-gradient-to-r from-primary via-emerald-400 to-teal-400 bg-clip-text text-transparent">run themselves.</span>
                 </h1>
-                <p class="text-lg text-muted-foreground leading-8 max-w-lg">
-                  Deadlines missed in inboxes. Approvals lost in WhatsApp threads.
-                  Signed PDFs no one can find. MOU-Guru turns your static contracts
-                  into living, self-enforcing operational protocols.
+                <p class="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-lg">
+                  Deadlines missed in cluttered inboxes. Approvals buried in chat logs. 
+                  Signed PDFs lost on local drives. MOU-Guru turns static, forgotten contracts 
+                  into automated, self-enforcing operational protocols.
                 </p>
               </div>
-              <div class="flex flex-col sm:flex-row items-start gap-4">
+              
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 <a
                   href="/login"
                   id="hero-cta-primary"
-                  class="btn rounded-full px-9 py-4 text-sm font-bold shadow-[0_0_50px_rgba(var(--primary),0.4)] hover:scale-105 transition-transform duration-300"
+                  class="btn rounded-xl px-9 py-4 text-sm font-bold shadow-[0_0_40px_rgba(var(--primary),0.3)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 text-center"
                 >
                   Open the workspace
                 </a>
                 <a
                   href="/solutions"
                   id="hero-cta-secondary"
-                  class="btn-outline bg-background/40 backdrop-blur-xl rounded-full px-9 py-4 text-sm font-bold hover:bg-background/70 transition-all duration-300"
+                  class="btn-outline bg-background/50 backdrop-blur-xl border-border/20 rounded-xl px-9 py-4 text-sm font-bold hover:bg-background/80 hover:border-primary/30 transition-all duration-300 text-center flex items-center justify-center gap-2 group/btn"
                 >
-                  See it in action →
+                  See it in action 
+                  <span class="transition-transform duration-200 group-hover/btn:translate-x-1">→</span>
                 </a>
               </div>
-              <div class="flex items-center gap-6 pt-2">
+
+              {/* Stats */}
+              <div class="flex items-center gap-8 pt-4 border-t border-border/10 w-fit">
                 {[
-                  { n: "24+", label: "Live MOUs" },
-                  { n: "18", label: "Counterparties" },
-                  { n: "100%", label: "Auditable" },
+                  { n: "24+", label: "Active MOUs", color: "text-primary" },
+                  { n: "18", label: "Parties Linked", color: "text-emerald-400" },
+                  { n: "100%", label: "Auditable", color: "text-teal-400" },
                 ].map((s) => (
-                  <div key={s.label} class="text-center">
-                    <p class="text-2xl font-black text-foreground">{s.n}</p>
-                    <p class="text-[10px] uppercase tracking-widest text-muted-foreground">{s.label}</p>
+                  <div key={s.label} class="space-y-1">
+                    <p class={`text-2xl font-black font-mono tracking-tight ${s.color}`}>{s.n}</p>
+                    <p class="text-[9px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{s.label}</p>
                   </div>
                 ))}
               </div>
             </ScrollReveal>
 
-            {/* Right side — deliberately minimal, canvas does the work */}
-            <div class="hidden lg:flex items-center justify-end">
-              <div class="text-right space-y-4 opacity-50">
-                <p class="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-                  Nodes represent active parties
-                </p>
-                <p class="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-                  Move your cursor to interact
-                </p>
+            {/* Right Interactive Mock Widget Column */}
+            <ScrollReveal animation="slide-left" class="hidden lg:flex justify-end relative">
+              <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-black/60 backdrop-blur-2xl p-6 shadow-[0_0_60px_rgba(0,0,0,0.8)] space-y-6 relative overflow-hidden group hover:border-primary/30 transition-all duration-500">
+                <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
+                
+                {/* Simulated status bar */}
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    </span>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">Active Agreement</span>
+                  </div>
+                  <span class="text-[9px] font-mono text-muted-foreground">ID: MOU-4029</span>
+                </div>
+
+                {/* Agreement Info */}
+                <div class="space-y-1">
+                  <h4 class="font-serif font-black text-foreground text-base tracking-tight leading-snug">
+                    Inter-Agency Data Access Protocol
+                  </h4>
+                  <p class="text-xs text-muted-foreground">
+                    Ministry of Education & State Statistics Dept
+                  </p>
+                </div>
+
+                {/* Simulated Obligations Queue */}
+                <div class="space-y-3 pt-2">
+                  <p class="text-[9px] uppercase tracking-[0.25em] text-muted-foreground font-black">Automated Actions</p>
+                  
+                  {[
+                    { title: "Quarterly Audit Sync", status: "Triggered", icon: "📡", color: "text-primary border-primary/20 bg-primary/5", sub: "API verified 4 minutes ago" },
+                    { title: "Compliance Review Signature", status: "Pending", icon: "✍️", color: "text-amber-500 border-amber-500/20 bg-amber-500/5", sub: "Escalating in 2 days" },
+                  ].map((ob) => (
+                    <div key={ob.title} class="flex items-start gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02]">
+                      <div class={`w-7 h-7 rounded-lg border flex items-center justify-center text-xs shrink-0 ${ob.color}`}>
+                        {ob.icon}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                          <p class="text-xs font-bold text-foreground truncate">{ob.title}</p>
+                          <span class="text-[9px] font-mono text-muted-foreground font-semibold">{ob.status}</span>
+                        </div>
+                        <p class="text-[10px] text-muted-foreground/75 mt-0.5">{ob.sub}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Simulated metrics overlay */}
+                <div class="pt-4 border-t border-white/5 grid grid-cols-2 gap-4">
+                  <div>
+                    <p class="text-[8px] uppercase tracking-widest text-muted-foreground font-black">Audit score</p>
+                    <p class="text-lg font-black text-emerald-400 font-mono">100%</p>
+                  </div>
+                  <div>
+                    <p class="text-[8px] uppercase tracking-widest text-muted-foreground font-black">Milestones</p>
+                    <p class="text-lg font-black text-foreground font-mono">12/12</p>
+                  </div>
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
+
           </div>
         </section>
 
         {/* ─────────────────────────────────────────────────────────────
-          SECTION 2 · THE PROBLEM (Agitate)
-          Message: "Here's what's actually happening without us."
-          This creates empathy and urgency before showing the solution.
+          SECTION 2 · THE PROBLEM
+          Sleek dark pain point grid cards with dynamic hovers.
         ──────────────────────────────────────────────────────────────── */}
-        <section class="py-20">
+        <section class="py-24 border-b border-border/10">
           <ScrollReveal animation="slide-up">
-            <div class="text-center mb-14">
+            <div class="text-center mb-16">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
                 The Old Way
               </p>
               <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight">
                 Agreements signed.<br />
-                <span class="text-muted-foreground/60">Then nothing.</span>
+                <span class="bg-gradient-to-r from-muted-foreground/60 to-muted-foreground/20 bg-clip-text text-transparent">Then forgotten.</span>
               </h2>
-              <p class="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-7">
-                Every organization knows this pattern. The contract is executed —
-                and then it disappears into someone's inbox, a shared drive, a WhatsApp group.
+              <p class="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
+                The agreement is executed — and immediately vanishes into inbox archives, 
+                detached shared drives, and unstructured chat strings.
               </p>
             </div>
           </ScrollReveal>
@@ -117,68 +181,69 @@ export default function Home(_props: PageProps) {
                 {
                   icon: "📨",
                   title: "Follow-ups by email",
-                  body: "Someone sends a reminder. It's read, ignored, or lost. The deadline passes.",
-                  accent: "border-rose-500/20 bg-rose-500/5",
+                  body: "Unstructured updates are sent via email threads. They are ignored or buried, and milestones are missed.",
+                  hoverAccent: "group-hover:border-rose-500/30 group-hover:bg-rose-500/[0.02]",
                   tag: "Pain #1",
-                  tagColor: "text-rose-400",
+                  tagColor: "text-rose-400 bg-rose-500/10 border-rose-500/20",
                 },
                 {
                   icon: "💬",
-                  title: "Negotiations in WhatsApp",
-                  body: "Terms are agreed verbally. Nothing is linked to the actual clause. Disputes follow.",
-                  accent: "border-amber-500/20 bg-amber-500/5",
+                  title: "Negotiations in chat",
+                  body: "Key contract terms are agreed verbally in chats. Nothing is linked to the legal document. Disputes follow.",
+                  hoverAccent: "group-hover:border-amber-500/30 group-hover:bg-amber-500/[0.02]",
                   tag: "Pain #2",
-                  tagColor: "text-amber-400",
+                  tagColor: "text-amber-400 bg-amber-500/10 border-amber-500/20",
                 },
                 {
                   icon: "📁",
-                  title: "PDFs no one can find",
-                  body: "The signed version lives in three different places. None of them are the final one.",
-                  accent: "border-orange-500/20 bg-orange-500/5",
+                  title: "PDF archives",
+                  body: "Signed versions sit on static servers. Hard to locate, search, or audit when something breaks.",
+                  hoverAccent: "group-hover:border-orange-500/30 group-hover:bg-orange-500/[0.02]",
                   tag: "Pain #3",
-                  tagColor: "text-orange-400",
+                  tagColor: "text-orange-400 bg-orange-500/10 border-orange-500/20",
                 },
                 {
                   icon: "🔒",
-                  title: "No audit trail",
-                  body: "When something goes wrong, there's no clear record of who approved what and when.",
-                  accent: "border-red-500/20 bg-red-500/5",
+                  title: "Blind execution",
+                  body: "No historical audit trails exist. Organizations have no centralized proof of who approved what.",
+                  hoverAccent: "group-hover:border-red-500/30 group-hover:bg-red-500/[0.02]",
                   tag: "Pain #4",
-                  tagColor: "text-red-400",
+                  tagColor: "text-red-400 bg-red-500/10 border-red-500/20",
                 },
               ].map((p) => (
                 <div
                   key={p.title}
-                  class={`rounded-[2rem] border p-6 ${p.accent} relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300`}
+                  class={`rounded-2xl border border-border/20 bg-background/40 backdrop-blur-sm p-6 relative overflow-hidden group hover:scale-[1.02] hover:-translate-y-1 transition-all duration-300 ${p.hoverAccent}`}
                 >
-                  <p class={`text-[9px] uppercase tracking-[0.3em] font-bold mb-4 ${p.tagColor}`}>
-                    {p.tag}
-                  </p>
-                  <p class="text-3xl mb-4">{p.icon}</p>
-                  <h3 class="font-serif font-black text-foreground text-lg mb-2">{p.title}</h3>
-                  <p class="text-sm text-muted-foreground leading-relaxed">{p.body}</p>
+                  <div class="flex items-center justify-between mb-4">
+                    <span class={`text-[9px] uppercase tracking-widest font-black px-2.5 py-1 rounded-md border ${p.tagColor}`}>
+                      {p.tag}
+                    </span>
+                    <p class="text-2xl transition-transform duration-300 group-hover:scale-110">{p.icon}</p>
+                  </div>
+                  <h3 class="font-serif font-black text-foreground text-base mb-2 group-hover:text-primary transition-colors">{p.title}</h3>
+                  <p class="text-xs text-muted-foreground leading-relaxed">{p.body}</p>
                 </div>
               ))}
             </div>
           </ScrollReveal>
 
-          {/* Transition bridge */}
-          <ScrollReveal animation="fade-in" delay={200}>
+          {/* Bridge */}
+          <ScrollReveal animation="fade-in" delay={150}>
             <div class="mt-16 text-center">
-              <div class="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-primary/20 bg-primary/5">
-                <span class="text-primary text-sm font-bold">MOU-Guru exists to end all of this.</span>
-                <span class="text-primary">↓</span>
+              <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5">
+                <span class="text-primary text-xs font-bold uppercase tracking-wider">MOU-Guru changes the protocol.</span>
+                <span class="text-primary animate-bounce">↓</span>
               </div>
             </div>
           </ScrollReveal>
         </section>
 
         {/* ─────────────────────────────────────────────────────────────
-          SECTION 3 · THE PLATFORM (Solution reveal)
-          Message: "Here's what changes."
-          The SystemShowcase is the proof — show don't tell.
+          SECTION 3 · THE PLATFORM (Showcase)
+          Real system showcase.
         ──────────────────────────────────────────────────────────────── */}
-        <section class="py-10">
+        <section class="py-20 border-b border-border/10">
           <ScrollReveal animation="slide-up">
             <div class="mb-12">
               <p class="text-xs uppercase tracking-[0.35em] text-primary font-bold mb-4">
@@ -186,11 +251,10 @@ export default function Home(_props: PageProps) {
               </p>
               <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
                 <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight max-w-2xl">
-                  Five capabilities.<br />One platform. Zero gaps.
+                  Five capabilities.<br />One integrated workflow.
                 </h2>
-                <p class="text-base text-muted-foreground max-w-sm leading-7 lg:text-right">
-                  Click any card below to see it live in the platform window.
-                  Every capability is connected — not a separate tool.
+                <p class="text-sm text-muted-foreground max-w-sm leading-relaxed lg:text-right">
+                  Examine each capability in detail. Everything communicates within a single platform engine.
                 </p>
               </div>
             </div>
@@ -199,11 +263,10 @@ export default function Home(_props: PageProps) {
         </section>
 
         {/* ─────────────────────────────────────────────────────────────
-          SECTION 4 · HOW IT WORKS (The Journey)
-          Message: "From a blank clause to an immutable proof — in one place."
-          A 4-step numbered journey: Draft → Invite → Execute → Monitor
+          SECTION 4 · THE JOURNEY
+          Numbered timeline cards with hover connections.
         ──────────────────────────────────────────────────────────────── */}
-        <section class="py-20">
+        <section class="py-20 border-b border-border/10">
           <ScrollReveal animation="slide-up">
             <div class="text-center mb-16">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
@@ -212,16 +275,15 @@ export default function Home(_props: PageProps) {
               <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground">
                 From clause to closure.
               </h2>
-              <p class="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-7">
-                Every agreement follows the same operational lifecycle. MOU-Guru
-                makes each phase visible, auditable, and actionable.
+              <p class="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
+                We organize the lifecycle of institutional agreements into four precise operational states.
               </p>
             </div>
           </ScrollReveal>
 
           <div class="relative">
             {/* Connecting line */}
-            <div class="hidden lg:block absolute top-14 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+            <div class="hidden lg:block absolute top-14 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none" />
 
             <ScrollReveal animation="fade-in" delay={50}>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -229,42 +291,41 @@ export default function Home(_props: PageProps) {
                   {
                     step: "01",
                     title: "Draft",
-                    desc: "Compose the agreement with structured clauses. Every section is searchable, versionable, and linked to its context.",
+                    desc: "Assemble structured agreement fields and clauses. Everything is versioned, fully indexable, and search-ready.",
                     icon: "📝",
-                    color: "text-primary border-primary/30 bg-primary/10",
+                    color: "text-primary border-primary/20 bg-primary/5",
                   },
                   {
                     step: "02",
                     title: "Negotiate",
-                    desc: "Invite all parties. Comments attach to specific clauses. Approvals are tracked by person, not by reply-all.",
+                    desc: "Co-author with counterparties. Keep audit trails of clause amendments and comments linked directly to text.",
                     icon: "💬",
-                    color: "text-accent border-accent/30 bg-accent/10",
+                    color: "text-accent border-accent/20 bg-accent/5",
                   },
                   {
                     step: "03",
                     title: "Execute",
-                    desc: "Signatures collected. Escrow locked. A cryptographic hash is minted the moment the agreement goes live.",
+                    desc: "Secure signatures. Seal hashes. Generate cryptographic proofs of consensus anchored immutably.",
                     icon: "✍️",
-                    color: "text-emerald-500 border-emerald-500/30 bg-emerald-500/10",
+                    color: "text-emerald-500 border-emerald-500/20 bg-emerald-500/5",
                   },
                   {
                     step: "04",
                     title: "Monitor",
-                    desc: "Milestones trigger payments. Alerts fire automatically. The audit trail writes itself in real time.",
+                    desc: "Automate reminders, track milestones, and trigger alerts. Watch the compliance logs write themselves.",
                     icon: "📡",
-                    color: "text-amber-500 border-amber-500/30 bg-amber-500/10",
+                    color: "text-amber-500 border-amber-500/20 bg-amber-500/5",
                   },
                 ].map((phase, i) => (
-                  <div key={phase.step} class="relative flex flex-col">
-                    {/* Step number bubble */}
-                    <div class={`w-10 h-10 rounded-full border flex items-center justify-center text-xs font-black mb-6 ${phase.color}`}>
+                  <div key={phase.step} class="relative flex flex-col group hover:scale-[1.02] transition-transform duration-300">
+                    <div class={`w-10 h-10 rounded-xl border flex items-center justify-center text-xs font-black mb-6 ${phase.color} transition-all duration-300 group-hover:scale-110`}>
                       {phase.step}
                     </div>
-                    <p class="text-3xl mb-4">{phase.icon}</p>
-                    <h3 class="text-2xl font-serif font-black text-foreground mb-3">{phase.title}</h3>
-                    <p class="text-sm text-muted-foreground leading-relaxed">{phase.desc}</p>
+                    <p class="text-3xl mb-4 transition-transform duration-300 group-hover:-translate-y-1">{phase.icon}</p>
+                    <h3 class="text-xl font-serif font-black text-foreground mb-3">{phase.title}</h3>
+                    <p class="text-xs text-muted-foreground leading-relaxed">{phase.desc}</p>
                     {i < 3 && (
-                      <div class="hidden lg:block absolute top-5 -right-3 text-muted-foreground/30 text-lg">→</div>
+                      <div class="hidden lg:block absolute top-5 -right-3 text-muted-foreground/20 text-lg pointer-events-none">→</div>
                     )}
                   </div>
                 ))}
@@ -274,25 +335,23 @@ export default function Home(_props: PageProps) {
         </section>
 
         {/* ─────────────────────────────────────────────────────────────
-          SECTION 5 · WHO IT'S FOR (Context / Fit)
-          Message: "This was built for organizations like yours."
-          Segments the audience so each reader self-selects.
+          SECTION 5 · WHO IT'S FOR
         ──────────────────────────────────────────────────────────────── */}
-        <section class="py-20">
+        <section class="py-20 border-b border-border/10">
           <ScrollReveal animation="slide-up">
-            <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-center">
               <div class="space-y-6">
                 <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">Built for</p>
                 <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight">
-                  Any organization where<br />agreements carry weight.
+                  Agreements with weight.
                 </h2>
-                <p class="text-base text-muted-foreground leading-7 max-w-md">
-                  Whether you're a government procurement team, an enterprise
-                  legal department, or a startup managing partner contracts —
-                  if the stakes are high, MOU-Guru was built for you.
+                <p class="text-sm text-muted-foreground leading-relaxed max-w-sm">
+                  From multi-agency public contracts to joint ventures and enterprise supplies — 
+                  if agreement execution demands precision, MOU-Guru delivers.
                 </p>
-                <a href="/solutions" class="inline-flex items-center gap-2 text-primary text-sm font-bold hover:gap-3 transition-all">
-                  See all use cases →
+                <a href="/solutions" class="inline-flex items-center gap-2 text-primary text-sm font-bold hover:gap-3 transition-all group">
+                  See solutions 
+                  <span class="transition-transform group-hover:translate-x-1">→</span>
                 </a>
               </div>
 
@@ -300,26 +359,26 @@ export default function Home(_props: PageProps) {
                 {[
                   {
                     title: "Public Sector",
-                    desc: "Procurement agreements, vendor SLAs, and multi-agency MOUs — all tracked with accountability.",
+                    desc: "Inter-agency mandates, vendor SLAs, and compliance benchmarks tracked under public trust.",
                     icon: "🏛️",
                   },
                   {
                     title: "Enterprise",
-                    desc: "Partner contracts, supply chain agreements, and compliance-heavy deals managed at scale.",
+                    desc: "B2B relationships, critical supplies, and high-frequency partner terms managed systematically.",
                     icon: "🏢",
                   },
                   {
-                    title: "Multi-Party",
-                    desc: "Consortia, JVs, and cross-border agreements with multiple signatories and milestone payments.",
+                    title: "Joint Ventures",
+                    desc: "Shared risks, multi-party commitments, and milestone releases resolved collectively.",
                     icon: "🤝",
                   },
                 ].map((seg) => (
                   <div
                     key={seg.title}
-                    class="rounded-[2rem] border border-border/40 bg-background/60 p-6 hover:border-primary/30 hover:bg-background/80 transition-all duration-300"
+                    class="rounded-2xl border border-border/30 bg-background/40 backdrop-blur-sm p-6 hover:border-primary/30 hover:bg-white/[0.01] hover:-translate-y-1 transition-all duration-300 group"
                   >
-                    <p class="text-3xl mb-4">{seg.icon}</p>
-                    <h3 class="font-serif font-black text-foreground text-lg mb-2">{seg.title}</h3>
+                    <p class="text-3xl mb-4 transition-transform group-hover:scale-105">{seg.icon}</p>
+                    <h3 class="font-serif font-black text-foreground text-base mb-2">{seg.title}</h3>
                     <p class="text-xs text-muted-foreground leading-relaxed">{seg.desc}</p>
                   </div>
                 ))}
@@ -329,43 +388,41 @@ export default function Home(_props: PageProps) {
         </section>
 
         {/* ─────────────────────────────────────────────────────────────
-          SECTION 6 · TRUST SIGNALS (Why believe us)
-          Message: "The platform is live, auditable, and provable."
-          Numbers + the three pillars.
+          SECTION 6 · TRUST SIGNALS
         ──────────────────────────────────────────────────────────────── */}
-        <section class="rounded-[2.5rem] border border-border/20 bg-gradient-to-br from-primary/5 via-background to-background p-10 sm:p-16">
+        <section class="py-20 border-b border-border/10">
           <ScrollReveal animation="slide-up">
-            <div class="grid lg:grid-cols-2 gap-16 items-center">
-              <div class="space-y-8">
+            <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-16 items-center">
+              <div class="space-y-6">
                 <div>
                   <p class="text-xs uppercase tracking-[0.35em] text-primary mb-4">The Foundation</p>
                   <h2 class="text-4xl font-serif font-black text-foreground leading-tight">
                     Protocol.<br />Precision.<br />Partnership.
                   </h2>
                 </div>
-                <p class="text-base text-muted-foreground leading-7">
-                  Three non-negotiables that shape every feature we build.
-                  Not buzzwords — operational commitments baked into the architecture.
+                <p class="text-sm text-muted-foreground leading-relaxed max-w-sm">
+                  Our three core architectural principles guide every single workflow we enforce on the platform.
                 </p>
-                <a href="/about" class="inline-flex items-center gap-2 text-primary text-sm font-bold hover:gap-3 transition-all">
-                  Read our philosophy →
+                <a href="/about" class="inline-flex items-center gap-2 text-primary text-sm font-bold hover:gap-3 transition-all group">
+                  Read manifesto
+                  <span class="transition-transform group-hover:translate-x-1">→</span>
                 </a>
               </div>
 
               <div class="grid grid-cols-2 gap-4">
                 {[
-                  { n: "24+", label: "Live agreements tracked", icon: "📄" },
-                  { n: "18", label: "Registered counterparties", icon: "🤝" },
-                  { n: "12", label: "Cryptographic proofs anchored", icon: "🔐" },
-                  { n: "100%", label: "Audit trail coverage", icon: "📡" },
+                  { n: "24+", label: "Active Agreements", icon: "📄", color: "text-primary" },
+                  { n: "18", label: "Linked Counterparties", icon: "🤝", color: "text-emerald-400" },
+                  { n: "12", label: "Cryptographic Proofs", icon: "🔐", color: "text-teal-400" },
+                  { n: "100%", label: "System Audited", icon: "📡", color: "text-amber-400" },
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    class="rounded-[1.75rem] border border-border/30 bg-background/70 p-5 hover:-translate-y-1 transition-transform duration-300"
+                    class="rounded-2xl border border-border/30 bg-background/40 backdrop-blur-sm p-5 hover:border-primary/20 hover:-translate-y-1 transition-all duration-300"
                   >
                     <p class="text-2xl mb-2">{stat.icon}</p>
-                    <p class="text-3xl font-black text-foreground">{stat.n}</p>
-                    <p class="text-[10px] uppercase tracking-widest text-muted-foreground mt-1">{stat.label}</p>
+                    <p class={`text-3xl font-black font-mono ${stat.color}`}>{stat.n}</p>
+                    <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1 font-bold">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -374,12 +431,9 @@ export default function Home(_props: PageProps) {
         </section>
 
         {/* ─────────────────────────────────────────────────────────────
-          SECTION 7 · THE CLOSE (CTA)
-          Message: "You've seen the problem. You've seen the solution.
-          Now it's your move."
-          Clear, urgent, singular action.
+          SECTION 7 · THE CTA CLOSE
         ──────────────────────────────────────────────────────────────── */}
-        <section class="py-24 text-center space-y-8">
+        <section class="py-28 text-center space-y-8 bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.03)_0%,transparent_70%)] rounded-[2.5rem]">
           <ScrollReveal animation="slide-up">
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
               Your move
@@ -387,20 +441,19 @@ export default function Home(_props: PageProps) {
             <h2 class="text-5xl sm:text-6xl font-serif font-black text-foreground leading-[1.05] mt-4">
               Your next agreement<br />shouldn't be a liability.
             </h2>
-            <p class="text-lg text-muted-foreground max-w-xl mx-auto leading-7 mt-6">
-              Open the workspace and move your first agreement forward today.
-              No PDF. No email chain. No excuses.
+            <p class="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed mt-6">
+              Launch the workspace and transform static documents into self-monitoring operational processes.
             </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-5 mt-10">
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10 max-w-sm sm:max-w-none mx-auto px-4">
               <a
                 href="/login"
-                class="btn rounded-full px-12 py-4 text-base font-bold shadow-[0_0_60px_rgba(var(--primary),0.35)] hover:scale-105 transition-transform duration-300"
+                class="btn rounded-xl px-12 py-4 text-sm font-bold shadow-[0_0_40px_rgba(var(--primary),0.3)] hover:scale-[1.03] transition-all duration-300"
               >
                 Open the workspace
               </a>
               <a
                 href="/contact"
-                class="btn-outline rounded-full px-12 py-4 text-base font-bold hover:bg-background/80 transition-all duration-300"
+                class="btn-outline rounded-xl px-12 py-4 text-sm font-bold hover:bg-background/80 hover:border-primary/20 transition-all duration-300"
               >
                 Talk to the team
               </a>
