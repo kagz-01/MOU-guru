@@ -121,14 +121,16 @@ export const handler: Handlers<AnalyticsData> = {
         "1y": 365,
         ytd: Math.floor(
           (now.getTime() - new Date(now.getFullYear(), 0, 1).getTime()) /
-            86400000
+            86400000,
         ),
       };
       const days = rangeMap[rangeParam];
       if (days) {
         const startDate = new Date(now);
         startDate.setDate(startDate.getDate() - days);
-        dateFilter = ` AND o.created_at >= '${startDate.toISOString().slice(0, 10)}'::date`;
+        dateFilter = ` AND o.created_at >= '${
+          startDate.toISOString().slice(0, 10)
+        }'::date`;
       }
     }
 
@@ -137,8 +139,12 @@ export const handler: Handlers<AnalyticsData> = {
     const tenantJoinAlt = tenantId ? "JOIN mous m ON s.mou_id = m.mou_id" : "";
 
     // Department filter for queries that can use it
-    const deptFilter = deptParam ? ` AND o.responsible_party_id IN (SELECT party_id FROM parties WHERE department_id = '${deptParam}')` : "";
-    const deptFilterMou = deptParam ? ` AND m.owning_department_id = '${deptParam}'` : "";
+    const deptFilter = deptParam
+      ? ` AND o.responsible_party_id IN (SELECT party_id FROM parties WHERE department_id = '${deptParam}')`
+      : "";
+    const deptFilterMou = deptParam
+      ? ` AND m.owning_department_id = '${deptParam}'`
+      : "";
 
     // Run all queries in parallel
     const [
@@ -314,10 +320,10 @@ export const handler: Handlers<AnalyticsData> = {
            (SELECT COUNT(*)::int FROM mous ${
           tenantId ? "WHERE tenant_id = $1 AND" : "WHERE"
         } created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND created_at < DATE_TRUNC('month', CURRENT_DATE)) as mous_last,
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE) ${deptFilter}) as obls_this,
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.created_at < DATE_TRUNC('month', CURRENT_DATE) ${deptFilter}) as obls_last,
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE) ${deptFilter}) as completed_this,
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.completion_date < DATE_TRUNC('month', CURRENT_DATE) ${deptFilter}) as completed_last`,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE 1=1 ${deptFilter} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE)) as obls_this,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE 1=1 ${deptFilter} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.created_at < DATE_TRUNC('month', CURRENT_DATE)) as obls_last,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE 1=1 ${deptFilter} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE)) as completed_this,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE 1=1 ${deptFilter} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.completion_date < DATE_TRUNC('month', CURRENT_DATE)) as completed_last`,
         tid,
       ),
 

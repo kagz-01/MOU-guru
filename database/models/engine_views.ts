@@ -12,6 +12,11 @@ export interface DashboardStats {
   pending_reminders: number;
   overdue_obligations: number;
   finalization_rate: number;
+  mous_this_month: number;
+  mous_last_month: number;
+  obligations_due_14d: number;
+  total_obligations: number;
+  completed_obligations: number;
 }
 
 export interface Notification {
@@ -58,7 +63,58 @@ export async function getTenantStats(
   tenantId: string,
 ): Promise<DashboardStats | null> {
   const stats = await queryObject<DashboardStats>(
-    `SELECT * FROM tenant_mou_stats WHERE tenant_id = $1`,
+    `WITH mou_stats AS (
+       SELECT
+         tenant_id,
+         COUNT(*) as total_mous,
+         COUNT(*) FILTER (WHERE status = 'Active') as active_mous,
+         COUNT(*) FILTER (WHERE status = 'Expired') as expired_mous,
+         COUNT(*) FILTER (WHERE end_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days') as expiring_soon,
+         COUNT(*) FILTER (WHERE status = 'Draft') as draft_mous,
+         COUNT(*) FILTER (WHERE is_finalized = false) as pending_signatures,
+         COUNT(*) FILTER (WHERE status = 'Pending Approval') as pending_approvals,
+         COUNT(*) FILTER (WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE)) as mous_this_month,
+         COUNT(*) FILTER (WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND created_at < DATE_TRUNC('month', CURRENT_DATE)) as mous_last_month,
+         CASE
+           WHEN COUNT(*) FILTER (WHERE status != 'Draft') = 0 THEN 0
+           ELSE ROUND(
+             COUNT(*) FILTER (WHERE is_finalized = true) * 100.0
+             / NULLIF(COUNT(*) FILTER (WHERE status != 'Draft'), 0),
+             2
+           )
+         END as finalization_rate
+       FROM mous
+       WHERE tenant_id = $1
+       GROUP BY tenant_id
+     ),
+     oblg_stats AS (
+       SELECT
+         COUNT(*) as total_obligations,
+         COUNT(*) FILTER (WHERE status = 'Completed') as completed_obligations,
+         COUNT(*) FILTER (WHERE status = 'Overdue') as overdue_obligations,
+         COUNT(*) FILTER (WHERE due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '14 days' AND status != 'Completed') as obligations_due_14d
+       FROM obligations o
+       JOIN mous m ON o.mou_id = m.mou_id
+       WHERE m.tenant_id = $1
+     ),
+     reminder_stats AS (
+       SELECT
+         COUNT(*) FILTER (WHERE status = 'Pending') as pending_reminders
+       FROM reminders r
+       JOIN obligations o ON r.obligation_id = o.obligation_id
+       JOIN mous m ON o.mou_id = m.mou_id
+       WHERE m.tenant_id = $1
+     )
+     SELECT
+       ms.*,
+       COALESCE(os.total_obligations, 0) as total_obligations,
+       COALESCE(os.completed_obligations, 0) as completed_obligations,
+       COALESCE(os.overdue_obligations, 0) as overdue_obligations,
+       COALESCE(os.obligations_due_14d, 0) as obligations_due_14d,
+       COALESCE(rs.pending_reminders, 0) as pending_reminders
+     FROM mou_stats ms
+     CROSS JOIN oblg_stats os
+     CROSS JOIN reminder_stats rs`,
     [tenantId],
   );
   return stats[0] || null;
@@ -151,4 +207,116 @@ export async function deleteAllNotifications(userId: string): Promise<void> {
     `DELETE FROM notifications WHERE user_id = $1`,
     [userId],
   );
+}
+
+export interface WorkQueueItem {
+  item_type: "signature" | "obligation" | "draft";
+  mou_id: string;
+  mou_title: string;
+  mou_reference_no: string;
+  mou_status: string;
+  item_title: string;
+  due_date: string | null;
+  priority: "urgent" | "high" | "normal";
+  action_label: string;
+  action_url: string;
+}
+
+/**
+ * Gets the current user's personal work queue:
+ * - Agreements awaiting their signature
+ * - Obligations assigned to them due within 14 days
+ * - Drafts they created that need completion
+ */
+export async function getUserWorkQueue(
+  tenantId: string,
+  userId: string,
+): Promise<WorkQueueItem[]> {
+  // Get agreements where user's signature is pending
+  const signatureItems = await queryObject<WorkQueueItem>(
+    `SELECT
+       'signature' as item_type,
+       m.mou_id,
+       m.title as mou_title,
+       m.reference_no as mou_reference_no,
+       m.status as mou_status,
+       COALESCE(mp.signer_name, p.name) as item_title,
+       NULL::text as due_date,
+       CASE
+         WHEN m.end_date <= CURRENT_DATE + INTERVAL '7 days' THEN 'urgent'::text
+         ELSE 'high'::text
+       END as priority,
+       'Sign Now' as action_label,
+       '/mou/' || m.mou_id as action_url
+     FROM mou_parties mp
+     JOIN parties p ON mp.party_id = p.party_id
+     JOIN mous m ON mp.mou_id = m.mou_id
+     WHERE m.tenant_id = $1
+       AND mp.status = 'Pending'
+       AND (p.user_id = $2 OR mp.signer_name = (SELECT full_name FROM app_users WHERE user_id = $2))
+     ORDER BY m.end_date ASC
+     LIMIT 5`,
+    [tenantId, userId],
+  );
+
+  // Get obligations due soon assigned to user's party
+  const obligationItems = await queryObject<WorkQueueItem>(
+    `SELECT
+       'obligation' as item_type,
+       m.mou_id,
+       m.title as mou_title,
+       m.reference_no as mou_reference_no,
+       m.status as mou_status,
+       o.title as item_title,
+       o.due_date::text,
+       CASE
+         WHEN o.due_date <= CURRENT_DATE THEN 'urgent'::text
+         WHEN o.due_date <= CURRENT_DATE + INTERVAL '3 days' THEN 'urgent'::text
+         WHEN o.due_date <= CURRENT_DATE + INTERVAL '7 days' THEN 'high'::text
+         ELSE 'normal'::text
+       END as priority,
+       'Mark Complete' as action_label,
+       '/mou/' || m.mou_id as action_url
+     FROM obligations o
+     JOIN mous m ON o.mou_id = m.mou_id
+     JOIN parties p ON o.responsible_party_id = p.party_id
+     WHERE m.tenant_id = $1
+       AND p.user_id = $2
+       AND o.status IN ('Pending', 'In Progress')
+       AND o.due_date <= CURRENT_DATE + INTERVAL '14 days'
+     ORDER BY o.due_date ASC
+     LIMIT 5`,
+    [tenantId, userId],
+  );
+
+  // Get drafts created by user
+  const draftItems = await queryObject<WorkQueueItem>(
+    `SELECT
+       'draft' as item_type,
+       m.mou_id,
+       m.title as mou_title,
+       m.reference_no as mou_reference_no,
+       m.status as mou_status,
+       m.title as item_title,
+       NULL::text as due_date,
+       'normal' as priority,
+       'Open Editor' as action_label,
+       '/mou/' || m.mou_id || '/edit' as action_url
+     FROM mous m
+     WHERE m.tenant_id = $1
+       AND m.created_by = $2
+       AND m.status = 'Draft'
+     ORDER BY m.updated_at DESC
+     LIMIT 3`,
+    [tenantId, userId],
+  );
+
+  // Combine and sort by priority
+  const allItems = [...signatureItems, ...obligationItems, ...draftItems];
+  const priorityOrder = { urgent: 0, high: 1, normal: 2 };
+  allItems.sort(
+    (a, b) => priorityOrder[a.priority] - priorityOrder[b.priority],
+  );
+
+  return allItems.slice(0, 10);
 }

@@ -6,21 +6,25 @@ import {
   DisputeSimulation,
   getRecentSimulations,
   getTenantStats,
+  getUserWorkQueue,
+  WorkQueueItem,
 } from "../../database/models/engine_views.ts";
 import { getAccessibleMOUsForTenant, MOU } from "../../database/models/mou.ts";
 import { getTenantById, Tenant } from "../../database/models/tenant.ts";
+import DashboardActivityFeed from "../islands/DashboardActivityFeed.tsx";
+import DashboardWorkQueue from "../islands/DashboardWorkQueue.tsx";
 
 type DashboardData = {
   stats: DashboardStats | null;
   mous: MOU[];
   recentSimulations: DisputeSimulation[];
   tenant: Tenant | null;
+  workQueue: WorkQueueItem[];
   isGuest?: boolean;
 };
 
 export const handler: Handlers<DashboardData> = {
   async GET(req, ctx) {
-    // 1. Get Tenant ID from the middleware state
     // @ts-ignore: Deno fresh ctx state typing
     const user = ctx.state.user as {
       id: string;
@@ -39,23 +43,30 @@ export const handler: Handlers<DashboardData> = {
     const mous = await getAccessibleMOUsForTenant(user.tenant_id);
     const recentSimulations = await getRecentSimulations(user.tenant_id, 3);
     const tenant = await getTenantById(user.tenant_id);
+    const workQueue = await getUserWorkQueue(user.tenant_id, user.id);
 
     return ctx.render({
       stats,
       mous,
       recentSimulations,
       tenant,
+      workQueue,
       isGuest: req.url.includes("guest=true"),
     });
   },
 };
 
 export default function Dashboard({ data, state }: PageProps<DashboardData>) {
-  const { stats, mous, recentSimulations, tenant } = data;
+  const { stats, mous, recentSimulations, tenant, workQueue } = data;
 
   // @ts-ignore: Deno Fresh ctx.state typing doesn't expose custom state fields
   const user = state.user as { name: string; role: string } | undefined;
 
+  // Greeting based on time of day
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
+  // Segment message based on org type
   let segmentMessage =
     "Get the pulse of your active MOUs, partner credibility, and legal risk alerts in one continuous view.";
   if (tenant?.organization_type === "university") {
@@ -72,268 +83,423 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
       "Monitor B2B contracts, vendor agreements, and joint venture protocols.";
   }
 
+  // Triage data
+  const overdueCount = stats?.overdue_obligations || 0;
+  const expiringCount = stats?.expiring_soon || 0;
+  const pendingSigCount = stats?.pending_signatures || 0;
+  const dueSoonCount = stats?.obligations_due_14d || 0;
+  const hasUrgent = overdueCount > 0 || expiringCount > 0 || pendingSigCount > 0;
+
+  // Trend calculations
+  const mouTrend = (stats?.mous_this_month || 0) - (stats?.mous_last_month || 0);
+  const completionRate = stats?.total_obligations
+    ? Math.round(((stats?.completed_obligations || 0) / stats.total_obligations) * 100)
+    : 0;
+
   return (
     <AppLayout user={user} active="dashboard">
-      <div class="bg-background text-foreground p-4 md:p-8 xl:p-12 relative overflow-hidden">
-        {/* Subtle Ambient Background Gradients for Liquid Glass Effect */}
-        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none">
-        </div>
-        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none">
-        </div>
+      <div class="bg-background text-foreground p-4 md:p-8 xl:p-12 relative overflow-hidden min-h-screen">
+        {/* Ambient background gradients */}
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none" />
 
-        <div class="relative z-10 max-w-[1600px] mx-auto space-y-8">
-          {/* HERO SECTION */}
-          <header class="glass-card p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8 border-b-0">
-            <div class="flex-1">
-              <div class="inline-flex items-center gap-3 mb-4">
-                <span class="text-xs uppercase tracking-[0.2em] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
-                  {tenant?.organization_type
-                    ? tenant.organization_type
-                    : "Workspace"}
-                </span>
-                <span class="text-sm font-medium text-muted-foreground">
-                  Welcome back, {user?.name}
-                </span>
+        <div class="relative z-10 max-w-[1600px] mx-auto space-y-6">
+
+          {/* ══════════════════════════════════════════════════════════════
+              ZONE 1: Identity Bar
+              ══════════════════════════════════════════════════════════════ */}
+          <header class="glass-card px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-0">
+            <div class="flex items-center gap-4">
+              <span class="text-xs uppercase tracking-[0.2em] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
+                {tenant?.organization_type || "Workspace"}
+              </span>
+              <div>
+                <h1 class="text-lg font-bold text-foreground">
+                  {greeting}, {user?.name?.split(" ")[0] || "there"}
+                </h1>
+                <p class="text-xs text-muted-foreground">
+                  {hasUrgent
+                    ? `${overdueCount + expiringCount + pendingSigCount} items need your attention`
+                    : "All systems operational"}
+                </p>
               </div>
-              <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4">
-                Operational control for every agreement.
-              </h1>
-              <p class="max-w-2xl text-lg text-muted-foreground leading-relaxed">
-                {segmentMessage}
-              </p>
             </div>
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <div class="flex items-center justify-between gap-6 px-6 py-4 rounded-2xl bg-background/50 border border-white/5 shadow-inner">
-                <div>
-                  <p class="text-[10px] uppercase tracking-[0.25em] text-muted-foreground font-bold">
-                    Wallet
-                  </p>
-                  <p class="text-xl font-black text-foreground mt-1 flex items-center gap-2">
-                    {tenant?.wallet_balance ?? 0}
-                    <span class="text-sm text-muted-foreground font-medium">
-                      Tokens
-                    </span>
-                  </p>
-                </div>
-                <a
-                  href="/settings/billing"
-                  class="bg-foreground/5 hover:bg-foreground/10 transition-colors text-foreground text-xs font-bold px-4 py-2 rounded-xl uppercase tracking-widest"
-                >
-                  Top Up
-                </a>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-background/50 border border-white/5">
+                <span class="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                  Wallet
+                </span>
+                <span class="text-sm font-black text-foreground">
+                  {tenant?.wallet_balance ?? 0}
+                </span>
+                <span class="text-[10px] text-muted-foreground">tokens</span>
               </div>
               <a
                 href="/mou/new"
-                class="btn h-full py-4 text-sm"
+                class="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-primary/20"
               >
                 New Agreement
               </a>
             </div>
           </header>
 
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
-            {/* MAIN CONTENT AREA */}
-            <div class="xl:col-span-8 space-y-8">
-              {/* PULSE METRICS */}
-              <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <StatCard
-                  title="Active Agreements"
-                  value={stats?.active_mous || 0}
-                  color="text-primary"
-                />
-                <StatCard
-                  title="Pending Signatures"
-                  value={stats?.pending_signatures || 0}
-                  color="text-accent"
-                />
-                <StatCard
-                  title="Pending Approvals"
-                  value={stats?.pending_approvals || 0}
-                  color="text-primary"
-                />
-                <StatCard
-                  title="Reminder Queue"
-                  value={stats?.pending_reminders || 0}
-                  color="text-accent"
-                />
-                <StatCard
-                  title="Overdue Obligations"
-                  value={stats?.overdue_obligations || 0}
-                  color="text-rose-500"
-                />
-                <StatCard
-                  title="Finalization Rate"
-                  value={stats?.finalization_rate || 0}
-                  suffix="%"
-                  color="text-foreground"
-                />
+          {/* ══════════════════════════════════════════════════════════════
+              ZONE 2: Triage Strip
+              ══════════════════════════════════════════════════════════════ */}
+          {hasUrgent ? (
+            <div class="flex flex-wrap gap-3">
+              {overdueCount > 0 && (
+                <a
+                  href="/mou?filter=overdue"
+                  class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all group"
+                >
+                  <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                  <span class="text-sm font-bold text-red-500">
+                    {overdueCount} Overdue
+                  </span>
+                  <span class="text-[10px] text-red-500/60 uppercase tracking-wider">
+                    Obligations
+                  </span>
+                  <svg class="w-3 h-3 text-red-500/40 group-hover:text-red-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              )}
+              {expiringCount > 0 && (
+                <a
+                  href="/mou?filter=expiring"
+                  class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all group"
+                >
+                  <span class="h-2 w-2 rounded-full bg-amber-500" />
+                  <span class="text-sm font-bold text-amber-500">
+                    {expiringCount} Expiring
+                  </span>
+                  <span class="text-[10px] text-amber-500/60 uppercase tracking-wider">
+                    This Month
+                  </span>
+                  <svg class="w-3 h-3 text-amber-500/40 group-hover:text-amber-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              )}
+              {pendingSigCount > 0 && (
+                <a
+                  href="/mou?filter=pending_signature"
+                  class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 transition-all group"
+                >
+                  <span class="h-2 w-2 rounded-full bg-blue-500" />
+                  <span class="text-sm font-bold text-blue-500">
+                    {pendingSigCount} Pending
+                  </span>
+                  <span class="text-[10px] text-blue-500/60 uppercase tracking-wider">
+                    Signatures
+                  </span>
+                  <svg class="w-3 h-3 text-blue-500/40 group-hover:text-blue-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              )}
+            </div>
+          ) : (
+            <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-green-500/10 border border-green-500/20">
+              <span class="text-lg">✨</span>
+              <span class="text-sm font-bold text-green-500">All clear</span>
+              <span class="text-xs text-green-500/60">
+                No urgent items require your attention
+              </span>
+            </div>
+          )}
+
+          {/* ══════════════════════════════════════════════════════════════
+              ZONE 3 + 4: Portfolio Health + Activity Feed
+              ══════════════════════════════════════════════════════════════ */}
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            {/* ZONE 3: Portfolio Health Pulse */}
+            <div class="xl:col-span-7 glass-card p-6">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
+                    Portfolio Health
+                  </p>
+                  <h3 class="text-lg font-bold text-foreground">
+                    Agreement Overview
+                  </h3>
+                </div>
+                <a
+                  href="/analytics"
+                  class="text-[10px] font-bold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
+                >
+                  View Full Analytics →
+                </a>
               </div>
 
-              {/* ACTION HUB (Consolidated) */}
-              <div class="glass-card p-8">
-                <div class="flex items-center justify-between mb-8">
-                  <div>
-                    <h2 class="text-2xl font-bold text-foreground">
-                      Action Hub
-                    </h2>
-                    <p class="text-sm text-muted-foreground mt-2">
-                      Launch workflows and review network credibility
-                    </p>
-                  </div>
-                  <div class="hidden sm:flex h-12 w-12 rounded-2xl bg-primary/10 items-center justify-center text-primary">
-                    <svg
-                      class="w-6 h-6"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
-                  </div>
+              {/* Stats Row */}
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                <div class="text-center p-4 rounded-xl bg-background/30 border border-white/5">
+                  <p class="text-2xl font-black text-foreground">
+                    {stats?.active_mous || 0}
+                  </p>
+                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1">
+                    Active
+                  </p>
                 </div>
+                <div class="text-center p-4 rounded-xl bg-background/30 border border-white/5">
+                  <p class="text-2xl font-black text-foreground">
+                    {stats?.total_mous || 0}
+                  </p>
+                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1">
+                    Total
+                  </p>
+                </div>
+                <div class="text-center p-4 rounded-xl bg-background/30 border border-white/5">
+                  <p class="text-2xl font-black text-amber-500">
+                    {stats?.draft_mous || 0}
+                  </p>
+                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1">
+                    Drafts
+                  </p>
+                </div>
+                <div class="text-center p-4 rounded-xl bg-background/30 border border-white/5">
+                  <p class="text-2xl font-black text-muted-foreground">
+                    {stats?.expired_mous || 0}
+                  </p>
+                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1">
+                    Expired
+                  </p>
+                </div>
+              </div>
 
-                <div class="grid md:grid-cols-2 gap-4">
-                  <ActionCard
-                    title="Draft New Agreement"
-                    subtitle="Create an AI-assisted protocol"
-                    href="/mou/new"
-                    icon="mou"
+              {/* Completion Rate Bar */}
+              <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-muted-foreground">
+                    Completion Rate
+                  </span>
+                  <span class={`text-sm font-black ${
+                    completionRate >= 70 ? "text-green-500" : completionRate >= 40 ? "text-amber-500" : "text-red-500"
+                  }`}>
+                    {completionRate}%
+                  </span>
+                </div>
+                <div class="h-2.5 bg-border/20 rounded-full overflow-hidden">
+                  <div
+                    class={`h-full rounded-full transition-all duration-1000 ${
+                      completionRate >= 70 ? "bg-green-500" : completionRate >= 40 ? "bg-amber-500" : "bg-red-500"
+                    }`}
+                    style={{ width: `${completionRate}%` }}
                   />
-                  <ActionCard
-                    title="Semantic Search"
-                    subtitle="Query document library in plain language"
-                    href="/search"
-                    icon="search"
-                  />
-                  <ActionCard
-                    title="Active Agreements"
-                    subtitle="Track execution & finalization"
-                    href="/mou"
-                    icon="folder"
-                  />
-                  <ActionCard
-                    title="Risk Synthesis"
-                    subtitle="Run deep AI review on drafts"
-                    href="/synthesis"
-                    icon="shield"
-                  />
-                  <ActionCard
-                    title="Partner Network"
-                    subtitle="Review credibility signals & history"
-                    href="/parties"
-                    icon="network"
-                  />
-                  <ActionCard
-                    title="Platform Analytics"
-                    subtitle="View agreement status insights & rate metrics"
-                    href="/analytics"
-                    icon="analytics"
-                  />
+                </div>
+              </div>
+
+              {/* Trend + Obligations Row */}
+              <div class="grid grid-cols-2 gap-4">
+                <div class="p-3 rounded-xl bg-background/20 border border-white/5">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
+                      This Month
+                    </span>
+                    {mouTrend !== 0 && (
+                      <span class={`text-[10px] font-bold ${mouTrend > 0 ? "text-green-500" : "text-red-500"}`}>
+                        {mouTrend > 0 ? "↑" : "↓"}{Math.abs(mouTrend)}
+                      </span>
+                    )}
+                  </div>
+                  <p class="text-lg font-black text-foreground">
+                    {stats?.mous_this_month || 0} <span class="text-xs text-muted-foreground font-normal">new</span>
+                  </p>
+                </div>
+                <div class="p-3 rounded-xl bg-background/20 border border-white/5">
+                  <p class="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
+                    Obligations Due (14d)
+                  </p>
+                  <p class={`text-lg font-black ${dueSoonCount > 0 ? "text-amber-500" : "text-foreground"}`}>
+                    {dueSoonCount}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* SIDEBAR */}
-            <div class="xl:col-span-4 space-y-8">
-              {/* TIMELINE / RISK ALERTS */}
-              <div class="glass-card p-8 h-full">
-                <div class="flex items-center justify-between mb-6">
-                  <div>
-                    <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
-                      Live Pulse
-                    </p>
-                    <h3 class="text-lg font-bold text-foreground">
-                      Recent Risk Alerts
-                    </h3>
-                  </div>
-                  <div class="inline-flex items-center gap-2 rounded-full bg-rose-500/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] font-bold text-rose-500">
-                    <span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
-                    Active
-                  </div>
+            {/* ZONE 4: Live Activity Feed */}
+            <div class="xl:col-span-5 glass-card p-6">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
+                    Live Feed
+                  </p>
+                  <h3 class="text-lg font-bold text-foreground">
+                    Recent Activity
+                  </h3>
                 </div>
+                <div class="inline-flex items-center gap-2 rounded-full bg-green-500/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] font-bold text-green-500">
+                  <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                  Live
+                </div>
+              </div>
+              <DashboardActivityFeed />
+            </div>
+          </div>
 
-                <div class="relative border-l border-white/10 ml-3 space-y-6 pb-4">
-                  {recentSimulations.length === 0
-                    ? (
-                      <div class="pl-6 pt-2 space-y-4">
-                        <p class="text-sm text-muted-foreground">
-                          System monitoring is active. No immediate risks
-                          detected in pending agreements.
-                        </p>
-                        <a
-                          href="/synthesis"
-                          class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-                        >
-                          Open Synthesis Room →
-                        </a>
+          {/* ══════════════════════════════════════════════════════════════
+              ZONE 5: My Active Work Queue
+              ══════════════════════════════════════════════════════════════ */}
+          <div class="glass-card p-6">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
+                  Your Tasks
+                </p>
+                <h3 class="text-lg font-bold text-foreground">
+                  Work Queue
+                </h3>
+                <p class="text-xs text-muted-foreground mt-1">
+                  Agreements and obligations that need your attention
+                </p>
+              </div>
+              <div class="hidden sm:flex h-10 w-10 rounded-xl bg-primary/10 items-center justify-center text-primary">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+              </div>
+            </div>
+            <DashboardWorkQueue items={workQueue} />
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════════
+              ZONE 6: Intelligence Glance + Quick Actions
+              ══════════════════════════════════════════════════════════════ */}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Intelligence Glance */}
+            <div class="glass-card p-6">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
+                    Intelligence
+                  </p>
+                  <h3 class="text-lg font-bold text-foreground">
+                    Risk Summary
+                  </h3>
+                </div>
+                <a
+                  href="/synthesis"
+                  class="text-[10px] font-bold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
+                >
+                  Full Analysis →
+                </a>
+              </div>
+
+              {recentSimulations.length === 0 ? (
+                <div class="text-center py-6">
+                  <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                  </div>
+                  <p class="text-sm font-bold text-foreground mb-1">No risks detected</p>
+                  <p class="text-xs text-muted-foreground mb-4">
+                    Run an AI synthesis to analyze your agreements
+                  </p>
+                  <a
+                    href="/synthesis"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors"
+                  >
+                    Run Analysis
+                  </a>
+                </div>
+              ) : (
+                <div class="space-y-3">
+                  {recentSimulations.slice(0, 2).map((sim) => (
+                    <div
+                      key={sim.simulation_id}
+                      class="p-4 rounded-xl bg-background/30 border border-white/5 hover:bg-background/50 transition-colors"
+                    >
+                      <div class="flex items-center gap-2 mb-2">
+                        <span class={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+                          sim.legal_risk_level === "critical" ? "bg-red-500/10 text-red-500" :
+                          sim.legal_risk_level === "high" ? "bg-orange-500/10 text-orange-500" :
+                          sim.legal_risk_level === "medium" ? "bg-amber-500/10 text-amber-500" :
+                          "bg-green-500/10 text-green-500"
+                        }`}>
+                          {sim.legal_risk_level}
+                        </span>
+                        {sim.estimated_impact_financial > 0 && (
+                          <span class="text-[9px] font-mono text-muted-foreground">
+                            Ksh {sim.estimated_impact_financial.toLocaleString()}
+                          </span>
+                        )}
                       </div>
-                    )
-                    : (
-                      recentSimulations.map((simulation) => (
-                        <div
-                          key={simulation.simulation_id}
-                          class="relative pl-6"
-                        >
-                          {/* Timeline Node */}
-                          <span class="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-4 ring-background/50" />
-
-                          <div class="bg-background/40 p-4 rounded-2xl border border-white/5 hover:bg-background/60 transition-colors">
-                            <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold mb-1">
-                              {new Date(simulation.created_at)
-                                .toLocaleDateString()}
-                            </p>
-                            <h4 class="text-sm font-bold text-foreground mb-2">
-                              {simulation.scenario_title}
-                            </h4>
-                            <p class="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
-                              {simulation.ai_analysis}
-                            </p>
-                            <a
-                              href="/synthesis"
-                              class="mt-3 inline-block text-[11px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
-                            >
-                              Review Details →
-                            </a>
-                          </div>
-                        </div>
-                      ))
-                    )}
+                      <p class="text-xs font-bold text-foreground mb-1 line-clamp-1">
+                        {sim.scenario_title}
+                      </p>
+                      <p class="text-[11px] text-muted-foreground line-clamp-2">
+                        {sim.ai_analysis}
+                      </p>
+                    </div>
+                  ))}
                 </div>
+              )}
+            </div>
+
+            {/* Quick Actions */}
+            <div class="glass-card p-6">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
+                    Quick Access
+                  </p>
+                  <h3 class="text-lg font-bold text-foreground">
+                    Actions
+                  </h3>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <ActionCard
+                  title="New Agreement"
+                  subtitle="Create with AI assist"
+                  href="/mou/new"
+                  icon="mou"
+                />
+                <ActionCard
+                  title="Search"
+                  subtitle="Query your library"
+                  href="/search"
+                  icon="search"
+                />
+                <ActionCard
+                  title="All Agreements"
+                  subtitle="View full list"
+                  href="/mou"
+                  icon="folder"
+                />
+                <ActionCard
+                  title="Analytics"
+                  subtitle="Insights & metrics"
+                  href="/analytics"
+                  icon="analytics"
+                />
+                <ActionCard
+                  title="Partners"
+                  subtitle="Network directory"
+                  href="/parties"
+                  icon="network"
+                />
+                <ActionCard
+                  title="Synthesis"
+                  subtitle="AI risk analysis"
+                  href="/synthesis"
+                  icon="shield"
+                />
               </div>
             </div>
           </div>
+
         </div>
       </div>
     </AppLayout>
   );
 }
 
-function StatCard(
-  { title, value, color, suffix }: {
-    title: string;
-    value: number;
-    color: string;
-    suffix?: string;
-  },
-) {
-  return (
-    <div class="glass-card p-5 hover:bg-white/[0.02] dark:hover:bg-white/[0.02] transition-colors group">
-      <h3 class="text-muted-foreground text-[10px] font-bold tracking-[0.2em] uppercase mb-2 truncate">
-        {title}
-      </h3>
-      <div class={`text-3xl font-black ${color} flex items-baseline gap-1`}>
-        {value}
-        {suffix && <span class="text-lg opacity-80">{suffix}</span>}
-      </div>
-    </div>
-  );
-}
+// ── Sub-Components ──────────────────────────────────────────────────────────
 
 function ActionCard(
   { title, subtitle, href, icon }: {
@@ -347,66 +513,38 @@ function ActionCard(
     switch (icon) {
       case "mou":
         return (
-          <svg
-            class="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4v16m8-8H4"
-            />
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+        );
+      case "search":
+        return (
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         );
       case "network":
         return (
-          <svg
-            class="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-            />
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
         );
       case "shield":
         return (
-          <svg
-            class="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-            />
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        );
+      case "analytics":
+        return (
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
         );
       default:
         return (
-          <svg
-            class="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-            />
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
           </svg>
         );
     }
@@ -415,18 +553,16 @@ function ActionCard(
   return (
     <a
       href={href}
-      class="block p-5 rounded-2xl bg-background/30 border border-white/5 hover:bg-background/60 hover:border-primary/30 transition-all group"
+      class="flex items-center gap-3 p-4 rounded-xl bg-background/30 border border-white/5 hover:bg-background/60 hover:border-primary/20 transition-all group"
     >
-      <div class="flex items-start gap-4">
-        <div class="p-2 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-          {getIcon()}
-        </div>
-        <div>
-          <h4 class="text-sm font-bold text-foreground mb-1 group-hover:text-primary transition-colors">
-            {title}
-          </h4>
-          <p class="text-xs text-muted-foreground">{subtitle}</p>
-        </div>
+      <div class="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+        {getIcon()}
+      </div>
+      <div>
+        <h4 class="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+          {title}
+        </h4>
+        <p class="text-[10px] text-muted-foreground">{subtitle}</p>
       </div>
     </a>
   );

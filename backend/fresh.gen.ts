@@ -147,6 +147,8 @@ import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $CommandPalette from "./islands/CommandPalette.tsx";
 import * as $CountryPhoneIsland from "./islands/CountryPhoneIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
+import * as $DashboardActivityFeed from "./islands/DashboardActivityFeed.tsx";
+import * as $DashboardWorkQueue from "./islands/DashboardWorkQueue.tsx";
 import * as $DiscussionDrawer from "./islands/DiscussionDrawer.tsx";
 import * as $DisputeResults from "./islands/DisputeResults.tsx";
 import * as $DisputeSimulationPanel from "./islands/DisputeSimulationPanel.tsx";
@@ -346,6 +348,8 @@ const manifest = {
     "./islands/CommandPalette.tsx": $CommandPalette,
     "./islands/CountryPhoneIsland.tsx": $CountryPhoneIsland,
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
+    "./islands/DashboardActivityFeed.tsx": $DashboardActivityFeed,
+    "./islands/DashboardWorkQueue.tsx": $DashboardWorkQueue,
     "./islands/DiscussionDrawer.tsx": $DiscussionDrawer,
     "./islands/DisputeResults.tsx": $DisputeResults,
     "./islands/DisputeSimulationPanel.tsx": $DisputeSimulationPanel,
