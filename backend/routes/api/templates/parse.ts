@@ -4,6 +4,11 @@ import { Handlers } from "$fresh/server.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
 import { MouFormData } from "../../../utils/templates.ts";
 import { generateTemplate } from "../../../services/templateGenerator.ts";
+import { createTemplateUpload } from "../../../../database/models/template_upload.ts";
+import {
+  createInMemoryRateLimiter,
+  requirePermission,
+} from "../../../../utils/guards.ts";
 
 async function parsePdf(buffer: ArrayBuffer): Promise<string> {
   try {
@@ -108,6 +113,33 @@ function safeBoolean(value: unknown, fallback = false): boolean {
   return fallback;
 }
 
+const parseRateLimiter = createInMemoryRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 30,
+});
+
+function getTemplateParseRateLimitKey(req: Request, userId: string | null) {
+  const forwarded = req.headers.get("x-forwarded-for") ||
+    req.headers.get("cf-connecting-ip") ||
+    "unknown";
+  return userId ? `parse:${userId}` : `parse:ip:${forwarded}`;
+}
+
+async function saveUploadedTemplateFile(file: File): Promise<string> {
+  const uploadsDir = "./static/uploads";
+  await Deno.mkdir(uploadsDir, { recursive: true });
+  const safeName = file.name
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/\.{2,}/g, ".")
+    .replace(/^[._-]+/, "")
+    .slice(0, 200);
+  const storedName = `${Date.now()}-${safeName}`;
+  const filePath = `${uploadsDir}/${storedName}`;
+  const bytes = await file.arrayBuffer();
+  await Deno.writeFile(filePath, new Uint8Array(bytes));
+  return `/static/uploads/${storedName}`;
+}
+
 function normalizeAiResponse(
   gen: unknown,
   heuristic: MouFormData,
@@ -190,6 +222,12 @@ export const handler: Handlers = {
           headers: { "Content-Type": "application/json" },
         });
       }
+
+      const rateLimitResponse = parseRateLimiter.check(
+        req,
+        getTemplateParseRateLimitKey(req, user.user_id ?? null),
+      );
+      if (rateLimitResponse) return rateLimitResponse;
 
       const formData = await req.formData();
       const file = formData.get("file") as File | null;
@@ -304,6 +342,12 @@ export const handler: Handlers = {
       let ai_error: string | null = null;
 
       if (useAi) {
+        const permissionResponse = requirePermission(
+          { role: String(user.role ?? "") },
+          "synthesis:run",
+        );
+        if (permissionResponse) return permissionResponse;
+
         try {
           const prompt =
             `Normalize the following extracted MOU text into a JSON object matching this schema: {reference_no,title,start_date,end_date,description,governing_law,confidentiality,ip_terms,renewal_terms,termination_clause,owning_department_id,binding_metadata,content_html,source_template_id}. Return only valid JSON.\n\nEXTRACTED TEXT:\n${content}`;
@@ -324,9 +368,27 @@ export const handler: Handlers = {
         }
       }
 
+      const storageUrl = await saveUploadedTemplateFile(file);
+      const uploadRecord = await createTemplateUpload({
+        owner_id: user.user_id,
+        tenant_id: user.tenant_id ?? null,
+        file_name: file.name,
+        storage_url: storageUrl,
+        mime_type: file.type || null,
+        file_size: file.size,
+        parsed_text: content.trim(),
+        normalized_json: aiStructured ?? heuristic,
+        ai_used: useAi,
+        ai_error,
+        source_template_id: safeString(formData.get("source_template_id")),
+      });
+
       return new Response(
         JSON.stringify({
           success: true,
+          upload_id: uploadRecord?.upload_id ?? null,
+          storage_url: storageUrl,
+          ai_used: useAi,
           content: content.trim(),
           filename: file.name,
           size: file.size,
