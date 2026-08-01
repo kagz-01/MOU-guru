@@ -4,6 +4,7 @@ type Party = {
   party_id: string;
   name: string;
   type: string;
+  contact_name: string | null;
   email: string | null;
   address: string | null;
   mou_count: number;
@@ -29,8 +30,10 @@ export default function PartnerDirectoryIsland(
   const [newParty, setNewParty] = useState({
     name: "",
     type: "organization",
-    email: "",
     address: "",
+    contact_name: "",
+    contact_email: "",
+    contact_phone: "",
   });
 
   const filtered = useMemo(() => {
@@ -73,13 +76,14 @@ export default function PartnerDirectoryIsland(
           : data.type === "individual"
           ? "Individual"
           : "External Entity",
+        contact_name: data.contact_name,
         email: data.email,
         address: data.address,
         mou_count: 0,
         active_count: 0,
       }, ...prev]);
       setShowAddModal(false);
-      setNewParty({ name: "", type: "organization", email: "", address: "" });
+      setNewParty({ name: "", type: "organization", address: "", contact_name: "", contact_email: "", contact_phone: "" });
     } catch (err) {
       setAddError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -285,20 +289,41 @@ export default function PartnerDirectoryIsland(
                   {/* Header */}
                   <div class="relative z-10 flex items-start justify-between gap-4">
                     <div class="flex-1 min-w-0">
-                      <span class="inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 mb-2">
-                        {party.type}
-                      </span>
+                      <div class="flex items-center gap-2 mb-2">
+                        <span class="inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                          {party.type}
+                        </span>
+                        {trustScore >= 70 && (
+                          <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" title="High Trust Partner">
+                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                            Verified
+                          </span>
+                        )}
+                      </div>
                       <h3 class="text-xl font-serif font-black text-foreground leading-tight truncate">
                         {party.name}
                       </h3>
-                      <p class="text-sm text-muted-foreground mt-1 truncate">
-                        {party.email || party.address ||
-                          "No contact registered"}
-                      </p>
+                      <div class="mt-2 space-y-1">
+                        {party.contact_name ? (
+                          <p class="text-sm text-foreground font-medium flex items-center gap-1.5 truncate">
+                            <svg class="w-3.5 h-3.5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                            {party.contact_name}
+                          </p>
+                        ) : null}
+                        <p class="text-xs text-muted-foreground flex items-center gap-1.5 truncate">
+                          {party.email ? (
+                            <><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>{party.email}</>
+                          ) : party.address ? (
+                            <><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>{party.address}</>
+                          ) : (
+                            "No contact info"
+                          )}
+                        </p>
+                      </div>
                     </div>
-
+                    
                     {/* Trust Ring */}
-                    <div class="relative w-14 h-14 flex-shrink-0">
+                    <div class="relative w-14 h-14 flex-shrink-0 group/ring" title={`${party.active_count} Active / ${party.mou_count} Total MOUs`}>
                       <svg viewBox="0 0 40 40" class="w-full h-full -rotate-90">
                         <circle
                           cx="20"
@@ -466,24 +491,7 @@ export default function PartnerDirectoryIsland(
 
               <div class="space-y-1.5">
                 <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
-                  Email (optional)
-                </label>
-                <input
-                  type="email"
-                  value={newParty.email}
-                  onInput={(e) =>
-                    setNewParty((p) => ({
-                      ...p,
-                      email: (e.target as HTMLInputElement).value,
-                    }))}
-                  class="w-full px-5 py-3.5 rounded-full bg-background/40 border border-border/30 text-foreground font-bold text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 shadow-inner transition-all"
-                  placeholder="contact@partner.org"
-                />
-              </div>
-
-              <div class="space-y-1.5">
-                <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
-                  Address (optional)
+                  Organization Address (optional)
                 </label>
                 <input
                   type="text"
@@ -497,6 +505,65 @@ export default function PartnerDirectoryIsland(
                   placeholder="Nairobi, Kenya"
                 />
               </div>
+              
+              <div class="border-t border-border/20 my-4 pt-4">
+                <h4 class="text-sm font-bold text-foreground mb-4 pl-4">Primary Contact</h4>
+                
+                <div class="space-y-4">
+                  <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
+                      Contact Name (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={newParty.contact_name}
+                      onInput={(e) =>
+                        setNewParty((p) => ({
+                          ...p,
+                          contact_name: (e.target as HTMLInputElement).value,
+                        }))}
+                      class="w-full px-5 py-3.5 rounded-full bg-background/40 border border-border/30 text-foreground font-bold text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 shadow-inner transition-all"
+                      placeholder="Jane Doe"
+                    />
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
+                      Contact Email (optional)
+                    </label>
+                    <input
+                      type="email"
+                      value={newParty.contact_email}
+                      onInput={(e) =>
+                        setNewParty((p) => ({
+                          ...p,
+                          contact_email: (e.target as HTMLInputElement).value,
+                        }))}
+                      class="w-full px-5 py-3.5 rounded-full bg-background/40 border border-border/30 text-foreground font-bold text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 shadow-inner transition-all"
+                      placeholder="jane@partner.org"
+                    />
+                  </div>
+                  
+                  <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-muted-foreground pl-4">
+                      Contact Phone (optional)
+                    </label>
+                    <input
+                      type="tel"
+                      value={newParty.contact_phone}
+                      onInput={(e) =>
+                        setNewParty((p) => ({
+                          ...p,
+                          contact_phone: (e.target as HTMLInputElement).value,
+                        }))}
+                      class="w-full px-5 py-3.5 rounded-full bg-background/40 border border-border/30 text-foreground font-bold text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 shadow-inner transition-all"
+                      placeholder="+254 700 000 000"
+                    />
+                  </div>
+                </div>
+              </div>
+
+
             </div>
 
             <div class="flex gap-3 pt-2">
