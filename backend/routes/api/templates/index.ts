@@ -1,6 +1,7 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../database/connection.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
+import { jsonError, requirePermission } from "../../../../utils/guards.ts";
 
 function getToken(req: Request): string | null {
   const auth = req.headers.get("Authorization");
@@ -52,7 +53,7 @@ export const handler: Handlers = {
       }
 
       const templates = await queryObject(
-        `SELECT t.template_id, t.title, t.description, t.category, t.visibility,
+        `SELECT t.template_id, t.owner_id, t.tenant_id, t.title, t.description, t.category, t.icon, t.content_html, t.data, t.visibility,
                 t.is_ai_generated, t.fork_count, t.created_at, t.updated_at,
                 u.full_name AS owner_name,
                 CASE WHEN t.owner_id = $1 THEN true ELSE false END AS is_mine
@@ -90,8 +91,14 @@ export const handler: Handlers = {
         source_template_id,
       } = await req.json();
 
+      const permResponse = requirePermission(
+        { role: String(decoded.role ?? "") },
+        "mou:write",
+      );
+      if (permResponse) return permResponse;
+
       if (!title?.trim()) {
-        return new Response("Title is required", { status: 400 });
+        return jsonError(400, "invalid_request", "Title is required");
       }
 
       const result = await queryObject(

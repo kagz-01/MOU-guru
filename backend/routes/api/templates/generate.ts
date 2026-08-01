@@ -1,7 +1,11 @@
 import { Handlers } from "$fresh/server.ts";
 import { generateTemplate } from "../../../services/templateGenerator.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
-import { createInMemoryRateLimiter, requirePermission } from "../../../../utils/guards.ts";
+import {
+  createInMemoryRateLimiter,
+  jsonError,
+  requirePermission,
+} from "../../../../utils/guards.ts";
 
 function getToken(req: Request): string | null {
   const auth = req.headers.get("Authorization");
@@ -38,17 +42,26 @@ export const handler: Handlers = {
 
       const { prompt, base_template_id } = await req.json();
       if (!prompt || !prompt.trim()) {
-        return new Response("Prompt required", { status: 400 });
+        return jsonError(400, "invalid_request", "Prompt is required");
       }
 
-      const generated = await generateTemplate(prompt.trim(), base_template_id);
+      const generated = await generateTemplate(
+        prompt.trim(),
+        typeof base_template_id === "string" && base_template_id.length > 0
+          ? base_template_id
+          : undefined,
+      );
       return new Response(
         JSON.stringify({ success: true, template: generated }),
         { headers: { "Content-Type": "application/json" } },
       );
     } catch (err) {
       console.error("Template generation failed", err);
-      return new Response("Internal Error", { status: 500 });
+      return jsonError(
+        500,
+        "internal_error",
+        err instanceof Error ? err.message : "Template generation failed",
+      );
     }
   },
 };

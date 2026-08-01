@@ -20,18 +20,16 @@ export const handler: Handlers<ContactData> = {
     const message = form.get("message")?.toString().trim();
 
     if (!name || !email || !message) {
-      return ctx.render({ error: "Please fill in all required fields." });
+      return ctx.render({ error: "Please fill in your name, email, and message." });
     }
 
-    // Log inquiry to console (extend with email/DB integration later)
     console.log(`
-📬 New Contact Inquiry
-───────────────────────
+[MOU-GURU CONTACT]
 Name:    ${name}
 Email:   ${email}
-Subject: ${subject || "General Inquiry"}
+Re:      ${subject || "General Inquiry"}
 Message: ${message}
-───────────────────────
+─────────────────────────────────
     `);
 
     return ctx.render({ success: true });
@@ -41,247 +39,302 @@ Message: ${message}
 export default function Contact({ data }: PageProps<ContactData>) {
   return (
     <PublicLayout>
-      <div class="relative min-h-screen bg-background pb-20 overflow-hidden">
-        {/* Background glow */}
-        <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -translate-x-1/2 translate-y-1/2" />
+      <div class="bg-background text-foreground space-y-0">
 
-        <div class="relative z-10 pt-32">
-          {/* Header */}
-          <ScrollReveal
-            animation="slide-up"
-            class="text-center space-y-8 mb-20 max-w-4xl mx-auto"
-          >
-            <h1 class="text-4xl md:text-5xl font-serif font-black text-foreground tracking-tight leading-[1.1]">
-              Reach the team that keeps agreements moving.
-            </h1>
-            <h3 class="text-lg md:text-xl font-serif text-muted-foreground font-medium max-w-2xl mx-auto">
-              Tell us what you need and we’ll connect you with the right team
-              for pilots, deployment, or support.
-            </h3>
-
-            <div class="mt-4 grid gap-3 sm:grid-cols-3 text-left">
-              <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
-                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">
-                  Fast response
-                </p>
-                <p class="font-semibold text-foreground">
-                  We reply within one business day.
-                </p>
+        {/* ─────────────────────────────────────────────────────────────
+          SECTION 1 · THE OPENING
+          Not "get in touch." Something that earns the conversation.
+        ──────────────────────────────────────────────────────────────── */}
+        <section class="pt-20 pb-12">
+          <ScrollReveal animation="slide-up">
+            <div class="grid lg:grid-cols-2 gap-12 items-end">
+              <div class="space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-[10px] font-bold uppercase tracking-[0.22em]">
+                  <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                  </span>
+                  Team available · Response within 24h
+                </div>
+                <h1 class="text-6xl sm:text-7xl font-serif font-black leading-[0.95] tracking-tight text-foreground">
+                  Let's talk<br />
+                  about your<br />
+                  <span class="text-primary">next agreement.</span>
+                </h1>
               </div>
-              <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
-                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">
-                  Trusted partners
+              <div class="space-y-4 lg:pb-4">
+                <p class="text-lg text-muted-foreground leading-8">
+                  Whether you're managing a government procurement, a
+                  multi-party JV, or a single high-stakes MOU — if the
+                  agreement matters, we want to hear about it.
                 </p>
-                <p class="font-semibold text-foreground">
-                  We work with government, enterprise, and NGOs.
-                </p>
-              </div>
-              <div class="rounded-[1.75rem] border border-border/20 bg-background/70 p-5 shadow-sm">
-                <p class="text-xs uppercase tracking-[0.28em] text-muted-foreground mb-2">
-                  Clear next step
-                </p>
-                <p class="font-semibold text-foreground">
-                  We match you with the right solution path.
+                <p class="text-base text-muted-foreground leading-7">
+                  This isn't a generic support form. It goes directly
+                  to the people who actually build and deploy the platform.
                 </p>
               </div>
             </div>
           </ScrollReveal>
+        </section>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-            {/* Left: Contact Info */}
-            <ScrollReveal animation="slide-right" class="space-y-10">
-              <div class="glass-card p-10 space-y-6">
-                <h2 class="text-2xl font-serif font-black uppercase tracking-wide text-foreground">
-                  Enterprise Deployment
-                </h2>
-                <p class="text-muted-foreground font-bold leading-relaxed">
-                  Planning a rollout across your team? We help government,
-                  corporate, and NGO partners move from contract filing to
-                  active agreement management.
-                </p>
-                <a
-                  href="mailto:sales@mou-guru.co.ke"
-                  class="inline-flex items-center gap-3 text-primary font-bold hover:underline"
+        {/* ─────────────────────────────────────────────────────────────
+          SECTION 2 · REASON TO REACH OUT
+          Help the visitor self-qualify before they type a single word.
+        ──────────────────────────────────────────────────────────────── */}
+        <section class="py-10 border-t border-border/15">
+          <ScrollReveal animation="fade-in">
+            <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground font-bold mb-8">
+              Common reasons people reach out
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {[
+                { icon: "🚀", label: "Deploy a pilot", sub: "Run your first MOU through the platform in days." },
+                { icon: "🔗", label: "Custom integration", sub: "Connect MOU-Guru to your existing systems." },
+                { icon: "🏛️", label: "Institutional onboarding", sub: "Set up a full team, with roles and permissions." },
+                { icon: "💬", label: "Just a question", sub: "We answer honestly. No sales script." },
+              ].map((r) => (
+                <div
+                  key={r.label}
+                  class="rounded-[1.75rem] border border-border/25 bg-background/60 p-5 hover:border-primary/30 hover:bg-background/80 transition-all duration-300"
                 >
-                  <svg
-                    class="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
-                  sales@mou-guru.co.ke
-                </a>
-              </div>
+                  <p class="text-2xl mb-3">{r.icon}</p>
+                  <p class="font-serif font-black text-foreground text-sm mb-1.5">{r.label}</p>
+                  <p class="text-[11px] text-muted-foreground leading-relaxed">{r.sub}</p>
+                </div>
+              ))}
+            </div>
+          </ScrollReveal>
+        </section>
 
-              <div class="glass-card p-10 space-y-6">
-                <h2 class="text-2xl font-serif font-black uppercase tracking-wide text-foreground">
-                  Support & Services
-                </h2>
-                <p class="text-muted-foreground font-bold leading-relaxed">
-                  Need setup help, system tuning, or follow-up support? Our team
-                  is ready to keep your agreement engine running smoothly.
-                </p>
-                <a
-                  href="mailto:support@mou-guru.co.ke"
-                  class="inline-flex items-center gap-3 text-primary font-bold hover:underline"
-                >
-                  <svg
-                    class="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
+        {/* ─────────────────────────────────────────────────────────────
+          SECTION 3 · THE FORM + SIDEBAR
+          The form itself — honest labels, real expectations.
+        ──────────────────────────────────────────────────────────────── */}
+        <section class="py-12 border-t border-border/15">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            {/* Left: Context sidebar */}
+            <ScrollReveal animation="slide-right" class="lg:col-span-4 space-y-6">
+              <div class="rounded-[2rem] border border-border/25 bg-background/50 backdrop-blur-xl p-8 space-y-8">
+                <div>
+                  <p class="text-xs uppercase tracking-[0.3em] text-primary font-bold mb-4">
+                    What to expect
+                  </p>
+                  <div class="space-y-5">
+                    {[
+                      {
+                        step: "01",
+                        title: "We read it properly",
+                        body: "Not a ticket system. A real person reads what you send.",
+                      },
+                      {
+                        step: "02",
+                        title: "We reply within 24 hours",
+                        body: "Usually faster. Always with a specific response, not a template.",
+                      },
+                      {
+                        step: "03",
+                        title: "We match your context",
+                        body: "If you mention a sector, we come prepared with how others in that sector are using the platform.",
+                      },
+                    ].map((item) => (
+                      <div key={item.step} class="flex gap-4">
+                        <div class="w-8 h-8 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-center text-[10px] font-black text-primary shrink-0 mt-0.5">
+                          {item.step}
+                        </div>
+                        <div>
+                          <p class="text-sm font-bold text-foreground mb-1">{item.title}</p>
+                          <p class="text-xs text-muted-foreground leading-relaxed">{item.body}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-border/15 space-y-3">
+                  <p class="text-xs uppercase tracking-[0.25em] text-muted-foreground font-bold">
+                    Also reachable via
+                  </p>
+                  <a
+                    href="mailto:hello@mouguru.com"
+                    class="flex items-center gap-3 text-sm text-foreground hover:text-primary transition-colors group"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"
-                    />
-                  </svg>
-                  support@mou-guru.co.ke
-                </a>
+                    <div class="w-8 h-8 rounded-lg border border-border/30 bg-background/60 flex items-center justify-center group-hover:border-primary/30 transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <span class="font-medium">hello@mouguru.com</span>
+                  </a>
+                </div>
               </div>
             </ScrollReveal>
 
-            {/* Right: Contact Form */}
-            <ScrollReveal
-              animation="slide-left"
-              class="glass-card p-12 border border-primary/20 bg-primary/5 shadow-2xl relative overflow-hidden"
-            >
-              <div class="absolute inset-0 bg-primary/5 blur-3xl rounded-[3rem] pointer-events-none" />
-              <div class="absolute -top-16 right-12 h-40 w-40 rounded-full bg-accent/10 blur-3xl animate-float" />
-              <div class="relative z-10">
-                {data.success
-                  ? (
-                    <div class="flex flex-col items-center justify-center text-center space-y-6 py-12">
-                      <div class="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center">
-                        <svg
-                          class="w-10 h-10 text-primary"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
+            {/* Right: The form */}
+            <ScrollReveal animation="slide-left" class="lg:col-span-8">
+              <div class="rounded-[2rem] border border-primary/20 bg-background/50 backdrop-blur-xl shadow-[0_0_60px_-20px_rgba(var(--primary),0.2)] overflow-hidden">
+                {/* Titlebar */}
+                <div class="h-12 border-b border-border/15 bg-background/40 flex items-center px-6 gap-2">
+                  <div class="w-2.5 h-2.5 rounded-full bg-rose-500/70" />
+                  <div class="w-2.5 h-2.5 rounded-full bg-amber-500/70" />
+                  <div class="w-2.5 h-2.5 rounded-full bg-emerald-500/70" />
+                  <span class="ml-3 text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                    New message to MOU-Guru team
+                  </span>
+                </div>
+
+                <div class="p-8 sm:p-10">
+                  {data?.success ? (
+                    /* ── Success state ── */
+                    <div class="min-h-[400px] flex flex-col items-center justify-center text-center space-y-6 animate-fade-in">
+                      <div class="w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+                        <svg class="w-9 h-9 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
                       </div>
-                      <h3 class="text-2xl font-serif font-black text-foreground">
-                        Message Received
-                      </h3>
-                      <p class="text-muted-foreground font-bold">
-                        Our protocol intelligence team will be in touch with you
-                        shortly.
-                      </p>
+                      <div class="space-y-3">
+                        <h2 class="text-3xl font-serif font-black text-foreground">
+                          Message received.
+                        </h2>
+                        <p class="text-base text-muted-foreground max-w-sm leading-7">
+                          We'll read it properly and come back to you within 24 hours
+                          — with a real response, not a template.
+                        </p>
+                      </div>
                       <a
                         href="/"
-                        class="btn-outline rounded-full px-8 py-3 text-sm mt-4"
+                        class="inline-flex items-center gap-2 text-primary text-sm font-bold hover:gap-3 transition-all"
                       >
-                        Back to Home
+                        ← Back to the platform
                       </a>
                     </div>
-                  )
-                  : (
+                  ) : (
+                    /* ── The form ── */
                     <form method="POST" class="space-y-6">
-                      <div class="rounded-3xl bg-background/80 border border-border/10 p-4 text-sm text-muted-foreground">
-                        Fields marked with * are required.
-                      </div>
-                      {data.error && (
-                        <div class="bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl px-4 py-3 text-sm font-bold">
+                      {data?.error && (
+                        <div class="rounded-xl bg-rose-500/10 border border-rose-500/20 p-4 text-rose-500 text-sm font-bold flex items-center gap-3">
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                          </svg>
                           {data.error}
                         </div>
                       )}
 
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div class="space-y-2">
                           <label
-                            class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                            htmlFor="name"
+                            for="name"
+                            class="block text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground"
                           >
-                            Full Name *
+                            Your name *
                           </label>
                           <input
+                            type="text"
                             id="name"
                             name="name"
-                            type="text"
                             required
-                            class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner"
-                            placeholder="Jane Doe"
+                            placeholder="Full name"
+                            class="w-full rounded-xl border border-border/25 bg-background/60 px-4 py-3.5 text-sm text-foreground outline-none transition-all focus:border-primary/50 focus:ring-2 focus:ring-primary/15 placeholder:text-muted-foreground/40"
                           />
                         </div>
                         <div class="space-y-2">
                           <label
-                            class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                            htmlFor="email"
+                            for="email"
+                            class="block text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground"
                           >
-                            Email Address *
+                            Email address *
                           </label>
                           <input
+                            type="email"
                             id="email"
                             name="email"
-                            type="email"
                             required
-                            class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner"
-                            placeholder="enterprise@example.com"
+                            placeholder="your@organization.com"
+                            class="w-full rounded-xl border border-border/25 bg-background/60 px-4 py-3.5 text-sm text-foreground outline-none transition-all focus:border-primary/50 focus:ring-2 focus:ring-primary/15 placeholder:text-muted-foreground/40"
                           />
                         </div>
                       </div>
 
                       <div class="space-y-2">
                         <label
-                          class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                          htmlFor="subject"
+                          for="subject"
+                          class="block text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground"
                         >
-                          Subject
+                          What's it about?
                         </label>
                         <input
+                          type="text"
                           id="subject"
                           name="subject"
-                          type="text"
-                          class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all shadow-inner"
-                          placeholder="Enterprise Partnership Inquiry"
+                          placeholder="e.g. Pilot deployment, integration question, pricing..."
+                          class="w-full rounded-xl border border-border/25 bg-background/60 px-4 py-3.5 text-sm text-foreground outline-none transition-all focus:border-primary/50 focus:ring-2 focus:ring-primary/15 placeholder:text-muted-foreground/40"
                         />
                       </div>
 
                       <div class="space-y-2">
                         <label
-                          class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                          htmlFor="message"
+                          for="message"
+                          class="block text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground"
                         >
-                          Message *
+                          Your message *
                         </label>
                         <textarea
                           id="message"
                           name="message"
                           required
                           rows={5}
-                          class="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-none shadow-inner"
-                          placeholder="Tell us about your organisation and what you're looking to achieve..."
+                          placeholder="Tell us about your agreement challenge, your team, or what you'd like to explore. The more context, the better our reply."
+                          class="w-full resize-none rounded-xl border border-border/25 bg-background/60 px-4 py-3.5 text-sm text-foreground outline-none transition-all focus:border-primary/50 focus:ring-2 focus:ring-primary/15 placeholder:text-muted-foreground/40 leading-7"
                         />
                       </div>
 
-                      <button
-                        type="submit"
-                        class="btn rounded-full w-full py-4 mt-4 shadow-lg shadow-primary/20"
-                      >
-                        Send Message
-                      </button>
+                      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-1">
+                        <p class="text-[11px] text-muted-foreground/60 max-w-xs leading-relaxed">
+                          No spam. No marketing list. Just a real conversation
+                          about your agreement workflow.
+                        </p>
+                        <button
+                          type="submit"
+                          class="btn rounded-xl px-8 py-4 text-sm font-bold shadow-[0_0_30px_rgba(var(--primary),0.3)] hover:scale-[1.02] transition-transform duration-200 shrink-0 group flex items-center gap-2"
+                        >
+                          Send message
+                          <svg
+                            class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                          </svg>
+                        </button>
+                      </div>
                     </form>
                   )}
+                </div>
               </div>
             </ScrollReveal>
           </div>
-        </div>
+        </section>
+
+        {/* ─────────────────────────────────────────────────────────────
+          SECTION 4 · FINAL REASSURANCE
+          Before they leave — a quiet, human reminder.
+        ──────────────────────────────────────────────────────────────── */}
+        <section class="py-20 border-t border-border/15 text-center space-y-4">
+          <ScrollReveal animation="fade-in">
+            <p class="text-4xl font-serif font-black text-foreground/20">
+              "
+            </p>
+            <p class="text-2xl sm:text-3xl font-serif font-black text-foreground max-w-2xl mx-auto leading-tight">
+              The right conversation, at the right time,
+              changes what an agreement is capable of.
+            </p>
+            <p class="text-sm text-muted-foreground mt-4">
+              — MOU-Guru team
+            </p>
+          </ScrollReveal>
+        </section>
+
       </div>
     </PublicLayout>
   );

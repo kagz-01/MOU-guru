@@ -1,6 +1,7 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../database/connection.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
+import { jsonError, requirePermission } from "../../../../utils/guards.ts";
 
 function getToken(req: Request): string | null {
   const auth = req.headers.get("Authorization");
@@ -34,7 +35,7 @@ export const handler: Handlers = {
       ) as Record<string, unknown>[];
 
       if (result.length === 0) {
-        return new Response("Not found", { status: 404 });
+        return jsonError(404, "not_found", "Template not found");
       }
 
       return new Response(
@@ -60,6 +61,12 @@ export const handler: Handlers = {
       const { id } = ctx.params;
       const { title, description, category, content_html, visibility } =
         await req.json();
+
+      const permResponse = requirePermission(
+        { role: String(decoded.role ?? "") },
+        "mou:write",
+      );
+      if (permResponse) return permResponse;
 
       await queryObject(
         `UPDATE templates
@@ -99,6 +106,13 @@ export const handler: Handlers = {
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
       const { id } = ctx.params;
+
+      const permResponse = requirePermission(
+        { role: String(decoded.role ?? "") },
+        "mou:write",
+      );
+      if (permResponse) return permResponse;
+
       await queryObject(
         `DELETE FROM templates WHERE template_id = $1 AND owner_id = $2`,
         [id, decoded.user_id],

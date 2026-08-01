@@ -19,7 +19,7 @@ export default function PublicHeader() {
 
   return (
     <>
-      <header class="flex items-center justify-between px-6 md:px-12 py-4 max-w-7xl mx-auto">
+      <header class="flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-4 w-full max-w-[1600px] mx-auto">
         <a
           href="/"
           class="flex flex-col items-center justify-center shrink-0 hover:scale-105 transition-transform group"

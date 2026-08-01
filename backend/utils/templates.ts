@@ -121,6 +121,66 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
           binding_metadata: { ...defaultBinding, description: true },
         },
       },
+      {
+        id: "agri-finance",
+        title: "Supply Chain Finance Agreement",
+        description:
+          "Financing support for farmers, buyers and warehousing operators.",
+        icon: "💰",
+        data: {
+          title: "Agricultural Supply Chain Finance Agreement",
+          description:
+            "This Agreement establishes financing terms for eligible agricultural produce and supply chain participants, including advance payments, warehouse receipts, and repayment milestones.",
+          content_html: `<h2>Agricultural Supply Chain Finance Agreement</h2>
+  <p>This Agreement governs the provision of working capital finance to the Supplier through the Agent and the off-taker.</p>
+  <h3>1. Purpose</h3>
+  <p>To provide financing for purchase, storage and delivery of agricultural commodities under agreed commercial terms.</p>
+  <h3>2. Financing</h3>
+  <p>The Financier will advance funds upon receipt of approved warehouse receipts and delivery notices.</p>
+  <h3>3. Repayment</h3>
+  <p>Repayment is due within 90 days of delivery and acceptance by the Buyer.</p>
+  <h3>4. Security</h3>
+  <p>Funds are secured by the goods in storage and the receivables arising from the supply contract.</p>
+  `,
+          renewal_terms:
+            "The facility may be reviewed and renewed annually upon satisfactory performance and compliance.",
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            renewal_terms: true,
+          },
+        },
+      },
+      {
+        id: "agri-jv",
+        title: "Processing Joint Venture",
+        description:
+          "Joint partnership for agro-processing, quality control and marketing.",
+        icon: "🏭",
+        data: {
+          title: "Agricultural Processing Joint Venture Agreement",
+          description:
+            "This Joint Venture Agreement creates a collaboration between the Parties to develop, finance and operate a processing facility for agricultural products.",
+          content_html:
+            `<h2>Agricultural Processing Joint Venture Agreement</h2>
+  <p>This Agreement sets out the roles, contributions and governance of the Joint Venture between the Parties.</p>
+  <h3>1. Objective</h3>
+  <p>To process raw agricultural inputs into value-added products for domestic and export markets.</p>
+  <h3>2. Contributions</h3>
+  <p>Each Party contributes capital, land, equipment or operational expertise as described in Annex A.</p>
+  <h3>3. Management</h3>
+  <p>The Joint Venture is governed by a management committee with equal representation.</p>
+  `,
+          ip_terms:
+            "Any intellectual property developed in the joint facility belongs to the Joint Venture unless otherwise agreed.",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            ip_terms: true,
+          },
+        },
+      },
     ],
   },
   {
@@ -161,6 +221,52 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
   <h3>1. Purpose</h3>
   <p>Form and manage the SPV for the acquisition and management of the Project.</p>
   `,
+          binding_metadata: { ...defaultBinding, description: true },
+        },
+      },
+      {
+        id: "chama-loan",
+        title: "Chama Loan Allocation",
+        description: "Formal rules for applying group savings to member loans.",
+        icon: "📈",
+        data: {
+          title: "Chama Loan Allocation Agreement",
+          description:
+            "This Agreement sets out the policies and repayment terms for loans issued from Chama savings to eligible members.",
+          content_html: `<h2>Chama Loan Allocation Agreement</h2>
+  <p>The Chama agrees to advance loans to members under the conditions described in this Agreement.</p>
+  <h3>1. Eligibility</h3>
+  <p>Members must be in good standing and meet the contribution history requirements detailed in Annex A.</p>
+  <h3>2. Repayment</h3>
+  <p>Loans are repaid through scheduled contributions and may be accelerated by voluntary top-up payments.</p>
+  `,
+          renewal_terms:
+            "Loan terms may be reviewed every 12 months by the Chama management committee.",
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            renewal_terms: true,
+          },
+        },
+      },
+      {
+        id: "chama-asset",
+        title: "Asset Purchase Agreement",
+        description:
+          "Purchase conditions for group-owned equipment or property.",
+        icon: "🏠",
+        data: {
+          title: "Chama Asset Acquisition Agreement",
+          description:
+            "This Agreement governs the purchase and shared ownership of assets acquired by the Chama for collective use.",
+          content_html: `<h2>Chama Asset Acquisition Agreement</h2>
+  <p>This Agreement defines the process, financing and management of assets purchased by the Chama.</p>
+  <h3>1. Asset Details</h3>
+  <p>Assets are described in Annex A and are held in trust for the Chama members.</p>
+  <h3>2. Use & Maintenance</h3>
+  <p>The Chama will establish usage schedules, maintenance responsibilities and cost-sharing arrangements.</p>
+  `,
+          confidentiality: true,
           binding_metadata: { ...defaultBinding, description: true },
         },
       },
@@ -215,6 +321,51 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
           },
         },
       },
+      {
+        id: "sme-consulting",
+        title: "Consulting Services Agreement",
+        description: "Independent adviser engagement terms.",
+        icon: "🧑‍💼",
+        data: {
+          title: "Consulting Services Agreement",
+          description:
+            "This Agreement governs the provision of consulting services by the Consultant to the Client, including fees, deliverables, and confidentiality.",
+          content_html: `<h2>Consulting Services Agreement</h2>
+  <p>The Consultant agrees to provide the Services described in Annex A to the Client for the agreed Fees.</p>
+  <h3>1. Scope of Services</h3>
+  <p>Services are defined in Annex A and may be amended by mutual written agreement.</p>
+  <h3>2. Fees & Expenses</h3>
+  <p>The Client shall pay the Consultant according to the schedule in Annex B.</p>
+  `,
+          confidentiality: true,
+          binding_metadata: { ...defaultBinding, description: true },
+        },
+      },
+      {
+        id: "sme-subscription",
+        title: "Subscription Services Agreement",
+        description: "Recurring software or managed services contract.",
+        icon: "📦",
+        data: {
+          title: "Subscription Services Agreement",
+          description:
+            "The Provider will make the Services available on a subscription basis, subject to uptime commitments, usage limits, and renewal terms.",
+          content_html: `<h2>Subscription Services Agreement</h2>
+  <p>This Agreement sets out the terms under which the Provider delivers subscription-based services to the Subscriber.</p>
+  <h3>1. Service Access</h3>
+  <p>The Subscriber will receive access to the Services as described in Annex A.</p>
+  <h3>2. Renewal & Termination</h3>
+  <p>The Agreement renews automatically unless terminated with 30 days notice.</p>
+  `,
+          renewal_terms:
+            "The Agreement will renew automatically for successive periods unless either Party gives notice 30 days before the renewal date.",
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            renewal_terms: true,
+          },
+        },
+      },
     ],
   },
   {
@@ -242,25 +393,73 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
           binding_metadata: { ...defaultBinding, description: true },
         },
       },
-    ],
-  },
-  {
-    id: "education",
-    title: "Universities & Research",
-    description: "Research partnerships and student exchanges.",
-    templates: [
       {
-        id: "edu-placement",
-        title: "Student Attachment MOU",
+        id: "gov-interagency",
+        title: "Inter-Agency Collaboration",
         description:
-          "Between the university and corporate attachment providers.",
-        icon: "🎓",
+          "Defines roles for public sector partners on shared initiatives.",
+        icon: "🤝",
         data: {
-          title: "Student Industrial Attachment Protocol",
+          title: "Inter-Agency Collaboration MOU",
           description:
-            "This Protocol establishes an industrial attachment program where the Host Organization will provide practical training opportunities to students of the Institution.",
-          content_html: `<h2>Student Industrial Attachment Protocol</h2>
-  <p>Host Organization will provide supervised attachment to students for the period specified. Host agrees to provide a mentor and learning objectives.</p>
+            "This MOU sets out the shared objectives and delivery roles for Government agencies collaborating on a joint public sector program.",
+          content_html: `<h2>Inter-Agency Collaboration MOU</h2>
+  <p>This MOU identifies the responsibilities of each agency, coordination mechanisms, and reporting obligations.</p>
+  <h3>1. Objectives</h3>
+  <p>The agencies agree to collaborate on the Program described in Annex A.</p>
+  <h3>2. Governance</h3>
+  <p>Coordination will be managed through a steering committee with representatives from each agency.</p>
+  `,
+          termination_clause:
+            "Any party may withdraw from the collaboration with 60 days written notice, subject to completion of in-flight commitments.",
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            termination_clause: true,
+          },
+        },
+      },
+      {
+        id: "gov-service",
+        title: "Public Service Delivery Agreement",
+        description: "For outsourced service delivery or joint operations.",
+        icon: "🛠️",
+        data: {
+          title: "Public Service Delivery Agreement",
+          description:
+            "This Agreement governs the provision of services by a third party on behalf of a public institution, including performance metrics and accountability.",
+          content_html: `<h2>Public Service Delivery Agreement</h2>
+  <p>This Agreement defines services, performance standards, and reporting requirements for the Provider and the Public Entity.</p>
+  <h3>1. Services</h3>
+  <p>Services are described in Annex A and must meet the standards in Annex B.</p>
+  <h3>2. Monitoring</h3>
+  <p>Service delivery will be monitored by the Public Entity according to the metrics in Annex C.</p>
+  `,
+          renewal_terms:
+            "The Agreement may be renewed by mutual consent upon review of service performance and compliance.",
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            renewal_terms: true,
+          },
+        },
+      },
+      {
+        id: "gov-grant",
+        title: "Grant Management Protocol",
+        description:
+          "Oversees disbursement and accountability for public grants.",
+        icon: "📊",
+        data: {
+          title: "Public Grant Management Protocol",
+          description:
+            "This Protocol defines grant administration, disbursement oversight and performance reporting for public funds awarded to implementing partners.",
+          content_html: `<h2>Public Grant Management Protocol</h2>
+  <p>This Protocol establishes responsibilities for managing grant funds, reporting outcomes, and ensuring compliance with donor or public sector requirements.</p>
+  <h3>1. Grant Purpose</h3>
+  <p>The grant shall be used solely for the Project described in Annex A.</p>
+  <h3>2. Compliance & Reporting</h3>
+  <p>The Grantee will submit progress and financial reports as outlined in Annex B.</p>
   `,
           confidentiality: true,
           binding_metadata: { ...defaultBinding, description: true },
@@ -269,31 +468,115 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
     ],
   },
   {
-    id: "ngo",
-    title: "NGOs & Non-Profits",
-    description: "Funding agreements and strategic partnerships.",
+    id: "education",
+    title: "Education & Training",
+    description:
+      "School partnerships, curriculum development, and training collaborations.",
     templates: [
       {
-        id: "ngo-funder",
-        title: "Funder Disbursement Protocol",
+        id: "edu-partnership",
+        title: "School Partnership MOU",
         description:
-          "Standardized milestones for releasing tranches of funding.",
-        icon: "🌍",
+          "Formal collaboration between schools and training partners.",
+        icon: "🏫",
         data: {
-          title: "Grant Disbursement & Compliance Protocol",
+          title: "School Partnership Memorandum of Understanding",
           description:
-            "This Protocol governs the disbursement of grant funds to the Implementing Partner, subject to the successful completion of verified project milestones.",
-          content_html: `<h2>Grant Disbursement & Compliance Protocol</h2>
-  <p>Funds will be disbursed in tranches upon submission and verification of milestone reports. Recipient will maintain audited accounts.</p>
-  <h3>1. Reporting</h3>
-  <p>Quarterly narrative and financial reports are required within 30 days after the period end.</p>
+            "This MOU sets out the strategic collaboration between the School and the Partner to deliver co-curricular programs, student mentoring, and shared facilities.",
+          content_html: `<h2>School Partnership Memorandum of Understanding</h2>
+  <p>This MOU establishes cooperation between the School and the Partner for the delivery of educational support services and enrichment activities.</p>
+  <h3>1. Purpose</h3>
+  <p>To support student learning, teacher development and school improvement through shared resources and program delivery.</p>
+  <h3>2. Responsibilities</h3>
+  <p>The Partner will provide trainers, materials, and logistical support. The School will provide access to learners, facilities, and administrative coordination.</p>
   `,
-          termination_clause:
-            "The Funder reserves the right to suspend or terminate disbursements immediately upon discovery of misappropriation of funds or failure to submit required audit reports.",
+          confidentiality: true,
+          renewal_terms:
+            "The partnership may be renewed annually by written agreement based on a joint review of program outcomes.",
           binding_metadata: {
             ...defaultBinding,
             description: true,
-            termination_clause: true,
+            confidentiality: true,
+            renewal_terms: true,
+          },
+        },
+      },
+      {
+        id: "edu-training",
+        title: "Teacher Training Collaboration",
+        description:
+          "Define delivery, attendance, and certification obligations.",
+        icon: "🎓",
+        data: {
+          title: "Teacher Training Collaboration Agreement",
+          description:
+            "This Agreement defines the roles of the training provider and the educational institution in delivering professional development for teachers.",
+          content_html: `<h2>Teacher Training Collaboration Agreement</h2>
+  <p>The Parties agree to collaborate on delivering a teacher training program designed to improve instructional quality and curriculum delivery.</p>
+  <h3>1. Training Program</h3>
+  <p>The program scope, schedule and participant criteria are set out in Annex A.</p>
+  <h3>2. Certification</h3>
+  <p>Participants who meet the attendance and assessment requirements will receive a certificate as defined in Annex B.</p>
+  `,
+          renewal_terms:
+            "This Agreement may be extended for additional cohorts upon mutual written consent.",
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            renewal_terms: true,
+          },
+        },
+      },
+      {
+        id: "edu-edtech",
+        title: "EdTech Deployment Agreement",
+        description: "Implementation terms for digital learning platforms.",
+        icon: "💻",
+        data: {
+          title: "Educational Technology Deployment Agreement",
+          description:
+            "This Agreement governs the provision, support and use of an EdTech platform by the Institution and the Vendor.",
+          content_html: `<h2>Educational Technology Deployment Agreement</h2>
+  <p>This Agreement defines the deployment of digital learning tools, support obligations, and data governance requirements.</p>
+  <h3>1. Deployment</h3>
+  <p>The Vendor will install, configure and provide access to the Platform as described in Annex A.</p>
+  <h3>2. Support</h3>
+  <p>The Vendor will provide technical support, training and updates for the Platform during the Support Period.</p>
+  `,
+          governing_law: "Laws of Kenya",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            confidentiality: true,
+            governing_law: true,
+          },
+        },
+      },
+      {
+        id: "edu-research",
+        title: "Research Collaboration MOU",
+        description:
+          "Cooperative research, data sharing and intellectual property.",
+        icon: "🔬",
+        data: {
+          title: "Research Collaboration Memorandum of Understanding",
+          description:
+            "This MOU sets out the joint research objectives, data sharing protocols and publication rights for collaborating institutions.",
+          content_html:
+            `<h2>Research Collaboration Memorandum of Understanding</h2>
+  <p>This MOU defines how the Parties will work together on research, share resources, and protect intellectual property.</p>
+  <h3>1. Objectives</h3>
+  <p>The Parties will pursue the research described in Annex A and contribute expertise as outlined in Annex B.</p>
+  <h3>2. Publications</h3>
+  <p>Publication rights and authorship will be agreed in writing before submission.</p>
+  `,
+          ip_terms:
+            "Intellectual property rights shall be owned as agreed in Annex C and may be licensed between the Parties for non-exclusive use.",
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            ip_terms: true,
           },
         },
       },

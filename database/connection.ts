@@ -203,6 +203,45 @@ export async function closePool() {
 
 const DEBUG_DB = Deno.env.get("DEBUG_DB") === "true";
 
+function isTransientDbError(error: unknown): boolean {
+  const message = String(error);
+  return /(Broken pipe|EPIPE|ECONNRESET|ETIMEDOUT|closed network connection|server closed the connection unexpectedly|Connection terminated|connection reset by peer)/i
+    .test(message);
+}
+
+async function withRetry<T>(
+  fn: (conn: DBConnection) => Promise<T>,
+): Promise<T> {
+  let conn: DBConnection | null = null;
+  let released = false;
+
+  try {
+    conn = await getConnection();
+    return await fn(conn);
+  } catch (err) {
+    if (conn) {
+      conn.release();
+      released = true;
+    }
+    if (isTransientDbError(err)) {
+      console.warn("[DB] transient connection failure, retrying query:", err);
+      await closePool();
+      conn = await getConnection();
+      try {
+        return await fn(conn);
+      } finally {
+        conn.release();
+        released = true;
+      }
+    }
+    throw err;
+  } finally {
+    if (conn && !released) {
+      conn.release();
+    }
+  }
+}
+
 /**
  * Execute a query and return results as objects.
  * Uses the { args } wrapper to prevent the Postgres driver from misinterpreting
@@ -212,8 +251,7 @@ export async function queryObject<T>(
   sql: string,
   params?: unknown[],
 ): Promise<T[]> {
-  const conn = await getConnection();
-  try {
+  return await withRetry(async (conn) => {
     if (DEBUG_DB) {
       console.debug("[DB] SQL:", sql.trim().replace(/\s+/g, " "));
       console.debug("[DB] Params:", JSON.stringify(params));
@@ -221,9 +259,7 @@ export async function queryObject<T>(
     // @ts-ignore: Mock connection typing causes TS2347
     const result = await conn.queryObject<T>({ text: sql, args: params || [] });
     return result.rows || [];
-  } finally {
-    conn.release();
-  }
+  });
 }
 
 /**
@@ -233,14 +269,11 @@ export async function queryArray(
   sql: string,
   params?: unknown[],
 ): Promise<unknown[][]> {
-  const conn = await getConnection();
-  try {
+  return await withRetry(async (conn) => {
     // @ts-ignore: Mock connection typing causes TS2347
     const result = await conn.queryArray(sql, params || []);
     return result.rows || [];
-  } finally {
-    conn.release();
-  }
+  });
 }
 
 /**
@@ -250,17 +283,14 @@ export async function execute(
   sql: string,
   params?: unknown[],
 ): Promise<number> {
-  const conn = await getConnection();
-  try {
+  return await withRetry(async (conn) => {
     if (DEBUG_DB) {
       console.debug("[DB] Execute SQL:", sql.trim().replace(/\s+/g, " "));
       console.debug("[DB] Params:", JSON.stringify(params));
     }
     const result = await conn.queryObject({ text: sql, args: params || [] });
     return result.rowCount || 0;
-  } finally {
-    conn.release();
-  }
+  });
 }
 
 /**

@@ -11,15 +11,15 @@ export function jsonError(status: number, error: string, message: string) {
 export function buildSecurityHeaders(extraHeaders: HeadersInit = {}): Headers {
   const headers = new Headers(extraHeaders);
   headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
   if (Deno.env.get("DENO_ENV") === "production") {
-    headers.set("X-Frame-Options", "DENY");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set(
       "Content-Security-Policy",
       "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
     );
   } else {
-    // In dev, allow framing so VS Code preview works
+    // In dev, the CSP is relaxed slightly for local tooling and previews.
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set(
       "Content-Security-Policy",

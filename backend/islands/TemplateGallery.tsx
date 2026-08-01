@@ -10,27 +10,58 @@ interface TemplateGalleryProps {
   onSelectTemplate: (data: MouFormData) => void;
 }
 
+type TemplatePreviewState = {
+  label?: string;
+  importedData?: MouFormData;
+  aiStructured?: MouFormData | null;
+  ai_error?: string | null;
+  previewMode?: "ai" | "heuristic";
+  template?: MouTemplate;
+  immediateUse?: boolean;
+};
+
+type RemoteTemplateWindow = Window & {
+  __REMOTE_TEMPLATES__?: Record<string, unknown>[];
+};
+
 export default function TemplateGallery(
   { onSelectTemplate }: TemplateGalleryProps,
 ) {
   const [activeCategory, setActiveCategory] = useState(
     MOU_TEMPLATE_CATEGORIES[0].id,
   );
-  const [pending, setPending] = useState<any | null>(null);
+  const [pending, setPending] = useState<TemplatePreviewState | null>(null);
   const [remoteTemplates, setRemoteTemplates] = useState<MouTemplate[] | null>(
     null,
   );
   const [useAi, setUseAi] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [saveInProgress, setSaveInProgress] = useState(false);
+
+  const mapApiTemplate = (template: Record<string, unknown>): MouTemplate => {
+    return {
+      id: String(template.template_id ?? template.id ?? ""),
+      title: String(template.title ?? "Untitled Template"),
+      description: String(template.description ?? ""),
+      icon: String(template.icon ?? "📄"),
+      data: {
+        title: String(template.title ?? "Untitled Template"),
+        description: String(template.description ?? ""),
+        category: String(template.category ?? "Generated"),
+        content_html: String(template.content_html ?? template.data ?? ""),
+        source_template_id: String(template.source_template_id ?? "") ||
+          undefined,
+      },
+    };
+  };
 
   useEffect(() => {
     // Prefer SSR-provided templates when available
     try {
-      // @ts-ignore
-      const fromWindow = (window as any).__REMOTE_TEMPLATES__ as
-        | MouTemplate[]
-        | undefined;
+      const fromWindow = (window as RemoteTemplateWindow)
+        .__REMOTE_TEMPLATES__;
       if (fromWindow && Array.isArray(fromWindow)) {
-        setRemoteTemplates(fromWindow as MouTemplate[]);
+        setRemoteTemplates(fromWindow.map(mapApiTemplate));
         return;
       }
 
@@ -41,13 +72,14 @@ export default function TemplateGallery(
           if (!res.ok) return;
           const json = await res.json();
           if (json && json.templates) {
-            setRemoteTemplates(json.templates as MouTemplate[]);
+            setRemoteTemplates((json.templates as Record<string, unknown>[])
+              .map(mapApiTemplate));
           }
-        } catch (e) {
-          console.warn("Failed to load remote templates", e);
+        } catch {
+          console.warn("Failed to load remote templates");
         }
       })();
-    } catch (e) {
+    } catch {
       // server-side render will not run this
     }
   }, []);
@@ -67,6 +99,11 @@ export default function TemplateGallery(
   const applyImported = (data: MouFormData) => {
     onSelectTemplate({ ...emptyTemplateData, ...data });
   };
+
+  const categoryTemplates = MOU_TEMPLATE_CATEGORIES.find(
+    (c) => c.id === activeCategory,
+  )?.templates || [];
+  const publicTemplates = remoteTemplates ?? [];
 
   const currentPreview = pending?.previewMode === "ai" && pending?.aiStructured
     ? pending.aiStructured
@@ -125,14 +162,10 @@ export default function TemplateGallery(
               <div class="mt-4 relative z-10">
                 <button
                   type="button"
-                  onClick={() =>
-                    setPending({
-                      importedData: emptyTemplateData,
-                      label: "Start Blank",
-                    })}
+                  onClick={() => applyImported(emptyTemplateData)}
                   class="px-4 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all"
                 >
-                  Preview & Edit
+                  Open Blank Editor
                 </button>
               </div>
             </div>
@@ -220,55 +253,106 @@ export default function TemplateGallery(
             </label>
 
             {/* Category Templates */}
-            {((remoteTemplates ??
-              MOU_TEMPLATE_CATEGORIES.find((c) => c.id === activeCategory)
-                ?.templates) || []).map((template) => (
-                <div
-                  key={template.id}
-                  onClick={() => setPending({ template })}
-                  class="backdrop-blur-xl group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/40 hover:border-primary/40 p-6 transition-all shadow-lg hover:shadow-xl hover:shadow-primary/10 cursor-pointer flex flex-col min-h-[12rem] h-auto"
-                >
-                  <div class="flex items-start justify-between mb-5">
-                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20">
-                      {template.icon}
-                    </div>
-                    <span class="text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-foreground/5 text-muted-foreground shrink-0 ml-2">
-                      Template
-                    </span>
+            {categoryTemplates.map((template) => (
+              <div
+                key={template.id}
+                onClick={() => applyTemplate(template)}
+                class="backdrop-blur-xl group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/40 hover:border-primary/40 p-6 transition-all shadow-lg hover:shadow-xl hover:shadow-primary/10 cursor-pointer flex flex-col min-h-[12rem] h-auto"
+              >
+                <div class="flex items-start justify-between mb-5">
+                  <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20">
+                    {template.icon}
                   </div>
+                  <span class="text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-foreground/5 text-muted-foreground shrink-0 ml-2">
+                    Template
+                  </span>
+                </div>
 
-                  <h3 class="font-bold text-lg text-foreground mb-2 group-hover:text-primary transition-colors">
-                    {template.title}
-                  </h3>
-                  <p class="text-xs text-muted-foreground/80 line-clamp-3 leading-relaxed">
-                    {template.description}
-                  </p>
+                <h3 class="font-bold text-lg text-foreground mb-2 group-hover:text-primary transition-colors">
+                  {template.title}
+                </h3>
+                <p class="text-xs text-muted-foreground/80 line-clamp-3 leading-relaxed">
+                  {template.description}
+                </p>
 
-                  <div class="mt-4 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPending({ template })}
-                      class="px-3 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all"
-                    >
-                      Preview & Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPending({ template, immediateUse: true })}
-                      class="px-3 py-2 rounded-full bg-background/20 border border-border/20 text-xs font-bold hover:bg-background/30 transition-all"
-                    >
-                      Use Template
-                    </button>
+                <div class="mt-4 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => applyTemplate(template)}
+                    class="px-3 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all"
+                  >
+                    Use & Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPending({ template })}
+                    class="px-3 py-2 rounded-full bg-background/20 border border-border/20 text-xs font-bold hover:bg-background/30 transition-all"
+                  >
+                    Preview
+                  </button>
+                </div>
+              </div>
+            ))}
+            {publicTemplates.length > 0 && (
+              <div class="mt-10">
+                <div class="mb-4 flex items-center justify-between gap-3">
+                  <div>
+                    <h2 class="text-xl font-bold">Public Templates</h2>
+                    <p class="text-sm text-muted-foreground">
+                      Additional templates shared by the community.
+                    </p>
                   </div>
                 </div>
-              )
-              )}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {publicTemplates.map((template) => (
+                    <div
+                      key={`public-${template.id}`}
+                      onClick={() => applyTemplate(template)}
+                      class="backdrop-blur-xl group relative overflow-hidden rounded-[2rem] border border-border/20 bg-background/40 hover:border-primary/40 p-6 transition-all shadow-lg hover:shadow-xl hover:shadow-primary/10 cursor-pointer flex flex-col min-h-[12rem] h-auto"
+                    >
+                      <div class="flex items-start justify-between mb-5">
+                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20">
+                          {template.icon}
+                        </div>
+                        <span class="text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-foreground/5 text-muted-foreground shrink-0 ml-2">
+                          Public
+                        </span>
+                      </div>
+
+                      <h3 class="font-bold text-lg text-foreground mb-2 group-hover:text-primary transition-colors">
+                        {template.title}
+                      </h3>
+                      <p class="text-xs text-muted-foreground/80 line-clamp-3 leading-relaxed">
+                        {template.description}
+                      </p>
+
+                      <div class="mt-4 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => applyTemplate(template)}
+                          class="px-3 py-2 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all"
+                        >
+                          Use & Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPending({ template })}
+                          class="px-3 py-2 rounded-full bg-background/20 border border-border/20 text-xs font-bold hover:bg-background/30 transition-all"
+                        >
+                          Preview
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
       {/* Load templates from API when available */}
       <script
+        // deno-lint-ignore react-no-danger
         dangerouslySetInnerHTML={{
           __html: `
           (async function(){
@@ -329,49 +413,118 @@ export default function TemplateGallery(
             {currentPreview && (
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 text-sm text-muted-foreground">
                 <div class="rounded-lg border border-border/20 bg-background/50 p-4">
-                  <p class="font-semibold text-foreground mb-2">Preview Source</p>
-                  <p>{pending.previewMode === "ai" && pending.aiStructured ? "AI Normalized" : pending.previewMode === "heuristic" ? "Heuristic" : "Template"}</p>
+                  <p class="font-semibold text-foreground mb-2">
+                    Preview Source
+                  </p>
+                  <p>
+                    {pending.previewMode === "ai" && pending.aiStructured
+                      ? "AI Normalized"
+                      : pending.previewMode === "heuristic"
+                      ? "Heuristic"
+                      : "Template"}
+                  </p>
                 </div>
                 <div class="rounded-lg border border-border/20 bg-background/50 p-4">
                   <p class="font-semibold text-foreground mb-2">Key fields</p>
-                  <p><span class="font-medium">Title:</span> {currentPreview.title || "Untitled"}</p>
-                  <p><span class="font-medium">Governing law:</span> {currentPreview.governing_law || "Laws of Kenya"}</p>
-                  <p><span class="font-medium">Confidentiality:</span> {currentPreview.confidentiality ? "Yes" : "No"}</p>
+                  <p>
+                    <span class="font-medium">Title:</span>{" "}
+                    {currentPreview.title || "Untitled"}
+                  </p>
+                  <p>
+                    <span class="font-medium">Governing law:</span>{" "}
+                    {currentPreview.governing_law || "Laws of Kenya"}
+                  </p>
+                  <p>
+                    <span class="font-medium">Confidentiality:</span>{" "}
+                    {currentPreview.confidentiality ? "Yes" : "No"}
+                  </p>
                 </div>
               </div>
             )}
             <div
               class="max-h-[60vh] overflow-y-auto mb-4 prose text-sm"
+              // deno-lint-ignore react-no-danger
               dangerouslySetInnerHTML={{
                 __html: currentPreview?.content_html ||
                   pending.template?.data.content_html ||
                   "<p>No preview available</p>",
               }}
             />
-            <div class="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setPending(null)}
-                class="px-4 py-2 rounded bg-background/10 border"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (pending.immediateUse && pending.template) {
-                    applyTemplate(pending.template);
-                  } else if (pending.template) {
-                    applyTemplate(pending.template);
-                  } else if (currentPreview) {
-                    applyImported(currentPreview);
-                  }
-                  setPending(null);
-                }}
-                class="px-4 py-2 rounded bg-primary text-primary-foreground"
-              >
-                Open Editor
-              </button>
+            <div class="space-y-3">
+              {currentPreview && (
+                <div class="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    disabled={saveInProgress}
+                    onClick={async () => {
+                      if (!currentPreview) return;
+                      setSaveInProgress(true);
+                      setSaveStatus(null);
+
+                      try {
+                        const res = await fetch("/api/templates", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            title: currentPreview.title || "Untitled Template",
+                            description: currentPreview.description ||
+                              "Imported template",
+                            category: currentPreview.category || "Generated",
+                            content_html: currentPreview.content_html || "",
+                            visibility: "private",
+                            source_template_id: pending.template?.id || null,
+                          }),
+                        });
+
+                        if (!res.ok) {
+                          const result = await res.json().catch(() => null);
+                          setSaveStatus(
+                            result?.message || "Failed to save template",
+                          );
+                        } else {
+                          setSaveStatus("Template saved to your library.");
+                        }
+                      } catch (err) {
+                        console.error(err);
+                        setSaveStatus("Failed to save template.");
+                      } finally {
+                        setSaveInProgress(false);
+                      }
+                    }}
+                    class="px-4 py-2 rounded bg-emerald-500 text-white hover:bg-emerald-600 transition-all disabled:opacity-50"
+                  >
+                    {saveInProgress ? "Saving…" : "Save as Template"}
+                  </button>
+                  {saveStatus && (
+                    <p class="text-sm text-muted-foreground">{saveStatus}</p>
+                  )}
+                </div>
+              )}
+              <div class="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPending(null)}
+                  class="px-4 py-2 rounded bg-background/10 border"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (pending.immediateUse && pending.template) {
+                      applyTemplate(pending.template);
+                    } else if (pending.template) {
+                      applyTemplate(pending.template);
+                    } else if (currentPreview) {
+                      applyImported(currentPreview);
+                    }
+                    setPending(null);
+                  }}
+                  class="px-4 py-2 rounded bg-primary text-primary-foreground"
+                >
+                  Open Editor
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -29,11 +29,7 @@ export default function MouFlow() {
     <>
       <TemplateGallery
         onSelectTemplate={(data) => {
-          if (data === emptyTemplateData) {
-            setIsLibraryOpen(true);
-          } else {
-            setSelectedTemplate(data);
-          }
+          setSelectedTemplate(data);
         }}
       />
       <TemplateLibrary

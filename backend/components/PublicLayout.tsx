@@ -15,14 +15,14 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
       </div>
 
       <main class="flex-1 overflow-x-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10">
+        <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16">
           {children}
         </div>
       </main>
 
       {/* Clean Minimal Footer */}
-      <footer class="bg-background border-t border-border/40 pt-16 pb-8 px-8 md:px-12">
-        <div class="max-w-7xl mx-auto">
+      <footer class="bg-background border-t border-border/40 pt-16 pb-8 px-8 md:px-12 lg:px-16">
+        <div class="w-full max-w-[1600px] mx-auto">
           {/* Top Row: Logo + Nav Columns */}
           <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-12 md:gap-24 mb-16">
             {/* Brand Block — logo only, no name text */}
