@@ -7,7 +7,12 @@ const THEMES = [
     label: "Black",
     icon: (
       // Filled square — void / pure black
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-4 h-4"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
         <rect x="3" y="3" width="18" height="18" rx="3" />
       </svg>
     ),
@@ -17,8 +22,19 @@ const THEMES = [
     label: "Charcoal",
     icon: (
       // Half-filled circle — charcoal
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-4 h-4"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
         <path d="M12 3a9 9 0 0 1 0 18V3z" fill="currentColor" />
       </svg>
     ),
@@ -28,8 +44,20 @@ const THEMES = [
     label: "Cream",
     icon: (
       // Circle with warm fill — cream
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="2" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-4 h-4"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          fill="currentColor"
+          opacity="0.3"
+          stroke="currentColor"
+          stroke-width="2"
+        />
         <circle cx="12" cy="12" r="4" fill="currentColor" />
       </svg>
     ),
@@ -39,7 +67,14 @@ const THEMES = [
     label: "White",
     icon: (
       // Open circle — white / empty
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-4 h-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
         <circle cx="12" cy="12" r="9" />
       </svg>
     ),

@@ -81,7 +81,8 @@ export default function ProgressRingIsland({
             stroke-linecap="round"
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
             style={{
-              transition: "stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1), stroke-width 0.3s ease, filter 0.3s ease",
+              transition:
+                "stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1), stroke-width 0.3s ease, filter 0.3s ease",
               filter: hovered
                 ? `drop-shadow(0 0 12px ${ringColor}80)`
                 : `drop-shadow(0 0 4px ${ringColor}40)`,
@@ -91,8 +92,10 @@ export default function ProgressRingIsland({
           {/* Glow effect at the end of the arc */}
           {mounted && percent > 0 && (
             <circle
-              cx={size / 2 + radius * Math.cos(-Math.PI / 2 + percent * 2 * Math.PI)}
-              cy={size / 2 + radius * Math.sin(-Math.PI / 2 + percent * 2 * Math.PI)}
+              cx={size / 2 +
+                radius * Math.cos(-Math.PI / 2 + percent * 2 * Math.PI)}
+              cy={size / 2 +
+                radius * Math.sin(-Math.PI / 2 + percent * 2 * Math.PI)}
               r={strokeWidth / 2 + 2}
               fill={ringColor}
               opacity={0.4}
@@ -148,7 +151,10 @@ export default function ProgressRingIsland({
             }}
           >
             <div class="text-center">
-              <div class="text-lg font-black font-mono" style={{ color: ringColor }}>
+              <div
+                class="text-lg font-black font-mono"
+                style={{ color: ringColor }}
+              >
                 {value}/{max}
               </div>
               <div class="text-[9px] text-muted-foreground uppercase tracking-wider">

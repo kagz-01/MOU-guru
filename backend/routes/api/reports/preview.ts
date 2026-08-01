@@ -1,5 +1,8 @@
 import { Handlers } from "$fresh/server.ts";
-import { type ReportFilters, getFilteredMOUs } from "../../../../utils/reports.ts";
+import {
+  getFilteredMOUs,
+  type ReportFilters,
+} from "../../../../utils/reports.ts";
 import { getAllMOUs } from "../../../../database/models/mou.ts";
 
 type UserState = {
@@ -14,20 +17,22 @@ export const handler: Handlers<unknown, UserState> = {
     const tenantId = ctx.state.user?.tenant_id;
     if (!tenantId) {
       return new Response(
-        JSON.stringify({ error: "Tenant context is required to preview reports" }),
+        JSON.stringify({
+          error: "Tenant context is required to preview reports",
+        }),
         { status: 400, headers: { "Content-Type": "application/json" } },
       );
     }
 
     try {
       const url = new URL(req.url);
-      
+
       const filters: ReportFilters = {};
       const status = url.searchParams.get("status");
       const startDate = url.searchParams.get("startDate");
       const endDate = url.searchParams.get("endDate");
       const department = url.searchParams.get("department");
-      const reportType = url.searchParams.get("reportType"); 
+      const reportType = url.searchParams.get("reportType");
 
       if (status) filters.status = status;
       if (startDate) filters.startDate = startDate;
@@ -48,8 +53,8 @@ export const handler: Handlers<unknown, UserState> = {
         const now = new Date();
         const ninetyDaysFromNow = new Date();
         ninetyDaysFromNow.setDate(now.getDate() + 90);
-        
-        records = records.filter(m => {
+
+        records = records.filter((m) => {
           if (!m.end_date) return false;
           const end = new Date(m.end_date);
           return end > now && end <= ninetyDaysFromNow;
@@ -57,14 +62,14 @@ export const handler: Handlers<unknown, UserState> = {
       }
 
       count = records.length;
-      
-      const activeCount = records.filter(m => m.status === "Active" || m.status === "Finalized").length;
+
+      const activeCount = records.filter((m) => m.status === "Active").length;
 
       return new Response(
         JSON.stringify({
           count,
           activeCount,
-          summary: `Found ${count} matching record${count !== 1 ? 's' : ''}`
+          summary: `Found ${count} matching record${count !== 1 ? "s" : ""}`,
         }),
         {
           status: 200,

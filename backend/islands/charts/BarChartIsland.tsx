@@ -48,7 +48,7 @@ export default function BarChartIsland({
 
   const maxValue = Math.max(
     ...data.map((d) => Math.max(d.value, d.secondaryValue || 0)),
-    1
+    1,
   );
 
   const hasSecondary = data.some((d) => d.secondaryValue !== undefined);

@@ -48,12 +48,15 @@ export const handler: Handlers = {
         confidentiality_level: m.confidentiality_level,
       }));
 
-      return new Response(JSON.stringify({ ...report, analysed_mous: mouList }), {
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-cache",
+      return new Response(
+        JSON.stringify({ ...report, analysed_mous: mouList }),
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-cache",
+          },
         },
-      });
+      );
     } catch (err) {
       console.error("[Synthesis API] Failed:", err);
       return new Response(

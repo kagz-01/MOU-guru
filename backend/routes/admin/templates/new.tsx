@@ -1,8 +1,8 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../../islands/AppLayout.tsx";
-// @ts-ignore
+// @ts-ignore: template content type
 export const handler: Handlers = {
-  async GET(_req, ctx) {
+  GET(_req, ctx) {
     // lightweight guard could be added
     return ctx.render(null);
   },
@@ -10,7 +10,7 @@ export const handler: Handlers = {
 
 export default function NewTemplatePage({ state }: PageProps<null>) {
   // Ensure AppLayout receives required `name` and `role` strings
-  // @ts-ignore
+  // @ts-ignore: template content type
   const rawUser = state.user as { name?: string; role?: string } | undefined;
   const user = rawUser && rawUser.name && rawUser.role
     ? { name: rawUser.name, role: rawUser.role }
@@ -32,6 +32,7 @@ export default function NewTemplatePage({ state }: PageProps<null>) {
             <div class="mt-3 flex gap-2">
               <button
                 id="generate"
+                type="button"
                 class="px-4 py-2 rounded bg-primary text-primary-foreground"
               >
                 Generate
@@ -55,6 +56,7 @@ export default function NewTemplatePage({ state }: PageProps<null>) {
         </div>
 
         <script
+          // deno-lint-ignore react-no-danger
           dangerouslySetInnerHTML={{
             __html: `
           (function(){

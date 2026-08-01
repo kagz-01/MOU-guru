@@ -9,7 +9,12 @@ import {
 } from "../../../../../database/models/mou.ts";
 import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
-import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
+import {
+  degrees,
+  PDFDocument,
+  rgb,
+  StandardFonts,
+} from "https://esm.sh/pdf-lib@1.17.1";
 
 const EMERALD = rgb(0.047, 0.616, 0.467);
 const BLACK = rgb(0, 0, 0);
@@ -102,9 +107,9 @@ export const handler: Handlers = {
         y: PAGE_H / 2 - 40,
         size: 48,
         font: fontBold,
-        color: { ...color, type: "RGB" },
+        color,
         opacity: 0.07,
-        rotate: { type: "degrees", angle: 45 },
+        rotate: degrees(45),
       });
     };
 

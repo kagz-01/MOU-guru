@@ -29,7 +29,7 @@ export const handler: Handlers = {
     const name = (body.name || "").trim();
     const type = body.type || "organization";
     const address = (body.address || "").trim() || null;
-    
+
     // Primary Contact Details
     const contact_name = (body.contact_name || "").trim() || null;
     const contact_email = (body.contact_email || "").trim() || null;
@@ -56,12 +56,19 @@ export const handler: Handlers = {
           title: null,
           email: contact_email,
           phone: contact_phone,
-          is_primary: true
+          is_primary: true,
         });
       }
 
       return new Response(
-        JSON.stringify({ party_id: partyId, name, type, email: contact_email, contact_name, address }),
+        JSON.stringify({
+          party_id: partyId,
+          name,
+          type,
+          email: contact_email,
+          contact_name,
+          address,
+        }),
         { status: 201, headers: { "Content-Type": "application/json" } },
       );
     } catch (err) {

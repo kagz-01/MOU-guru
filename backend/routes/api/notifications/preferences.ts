@@ -46,6 +46,7 @@ export const handler: Handlers = {
       email_enabled: body.emailEnabled ?? true,
       sms_enabled: body.smsEnabled ?? true,
       whatsapp_enabled: body.whatsappEnabled ?? false,
+      whatsapp_number: body.whatsappNumber ?? null,
       in_app_enabled: body.inAppEnabled ?? true,
       quiet_hours_start: body.quietHoursStart ?? "22:00",
       quiet_hours_end: body.quietHoursEnd ?? "07:00",

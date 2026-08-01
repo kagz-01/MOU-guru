@@ -11,17 +11,21 @@ export const handler: Handlers = {
       };
 
       if (!question?.trim()) {
-        return new Response(JSON.stringify({ error: "Question is required." }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ error: "Question is required." }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
 
       let answer =
         "AI follow-up questions require the Gemini integration to be configured. Please ask your administrator to set up the AI integration under Settings.";
 
       if (GEMINI_API_KEY) {
-        const prompt = `You are a senior legal advisor specialising in Kenyan contract law and MOUs.
+        const prompt =
+          `You are a senior legal advisor specialising in Kenyan contract law and MOUs.
 
 A user is reviewing an AI-generated legal exposure report. Here is the context of the specific item they have questions about:
 ---

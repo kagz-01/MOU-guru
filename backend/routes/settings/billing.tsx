@@ -65,7 +65,7 @@ export const handler: Handlers<BillingData> = {
   },
 };
 
-const TIER_FEATURES: Record<string, string[]> = {
+const _TIER_FEATURES: Record<string, string[]> = {
   free: ["3 Agreements", "Basic Templates", "Email Notifications"],
   pro: [
     "50 Agreements",
@@ -85,13 +85,13 @@ const TIER_FEATURES: Record<string, string[]> = {
 export default function BillingPage({ data }: PageProps<BillingData>) {
   const { user, tenantId, currentTier, currentBillingModel } = data;
 
-  const tierLabel = currentTier === "enterprise"
+  const _tierLabel = currentTier === "enterprise"
     ? "Enterprise"
     : currentTier === "pro"
     ? "Professional"
     : "Free";
 
-  const tierColor = currentTier === "enterprise"
+  const _tierColor = currentTier === "enterprise"
     ? "text-primary border-primary/30 bg-primary/10"
     : currentTier === "pro"
     ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"

@@ -11,7 +11,13 @@ interface Obligation {
   reminder_count?: number;
 }
 
-const STATUS_OPTIONS = ["Pending", "In Progress", "Completed", "Overdue", "Waived"];
+const STATUS_OPTIONS = [
+  "Pending",
+  "In Progress",
+  "Completed",
+  "Overdue",
+  "Waived",
+];
 
 const STATUS_STYLE: Record<string, string> = {
   "Pending": "bg-amber-500/10 text-amber-400 border-amber-500/20",
@@ -26,11 +32,18 @@ function daysUntil(date: string) {
 }
 
 export default function ObligationTracker(
-  { initialObligations, mouId }: { initialObligations: Obligation[]; mouId: string },
+  { initialObligations, mouId }: {
+    initialObligations: Obligation[];
+    mouId: string;
+  },
 ) {
-  const [obligations, setObligations] = useState<Obligation[]>(initialObligations);
+  const [obligations, setObligations] = useState<Obligation[]>(
+    initialObligations,
+  );
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [reminderSettingId, setReminderSettingId] = useState<string | null>(null);
+  const [reminderSettingId, setReminderSettingId] = useState<string | null>(
+    null,
+  );
   const [reminderSuccess, setReminderSuccess] = useState<string | null>(null);
 
   const updateStatus = async (obligation_id: string, newStatus: string) => {
@@ -42,9 +55,11 @@ export default function ObligationTracker(
         body: JSON.stringify({ status: newStatus }),
       });
       if (res.ok) {
-        setObligations(obligations.map((o) =>
-          o.obligation_id === obligation_id ? { ...o, status: newStatus } : o
-        ));
+        setObligations(
+          obligations.map((o) =>
+            o.obligation_id === obligation_id ? { ...o, status: newStatus } : o
+          ),
+        );
       }
     } catch (e) {
       console.error("Failed to update status", e);
@@ -59,14 +74,21 @@ export default function ObligationTracker(
       const res = await fetch("/api/obligations/set_reminder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ obligation_id, mou_id: mouId, reminder_type: "in_app", days_before }),
+        body: JSON.stringify({
+          obligation_id,
+          mou_id: mouId,
+          reminder_type: "in_app",
+          days_before,
+        }),
       });
       if (res.ok) {
-        setObligations(obligations.map((o) =>
-          o.obligation_id === obligation_id
-            ? { ...o, reminder_count: (o.reminder_count ?? 0) + 1 }
-            : o
-        ));
+        setObligations(
+          obligations.map((o) =>
+            o.obligation_id === obligation_id
+              ? { ...o, reminder_count: (o.reminder_count ?? 0) + 1 }
+              : o
+          ),
+        );
         setReminderSuccess(obligation_id);
         setTimeout(() => setReminderSuccess(null), 3000);
       }
@@ -105,14 +127,24 @@ export default function ObligationTracker(
           </div>
           <div class="h-2 rounded-full bg-border/30 overflow-hidden">
             <div
-              class={`h-full rounded-full transition-all duration-700 ${pct === 100 ? "bg-emerald-500" : pct >= 50 ? "bg-primary" : "bg-amber-400"}`}
+              class={`h-full rounded-full transition-all duration-700 ${
+                pct === 100
+                  ? "bg-emerald-500"
+                  : pct >= 50
+                  ? "bg-primary"
+                  : "bg-amber-400"
+              }`}
               style={{ width: `${pct}%` }}
             />
           </div>
         </div>
         <div class="text-right shrink-0">
-          <p class="text-2xl font-serif font-black text-foreground">{completed}</p>
-          <p class="text-[10px] text-muted-foreground">of {obligations.length}</p>
+          <p class="text-2xl font-serif font-black text-foreground">
+            {completed}
+          </p>
+          <p class="text-[10px] text-muted-foreground">
+            of {obligations.length}
+          </p>
         </div>
       </div>
 
@@ -142,7 +174,9 @@ export default function ObligationTracker(
                 {/* Left: title & meta */}
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 flex-wrap mb-1">
-                    <h4 class="font-bold text-foreground text-sm truncate">{o.title}</h4>
+                    <h4 class="font-bold text-foreground text-sm truncate">
+                      {o.title}
+                    </h4>
                     {isOverdue && (
                       <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 uppercase tracking-widest">
                         Overdue
@@ -155,8 +189,20 @@ export default function ObligationTracker(
                     )}
                   </div>
                   <div class="flex items-center gap-3 flex-wrap">
-                    <span class={`text-[10px] font-mono ${isOverdue ? "text-rose-400" : isSoon ? "text-amber-400" : "text-muted-foreground"}`}>
-                      Due: {new Date(o.due_date).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}
+                    <span
+                      class={`text-[10px] font-mono ${
+                        isOverdue
+                          ? "text-rose-400"
+                          : isSoon
+                          ? "text-amber-400"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      Due: {new Date(o.due_date).toLocaleDateString("en-KE", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
                       {days >= 0 && ` (${days}d)`}
                     </span>
                     {o.assigned_party && (
@@ -170,44 +216,75 @@ export default function ObligationTracker(
                 {/* Right: status dropdown + reminder */}
                 <div class="flex items-center gap-2 shrink-0">
                   {/* Reminder chip/button */}
-                  {justSet ? (
-                    <span class="text-[10px] font-bold text-emerald-400 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
-                      ✓ Reminder set
-                    </span>
-                  ) : hasReminder ? (
-                    <span class="text-[10px] font-bold text-primary/70 px-2.5 py-1.5 bg-primary/10 border border-primary/20 rounded-lg">
-                      🔔 {o.reminder_count} reminder{(o.reminder_count ?? 0) > 1 ? "s" : ""}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={isSettingReminder}
-                      onClick={() => setReminder(o.obligation_id, 7)}
-                      class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors rounded-lg disabled:opacity-50"
-                      title="Set a reminder 7 days before due date"
-                    >
-                      {isSettingReminder ? "Setting..." : "+ Set Reminder"}
-                    </button>
-                  )}
+                  {justSet
+                    ? (
+                      <span class="text-[10px] font-bold text-emerald-400 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+                        ✓ Reminder set
+                      </span>
+                    )
+                    : hasReminder
+                    ? (
+                      <span class="text-[10px] font-bold text-primary/70 px-2.5 py-1.5 bg-primary/10 border border-primary/20 rounded-lg">
+                        🔔 {o.reminder_count}{" "}
+                        reminder{(o.reminder_count ?? 0) > 1 ? "s" : ""}
+                      </span>
+                    )
+                    : (
+                      <button
+                        type="button"
+                        disabled={isSettingReminder}
+                        onClick={() => setReminder(o.obligation_id, 7)}
+                        class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors rounded-lg disabled:opacity-50"
+                        title="Set a reminder 7 days before due date"
+                      >
+                        {isSettingReminder ? "Setting..." : "+ Set Reminder"}
+                      </button>
+                    )}
 
                   {/* Status dropdown */}
                   <select
                     value={o.status}
                     disabled={isSaving}
-                    onChange={(e) => updateStatus(o.obligation_id, (e.target as HTMLSelectElement).value)}
-                    class={`text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg border transition-all appearance-none cursor-pointer disabled:opacity-50 ${STATUS_STYLE[o.status] ?? "bg-border/20 text-muted-foreground border-border/20"}`}
+                    onChange={(e) =>
+                      updateStatus(
+                        o.obligation_id,
+                        (e.target as HTMLSelectElement).value,
+                      )}
+                    class={`text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg border transition-all appearance-none cursor-pointer disabled:opacity-50 ${
+                      STATUS_STYLE[o.status] ??
+                        "bg-border/20 text-muted-foreground border-border/20"
+                    }`}
                   >
                     {STATUS_OPTIONS.map((s) => (
-                      <option key={s} value={s} class="bg-background text-foreground normal-case font-normal tracking-normal text-sm">
+                      <option
+                        key={s}
+                        value={s}
+                        class="bg-background text-foreground normal-case font-normal tracking-normal text-sm"
+                      >
                         {s}
                       </option>
                     ))}
                   </select>
 
                   {isSaving && (
-                    <svg class="w-4 h-4 text-primary animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    <svg
+                      class="w-4 h-4 text-primary animate-spin shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                      />
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      />
                     </svg>
                   )}
                 </div>

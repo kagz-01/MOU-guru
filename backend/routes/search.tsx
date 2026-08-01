@@ -24,18 +24,24 @@ export default function SearchPage({ state }: PageProps) {
               Search Centre
             </h1>
             <p class="type-body text-muted-foreground mt-3 max-w-2xl">
-              Ask any question about your agreements in plain language. The engine finds relevant clauses, obligations, and provisions using semantic embeddings.
+              Ask any question about your agreements in plain language. The
+              engine finds relevant clauses, obligations, and provisions using
+              semantic embeddings.
             </p>
             <div class="flex items-center gap-4 mt-4">
               <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/30 bg-background/40 text-[10px] font-mono text-muted-foreground">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 text-embedding-004
               </div>
-              <div class="text-[10px] font-mono text-muted-foreground/50">Cosine similarity · Zero PII</div>
+              <div class="text-[10px] font-mono text-muted-foreground/50">
+                Cosine similarity · Zero PII
+              </div>
               <div class="text-[10px] text-muted-foreground/50">
                 Also accessible via{" "}
-                <kbd class="px-1.5 py-0.5 rounded border border-border/40 bg-border/20 font-mono">⌘K</kbd>
-                {" "}from anywhere
+                <kbd class="px-1.5 py-0.5 rounded border border-border/40 bg-border/20 font-mono">
+                  ⌘K
+                </kbd>{" "}
+                from anywhere
               </div>
             </div>
           </div>
@@ -47,4 +53,3 @@ export default function SearchPage({ state }: PageProps) {
     </AppLayout>
   );
 }
-

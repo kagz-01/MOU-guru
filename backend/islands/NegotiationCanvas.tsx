@@ -79,17 +79,159 @@ const MESSAGE_TYPES: { value: string; label: string; icon: string }[] = [
 const QUICK_REACTIONS = ["👍", "👎", "❤️", "🎯", "⚠️", "✅", "❌", "💡"];
 
 const EMOJI_CATEGORIES: Record<string, string[]> = {
-  "Smileys": ["😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "😊", "😇", "🥰", "😍", "🤩", "😘", "😗", "😚", "😙", "🥲", "😋", "😛", "😜", "🤪", "😝", "🤑", "🤗", "🤭", "🤫", "🤔", "🤐", "🤨", "😐", "😑", "😶", "😏", "😒", "🙄", "😬", "🤥"],
-  "Gestures": ["👍", "👎", "👊", "✊", "🤛", "🤜", "👏", "🙌", "👐", "🤲", "🤝", "🙏", "✌️", "🤞", "🤟", "🤘", "🤙", "👈", "👉", "👆", "👇", "☝️", "💪", "🦾"],
-  "Hearts": ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❤️‍🔥", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝"],
-  "Objects": ["📌", "📎", "🔑", "🔒", "🔓", "💰", "💎", "🔔", "📢", "📝", "📋", "📁", "📂", "📊", "📈", "📉", "🗂️", "📅", "📆", "🗒️", "🗓️", "⚙️", "🔧", "🔨", "🛠️", "⛏️"],
-  "Symbols": ["✅", "❌", "⚠️", "🔴", "🟠", "🟡", "🟢", "🔵", "🟣", "⚫", "⚪", "💯", "⭕", "🔸", "🔹", "🔶", "🔷", "🔳", "🔲", "▪️", "▫️", "◾", "◽"],
+  "Smileys": [
+    "😀",
+    "😃",
+    "😄",
+    "😁",
+    "😆",
+    "😅",
+    "🤣",
+    "😂",
+    "🙂",
+    "😊",
+    "😇",
+    "🥰",
+    "😍",
+    "🤩",
+    "😘",
+    "😗",
+    "😚",
+    "😙",
+    "🥲",
+    "😋",
+    "😛",
+    "😜",
+    "🤪",
+    "😝",
+    "🤑",
+    "🤗",
+    "🤭",
+    "🤫",
+    "🤔",
+    "🤐",
+    "🤨",
+    "😐",
+    "😑",
+    "😶",
+    "😏",
+    "😒",
+    "🙄",
+    "😬",
+    "🤥",
+  ],
+  "Gestures": [
+    "👍",
+    "👎",
+    "👊",
+    "✊",
+    "🤛",
+    "🤜",
+    "👏",
+    "🙌",
+    "👐",
+    "🤲",
+    "🤝",
+    "🙏",
+    "✌️",
+    "🤞",
+    "🤟",
+    "🤘",
+    "🤙",
+    "👈",
+    "👉",
+    "👆",
+    "👇",
+    "☝️",
+    "💪",
+    "🦾",
+  ],
+  "Hearts": [
+    "❤️",
+    "🧡",
+    "💛",
+    "💚",
+    "💙",
+    "💜",
+    "🖤",
+    "🤍",
+    "🤎",
+    "💔",
+    "❤️‍🔥",
+    "❣️",
+    "💕",
+    "💞",
+    "💓",
+    "💗",
+    "💖",
+    "💘",
+    "💝",
+  ],
+  "Objects": [
+    "📌",
+    "📎",
+    "🔑",
+    "🔒",
+    "🔓",
+    "💰",
+    "💎",
+    "🔔",
+    "📢",
+    "📝",
+    "📋",
+    "📁",
+    "📂",
+    "📊",
+    "📈",
+    "📉",
+    "🗂️",
+    "📅",
+    "📆",
+    "🗒️",
+    "🗓️",
+    "⚙️",
+    "🔧",
+    "🔨",
+    "🛠️",
+    "⛏️",
+  ],
+  "Symbols": [
+    "✅",
+    "❌",
+    "⚠️",
+    "🔴",
+    "🟠",
+    "🟡",
+    "🟢",
+    "🔵",
+    "🟣",
+    "⚫",
+    "⚪",
+    "💯",
+    "⭕",
+    "🔸",
+    "🔹",
+    "🔶",
+    "🔷",
+    "🔳",
+    "🔲",
+    "▪️",
+    "▫️",
+    "◾",
+    "◽",
+  ],
   "Flags": ["🏁", "🚩", "🎌", "🏴", "🏳️", "🏳️‍🌈", "🏴‍☠️"],
 };
 
 const AVATAR_COLORS = [
-  "bg-violet-500", "bg-amber-500", "bg-emerald-500", "bg-sky-500",
-  "bg-rose-500", "bg-indigo-500", "bg-teal-500", "bg-orange-500",
+  "bg-violet-500",
+  "bg-amber-500",
+  "bg-emerald-500",
+  "bg-sky-500",
+  "bg-rose-500",
+  "bg-indigo-500",
+  "bg-teal-500",
+  "bg-orange-500",
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -104,7 +246,10 @@ function getInitials(name: string) {
 }
 
 function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function scrollToClause(ref: string | null) {
@@ -113,8 +258,22 @@ function scrollToClause(ref: string | null) {
     document.querySelector(`[data-clause="${ref}"]`);
   if (el) {
     el.scrollIntoView({ behavior: "smooth", block: "center" });
-    el.classList.add("ring-2", "ring-primary", "ring-offset-2", "transition-all");
-    setTimeout(() => el.classList.remove("ring-2", "ring-primary", "ring-offset-2", "transition-all"), 2500);
+    el.classList.add(
+      "ring-2",
+      "ring-primary",
+      "ring-offset-2",
+      "transition-all",
+    );
+    setTimeout(
+      () =>
+        el.classList.remove(
+          "ring-2",
+          "ring-primary",
+          "ring-offset-2",
+          "transition-all",
+        ),
+      2500,
+    );
   }
 }
 
@@ -126,11 +285,13 @@ function MessageTypeIcon({ type }: { type: string }) {
 function PriorityBadge({ priority }: { priority?: string }) {
   if (!priority || priority === "normal") return null;
   return (
-    <span class={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full border ${
-      priority === "urgent"
-        ? "bg-rose-500/20 text-rose-400 border-rose-500/30 animate-pulse"
-        : "bg-amber-500/20 text-amber-400 border-amber-500/30"
-    }`}>
+    <span
+      class={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full border ${
+        priority === "urgent"
+          ? "bg-rose-500/20 text-rose-400 border-rose-500/30 animate-pulse"
+          : "bg-amber-500/20 text-amber-400 border-amber-500/30"
+      }`}
+    >
       {priority === "urgent" ? "🚨 URGENT" : "⚡ HIGH"}
     </span>
   );
@@ -142,7 +303,9 @@ function PriorityBadge({ priority }: { priority?: string }) {
 function Avatar({ name }: { name: string }) {
   return (
     <div
-      class={`w-7 h-7 rounded-full ${getAvatarColor(name)} flex items-center justify-center text-[10px] font-black text-white shrink-0 select-none`}
+      class={`w-7 h-7 rounded-full ${
+        getAvatarColor(name)
+      } flex items-center justify-center text-[10px] font-black text-white shrink-0 select-none`}
     >
       {getInitials(name)}
     </div>
@@ -172,7 +335,10 @@ function AnchorChip({ text, onClick }: { text: string; onClick: () => void }) {
       title={`Anchored to: "${text}"`}
     >
       <span>📎</span>
-      <span class="truncate">"{text.slice(0, 40)}{text.length > 40 ? "…" : ""}"</span>
+      <span class="truncate">
+        "{text.slice(0, 40)}
+        {text.length > 40 ? "…" : ""}"
+      </span>
     </button>
   );
 }
@@ -186,7 +352,9 @@ function ReactionBar({
   currentUserId: string;
   onToggle: (emoji: string) => void;
 }) {
-  const entries = Object.entries(reactions).filter(([, users]) => users.length > 0);
+  const entries = Object.entries(reactions).filter(([, users]) =>
+    users.length > 0
+  );
   if (entries.length === 0) return null;
 
   return (
@@ -218,17 +386,24 @@ function QuoteChip({ text, author }: { text: string; author: string }) {
   return (
     <div class="mb-1.5 px-2.5 py-1.5 rounded-lg bg-foreground/5 border-l-2 border-primary/40 text-[10px] text-muted-foreground">
       <span class="font-bold text-primary/70">{author}:</span>{" "}
-      <span class="italic">"{text.slice(0, 80)}{text.length > 80 ? "…" : ""}"</span>
+      <span class="italic">
+        "{text.slice(0, 80)}
+        {text.length > 80 ? "…" : ""}"
+      </span>
     </div>
   );
 }
 
-function AttachmentPreview({ url, type, name }: { url: string; type: string; name: string }) {
+function AttachmentPreview(
+  { url, type, name }: { url: string; type: string; name: string },
+) {
   if (type.startsWith("image/")) {
     return (
       <div class="mt-2 rounded-xl overflow-hidden border border-border/20 max-h-48">
         <img src={url} alt={name} class="w-full h-full object-cover" />
-        <div class="px-2 py-1 bg-background/50 text-[9px] text-muted-foreground truncate">{name}</div>
+        <div class="px-2 py-1 bg-background/50 text-[9px] text-muted-foreground truncate">
+          {name}
+        </div>
       </div>
     );
   }
@@ -245,7 +420,12 @@ function AttachmentPreview({ url, type, name }: { url: string; type: string; nam
   );
 }
 
-function FullEmojiPicker({ onSelect, onClose }: { onSelect: (emoji: string) => void; onClose: () => void }) {
+function FullEmojiPicker(
+  { onSelect, onClose }: {
+    onSelect: (emoji: string) => void;
+    onClose: () => void;
+  },
+) {
   const [activeCategory, setActiveCategory] = useState("Smileys");
   const [search, setSearch] = useState("");
   const categories = Object.keys(EMOJI_CATEGORIES);
@@ -272,7 +452,10 @@ function FullEmojiPicker({ onSelect, onClose }: { onSelect: (emoji: string) => v
           <button
             key={cat}
             type="button"
-            onClick={() => { setActiveCategory(cat); setSearch(""); }}
+            onClick={() => {
+              setActiveCategory(cat);
+              setSearch("");
+            }}
             class={`text-[9px] px-2 py-1 rounded-lg whitespace-nowrap transition-colors ${
               activeCategory === cat && !search
                 ? "bg-primary/15 text-primary"
@@ -289,7 +472,10 @@ function FullEmojiPicker({ onSelect, onClose }: { onSelect: (emoji: string) => v
           <button
             key={emoji}
             type="button"
-            onClick={() => { onSelect(emoji); onClose(); }}
+            onClick={() => {
+              onSelect(emoji);
+              onClose();
+            }}
             class="w-8 h-8 rounded-lg hover:bg-foreground/10 flex items-center justify-center text-base transition-colors"
           >
             {emoji}
@@ -298,7 +484,13 @@ function FullEmojiPicker({ onSelect, onClose }: { onSelect: (emoji: string) => v
       </div>
       {/* Close */}
       <div class="p-1.5 border-t border-border/10 flex justify-end">
-        <button type="button" onClick={onClose} class="text-[9px] text-muted-foreground hover:text-foreground px-2 py-1">Close</button>
+        <button
+          type="button"
+          onClick={onClose}
+          class="text-[9px] text-muted-foreground hover:text-foreground px-2 py-1"
+        >
+          Close
+        </button>
       </div>
     </div>
   );
@@ -308,8 +500,16 @@ function FullEmojiPicker({ onSelect, onClose }: { onSelect: (emoji: string) => v
 // Main Component
 // ─────────────────────────────────────────────────────────────────────────────
 export default function NegotiationCanvas(
-  { mouId, isOpen, onClose, currentPartyId, parties, sseEvent, onUnreadChange, contentSelector }:
-    NegotiationCanvasProps,
+  {
+    mouId,
+    isOpen,
+    onClose,
+    currentPartyId,
+    parties,
+    sseEvent,
+    onUnreadChange,
+    contentSelector,
+  }: NegotiationCanvasProps,
 ) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState("");
@@ -333,14 +533,20 @@ export default function NegotiationCanvas(
   const [editText, setEditText] = useState("");
 
   // Threading + Quote
-  const [replyTo, setReplyTo] = useState<{ commentId: string; authorName: string; text: string } | null>(null);
+  const [replyTo, setReplyTo] = useState<
+    { commentId: string; authorName: string; text: string } | null
+  >(null);
 
   // Text selection anchoring
-  const [pendingAnchor, setPendingAnchor] = useState<AnchorPayload | null>(null);
+  const [pendingAnchor, setPendingAnchor] = useState<AnchorPayload | null>(
+    null,
+  );
   const [showTypeMenu, setShowTypeMenu] = useState(false);
 
   // Reactions
-  const [showReactionPicker, setShowReactionPicker] = useState<string | null>(null);
+  const [showReactionPicker, setShowReactionPicker] = useState<string | null>(
+    null,
+  );
 
   // Pinning
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(new Set());
@@ -351,10 +557,14 @@ export default function NegotiationCanvas(
   const [showSearch, setShowSearch] = useState(false);
 
   // Priority
-  const [selectedPriority, setSelectedPriority] = useState<"normal" | "high" | "urgent">("normal");
+  const [selectedPriority, setSelectedPriority] = useState<
+    "normal" | "high" | "urgent"
+  >("normal");
 
   // Attachments
-  const [pendingAttachment, setPendingAttachment] = useState<{ url: string; type: string; name: string } | null>(null);
+  const [pendingAttachment, setPendingAttachment] = useState<
+    { url: string; type: string; name: string } | null
+  >(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Full emoji picker
@@ -385,7 +595,9 @@ export default function NegotiationCanvas(
 
         const range = sel.getRangeAt(0);
         const container = document.querySelector(contentSelector);
-        if (!container || !container.contains(range.commonAncestorContainer)) return;
+        if (!container || !container.contains(range.commonAncestorContainer)) {
+          return;
+        }
 
         const selectedText = sel.toString().trim();
         if (selectedText.length < 3) return;
@@ -399,8 +611,12 @@ export default function NegotiationCanvas(
         let node: Node | null = range.commonAncestorContainer;
         while (node && node !== container) {
           if (node instanceof HTMLElement) {
-            const clause = node.getAttribute("data-clause") || node.id?.replace("clause-", "");
-            if (clause) { clauseRef = clause; break; }
+            const clause = node.getAttribute("data-clause") ||
+              node.id?.replace("clause-", "");
+            if (clause) {
+              clauseRef = clause;
+              break;
+            }
           }
           node = node.parentNode;
         }
@@ -434,7 +650,10 @@ export default function NegotiationCanvas(
       const name = String(sseEvent.party_name ?? "");
       if (sseEvent.is_typing) {
         setTypingUsers((prev) => prev.includes(name) ? prev : [...prev, name]);
-        setTimeout(() => setTypingUsers((prev) => prev.filter((u) => u !== name)), 4000);
+        setTimeout(
+          () => setTypingUsers((prev) => prev.filter((u) => u !== name)),
+          4000,
+        );
       } else {
         setTypingUsers((prev) => prev.filter((u) => u !== name));
       }
@@ -450,7 +669,9 @@ export default function NegotiationCanvas(
 
       if (isGlobal || isToMe || isFromMe) {
         setMessages((prev) => {
-          if (prev.some((c) => c.comment_id === String(sseEvent.comment_id))) return prev;
+          if (prev.some((c) => c.comment_id === String(sseEvent.comment_id))) {
+            return prev;
+          }
           return [...prev, {
             comment_id: String(sseEvent.comment_id),
             mou_id: mouId,
@@ -465,8 +686,12 @@ export default function NegotiationCanvas(
             created_at: String(sseEvent.created_at ?? new Date().toISOString()),
             author_name: String(sseEvent.party_name ?? "User"),
             message_type: String(sseEvent.message_type ?? "general"),
-            anchor_text: sseEvent.anchor_text ? String(sseEvent.anchor_text) : null,
-            anchor_offset: sseEvent.anchor_offset ? Number(sseEvent.anchor_offset) : null,
+            anchor_text: sseEvent.anchor_text
+              ? String(sseEvent.anchor_text)
+              : null,
+            anchor_offset: sseEvent.anchor_offset
+              ? Number(sseEvent.anchor_offset)
+              : null,
             reactions: {},
             is_pinned: false,
             priority: "normal",
@@ -486,7 +711,11 @@ export default function NegotiationCanvas(
       setMessages((prev) =>
         prev.map((c) =>
           c.comment_id === String(sseEvent.comment_id)
-            ? { ...c, comment_text: String(sseEvent.comment_text), updated_at: String(sseEvent.updated_at) }
+            ? {
+              ...c,
+              comment_text: String(sseEvent.comment_text),
+              updated_at: String(sseEvent.updated_at),
+            }
             : c
         )
       );
@@ -507,14 +736,18 @@ export default function NegotiationCanvas(
   useEffect(() => {
     if (!isOpen) return;
     const newIds = visibleMessages
-      .filter((c) => c.author_party_id !== currentPartyId && !seenIds.has(c.comment_id))
+      .filter((c) =>
+        c.author_party_id !== currentPartyId && !seenIds.has(c.comment_id)
+      )
       .map((c) => c.comment_id);
     if (newIds.length > 0) setSeenIds((prev) => new Set([...prev, ...newIds]));
   }, [isOpen, messages, activeTabPartyId]);
 
   // ── Auto-scroll ──────────────────────────────────────────────────────────
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
   }, [messages, activeTabPartyId, isOpen, typingUsers]);
 
   // ── Drag-to-resize ───────────────────────────────────────────────────────
@@ -530,7 +763,12 @@ export default function NegotiationCanvas(
     const onMouseMove = (e: MouseEvent) => {
       if (!isDragging.current) return;
       const delta = dragStartX.current - e.clientX;
-      setDrawerWidth(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, dragStartWidth.current + delta)));
+      setDrawerWidth(
+        Math.min(
+          MAX_WIDTH,
+          Math.max(MIN_WIDTH, dragStartWidth.current + delta),
+        ),
+      );
     };
     const onMouseUp = () => {
       isDragging.current = false;
@@ -585,7 +823,9 @@ export default function NegotiationCanvas(
         body: JSON.stringify({
           text: inputText,
           author_party_id: currentPartyId,
-          recipient_party_ids: activeTabPartyId !== 0 ? [activeTabPartyId] : null,
+          recipient_party_ids: activeTabPartyId !== 0
+            ? [activeTabPartyId]
+            : null,
           clause_reference: pendingAnchor?.clauseRef || selectedClause,
           parent_comment_id: replyTo?.commentId || null,
           message_type: selectedMessageType,
@@ -661,12 +901,20 @@ export default function NegotiationCanvas(
       await fetch(`/api/mou/${mouId}/comments`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "edit", comment_id: commentId, text: editText }),
+        body: JSON.stringify({
+          action: "edit",
+          comment_id: commentId,
+          text: editText,
+        }),
       });
       setMessages((prev) =>
         prev.map((c) =>
           c.comment_id === commentId
-            ? { ...c, comment_text: editText, updated_at: new Date().toISOString() }
+            ? {
+              ...c,
+              comment_text: editText,
+              updated_at: new Date().toISOString(),
+            }
             : c
         )
       );
@@ -688,7 +936,9 @@ export default function NegotiationCanvas(
       });
       setMessages((prev) =>
         prev.map((c) =>
-          c.comment_id === commentId ? { ...c, is_deleted: true, comment_text: "" } : c
+          c.comment_id === commentId
+            ? { ...c, is_deleted: true, comment_text: "" }
+            : c
         )
       );
     } catch (err) {
@@ -723,7 +973,10 @@ export default function NegotiationCanvas(
       await fetch(`/api/mou/${mouId}/comments`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: isPinned ? "unpin" : "pin", comment_id: commentId }),
+        body: JSON.stringify({
+          action: isPinned ? "unpin" : "pin",
+          comment_id: commentId,
+        }),
       });
       setPinnedIds((prev) => {
         const next = new Set(prev);
@@ -734,7 +987,11 @@ export default function NegotiationCanvas(
       setMessages((prev) =>
         prev.map((c) =>
           c.comment_id === commentId
-            ? { ...c, is_pinned: !isPinned, pinned_at: isPinned ? undefined : new Date().toISOString() }
+            ? {
+              ...c,
+              is_pinned: !isPinned,
+              pinned_at: isPinned ? undefined : new Date().toISOString(),
+            }
             : c
         )
       );
@@ -793,7 +1050,9 @@ export default function NegotiationCanvas(
   const visibleMessages = messages.filter((c) => {
     // Tab filter
     if (activeTabPartyId === 0) {
-      if (c.recipient_party_ids && c.recipient_party_ids.length > 0) return false;
+      if (c.recipient_party_ids && c.recipient_party_ids.length > 0) {
+        return false;
+      }
     } else {
       const isSentToTab = c.recipient_party_ids?.includes(activeTabPartyId);
       const isSentByTab = c.author_party_id === activeTabPartyId &&
@@ -811,7 +1070,9 @@ export default function NegotiationCanvas(
   });
 
   // Pinned messages for top section
-  const pinnedMessages = visibleMessages.filter((c) => pinnedIds.has(c.comment_id) || c.is_pinned);
+  const pinnedMessages = visibleMessages.filter((c) =>
+    pinnedIds.has(c.comment_id) || c.is_pinned
+  );
 
   // Build threaded view: top-level + replies grouped
   const topLevel = visibleMessages.filter(
@@ -820,14 +1081,17 @@ export default function NegotiationCanvas(
   const repliesByParent: Record<string, Message[]> = {};
   for (const c of visibleMessages) {
     if (c.parent_comment_id && c.parent_comment_id !== c.comment_id) {
-      if (!repliesByParent[c.parent_comment_id]) repliesByParent[c.parent_comment_id] = [];
+      if (!repliesByParent[c.parent_comment_id]) {
+        repliesByParent[c.parent_comment_id] = [];
+      }
       repliesByParent[c.parent_comment_id].push(c);
     }
   }
 
   const otherParties = parties.filter((p) => p.party_id !== currentPartyId);
   const myName = parties.find((p) => p.party_id === currentPartyId)?.name ?? "";
-  const activePartyName = parties.find((p) => p.party_id === activeTabPartyId)?.name;
+  const activePartyName = parties.find((p) => p.party_id === activeTabPartyId)
+    ?.name;
 
   return (
     <>
@@ -861,7 +1125,9 @@ export default function NegotiationCanvas(
                 💬
               </div>
               <div>
-                <h3 class="font-bold text-base tracking-tight">Negotiation Canvas</h3>
+                <h3 class="font-bold text-base tracking-tight">
+                  Negotiation Canvas
+                </h3>
                 <p class="text-[11px] text-muted-foreground">
                   {activeTabPartyId === 0
                     ? `${parties.length} parties · Global thread`
@@ -873,8 +1139,15 @@ export default function NegotiationCanvas(
               {/* Search toggle */}
               <button
                 type="button"
-                onClick={() => { setShowSearch(!showSearch); if (showSearch) setSearchQuery(""); }}
-                class={`w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-colors ${showSearch ? "bg-primary/15 text-primary" : "bg-foreground/5 hover:bg-foreground/10 text-muted-foreground"}`}
+                onClick={() => {
+                  setShowSearch(!showSearch);
+                  if (showSearch) setSearchQuery("");
+                }}
+                class={`w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-colors ${
+                  showSearch
+                    ? "bg-primary/15 text-primary"
+                    : "bg-foreground/5 hover:bg-foreground/10 text-muted-foreground"
+                }`}
                 title="Search messages"
               >
                 🔍
@@ -884,7 +1157,11 @@ export default function NegotiationCanvas(
                 <button
                   type="button"
                   onClick={() => setShowPinned(!showPinned)}
-                  class={`w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-colors ${showPinned ? "bg-primary/15 text-primary" : "bg-foreground/5 hover:bg-foreground/10 text-muted-foreground"}`}
+                  class={`w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-colors ${
+                    showPinned
+                      ? "bg-primary/15 text-primary"
+                      : "bg-foreground/5 hover:bg-foreground/10 text-muted-foreground"
+                  }`}
                   title={`${pinnedMessages.length} pinned message(s)`}
                 >
                   📌
@@ -893,7 +1170,9 @@ export default function NegotiationCanvas(
                   </span>
                 </button>
               )}
-              <span class="text-[9px] text-foreground/30 font-mono hidden md:block mx-1">↔</span>
+              <span class="text-[9px] text-foreground/30 font-mono hidden md:block mx-1">
+                ↔
+              </span>
               <button
                 type="button"
                 onClick={onClose}
@@ -913,11 +1192,14 @@ export default function NegotiationCanvas(
                   type="text"
                   placeholder="Search messages…"
                   value={searchQuery}
-                  onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
+                  onInput={(e) =>
+                    setSearchQuery((e.target as HTMLInputElement).value)}
                   autoFocus
                   class="flex-1 text-xs px-3 py-1.5 rounded-lg bg-background/50 border border-border/25 focus:outline-none focus:ring-2 focus:ring-primary/35"
                 />
-                <span class="text-[10px] text-muted-foreground">{visibleMessages.length} results</span>
+                <span class="text-[10px] text-muted-foreground">
+                  {visibleMessages.length} results
+                </span>
               </div>
             </div>
           )}
@@ -954,10 +1236,13 @@ export default function NegotiationCanvas(
           {/* Clause + Type filter */}
           <div class="px-4 py-2.5 shrink-0 border-b border-border/10">
             <div class="flex items-center gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-widest text-foreground/35 shrink-0">Topic</span>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-foreground/35 shrink-0">
+                Topic
+              </span>
               <select
                 value={selectedClause}
-                onChange={(e) => setSelectedClause((e.target as HTMLSelectElement).value)}
+                onChange={(e) =>
+                  setSelectedClause((e.target as HTMLSelectElement).value)}
                 class="flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-background/50 border border-border/25 focus:outline-none focus:ring-2 focus:ring-primary/35 transition-all backdrop-blur-sm cursor-pointer text-foreground/80"
               >
                 {Object.entries(CLAUSE_LABELS).map(([v, label]) => (
@@ -968,12 +1253,19 @@ export default function NegotiationCanvas(
           </div>
 
           {/* Messages */}
-          <div ref={scrollRef} class="flex-1 overflow-y-auto p-4 space-y-0.5 scroll-smooth">
+          <div
+            ref={scrollRef}
+            class="flex-1 overflow-y-auto p-4 space-y-0.5 scroll-smooth"
+          >
             {visibleMessages.length === 0
               ? (
                 <div class="h-full flex flex-col items-center justify-center text-muted-foreground/40 gap-3">
-                  <div class="w-16 h-16 rounded-2xl bg-foreground/5 flex items-center justify-center text-3xl">📭</div>
-                  <p class="text-sm font-medium">{searchQuery ? "No matching messages" : "No messages yet"}</p>
+                  <div class="w-16 h-16 rounded-2xl bg-foreground/5 flex items-center justify-center text-3xl">
+                    📭
+                  </div>
+                  <p class="text-sm font-medium">
+                    {searchQuery ? "No matching messages" : "No messages yet"}
+                  </p>
                   <p class="text-xs text-center max-w-[200px] leading-relaxed">
                     {searchQuery
                       ? "Try a different search term"
@@ -989,19 +1281,32 @@ export default function NegotiationCanvas(
                   {showPinned && pinnedMessages.length > 0 && (
                     <div class="mb-4 p-3 rounded-2xl border border-primary/20 bg-primary/5">
                       <div class="flex items-center gap-2 mb-2">
-                        <span class="text-[10px] font-black uppercase tracking-widest text-primary">📌 Pinned Messages</span>
-                        <span class="text-[9px] text-primary/60">({pinnedMessages.length})</span>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-primary">
+                          📌 Pinned Messages
+                        </span>
+                        <span class="text-[9px] text-primary/60">
+                          ({pinnedMessages.length})
+                        </span>
                       </div>
                       <div class="space-y-2">
                         {pinnedMessages.map((c) => (
-                          <div key={c.comment_id} class="flex items-start gap-2 p-2 rounded-lg bg-background/30 border border-border/10">
+                          <div
+                            key={c.comment_id}
+                            class="flex items-start gap-2 p-2 rounded-lg bg-background/30 border border-border/10"
+                          >
                             <Avatar name={c.author_name} />
                             <div class="min-w-0 flex-1">
                               <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-bold text-foreground">{c.author_name}</span>
-                                <span class="text-[9px] text-foreground/30">{formatTime(c.created_at)}</span>
+                                <span class="text-[10px] font-bold text-foreground">
+                                  {c.author_name}
+                                </span>
+                                <span class="text-[9px] text-foreground/30">
+                                  {formatTime(c.created_at)}
+                                </span>
                               </div>
-                              <p class="text-xs text-muted-foreground truncate">{c.comment_text}</p>
+                              <p class="text-xs text-muted-foreground truncate">
+                                {c.comment_text}
+                              </p>
                             </div>
                             <button
                               type="button"
@@ -1021,7 +1326,8 @@ export default function NegotiationCanvas(
                     <div key={c.comment_id} class="space-y-1">
                       <MessageBubble
                         message={c}
-                        isMine={currentPartyId !== null && c.author_party_id === currentPartyId}
+                        isMine={currentPartyId !== null &&
+                          c.author_party_id === currentPartyId}
                         currentUserId={String(currentPartyId ?? "")}
                         seenIds={seenIds}
                         editingId={editingId}
@@ -1029,13 +1335,18 @@ export default function NegotiationCanvas(
                         onEditChange={setEditText}
                         onStartEdit={startEdit}
                         onSubmitEdit={submitEdit}
-                        onCancelEdit={() => { setEditingId(null); setEditText(""); }}
+                        onCancelEdit={() => {
+                          setEditingId(null);
+                          setEditText("");
+                        }}
                         onDelete={deleteMessage}
-                        onReply={(id, name, text) => setReplyTo({ commentId: id, authorName: name, text })}
+                        onReply={(id, name, text) =>
+                          setReplyTo({ commentId: id, authorName: name, text })}
                         onReact={toggleReaction}
                         onPin={togglePin}
                         isPinned={pinnedIds.has(c.comment_id) || !!c.is_pinned}
-                        onForward={(id) => setForwardTarget(id)}
+                        onForward={(id) =>
+                          setForwardTarget(id)}
                         onMarkTask={markAsTask}
                         creatingTask={creatingTask}
                         showReactionPicker={showReactionPicker}
@@ -1044,20 +1355,31 @@ export default function NegotiationCanvas(
                         setShowFullEmoji={setShowFullEmoji}
                         onAnchorClick={(text) => {
                           if (contentSelector) {
-                            const container = document.querySelector(contentSelector);
+                            const container = document.querySelector(
+                              contentSelector,
+                            );
                             if (container) {
-                              const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+                              const walker = document.createTreeWalker(
+                                container,
+                                NodeFilter.SHOW_TEXT,
+                              );
                               let node = walker.nextNode();
                               while (node) {
-                                const idx = node.textContent?.indexOf(text) ?? -1;
+                                const idx = node.textContent?.indexOf(text) ??
+                                  -1;
                                 if (idx >= 0) {
                                   const range = document.createRange();
                                   range.setStart(node, idx);
                                   range.setEnd(node, idx + text.length);
-                                  const parent = range.startContainer.parentElement;
+                                  const parent =
+                                    range.startContainer.parentElement;
                                   if (parent) {
-                                    const container = parent.closest("[data-clause]") || parent;
-                                    container.scrollIntoView({ behavior: "smooth", block: "center" });
+                                    const container =
+                                      parent.closest("[data-clause]") || parent;
+                                    container.scrollIntoView({
+                                      behavior: "smooth",
+                                      block: "center",
+                                    });
                                   }
                                   break;
                                 }
@@ -1068,10 +1390,14 @@ export default function NegotiationCanvas(
                         }}
                       />
                       {repliesByParent[c.comment_id]?.map((reply) => (
-                        <div key={reply.comment_id} class="ml-8 pl-4 border-l-2 border-border/30">
+                        <div
+                          key={reply.comment_id}
+                          class="ml-8 pl-4 border-l-2 border-border/30"
+                        >
                           <MessageBubble
                             message={reply}
-                            isMine={currentPartyId !== null && reply.author_party_id === currentPartyId}
+                            isMine={currentPartyId !== null &&
+                              reply.author_party_id === currentPartyId}
                             currentUserId={String(currentPartyId ?? "")}
                             seenIds={seenIds}
                             editingId={editingId}
@@ -1079,12 +1405,21 @@ export default function NegotiationCanvas(
                             onEditChange={setEditText}
                             onStartEdit={startEdit}
                             onSubmitEdit={submitEdit}
-                            onCancelEdit={() => { setEditingId(null); setEditText(""); }}
+                            onCancelEdit={() => {
+                              setEditingId(null);
+                              setEditText("");
+                            }}
                             onDelete={deleteMessage}
-                            onReply={(id, name, text) => setReplyTo({ commentId: id, authorName: name, text })}
+                            onReply={(id, name, text) =>
+                              setReplyTo({
+                                commentId: id,
+                                authorName: name,
+                                text,
+                              })}
                             onReact={toggleReaction}
                             onPin={togglePin}
-                            isPinned={pinnedIds.has(reply.comment_id) || !!reply.is_pinned}
+                            isPinned={pinnedIds.has(reply.comment_id) ||
+                              !!reply.is_pinned}
                             onForward={(id) => setForwardTarget(id)}
                             onMarkTask={markAsTask}
                             creatingTask={creatingTask}
@@ -1102,11 +1437,15 @@ export default function NegotiationCanvas(
                   {/* Typing bubble */}
                   {typingUsers.filter((u) => u !== myName).length > 0 && (
                     <div class="flex items-end gap-2 mt-3">
-                      <div class="w-7 h-7 rounded-full bg-foreground/10 flex items-center justify-center text-xs shrink-0">✍️</div>
+                      <div class="w-7 h-7 rounded-full bg-foreground/10 flex items-center justify-center text-xs shrink-0">
+                        ✍️
+                      </div>
                       <div class="bg-background/50 backdrop-blur-sm border border-border/15 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm">
                         <TypingDots />
                         <span class="text-[9px] text-foreground/30 block mt-1">
-                          {typingUsers.filter((u) => u !== myName).join(", ")} typing…
+                          {typingUsers.filter((u) => u !== myName).join(", ")}
+                          {" "}
+                          typing…
                         </span>
                       </div>
                     </div>
@@ -1120,10 +1459,21 @@ export default function NegotiationCanvas(
             <div class="px-4 py-2 border-t border-border/10 bg-primary/5 shrink-0">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-[10px] text-primary font-bold shrink-0">📎 Anchored</span>
-                  <span class="text-[10px] text-muted-foreground truncate">"{pendingAnchor.text.slice(0, 50)}{pendingAnchor.text.length > 50 ? "…" : ""}"</span>
+                  <span class="text-[10px] text-primary font-bold shrink-0">
+                    📎 Anchored
+                  </span>
+                  <span class="text-[10px] text-muted-foreground truncate">
+                    "{pendingAnchor.text.slice(0, 50)}
+                    {pendingAnchor.text.length > 50 ? "…" : ""}"
+                  </span>
                 </div>
-                <button type="button" onClick={() => setPendingAnchor(null)} class="text-[10px] text-muted-foreground hover:text-foreground shrink-0">✕</button>
+                <button
+                  type="button"
+                  onClick={() => setPendingAnchor(null)}
+                  class="text-[10px] text-muted-foreground hover:text-foreground shrink-0"
+                >
+                  ✕
+                </button>
               </div>
             </div>
           )}
@@ -1133,12 +1483,23 @@ export default function NegotiationCanvas(
             <div class="px-4 py-2 border-t border-primary/20 bg-primary/5 shrink-0">
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <span class="text-[11px] text-primary block">Replying to <strong>{replyTo.authorName}</strong></span>
+                  <span class="text-[11px] text-primary block">
+                    Replying to <strong>{replyTo.authorName}</strong>
+                  </span>
                   {replyTo.text && (
-                    <span class="text-[10px] text-muted-foreground truncate block">"{replyTo.text.slice(0, 60)}{replyTo.text.length > 60 ? "…" : ""}"</span>
+                    <span class="text-[10px] text-muted-foreground truncate block">
+                      "{replyTo.text.slice(0, 60)}
+                      {replyTo.text.length > 60 ? "…" : ""}"
+                    </span>
                   )}
                 </div>
-                <button type="button" onClick={() => setReplyTo(null)} class="text-[10px] text-primary hover:underline shrink-0">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => setReplyTo(null)}
+                  class="text-[10px] text-primary hover:underline shrink-0"
+                >
+                  Cancel
+                </button>
               </div>
             </div>
           )}
@@ -1148,10 +1509,20 @@ export default function NegotiationCanvas(
             <div class="px-4 py-2 border-t border-border/10 bg-foreground/5 shrink-0">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-[10px] shrink-0">{pendingAttachment.type.startsWith("image/") ? "🖼️" : "📄"}</span>
-                  <span class="text-[10px] text-muted-foreground truncate">{pendingAttachment.name}</span>
+                  <span class="text-[10px] shrink-0">
+                    {pendingAttachment.type.startsWith("image/") ? "🖼️" : "📄"}
+                  </span>
+                  <span class="text-[10px] text-muted-foreground truncate">
+                    {pendingAttachment.name}
+                  </span>
                 </div>
-                <button type="button" onClick={() => setPendingAttachment(null)} class="text-[10px] text-muted-foreground hover:text-foreground shrink-0">✕</button>
+                <button
+                  type="button"
+                  onClick={() => setPendingAttachment(null)}
+                  class="text-[10px] text-muted-foreground hover:text-foreground shrink-0"
+                >
+                  ✕
+                </button>
               </div>
             </div>
           )}
@@ -1160,13 +1531,23 @@ export default function NegotiationCanvas(
           {forwardTarget && (
             <div class="px-4 py-2 border-t border-amber-500/20 bg-amber-500/5 shrink-0">
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-[10px] text-amber-400 font-bold">Forward to…</span>
-                <button type="button" onClick={() => setForwardTarget(null)} class="text-[10px] text-amber-400 hover:underline">Cancel</button>
+                <span class="text-[10px] text-amber-400 font-bold">
+                  Forward to…
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setForwardTarget(null)}
+                  class="text-[10px] text-amber-400 hover:underline"
+                >
+                  Cancel
+                </button>
               </div>
               <div class="flex gap-1.5 flex-wrap">
                 <button
                   type="button"
-                  onClick={() => { forwardMessage(forwardTarget, 0); }}
+                  onClick={() => {
+                    forwardMessage(forwardTarget, 0);
+                  }}
                   class="text-[10px] px-2.5 py-1 rounded-full bg-background/50 border border-border/20 hover:bg-primary/10 hover:border-primary/30 transition-colors"
                 >
                   🌐 Global
@@ -1175,7 +1556,9 @@ export default function NegotiationCanvas(
                   <button
                     key={p.party_id}
                     type="button"
-                    onClick={() => { forwardMessage(forwardTarget, p.party_id); }}
+                    onClick={() => {
+                      forwardMessage(forwardTarget, p.party_id);
+                    }}
                     class="text-[10px] px-2.5 py-1 rounded-full bg-background/50 border border-border/20 hover:bg-primary/10 hover:border-primary/30 transition-colors"
                   >
                     🔒 {p.name}
@@ -1190,7 +1573,9 @@ export default function NegotiationCanvas(
             {activeTabPartyId !== 0 && (
               <div class="flex items-center gap-1.5 mb-2 text-[9px] text-amber-400/70">
                 <span>🔒</span>
-                <span>Private — only visible to you and {activePartyName}.</span>
+                <span>
+                  Private — only visible to you and {activePartyName}.
+                </span>
               </div>
             )}
 
@@ -1201,7 +1586,10 @@ export default function NegotiationCanvas(
                   <button
                     key={t.value}
                     type="button"
-                    onClick={() => { setSelectedMessageType(t.value); setShowTypeMenu(false); }}
+                    onClick={() => {
+                      setSelectedMessageType(t.value);
+                      setShowTypeMenu(false);
+                    }}
                     class={`whitespace-nowrap text-[10px] px-2 py-1 rounded-full border transition-colors ${
                       selectedMessageType === t.value
                         ? "bg-primary/15 border-primary/30 text-primary"
@@ -1220,9 +1608,11 @@ export default function NegotiationCanvas(
                     onClick={() => setSelectedPriority(p)}
                     class={`whitespace-nowrap text-[10px] px-2 py-1 rounded-full border transition-colors ${
                       selectedPriority === p
-                        ? p === "urgent" ? "bg-rose-500/15 border-rose-500/30 text-rose-400"
-                        : p === "high" ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
-                        : "bg-primary/15 border-primary/30 text-primary"
+                        ? p === "urgent"
+                          ? "bg-rose-500/15 border-rose-500/30 text-rose-400"
+                          : p === "high"
+                          ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+                          : "bg-primary/15 border-primary/30 text-primary"
                         : "bg-background/50 border-border/20 text-muted-foreground hover:border-border/40"
                     }`}
                   >
@@ -1233,7 +1623,10 @@ export default function NegotiationCanvas(
             )}
 
             <form
-              onSubmit={(e) => { e.preventDefault(); sendMessage(); }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendMessage();
+              }}
               class="flex gap-2 items-end"
             >
               {/* Attach button */}
@@ -1256,21 +1649,21 @@ export default function NegotiationCanvas(
               <div class="flex-1 relative">
                 <textarea
                   value={inputText}
-                  onInput={(e) => handleInput((e.target as HTMLTextAreaElement).value)}
+                  onInput={(e) =>
+                    handleInput((e.target as HTMLTextAreaElement).value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
                       sendMessage();
                     }
                   }}
-                  placeholder={
-                    activeTabPartyId === 0
-                      ? "Message everyone… (↵ to send, ⇧↵ newline)"
-                      : `Private message to ${activePartyName}…`
-                  }
+                  placeholder={activeTabPartyId === 0
+                    ? "Message everyone… (↵ to send, ⇧↵ newline)"
+                    : `Private message to ${activePartyName}…`}
                   rows={1}
                   maxLength={5000}
-                  disabled={isSending || (!currentPartyId && activeTabPartyId !== 0)}
+                  disabled={isSending ||
+                    (!currentPartyId && activeTabPartyId !== 0)}
                   class="w-full resize-none rounded-2xl bg-background/50 border border-border/25 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/35 transition-all backdrop-blur-sm disabled:opacity-40 placeholder:text-foreground/25 max-h-36"
                 />
               </div>
@@ -1296,7 +1689,8 @@ export default function NegotiationCanvas(
                     </button>
                     {showFullEmoji && (
                       <FullEmojiPicker
-                        onSelect={(emoji) => setInputText((prev) => prev + emoji)}
+                        onSelect={(emoji) =>
+                          setInputText((prev) => prev + emoji)}
                         onClose={() => setShowFullEmoji(false)}
                       />
                     )}
@@ -1305,7 +1699,8 @@ export default function NegotiationCanvas(
                 {/* Send button */}
                 <button
                   type="submit"
-                  disabled={isSending || (!inputText.trim() && !pendingAttachment)}
+                  disabled={isSending ||
+                    (!inputText.trim() && !pendingAttachment)}
                   class="w-[68px] h-10 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center disabled:opacity-35 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 shrink-0 active:scale-95"
                   aria-label="Send"
                 >
@@ -1381,18 +1776,32 @@ function MessageBubble({
 
   return (
     <div class="group relative">
-      <div class={`flex gap-2 ${isMine ? "flex-row-reverse" : "flex-row"} items-end mt-1`}>
+      <div
+        class={`flex gap-2 ${
+          isMine ? "flex-row-reverse" : "flex-row"
+        } items-end mt-1`}
+      >
         {!isMine && <Avatar name={c.author_name} />}
 
-        <div class={`flex flex-col gap-0.5 max-w-[82%] ${isMine ? "items-end" : "items-start"}`}>
+        <div
+          class={`flex flex-col gap-0.5 max-w-[82%] ${
+            isMine ? "items-end" : "items-start"
+          }`}
+        >
           {/* Author name + priority + pin indicator */}
           {!isMine && (
             <div class="flex items-center gap-1.5 px-1">
-              <span class="text-[11px] font-semibold text-muted-foreground">{c.author_name}</span>
+              <span class="text-[11px] font-semibold text-muted-foreground">
+                {c.author_name}
+              </span>
               <PriorityBadge priority={priority} />
               {isPinned && <span class="text-[9px] text-primary">📌</span>}
               {c.is_task && <span class="text-[9px] text-amber-400">📋</span>}
-              {c.forwarded_from && <span class="text-[9px] text-muted-foreground">↪ forwarded</span>}
+              {c.forwarded_from && (
+                <span class="text-[9px] text-muted-foreground">
+                  ↪ forwarded
+                </span>
+              )}
             </div>
           )}
 
@@ -1404,11 +1813,24 @@ function MessageBubble({
                   class="w-full px-3 py-2 rounded-xl bg-background/60 border border-primary/40 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
                   rows={2}
                   value={editText}
-                  onInput={(e) => onEditChange((e.target as HTMLTextAreaElement).value)}
+                  onInput={(e) =>
+                    onEditChange((e.target as HTMLTextAreaElement).value)}
                 />
                 <div class="flex gap-2 justify-end">
-                  <button type="button" class="text-xs px-3 py-1 rounded-lg bg-foreground/10 hover:bg-foreground/15 transition-colors" onClick={onCancelEdit}>Cancel</button>
-                  <button type="button" class="text-xs px-3 py-1 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors" onClick={() => onSubmitEdit(c.comment_id)}>Save</button>
+                  <button
+                    type="button"
+                    class="text-xs px-3 py-1 rounded-lg bg-foreground/10 hover:bg-foreground/15 transition-colors"
+                    onClick={onCancelEdit}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    class="text-xs px-3 py-1 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    onClick={() => onSubmitEdit(c.comment_id)}
+                  >
+                    Save
+                  </button>
                 </div>
               </div>
             )
@@ -1422,11 +1844,22 @@ function MessageBubble({
                       : isMine
                       ? "bg-primary text-primary-foreground rounded-tr-sm"
                       : "bg-background/50 backdrop-blur-sm border border-border/15 text-foreground rounded-tl-sm"
-                  } ${isSpecialType && !c.is_deleted ? "border-l-2 border-l-amber-500" : ""} ${priority === "urgent" && !c.is_deleted ? "ring-1 ring-rose-500/40" : ""}`}
+                  } ${
+                    isSpecialType && !c.is_deleted
+                      ? "border-l-2 border-l-amber-500"
+                      : ""
+                  } ${
+                    priority === "urgent" && !c.is_deleted
+                      ? "ring-1 ring-rose-500/40"
+                      : ""
+                  }`}
                 >
                   {/* Quoted message */}
                   {c.quoted_message_text && !c.is_deleted && (
-                    <QuoteChip text={c.quoted_message_text} author={c.quoted_message_author || "Unknown"} />
+                    <QuoteChip
+                      text={c.quoted_message_text}
+                      author={c.quoted_message_author || "Unknown"}
+                    />
                   )}
 
                   {/* Message type badge */}
@@ -1434,7 +1867,8 @@ function MessageBubble({
                     <div class="flex items-center gap-1 mb-1">
                       <MessageTypeIcon type={msgType} />
                       <span class="text-[9px] font-bold uppercase tracking-wider opacity-60">
-                        {MESSAGE_TYPES.find((t) => t.value === msgType)?.label || msgType}
+                        {MESSAGE_TYPES.find((t) => t.value === msgType)
+                          ?.label || msgType}
                       </span>
                     </div>
                   )}
@@ -1443,45 +1877,94 @@ function MessageBubble({
 
                   {/* Attachment */}
                   {c.attachment_url && !c.is_deleted && (
-                    <AttachmentPreview url={c.attachment_url} type={c.attachment_type || "file"} name={c.attachment_name || "file"} />
+                    <AttachmentPreview
+                      url={c.attachment_url}
+                      type={c.attachment_type || "file"}
+                      name={c.attachment_name || "file"}
+                    />
                   )}
 
                   {/* Anchor chip */}
                   {c.anchor_text && !c.is_deleted && (
                     <div class="mt-1.5">
-                      <AnchorChip text={c.anchor_text} onClick={() => onAnchorClick(c.anchor_text!)} />
+                      <AnchorChip
+                        text={c.anchor_text}
+                        onClick={() => onAnchorClick(c.anchor_text!)}
+                      />
                     </div>
                   )}
 
                   {/* Clause deep-link */}
-                  {!c.is_deleted && c.clause_reference && c.clause_reference !== "general" && (
+                  {!c.is_deleted && c.clause_reference &&
+                    c.clause_reference !== "general" && (
                     <button
                       type="button"
                       onClick={() => scrollToClause(c.clause_reference)}
                       class={`mt-1.5 flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full transition-opacity opacity-50 hover:opacity-100 ${
-                        isMine ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary/10 text-primary"
+                        isMine
+                          ? "bg-primary-foreground/20 text-primary-foreground"
+                          : "bg-primary/10 text-primary"
                       }`}
                       title="Jump to this clause"
                     >
                       <span>📌</span>
-                      <span>{CLAUSE_LABELS[c.clause_reference] ?? c.clause_reference}</span>
+                      <span>
+                        {CLAUSE_LABELS[c.clause_reference] ??
+                          c.clause_reference}
+                      </span>
                     </button>
                   )}
 
                   {/* Actions (hover) */}
-                  <div class={`absolute ${isMine ? "left-0 -translate-x-full pl-2" : "right-0 translate-x-full pr-2"} top-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1`}>
+                  <div
+                    class={`absolute ${
+                      isMine
+                        ? "left-0 -translate-x-full pl-2"
+                        : "right-0 translate-x-full pr-2"
+                    } top-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1`}
+                  >
                     {isMine && !c.is_deleted && (
                       <>
-                        <button type="button" onClick={() => onStartEdit(c)} class="w-6 h-6 rounded-lg bg-background/60 border border-border/20 backdrop-blur-sm flex items-center justify-center text-[10px] hover:bg-background/80 transition-colors" title="Edit">✏️</button>
-                        <button type="button" onClick={() => onDelete(c.comment_id)} class="w-6 h-6 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-[10px] hover:bg-rose-500/20 transition-colors" title="Delete">🗑</button>
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(c)}
+                          class="w-6 h-6 rounded-lg bg-background/60 border border-border/20 backdrop-blur-sm flex items-center justify-center text-[10px] hover:bg-background/80 transition-colors"
+                          title="Edit"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDelete(c.comment_id)}
+                          class="w-6 h-6 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-[10px] hover:bg-rose-500/20 transition-colors"
+                          title="Delete"
+                        >
+                          🗑
+                        </button>
                       </>
                     )}
                     {!c.is_deleted && (
                       <>
-                        <button type="button" onClick={() => onPin(c.comment_id)} class={`w-6 h-6 rounded-lg border backdrop-blur-sm flex items-center justify-center text-[10px] transition-colors ${isPinned ? "bg-primary/20 border-primary/30 text-primary" : "bg-background/60 border-border/20 hover:bg-background/80"}`} title={isPinned ? "Unpin" : "Pin"}>
+                        <button
+                          type="button"
+                          onClick={() => onPin(c.comment_id)}
+                          class={`w-6 h-6 rounded-lg border backdrop-blur-sm flex items-center justify-center text-[10px] transition-colors ${
+                            isPinned
+                              ? "bg-primary/20 border-primary/30 text-primary"
+                              : "bg-background/60 border-border/20 hover:bg-background/80"
+                          }`}
+                          title={isPinned ? "Unpin" : "Pin"}
+                        >
                           📌
                         </button>
-                        <button type="button" onClick={() => onForward(c.comment_id)} class="w-6 h-6 rounded-lg bg-background/60 border border-border/20 backdrop-blur-sm flex items-center justify-center text-[10px] hover:bg-background/80 transition-colors" title="Forward">↪</button>
+                        <button
+                          type="button"
+                          onClick={() => onForward(c.comment_id)}
+                          class="w-6 h-6 rounded-lg bg-background/60 border border-border/20 backdrop-blur-sm flex items-center justify-center text-[10px] hover:bg-background/80 transition-colors"
+                          title="Forward"
+                        >
+                          ↪
+                        </button>
                         {!c.is_task && (
                           <button
                             type="button"
@@ -1503,7 +1986,12 @@ function MessageBubble({
                       <div class="relative">
                         <button
                           type="button"
-                          onClick={() => setShowReactionPicker(showReactionPicker === c.comment_id ? null : c.comment_id)}
+                          onClick={() =>
+                            setShowReactionPicker(
+                              showReactionPicker === c.comment_id
+                                ? null
+                                : c.comment_id,
+                            )}
                           class="w-6 h-6 rounded-lg bg-background/60 border border-border/20 backdrop-blur-sm flex items-center justify-center text-[10px] hover:bg-background/80 transition-colors"
                           title="React"
                         >
@@ -1515,7 +2003,10 @@ function MessageBubble({
                               <button
                                 key={emoji}
                                 type="button"
-                                onClick={() => { onReact(c.comment_id, emoji); setShowReactionPicker(null); }}
+                                onClick={() => {
+                                  onReact(c.comment_id, emoji);
+                                  setShowReactionPicker(null);
+                                }}
                                 class="w-7 h-7 rounded-lg hover:bg-foreground/10 flex items-center justify-center text-sm transition-colors"
                               >
                                 {emoji}
@@ -1529,28 +2020,48 @@ function MessageBubble({
                 </div>
 
                 {/* Reactions */}
-                {c.reactions && Object.keys(c.reactions).length > 0 && !c.is_deleted && (
-                  <ReactionBar reactions={c.reactions} currentUserId={currentUserId} onToggle={(emoji) => onReact(c.comment_id, emoji)} />
+                {c.reactions && Object.keys(c.reactions).length > 0 &&
+                  !c.is_deleted && (
+                  <ReactionBar
+                    reactions={c.reactions}
+                    currentUserId={currentUserId}
+                    onToggle={(emoji) => onReact(c.comment_id, emoji)}
+                  />
                 )}
 
                 {/* Timestamp + edited + read receipts + task badge */}
-                <div class={`flex items-center gap-1.5 px-1 ${isMine ? "flex-row-reverse" : ""}`}>
-                  <span class="text-[9px] text-foreground/25">{formatTime(c.created_at)}</span>
+                <div
+                  class={`flex items-center gap-1.5 px-1 ${
+                    isMine ? "flex-row-reverse" : ""
+                  }`}
+                >
+                  <span class="text-[9px] text-foreground/25">
+                    {formatTime(c.created_at)}
+                  </span>
                   {c.updated_at && !c.is_deleted && (
-                    <span class="text-[9px] text-foreground/25 italic">edited</span>
+                    <span class="text-[9px] text-foreground/25 italic">
+                      edited
+                    </span>
                   )}
                   {c.is_task && !c.is_deleted && (
-                    <span class="text-[9px] text-amber-400 font-bold">📋 Task</span>
+                    <span class="text-[9px] text-amber-400 font-bold">
+                      📋 Task
+                    </span>
                   )}
                   {isMine && (
-                    <span class={`text-[9px] font-bold ${isRead ? "text-primary" : "text-foreground/25"}`}>
+                    <span
+                      class={`text-[9px] font-bold ${
+                        isRead ? "text-primary" : "text-foreground/25"
+                      }`}
+                    >
                       {isRead ? "✓✓" : "✓"}
                     </span>
                   )}
                   {!isMine && (
                     <button
                       type="button"
-                      onClick={() => onReply(c.comment_id, c.author_name, c.comment_text)}
+                      onClick={() =>
+                        onReply(c.comment_id, c.author_name, c.comment_text)}
                       class="text-[9px] text-foreground/25 hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity"
                     >
                       Reply

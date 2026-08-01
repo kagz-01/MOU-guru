@@ -191,6 +191,12 @@ function normalizeAiResponse(
     title,
     start_date: safeString(obj.start_date),
     end_date: safeString(obj.end_date),
+    agreement_type: safeString(obj.agreement_type) || heuristic.agreement_type,
+    business_objective: safeString(obj.business_objective) ||
+      heuristic.business_objective,
+    party_names: Array.isArray(obj.party_names)
+      ? (obj.party_names as string[])
+      : heuristic.party_names,
     description: safeString(obj.description) || heuristic.description,
     governing_law: safeString(obj.governing_law) || heuristic.governing_law,
     confidentiality: safeBoolean(
@@ -243,6 +249,9 @@ function heuristicExtract(text: string): MouFormData {
     title: title.substring(0, 200),
     start_date: "",
     end_date: "",
+    agreement_type: "",
+    business_objective: "",
+    party_names: ["", ""],
     description: description.substring(0, 2000),
     governing_law: "Laws of Kenya",
     confidentiality: /CONFIDENTIAL|NON-DISCLOSURE|NDA/i.test(text),

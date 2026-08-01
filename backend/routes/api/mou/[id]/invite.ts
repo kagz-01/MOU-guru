@@ -260,15 +260,14 @@ export const handler: Handlers = {
         const targetUser = await getUserByEmail(recipient).catch(() => null);
         void targetUser;
         await createNotification({
-          recipient_user_id: invitedUserId,
-          sender_user_id: user.user_id ?? null,
+          user_id: invitedUserId,
           type: "mou_invite",
           title: `You have been invited to sign an MOU`,
           body:
             `You've been invited to review and sign "${mouTitle}". Click to open the document.`,
-          action_url: link,
+          entity_type: "mou",
+          entity_id: id,
           is_read: false,
-          metadata: { mou_id: id, party_id: partyId, token: tokenValue },
         });
         deliveryResult = { success: true, id: invitedUserId };
       } else {

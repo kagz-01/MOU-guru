@@ -59,8 +59,8 @@ export default function SearchCenter({ inline = false }: Props) {
       }
       if (e.key === "Escape") setOpen(false);
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    globalThis.addEventListener("keydown", handler);
+    return () => globalThis.removeEventListener("keydown", handler);
   }, [inline]);
 
   // Focus input when modal opens
@@ -74,7 +74,9 @@ export default function SearchCenter({ inline = false }: Props) {
   useEffect(() => {
     if (inline) return;
     document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [open, inline]);
 
   const runSearch = async (q: string) => {
@@ -86,7 +88,12 @@ export default function SearchCenter({ inline = false }: Props) {
       const data: SearchResponse = await res.json();
       setResponse(data);
     } catch {
-      setResponse({ query: q, results: [], total: 0, error: "Search failed. Check your connection." });
+      setResponse({
+        query: q,
+        results: [],
+        total: 0,
+        error: "Search failed. Check your connection.",
+      });
     } finally {
       setIsSearching(false);
     }
@@ -109,13 +116,22 @@ export default function SearchCenter({ inline = false }: Props) {
 
   const scoreBar = (score: number) => {
     const pct = Math.round(score * 100);
-    const color = pct >= 75 ? "bg-emerald-500" : pct >= 55 ? "bg-amber-500" : "bg-muted-foreground";
+    const color = pct >= 75
+      ? "bg-emerald-500"
+      : pct >= 55
+      ? "bg-amber-500"
+      : "bg-muted-foreground";
     return (
       <div class="flex items-center gap-3">
         <div class="flex-1 h-1 bg-border/50 rounded-full overflow-hidden">
-          <div class={`h-full ${color} transition-all duration-700 ease-out`} style={{ width: `${pct}%` }} />
+          <div
+            class={`h-full ${color} transition-all duration-700 ease-out`}
+            style={{ width: `${pct}%` }}
+          />
         </div>
-        <span class="text-[10px] font-black font-mono w-8 text-right text-muted-foreground">{pct}%</span>
+        <span class="text-[10px] font-black font-mono w-8 text-right text-muted-foreground">
+          {pct}%
+        </span>
       </div>
     );
   };
@@ -125,8 +141,18 @@ export default function SearchCenter({ inline = false }: Props) {
       {/* Search bar */}
       <div class="p-4 border-b border-border/30">
         <div class="relative flex items-center gap-3 rounded-2xl bg-background/60 border border-border/50 focus-within:border-primary/50 focus-within:shadow-[0_0_0_3px_rgba(var(--primary),0.08)] transition-all duration-300 px-4 py-3">
-          <svg class="w-5 h-5 text-muted-foreground shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+          <svg
+            class="w-5 h-5 text-muted-foreground shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width={2}
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
+            />
           </svg>
           <input
             ref={inputRef}
@@ -145,8 +171,18 @@ export default function SearchCenter({ inline = false }: Props) {
               class="shrink-0 text-muted-foreground hover:text-foreground transition-colors p-1"
               aria-label="Clear search"
             >
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2.5}>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width={2.5}
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           )}
@@ -156,15 +192,32 @@ export default function SearchCenter({ inline = false }: Props) {
             disabled={isSearching || query.trim().length < 3}
             class="shrink-0 px-5 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs uppercase tracking-wider rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm shadow-primary/20"
           >
-            {isSearching ? (
-              <span class="flex items-center gap-1.5">
-                <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                Searching
-              </span>
-            ) : "Search"}
+            {isSearching
+              ? (
+                <span class="flex items-center gap-1.5">
+                  <svg
+                    class="w-3 h-3 animate-spin"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    />
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                  Searching
+                </span>
+              )
+              : "Search"}
           </button>
         </div>
 
@@ -193,7 +246,9 @@ export default function SearchCenter({ inline = false }: Props) {
                     onClick={() => handleExample(ex)}
                     class="text-left text-xs px-4 py-3 rounded-xl border border-border/30 bg-background/30 text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all duration-200 font-medium group"
                   >
-                    <span class="mr-2 opacity-50 group-hover:opacity-100">↗</span>
+                    <span class="mr-2 opacity-50 group-hover:opacity-100">
+                      ↗
+                    </span>
                     {ex}
                   </button>
                 ))}
@@ -204,10 +259,18 @@ export default function SearchCenter({ inline = false }: Props) {
             {!inline && (
               <div class="flex items-center justify-center gap-2 pt-4 border-t border-border/20">
                 <span class="text-[10px] text-muted-foreground/50">Press</span>
-                <kbd class="px-1.5 py-0.5 text-[9px] font-mono bg-border/30 rounded border border-border/40">ESC</kbd>
-                <span class="text-[10px] text-muted-foreground/50">to close ·</span>
-                <kbd class="px-1.5 py-0.5 text-[9px] font-mono bg-border/30 rounded border border-border/40">⌘K</kbd>
-                <span class="text-[10px] text-muted-foreground/50">to reopen</span>
+                <kbd class="px-1.5 py-0.5 text-[9px] font-mono bg-border/30 rounded border border-border/40">
+                  ESC
+                </kbd>
+                <span class="text-[10px] text-muted-foreground/50">
+                  to close ·
+                </span>
+                <kbd class="px-1.5 py-0.5 text-[9px] font-mono bg-border/30 rounded border border-border/40">
+                  ⌘K
+                </kbd>
+                <span class="text-[10px] text-muted-foreground/50">
+                  to reopen
+                </span>
               </div>
             )}
           </div>
@@ -225,57 +288,82 @@ export default function SearchCenter({ inline = false }: Props) {
           <div class="space-y-3 animate-fade-in">
             <div class="flex justify-between items-center">
               <div>
-                <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Results for</p>
-                <p class="font-serif text-base font-bold mt-0.5">"{response.query}"</p>
+                <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Results for
+                </p>
+                <p class="font-serif text-base font-bold mt-0.5">
+                  "{response.query}"
+                </p>
               </div>
               <div class="text-right">
                 <p class="text-xl font-black">{response.results.length}</p>
-                <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">of {response.total} MOUs</p>
+                <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  of {response.total} MOUs
+                </p>
               </div>
             </div>
 
-            {response.results.length === 0 ? (
-              <div class="py-12 text-center">
-                <p class="font-serif text-lg text-muted-foreground">No matching agreements found.</p>
-                <p class="text-xs text-muted-foreground mt-2 uppercase tracking-wider">Try rephrasing your query.</p>
-              </div>
-            ) : (
-              <div class="space-y-3">
-                {response.results.map((result, i) => {
-                  const statusStyle = statusColors[result.mou.status] ?? "text-muted-foreground border-border bg-border/10";
-                  return (
-                    <a
-                      key={result.mou.mou_id}
-                      href={`/mou/${result.mou.mou_id}`}
-                      class="block p-5 rounded-2xl bg-background/40 border border-border/30 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/8 transition-all duration-300 group"
-                    >
-                      <div class="flex items-start justify-between gap-4">
-                        <div class="flex-1 min-w-0 space-y-1.5">
-                          <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-[9px] font-black font-mono text-muted-foreground/60">#{i + 1}</span>
-                            <span class={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border rounded-full ${statusStyle}`}>
-                              {result.mou.status}
-                            </span>
-                            <span class="text-[9px] font-mono text-muted-foreground/60">REF: {result.mou.reference_no}</span>
+            {response.results.length === 0
+              ? (
+                <div class="py-12 text-center">
+                  <p class="font-serif text-lg text-muted-foreground">
+                    No matching agreements found.
+                  </p>
+                  <p class="text-xs text-muted-foreground mt-2 uppercase tracking-wider">
+                    Try rephrasing your query.
+                  </p>
+                </div>
+              )
+              : (
+                <div class="space-y-3">
+                  {response.results.map((result, i) => {
+                    const statusStyle = statusColors[result.mou.status] ??
+                      "text-muted-foreground border-border bg-border/10";
+                    return (
+                      <a
+                        key={result.mou.mou_id}
+                        href={`/mou/${result.mou.mou_id}`}
+                        class="block p-5 rounded-2xl bg-background/40 border border-border/30 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/8 transition-all duration-300 group"
+                      >
+                        <div class="flex items-start justify-between gap-4">
+                          <div class="flex-1 min-w-0 space-y-1.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="text-[9px] font-black font-mono text-muted-foreground/60">
+                                #{i + 1}
+                              </span>
+                              <span
+                                class={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border rounded-full ${statusStyle}`}
+                              >
+                                {result.mou.status}
+                              </span>
+                              <span class="text-[9px] font-mono text-muted-foreground/60">
+                                REF: {result.mou.reference_no}
+                              </span>
+                            </div>
+                            <h3 class="text-sm font-serif font-bold group-hover:text-primary transition-colors truncate">
+                              {result.mou.title}
+                            </h3>
+                            {result.mou.description && (
+                              <p class="text-xs text-muted-foreground line-clamp-1 leading-relaxed">
+                                {result.mou.description}
+                              </p>
+                            )}
+                            <p class="text-[9px] text-muted-foreground/60 uppercase tracking-wider">
+                              {result.matched_reason}
+                            </p>
                           </div>
-                          <h3 class="text-sm font-serif font-bold group-hover:text-primary transition-colors truncate">
-                            {result.mou.title}
-                          </h3>
-                          {result.mou.description && (
-                            <p class="text-xs text-muted-foreground line-clamp-1 leading-relaxed">{result.mou.description}</p>
-                          )}
-                          <p class="text-[9px] text-muted-foreground/60 uppercase tracking-wider">{result.matched_reason}</p>
+                          <div class="shrink-0 w-28 space-y-1">
+                            <p class="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
+                              Relevance
+                            </p>
+                            {scoreBar(result.relevance_score)}
+                          </div>
                         </div>
-                        <div class="shrink-0 w-28 space-y-1">
-                          <p class="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Relevance</p>
-                          {scoreBar(result.relevance_score)}
-                        </div>
-                      </div>
-                    </a>
-                  );
-                })}
-              </div>
-            )}
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
 
             <div class="pt-2 text-right">
               <button
@@ -312,18 +400,34 @@ export default function SearchCenter({ inline = false }: Props) {
         class="group flex items-center gap-3 w-full max-w-sm px-4 py-2 rounded-xl border border-border/40 bg-background/40 hover:border-primary/40 hover:bg-primary/5 transition-all duration-200 text-muted-foreground"
         aria-label="Open Search Center"
       >
-        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2}>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+        <svg
+          class="w-4 h-4 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
+          />
         </svg>
-        <span class="text-sm flex-1 text-left truncate">Search agreements...</span>
-        <kbd class="hidden sm:inline-block text-[9px] font-mono px-1.5 py-0.5 rounded border border-border/40 bg-border/20 text-muted-foreground/60 shrink-0">⌘K</kbd>
+        <span class="text-sm flex-1 text-left truncate">
+          Search agreements...
+        </span>
+        <kbd class="hidden sm:inline-block text-[9px] font-mono px-1.5 py-0.5 rounded border border-border/40 bg-border/20 text-muted-foreground/60 shrink-0">
+          ⌘K
+        </kbd>
       </button>
 
       {/* Modal Overlay */}
       {open && (
         <div
           class="fixed inset-0 z-[60] flex items-start justify-center pt-[10vh] animate-fade-in"
-          onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
         >
           {/* Backdrop */}
           <div class="absolute inset-0 bg-background/80 backdrop-blur-md" />
@@ -331,7 +435,11 @@ export default function SearchCenter({ inline = false }: Props) {
           {/* Modal Panel */}
           <div
             class="relative z-10 w-full max-w-2xl mx-4 rounded-3xl border border-border/40 bg-background/95 backdrop-blur-2xl shadow-[0_32px_80px_rgba(0,0,0,0.4)] overflow-hidden"
-            style={{ maxHeight: "75vh", display: "flex", flexDirection: "column" }}
+            style={{
+              maxHeight: "75vh",
+              display: "flex",
+              flexDirection: "column",
+            }}
           >
             {/* Modal header */}
             <div class="flex items-center justify-between px-6 py-4 border-b border-border/20">
@@ -347,8 +455,18 @@ export default function SearchCenter({ inline = false }: Props) {
                 class="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-border/30 transition-colors"
                 aria-label="Close search"
               >
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width={2.5}>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width={2.5}
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>

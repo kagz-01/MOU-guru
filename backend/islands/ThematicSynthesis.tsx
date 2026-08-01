@@ -31,7 +31,10 @@ type SynthesisReport = {
 
 // ─── Style Maps ──────────────────────────────────────────────────────────────
 
-const SEVERITY_STYLES: Record<string, { card: string; badge: string; dot: string }> = {
+const SEVERITY_STYLES: Record<
+  string,
+  { card: string; badge: string; dot: string }
+> = {
   critical: {
     card: "border-rose-500/30 bg-rose-500/5",
     badge: "bg-rose-500/15 text-rose-400 border-rose-500/30",
@@ -85,7 +88,10 @@ function InsightCard({
       const res = await fetch("/api/synthesis/followup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, context: `${item.title}: ${item.description}` }),
+        body: JSON.stringify({
+          question,
+          context: `${item.title}: ${item.description}`,
+        }),
       });
       if (res.ok) {
         const data = await res.json();
@@ -108,7 +114,9 @@ function InsightCard({
       <div class="p-5 space-y-3">
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-start gap-3 flex-1 min-w-0">
-            <div class={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${style.dot}`} />
+            <div
+              class={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${style.dot}`}
+            />
             <div class="flex-1 min-w-0">
               <h4 class="font-black uppercase tracking-wider text-sm text-foreground leading-tight">
                 {item.title}
@@ -141,7 +149,9 @@ function InsightCard({
           class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
         >
           <svg
-            class={`w-3 h-3 transition-transform ${expanded ? "rotate-180" : ""}`}
+            class={`w-3 h-3 transition-transform ${
+              expanded ? "rotate-180" : ""
+            }`}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -220,12 +230,16 @@ export default function ThematicSynthesis() {
     try {
       const params = new URLSearchParams({ range: r, type: t });
       const res = await fetch(`/api/synthesis?${params.toString()}`);
-      if (!res.ok) throw new Error("Synthesis request failed. Please try again.");
+      if (!res.ok) {
+        throw new Error("Synthesis request failed. Please try again.");
+      }
       const data: SynthesisReport = await res.json();
       if ("error" in data) throw new Error((data as { error: string }).error);
       setReport(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An unexpected error occurred.");
+      setError(
+        err instanceof Error ? err.message : "An unexpected error occurred.",
+      );
     } finally {
       clearInterval(stepInterval);
       setIsLoading(false);
@@ -270,7 +284,8 @@ export default function ThematicSynthesis() {
             <div class="relative">
               <select
                 value={range}
-                onChange={(e) => setRange((e.target as HTMLSelectElement).value)}
+                onChange={(e) =>
+                  setRange((e.target as HTMLSelectElement).value)}
                 class="w-full px-4 py-3 rounded-xl bg-background/60 border border-border/30 text-sm font-bold text-foreground focus:outline-none focus:border-primary/50 appearance-none transition-colors"
               >
                 <option value="all">All Time</option>
@@ -279,8 +294,18 @@ export default function ThematicSynthesis() {
                 <option value="1y">Last Year</option>
               </select>
               <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted-foreground">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </div>
             </div>
@@ -304,8 +329,18 @@ export default function ThematicSynthesis() {
                 <option value="data">Data Sharing</option>
               </select>
               <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted-foreground">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </div>
             </div>
@@ -317,19 +352,31 @@ export default function ThematicSynthesis() {
             onClick={() => runSynthesis(range, type)}
             class="sm:self-end px-8 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm uppercase tracking-wider shadow-lg shadow-primary/20 transition-all hover:shadow-xl hover:shadow-primary/30 disabled:opacity-50 whitespace-nowrap flex items-center gap-2"
           >
-            {isLoading ? (
-              <>
-                <div class="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
-                Analysing...
-              </>
-            ) : (
-              <>
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                Run Synthesis
-              </>
-            )}
+            {isLoading
+              ? (
+                <>
+                  <div class="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                  Analysing...
+                </>
+              )
+              : (
+                <>
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.5"
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
+                  </svg>
+                  Run Synthesis
+                </>
+              )}
           </button>
         </div>
       </div>
@@ -359,8 +406,7 @@ export default function ThematicSynthesis() {
               ))}
             </div>
             <p class="text-xs text-muted-foreground">
-              Scanning{" "}
-              {range === "all" ? "all active" : `last ${range}`}{" "}
+              Scanning {range === "all" ? "all active" : `last ${range}`}{" "}
               {type !== "all" ? type : ""} agreements...
             </p>
           </div>
@@ -395,9 +441,14 @@ export default function ThematicSynthesis() {
             <div class="flex items-start gap-3 bg-amber-500/5 border border-amber-500/20 rounded-[1.5rem] p-5">
               <span class="text-xl shrink-0">⚙️</span>
               <div>
-                <p class="text-sm font-black text-amber-400 mb-1">Running on Local Rule Engine</p>
+                <p class="text-sm font-black text-amber-400 mb-1">
+                  Running on Local Rule Engine
+                </p>
                 <p class="text-xs text-muted-foreground leading-relaxed">
-                  This report was generated using built-in heuristic rules. For richer, Gemini-powered insights that understand clause language and legal context, ask your administrator to configure the AI integration under Settings.
+                  This report was generated using built-in heuristic rules. For
+                  richer, Gemini-powered insights that understand clause
+                  language and legal context, ask your administrator to
+                  configure the AI integration under Settings.
                 </p>
               </div>
             </div>
@@ -410,10 +461,18 @@ export default function ThematicSynthesis() {
               <div class="flex-1">
                 <div class="flex items-center gap-3 mb-4">
                   <span class="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-black uppercase tracking-widest text-primary">
-                    {report.provider === "gemini" ? "🤖 Gemini AI" : "⚙️ Local Engine"}
+                    {report.provider === "gemini"
+                      ? "🤖 Gemini AI"
+                      : "⚙️ Local Engine"}
                   </span>
                   <span class="text-[10px] text-muted-foreground font-mono">
-                    {report.mous_analysed} agreement{report.mous_analysed !== 1 ? "s" : ""} analysed · {new Date(report.generated_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+                    {report.mous_analysed}{" "}
+                    agreement{report.mous_analysed !== 1 ? "s" : ""} analysed ·
+                    {" "}
+                    {new Date(report.generated_at).toLocaleString("en-GB", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
                   </span>
                 </div>
                 <h2 class="text-lg font-serif font-black text-foreground mb-2">
@@ -428,7 +487,14 @@ export default function ThematicSynthesis() {
               <div class="shrink-0 flex flex-col items-center gap-2">
                 <div class="relative w-32 h-32">
                   <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
-                    <circle cx="50" cy="50" r="42" fill="none" class="stroke-border/20" stroke-width="8" />
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="42"
+                      fill="none"
+                      class="stroke-border/20"
+                      stroke-width="8"
+                    />
                     <circle
                       cx="50"
                       cy="50"
@@ -438,11 +504,16 @@ export default function ThematicSynthesis() {
                       stroke-width="8"
                       stroke-linecap="round"
                       stroke-dasharray={`${2 * Math.PI * 42}`}
-                      stroke-dashoffset={`${2 * Math.PI * 42 * (1 - report.network_health_score / 100)}`}
+                      stroke-dashoffset={`${
+                        2 * Math.PI * 42 *
+                        (1 - report.network_health_score / 100)
+                      }`}
                     />
                   </svg>
                   <div class="absolute inset-0 flex flex-col items-center justify-center">
-                    <span class={`text-4xl font-serif font-black ${healthColor}`}>
+                    <span
+                      class={`text-4xl font-serif font-black ${healthColor}`}
+                    >
                       {report.network_health_score}
                     </span>
                     <span class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mt-0.5">
@@ -482,24 +553,28 @@ export default function ThematicSynthesis() {
             <section class="space-y-4">
               <h3 class="text-[10px] font-black uppercase tracking-widest text-muted-foreground pb-3 border-b border-border/20 flex items-center justify-between">
                 <span>Legal Exposures</span>
-                <span class="font-mono text-foreground">{report.legal_exposures.length}</span>
+                <span class="font-mono text-foreground">
+                  {report.legal_exposures.length}
+                </span>
               </h3>
               <div class="space-y-3">
-                {report.legal_exposures.length === 0 ? (
-                  <div class="bg-emerald-500/10 rounded-[1.5rem] p-6 border border-emerald-500/20 text-center">
-                    <span class="text-3xl block mb-3">✅</span>
-                    <p class="text-sm font-black text-emerald-400">
-                      No exposures detected.
-                    </p>
-                    <p class="text-xs text-muted-foreground mt-1">
-                      Your active MOU network appears legally sound.
-                    </p>
-                  </div>
-                ) : (
-                  report.legal_exposures.map((item, i) => (
-                    <InsightCard key={i} item={item} index={i} />
-                  ))
-                )}
+                {report.legal_exposures.length === 0
+                  ? (
+                    <div class="bg-emerald-500/10 rounded-[1.5rem] p-6 border border-emerald-500/20 text-center">
+                      <span class="text-3xl block mb-3">✅</span>
+                      <p class="text-sm font-black text-emerald-400">
+                        No exposures detected.
+                      </p>
+                      <p class="text-xs text-muted-foreground mt-1">
+                        Your active MOU network appears legally sound.
+                      </p>
+                    </div>
+                  )
+                  : (
+                    report.legal_exposures.map((item, i) => (
+                      <InsightCard key={i} item={item} index={i} />
+                    ))
+                  )}
               </div>
             </section>
 
@@ -507,24 +582,28 @@ export default function ThematicSynthesis() {
             <section class="space-y-4">
               <h3 class="text-[10px] font-black uppercase tracking-widest text-muted-foreground pb-3 border-b border-border/20 flex items-center justify-between">
                 <span>Strategic Recommendations</span>
-                <span class="font-mono text-foreground">{report.strategic_recommendations.length}</span>
+                <span class="font-mono text-foreground">
+                  {report.strategic_recommendations.length}
+                </span>
               </h3>
               <div class="space-y-3">
-                {report.strategic_recommendations.length === 0 ? (
-                  <div class="bg-primary/10 rounded-[1.5rem] p-6 border border-primary/20 text-center">
-                    <span class="text-3xl block mb-3">🎯</span>
-                    <p class="text-sm font-black text-primary">
-                      No recommendations at this time.
-                    </p>
-                    <p class="text-xs text-muted-foreground mt-1">
-                      Your network is in good strategic standing.
-                    </p>
-                  </div>
-                ) : (
-                  report.strategic_recommendations.map((item, i) => (
-                    <InsightCard key={i} item={item} index={i} />
-                  ))
-                )}
+                {report.strategic_recommendations.length === 0
+                  ? (
+                    <div class="bg-primary/10 rounded-[1.5rem] p-6 border border-primary/20 text-center">
+                      <span class="text-3xl block mb-3">🎯</span>
+                      <p class="text-sm font-black text-primary">
+                        No recommendations at this time.
+                      </p>
+                      <p class="text-xs text-muted-foreground mt-1">
+                        Your network is in good strategic standing.
+                      </p>
+                    </div>
+                  )
+                  : (
+                    report.strategic_recommendations.map((item, i) => (
+                      <InsightCard key={i} item={item} index={i} />
+                    ))
+                  )}
               </div>
             </section>
           </div>
@@ -538,8 +617,18 @@ export default function ThematicSynthesis() {
                 class="w-full px-8 py-5 flex items-center justify-between text-left hover:bg-foreground/[0.02] transition-colors"
               >
                 <div class="flex items-center gap-3">
-                  <svg class="w-5 h-5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  <svg
+                    class="w-5 h-5 text-muted-foreground"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                   <p class="text-sm font-black text-foreground">
                     View Analysed Agreements
@@ -549,12 +638,19 @@ export default function ThematicSynthesis() {
                   </span>
                 </div>
                 <svg
-                  class={`w-5 h-5 text-muted-foreground transition-transform duration-300 ${showMOUList ? "rotate-180" : ""}`}
+                  class={`w-5 h-5 text-muted-foreground transition-transform duration-300 ${
+                    showMOUList ? "rotate-180" : ""
+                  }`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
                 >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
 
@@ -568,8 +664,18 @@ export default function ThematicSynthesis() {
                     >
                       <div class="flex items-center gap-4 min-w-0">
                         <div class="w-10 h-10 rounded-[0.75rem] bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-                          <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          <svg
+                            class="w-5 h-5 text-primary"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                            />
                           </svg>
                         </div>
                         <div class="min-w-0 flex-1">
@@ -577,11 +683,20 @@ export default function ThematicSynthesis() {
                             {mou.title}
                           </p>
                           <p class="text-xs text-muted-foreground mt-0.5">
-                            {mou.governing_law ? `Governed by ${mou.governing_law}` : "No governing law specified"} · <span class="capitalize">{mou.confidentiality_level}</span>
+                            {mou.governing_law
+                              ? `Governed by ${mou.governing_law}`
+                              : "No governing law specified"} ·{" "}
+                            <span class="capitalize">
+                              {mou.confidentiality_level}
+                            </span>
                           </p>
                         </div>
                       </div>
-                      <span class={`text-xs font-bold shrink-0 ${STATUS_COLORS[mou.status] || "text-muted-foreground"}`}>
+                      <span
+                        class={`text-xs font-bold shrink-0 ${
+                          STATUS_COLORS[mou.status] || "text-muted-foreground"
+                        }`}
+                      >
                         {mou.status}
                       </span>
                     </a>
@@ -594,7 +709,8 @@ export default function ThematicSynthesis() {
           {/* ── Footer actions ── */}
           <div class="pt-4 border-t border-border/10 flex items-center justify-between">
             <p class="text-[10px] font-mono text-muted-foreground">
-              Synthesis generated at {new Date(report.generated_at).toLocaleTimeString("en-GB")}
+              Synthesis generated at{" "}
+              {new Date(report.generated_at).toLocaleTimeString("en-GB")}
             </p>
             <button
               type="button"

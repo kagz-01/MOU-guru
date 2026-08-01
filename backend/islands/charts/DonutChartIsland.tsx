@@ -46,7 +46,7 @@ export default function DonutChartIsland({
 
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const innerRadius = radius - strokeWidth / 2;
+  const _innerRadius = radius - strokeWidth / 2;
   let cumulativePercent = 0;
 
   const handleMouseMove = (e: MouseEvent) => {
@@ -96,7 +96,7 @@ export default function DonutChartIsland({
             const rotation = cumulativePercent * 360 - 90;
             cumulativePercent += percent;
             const isHovered = hoveredIndex === i;
-            const scale = isHovered ? 1.05 : 1;
+            const _scale = isHovered ? 1.05 : 1;
             const opacity = hoveredIndex === null || isHovered ? 1 : 0.6;
 
             return (
@@ -195,7 +195,9 @@ export default function DonutChartIsland({
             <div class="flex items-center gap-2">
               <div
                 class="w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: colors[hoveredIndex % colors.length] }}
+                style={{
+                  backgroundColor: colors[hoveredIndex % colors.length],
+                }}
               />
               <span class="text-xs font-bold text-foreground">
                 {data[hoveredIndex].label}

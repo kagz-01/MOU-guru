@@ -1,4 +1,7 @@
-import { assertEquals, assertRejects } from "https://deno.land/std@0.216.0/assert/mod.ts";
+import {
+  assertEquals,
+  assertRejects,
+} from "https://deno.land/std@0.216.0/assert/mod.ts";
 import { generateTemplate } from "../../backend/services/templateGenerator.ts";
 
 Deno.test("generateTemplate falls back to mock provider when no OpenAI key is configured", async () => {

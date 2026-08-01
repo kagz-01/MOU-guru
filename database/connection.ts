@@ -45,7 +45,7 @@ type MockHandler = <T = unknown>(
   ...args: unknown[]
 ) => MockQueryResult<T> | Promise<MockQueryResult<T>>;
 // deno-lint-ignore no-explicit-any
-type MockHandlerLike = (query: unknown, ...args: unknown[]) => any;
+export type MockHandlerLike = (query: unknown, ...args: unknown[]) => any;
 let mockConnectionOverride: MockHandler | null = null;
 
 export function setMockConnectionOverride(

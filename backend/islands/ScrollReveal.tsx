@@ -86,9 +86,7 @@ export default function ScrollReveal({
     transitionDelay: `${delay}ms`,
     transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
     willChange: "opacity, transform",
-    ...(isVisible
-      ? { opacity: "1", transform: "none" }
-      : hiddenStyle),
+    ...(isVisible ? { opacity: "1", transform: "none" } : hiddenStyle),
   };
 
   return (

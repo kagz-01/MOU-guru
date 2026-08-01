@@ -1,5 +1,4 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
-import { useState } from "preact/hooks";
 import {
   getAccessibleMOUById,
   getMOUById,
@@ -40,12 +39,13 @@ import {
   generateExperienceProfile,
 } from "../../engine/experience.ts";
 import MOUExecution from "../../islands/MOUExecution.tsx";
-import NegotiationCanvas from "../../islands/NegotiationCanvas.tsx";
 import DisputeSimulationPanel from "../../islands/DisputeSimulationPanel.tsx";
 import AmendmentManager from "../../islands/AmendmentManager.tsx";
-import { getAmendmentsByMOU } from "../../../database/models/amendment.ts";
+import {
+  Amendment,
+  getAmendmentsByMOU,
+} from "../../../database/models/amendment.ts";
 import ObligationTracker from "../../islands/ObligationTracker.tsx";
-import { queryObject as _qo } from "../../../database/connection.ts";
 
 type MOUViewData = {
   mou: MOU;
@@ -300,9 +300,6 @@ export default function MOUOperativeDossier(
       },
     ];
 
-  const [isChatOpen, setIsChatOpen] = useState(false);
-  const [chatUnread, setChatUnread] = useState(0);
-
   return (
     <AppLayout
       user={state.user as { name: string; role: string } | undefined}
@@ -346,19 +343,7 @@ export default function MOUOperativeDossier(
               parties: parties.length,
             }}
           />
-          {/* Scroll to obligations section when redirected from Action Hub */}
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `
-                if (location.search.includes('section=obligations')) {
-                  setTimeout(function() {
-                    var el = document.getElementById('obligations');
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }, 400);
-                }
-              `,
-            }}
-          />
+          <script src="/scroll-handler.js" />
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
@@ -734,8 +719,6 @@ export default function MOUOperativeDossier(
               </div>
             </section>
 
-
-
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
@@ -795,14 +778,18 @@ export default function MOUOperativeDossier(
             >
               <div class="flex items-center justify-between gap-4 mb-6 border-b border-border/20 pb-5">
                 <div>
-                  <p class="text-xs uppercase tracking-widest text-muted-foreground mb-1">Lifecycle</p>
+                  <p class="text-xs uppercase tracking-widest text-muted-foreground mb-1">
+                    Lifecycle
+                  </p>
                   <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
                     <span>📋</span> Obligations Tracker
                   </h2>
                 </div>
                 <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    {obligations.filter((o) => o.status === "Completed").length} done
+                    {obligations.filter((o) => o.status === "Completed").length}
+                    {" "}
+                    done
                   </span>
                   <span class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
                     {overdueCount} overdue
@@ -818,7 +805,7 @@ export default function MOUOperativeDossier(
                   description: o.description,
                   due_date: `${o.due_date}`,
                   status: o.status,
-                  assigned_party: o.assigned_party,
+                  assigned_party: o.responsible_party_id,
                   reminder_count: 0,
                 }))}
               />
@@ -878,20 +865,6 @@ export default function MOUOperativeDossier(
               />
             </section>
 
-            <NegotiationCanvas
-              mouId={`${mou.mou_id}`}
-              isOpen={isChatOpen}
-              onClose={() => setIsChatOpen(false)}
-              currentPartyId={currentUserPartyId ?? null}
-              parties={parties.map((p) => ({
-                party_id: Number(p.party_id),
-                name: String(p.name),
-                role: String(p.role),
-              }))}
-              onUnreadChange={(n) => setChatUnread(n)}
-              contentSelector=".mou-content"
-            />
-
             {/* Amendments */}
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
               <h2 class="text-lg font-bold text-primary flex items-center gap-2 mb-2">
@@ -911,20 +884,22 @@ export default function MOUOperativeDossier(
                 Amendments
               </h2>
               <AmendmentManager
-                amendments={amendments.map((a) => ({
-                  amendment_id: String(a.amendment_id),
-                  amendment_no: a.amendment_no,
-                  title: a.title,
-                  description: a.description,
-                  status: a.status,
-                  proposed_by: String(a.proposed_by),
-                  changes_json: a.changes_json,
-                  review_comments: (a as Record<string, unknown>)
-                    .review_comments as string | null,
-                  created_at: String(a.created_at),
-                }))}
+                amendments={amendments.map((a) => {
+                  const amendment = a as Amendment;
+                  return {
+                    amendment_id: String(amendment.amendment_id),
+                    amendment_no: amendment.amendment_no,
+                    title: amendment.title,
+                    description: amendment.description,
+                    status: amendment.status,
+                    proposed_by: String(amendment.proposed_by),
+                    changes_json: amendment.changes_json,
+                    review_comments: amendment.review_comments as string | null,
+                    created_at: String(amendment.created_at),
+                  };
+                })}
                 isAdmin={["admin", "superadmin"].includes(
-                  (ctx.state.user as { role?: string })?.role || "",
+                  (state as { user?: { role?: string } })?.user?.role || "",
                 )}
                 onAmendmentReviewed={() => globalThis.location.reload()}
               />
@@ -989,25 +964,6 @@ export default function MOUOperativeDossier(
           </div>
         </div>
       </div>
-
-      {/* Floating Chat Button */}
-      {!isChatOpen && (
-        <button
-          type="button"
-          onClick={() => { setIsChatOpen(true); setChatUnread(0); }}
-          class="fixed bottom-6 right-6 z-30 group"
-          aria-label="Open Negotiation Canvas"
-        >
-          <div class="relative w-14 h-14 bg-background/60 backdrop-blur-xl border border-border/30 rounded-2xl shadow-2xl shadow-black/20 flex items-center justify-center text-2xl hover:scale-105 hover:shadow-primary/20 transition-all duration-200 active:scale-95">
-            💬
-            {chatUnread > 0 && (
-              <span class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-primary text-primary-foreground text-[10px] font-black rounded-full flex items-center justify-center shadow-lg shadow-primary/40 animate-bounce">
-                {chatUnread > 9 ? "9+" : chatUnread}
-              </span>
-            )}
-          </div>
-        </button>
-      )}
     </AppLayout>
   );
 }

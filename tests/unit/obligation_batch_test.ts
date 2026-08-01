@@ -2,6 +2,7 @@ import {
   assertEquals,
   assertRejects,
 } from "https://deno.land/std@0.216.0/assert/mod.ts";
+import type { MockHandlerLike } from "../../database/connection.ts";
 
 Deno.test({
   name: "createObligationsBatch inserts all obligations atomically",
@@ -32,7 +33,7 @@ Deno.test({
           updated_at: new Date(),
         };
         return { rows: [row], rowCount: 1 };
-      }) as unknown,
+      }) as MockHandlerLike,
     );
 
     try {

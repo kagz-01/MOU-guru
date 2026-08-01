@@ -2,7 +2,7 @@ import { Handlers } from "$fresh/server.ts";
 import { getTeamUsageStats } from "../../../../database/models/team_usage.ts";
 
 export const handler: Handlers = {
-  async GET(req) {
+  async GET(_req) {
     try {
       const tenantId = process.env.DEFAULT_TENANT_ID;
 
@@ -26,7 +26,7 @@ export const handler: Handlers = {
         {
           status: 500,
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
     }
   },

@@ -239,7 +239,7 @@ function extractBusinessObjectiveFromText(text: string): string {
   return "Formalize collaboration between the parties.";
 }
 
-function deriveExtractionPayload(
+export function deriveExtractionPayload(
   filename: string,
   text: string,
   parserMeta?: {

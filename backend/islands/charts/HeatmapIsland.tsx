@@ -12,8 +12,18 @@ interface HeatmapIslandProps {
 }
 
 const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -61,7 +71,9 @@ export default function HeatmapIsland({ data, startDate }: HeatmapIslandProps) {
 
   const formatDisplayDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return `${DAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
+    return `${DAYS[date.getDay()]}, ${
+      MONTHS[date.getMonth()]
+    } ${date.getDate()}`;
   };
 
   return (
@@ -87,7 +99,7 @@ export default function HeatmapIsland({ data, startDate }: HeatmapIslandProps) {
             <div class="w-8 h-5 flex items-center justify-end pr-1 text-[8px] font-mono text-muted-foreground/50">
               W{wi + 1}
             </div>
-            {week.map((day, di) => {
+            {week.map((day, _di) => {
               const isHovered = hoveredDay?.date === day.date;
               const hasData = day.count > 0;
 
@@ -99,7 +111,11 @@ export default function HeatmapIsland({ data, startDate }: HeatmapIslandProps) {
                     backgroundColor: getCellColor(day),
                     transform: isHovered ? "scale(1.3)" : "scale(1)",
                     boxShadow: isHovered
-                      ? `0 0 12px ${day.overdue > 0 ? "rgba(220,38,38,0.5)" : "rgba(22,163,74,0.5)"}`
+                      ? `0 0 12px ${
+                        day.overdue > 0
+                          ? "rgba(220,38,38,0.5)"
+                          : "rgba(22,163,74,0.5)"
+                      }`
                       : "none",
                     zIndex: isHovered ? 10 : 1,
                   }}
@@ -111,10 +127,9 @@ export default function HeatmapIsland({ data, startDate }: HeatmapIslandProps) {
                     <div
                       class="absolute inset-1 rounded-full"
                       style={{
-                        backgroundColor:
-                          day.overdue > 0
-                            ? "rgba(220,38,38,0.6)"
-                            : "rgba(22,163,74,0.5)",
+                        backgroundColor: day.overdue > 0
+                          ? "rgba(220,38,38,0.6)"
+                          : "rgba(22,163,74,0.5)",
                       }}
                     />
                   )}

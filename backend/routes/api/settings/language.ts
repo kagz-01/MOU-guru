@@ -3,7 +3,7 @@ import { verifyJWT } from "../../../../utils/auth.ts";
 import { updateTenant } from "../../../../database/models/tenant.ts";
 
 export const handler: Handlers = {
-  async POST(req, ctx) {
+  async POST(req, _ctx) {
     try {
       const cookies = req.headers.get("cookie") || "";
       const tokenMatch = cookies.match(/auth_token=([^;]+)/);

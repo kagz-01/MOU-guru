@@ -36,7 +36,8 @@ export const handler: Handlers = {
 
       const rateLimitResponse = generateRateLimiter.check(
         req,
-        req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "anonymous",
+        req.headers.get("x-forwarded-for") ||
+          req.headers.get("cf-connecting-ip") || "anonymous",
       );
       if (rateLimitResponse) return rateLimitResponse;
 

@@ -7,7 +7,9 @@ type GenerateOptions = {
 
 const OPENAI_TIMEOUT_MS = Number(Deno.env.get("OPENAI_TIMEOUT_MS") ?? "10000");
 const OPENAI_RETRIES = Number(Deno.env.get("OPENAI_RETRIES") ?? "2");
-const OPENAI_RETRY_DELAY_MS = Number(Deno.env.get("OPENAI_RETRY_DELAY_MS") ?? "1000");
+const OPENAI_RETRY_DELAY_MS = Number(
+  Deno.env.get("OPENAI_RETRY_DELAY_MS") ?? "1000",
+);
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -127,7 +129,7 @@ async function callOpenAI(prompt: string) {
 export async function generateTemplate(
   prompt: string,
   baseTemplateId?: string,
-  opts?: GenerateOptions,
+  _opts?: GenerateOptions,
 ) {
   // If a base template id is provided, seed the prompt with its content
   let base = null;

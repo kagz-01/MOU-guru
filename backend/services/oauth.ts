@@ -42,7 +42,7 @@ export function getBaseUrl(req: Request): string {
 }
 
 /** Build the Google OAuth redirect URL */
-export function buildGoogleAuthUrl(_baseUrl: string, state: string): string {
+export function buildGoogleAuthUrl(baseUrl: string, state: string): string {
   const params = new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: `${baseUrl}/api/auth/google/callback`,
@@ -56,7 +56,7 @@ export function buildGoogleAuthUrl(_baseUrl: string, state: string): string {
 }
 
 /** Build the Microsoft OAuth redirect URL */
-export function buildMicrosoftAuthUrl(_baseUrl: string, state: string): string {
+export function buildMicrosoftAuthUrl(baseUrl: string, state: string): string {
   const params = new URLSearchParams({
     client_id: MS_CLIENT_ID,
     redirect_uri: `${baseUrl}/api/auth/microsoft/callback`,
@@ -70,7 +70,7 @@ export function buildMicrosoftAuthUrl(_baseUrl: string, state: string): string {
 
 /** Build the Apple OAuth redirect URL (response_mode=form_post required by Apple) */
 export function buildAppleAuthUrl(
-  _baseUrl: string,
+  baseUrl: string,
   state: string,
   nonce: string,
 ): string {
@@ -97,7 +97,7 @@ interface OAuthUserProfile {
 /** Exchange Google auth code for user profile */
 export async function exchangeGoogleCode(
   code: string,
-  _baseUrl: string,
+  baseUrl: string,
 ): Promise<OAuthUserProfile | null> {
   try {
     const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
@@ -135,7 +135,7 @@ export async function exchangeGoogleCode(
 /** Exchange Microsoft auth code for user profile */
 export async function exchangeMicrosoftCode(
   code: string,
-  _baseUrl: string,
+  baseUrl: string,
 ): Promise<OAuthUserProfile | null> {
   try {
     const tokenRes = await fetch(MS_TOKEN_URL, {
@@ -178,7 +178,7 @@ export async function exchangeMicrosoftCode(
 export async function exchangeAppleCode(
   code: string,
   idToken: string | undefined,
-  _baseUrl: string,
+  baseUrl: string,
 ): Promise<OAuthUserProfile | null> {
   try {
     // If we already have the id_token from the form_post, decode it directly

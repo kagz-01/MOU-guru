@@ -69,9 +69,10 @@ export const handler: Handlers = {
       }
 
       return new Response("Unknown action", { status: 400 });
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("API /api/settings/notifications POST Error:", e);
-      return new Response(e.message, { status: 500 });
+      const message = e instanceof Error ? e.message : "Internal server error";
+      return new Response(message, { status: 500 });
     }
   },
 };

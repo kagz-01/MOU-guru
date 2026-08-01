@@ -13,7 +13,7 @@ import {
 } from "../../../../../database/models/invite_tokens.ts";
 import { getContactByEmail } from "../../../../../database/models/contact.ts";
 import { addPartyToMOU } from "../../../../../database/models/mou_parties.ts";
-import { execute } from "../../../../../database/connection.ts";
+import { execute, queryObject } from "../../../../../database/connection.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -140,13 +140,13 @@ export const handler: Handlers = {
       // 5. Mark invite as accepted
       await markInviteStatus(inviteToken, "accepted");
 
-      const partyResult = await execute(
+      const partyResult = await queryObject<{ name: string; role: string }>(
         `SELECT name, role FROM mou_parties WHERE mou_id = $1 AND party_id = $2`,
         [Number(mouId), invite.party_id],
       );
 
-      const role = partyResult.rows[0]?.role || "Participant";
-      const partyName = partyResult.rows[0]?.name || "Counterparty";
+      const role = partyResult[0]?.role || "Participant";
+      const partyName = partyResult[0]?.name || "Counterparty";
 
       return new Response(
         JSON.stringify({
@@ -154,7 +154,7 @@ export const handler: Handlers = {
             "Invitation accepted. You are now a participant on this MOU.",
           mou_id: mouId,
           party_id: invite.party_id,
-          mou_title: (mou as any).title || mou.reference_no,
+          mou_title: (mou as Record<string, unknown>).title || mou.reference_no,
           inviting_org: "MOU-Guru Organization", // In a real app this would come from tenant
           role: role,
           party_name: partyName,

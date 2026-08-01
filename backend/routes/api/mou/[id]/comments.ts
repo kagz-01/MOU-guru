@@ -288,7 +288,7 @@ export const handler: Handlers = {
       let validRecipients: string[] | null = null;
       if (requestedRecipients && requestedRecipients.length > 0) {
         const allParties = userParties.map((p) => p.party_id);
-        const validIds = requestedRecipients.filter((id) =>
+        const validIds = requestedRecipients.filter((id: string) =>
           allParties.includes(id) || true
         );
         // Only allow explicit recipients; if empty, fallback to global
@@ -331,11 +331,11 @@ export const handler: Handlers = {
         comment_id: comment.comment_id,
         comment_text: comment.comment_text,
         parent_comment_id: parentCommentId,
-        author_party_id: comment.author_party_id,
-        recipient_party_ids: comment.recipient_party_ids,
+        author_party_id: Number(comment.author_party_id) || null,
+        recipient_party_ids: comment.recipient_party_ids?.map(Number) ?? null,
         created_at: comment.created_at,
         author_name: (decoded as { name?: string }).name || "User",
-        clause: clauseReference,
+        clause: clauseReference ?? undefined,
       });
 
       // Async: notify mentioned parties and explicit recipients

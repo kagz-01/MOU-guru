@@ -6,7 +6,10 @@ export const handler: Handlers = {
     // @ts-ignore: Fresh state
     const user = ctx.state.user as { tenant_id: string } | undefined;
     if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     const body = await req.json() as {
@@ -16,9 +19,13 @@ export const handler: Handlers = {
       days_before?: number;
     };
 
-    const { obligation_id, mou_id, reminder_type = "in_app", days_before = 7 } = body;
+    const { obligation_id, mou_id, reminder_type = "in_app", days_before = 7 } =
+      body;
     if (!obligation_id || !mou_id) {
-      return new Response(JSON.stringify({ error: "obligation_id and mou_id required" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      return new Response(
+        JSON.stringify({ error: "obligation_id and mou_id required" }),
+        { status: 400, headers: { "Content-Type": "application/json" } },
+      );
     }
 
     const check = await queryObject<{ due_date: string }>(
@@ -28,11 +35,14 @@ export const handler: Handlers = {
        WHERE o.obligation_id = $1 AND m.mou_id = $2 AND m.tenant_id = $3`,
       [obligation_id, mou_id, user.tenant_id],
     );
-    if (!check.rows[0]) {
-      return new Response(JSON.stringify({ error: "Not found or access denied" }), { status: 404, headers: { "Content-Type": "application/json" } });
+    if (!check[0]) {
+      return new Response(
+        JSON.stringify({ error: "Not found or access denied" }),
+        { status: 404, headers: { "Content-Type": "application/json" } },
+      );
     }
 
-    const dueDate = new Date(check.rows[0].due_date);
+    const dueDate = new Date(check[0].due_date);
     const scheduledFor = new Date(dueDate.getTime() - days_before * 86_400_000);
 
     await execute(
@@ -41,8 +51,11 @@ export const handler: Handlers = {
       [obligation_id, mou_id, reminder_type, scheduledFor.toISOString()],
     );
 
-    return new Response(JSON.stringify({ ok: true, scheduled_for: scheduledFor.toISOString() }), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ ok: true, scheduled_for: scheduledFor.toISOString() }),
+      {
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   },
 };

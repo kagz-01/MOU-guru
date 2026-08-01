@@ -752,7 +752,7 @@ export default function TemplateGallery(
                     } else if (pending.template) {
                       applyTemplate(pending.template);
                     } else if (currentPreview) {
-                      applyImported(currentPreview);
+                      applyImported(currentPreview as MouFormData);
                     }
                     setPending(null);
                   }}

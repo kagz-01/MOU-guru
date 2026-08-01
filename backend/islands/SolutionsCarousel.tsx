@@ -5,9 +5,16 @@ const SOLUTIONS = [
     id: "supplier",
     tag: "Use Case 01",
     title: "Supplier & Vendor Management",
-    problem: "Vendor deadlines missed. Follow-up emails unanswered. No one knows what was agreed.",
-    outcome: "Every task, deadline, and delivery confirmation lives in one tracked view — with auto-reminders that fire before the deadline, not after.",
-    features: ["Live task status", "Auto reminders", "Delivery timeline", "Supplier scorecards"],
+    problem:
+      "Vendor deadlines missed. Follow-up emails unanswered. No one knows what was agreed.",
+    outcome:
+      "Every task, deadline, and delivery confirmation lives in one tracked view — with auto-reminders that fire before the deadline, not after.",
+    features: [
+      "Live task status",
+      "Auto reminders",
+      "Delivery timeline",
+      "Supplier scorecards",
+    ],
     accent: "emerald",
     accentColor: "rgb(16,185,129)",
     icon: "📦",
@@ -21,9 +28,16 @@ const SOLUTIONS = [
     id: "negotiation",
     tag: "Use Case 02",
     title: "Multi-Party Deal Coordination",
-    problem: "Terms discussed on WhatsApp. Comments buried in email threads. Nobody's sure what version is final.",
-    outcome: "All parties negotiate inside the agreement itself. Every comment threads to the exact clause. Approvals are collected by person, not by reply-all.",
-    features: ["Clause-level comments", "Party approval tracking", "Version history", "Shared workspace"],
+    problem:
+      "Terms discussed on WhatsApp. Comments buried in email threads. Nobody's sure what version is final.",
+    outcome:
+      "All parties negotiate inside the agreement itself. Every comment threads to the exact clause. Approvals are collected by person, not by reply-all.",
+    features: [
+      "Clause-level comments",
+      "Party approval tracking",
+      "Version history",
+      "Shared workspace",
+    ],
     accent: "blue",
     accentColor: "rgb(59,130,246)",
     icon: "🤝",
@@ -37,9 +51,16 @@ const SOLUTIONS = [
     id: "governance",
     tag: "Use Case 03",
     title: "Compliance & Approval Trails",
-    problem: "Audits fail because nobody can prove who approved what. Signatures are scattered across documents and inboxes.",
-    outcome: "Every edit, approval, and signature is hashed and timestamped. One clean timeline from first draft to final execution — always provable.",
-    features: ["Cryptographic hashing", "Immutable timeline", "Who changed what", "Final sign-off proof"],
+    problem:
+      "Audits fail because nobody can prove who approved what. Signatures are scattered across documents and inboxes.",
+    outcome:
+      "Every edit, approval, and signature is hashed and timestamped. One clean timeline from first draft to final execution — always provable.",
+    features: [
+      "Cryptographic hashing",
+      "Immutable timeline",
+      "Who changed what",
+      "Final sign-off proof",
+    ],
     accent: "amber",
     accentColor: "rgb(245,158,11)",
     icon: "🔐",
@@ -56,10 +77,28 @@ type Solution = typeof SOLUTIONS[0];
 function LiveDemo({ solution, step }: { solution: Solution; step: number }) {
   const currentStep = solution.steps[step % solution.steps.length];
   const accentCls = solution.accent === "emerald"
-    ? { bar: "bg-emerald-500", ring: "ring-emerald-500/30", text: "text-emerald-500", border: "border-emerald-500/40", bg: "bg-emerald-500/10" }
+    ? {
+      bar: "bg-emerald-500",
+      ring: "ring-emerald-500/30",
+      text: "text-emerald-500",
+      border: "border-emerald-500/40",
+      bg: "bg-emerald-500/10",
+    }
     : solution.accent === "blue"
-    ? { bar: "bg-primary", ring: "ring-primary/30", text: "text-primary", border: "border-primary/40", bg: "bg-primary/10" }
-    : { bar: "bg-amber-500", ring: "ring-amber-500/30", text: "text-amber-500", border: "border-amber-500/40", bg: "bg-amber-500/10" };
+    ? {
+      bar: "bg-primary",
+      ring: "ring-primary/30",
+      text: "text-primary",
+      border: "border-primary/40",
+      bg: "bg-primary/10",
+    }
+    : {
+      bar: "bg-amber-500",
+      ring: "ring-amber-500/30",
+      text: "text-amber-500",
+      border: "border-amber-500/40",
+      bg: "bg-amber-500/10",
+    };
 
   return (
     <div class="h-full flex flex-col gap-4 animate-fade-in">
@@ -108,8 +147,14 @@ function LiveDemo({ solution, step }: { solution: Solution; step: number }) {
                   : "border-border/15 bg-background/40 opacity-50"
               }`}
             >
-              <span class="text-lg">{done ? "✓" : active ? solution.icon : "○"}</span>
-              <span class={`text-[9px] uppercase tracking-widest font-bold ${active ? accentCls.text : "text-muted-foreground"}`}>
+              <span class="text-lg">
+                {done ? "✓" : active ? solution.icon : "○"}
+              </span>
+              <span
+                class={`text-[9px] uppercase tracking-widest font-bold ${
+                  active ? accentCls.text : "text-muted-foreground"
+                }`}
+              >
                 {s.label}
               </span>
             </div>
@@ -119,7 +164,9 @@ function LiveDemo({ solution, step }: { solution: Solution; step: number }) {
 
       {/* Live activity pulse */}
       <div class="flex items-center gap-2 pt-1">
-        <span class={`w-1.5 h-1.5 rounded-full ${accentCls.bar} animate-pulse`} />
+        <span
+          class={`w-1.5 h-1.5 rounded-full ${accentCls.bar} animate-pulse`}
+        />
         <span class="text-[9px] uppercase tracking-widest text-muted-foreground">
           Live · updating automatically
         </span>
@@ -162,7 +209,10 @@ export default function SolutionsCarousel() {
           <button
             key={s.id}
             type="button"
-            onClick={() => { setActiveIdx(i); setStep(0); }}
+            onClick={() => {
+              setActiveIdx(i);
+              setStep(0);
+            }}
             class={`px-5 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-[0.18em] transition-all duration-300 border ${
               activeIdx === i
                 ? `${accentMap[s.accent]} shadow-lg scale-105`
@@ -180,13 +230,22 @@ export default function SolutionsCarousel() {
         <div class="lg:col-span-5 rounded-[2.5rem] border border-border/25 bg-background/50 backdrop-blur-2xl p-8 md:p-10 relative overflow-hidden shadow-xl flex flex-col justify-between">
           <div
             class="absolute inset-0 opacity-30 pointer-events-none transition-all duration-1000"
-            style={{ background: `radial-gradient(ellipse at top left, ${active.accentColor}22, transparent 65%)` }}
+            style={{
+              background:
+                `radial-gradient(ellipse at top left, ${active.accentColor}22, transparent 65%)`,
+            }}
           />
           <div class="relative z-10 space-y-6">
             <div>
-              <p class={`text-[10px] uppercase tracking-[0.3em] font-bold mb-3 ${
-                active.accent === "emerald" ? "text-emerald-500" : active.accent === "blue" ? "text-primary" : "text-amber-500"
-              }`}>
+              <p
+                class={`text-[10px] uppercase tracking-[0.3em] font-bold mb-3 ${
+                  active.accent === "emerald"
+                    ? "text-emerald-500"
+                    : active.accent === "blue"
+                    ? "text-primary"
+                    : "text-amber-500"
+                }`}
+              >
                 {active.tag}
               </p>
               <p class="text-2xl mb-3">{active.icon}</p>
@@ -197,18 +256,38 @@ export default function SolutionsCarousel() {
 
             {/* Problem */}
             <div class="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-4">
-              <p class="text-[9px] uppercase tracking-widest text-rose-400 font-bold mb-2">The old way</p>
-              <p class="text-sm text-muted-foreground leading-relaxed">{active.problem}</p>
+              <p class="text-[9px] uppercase tracking-widest text-rose-400 font-bold mb-2">
+                The old way
+              </p>
+              <p class="text-sm text-muted-foreground leading-relaxed">
+                {active.problem}
+              </p>
             </div>
 
             {/* Outcome */}
-            <div class={`rounded-2xl border p-4 ${
-              active.accent === "emerald" ? "border-emerald-500/20 bg-emerald-500/5" : active.accent === "blue" ? "border-primary/20 bg-primary/5" : "border-amber-500/20 bg-amber-500/5"
-            }`}>
-              <p class={`text-[9px] uppercase tracking-widest font-bold mb-2 ${
-                active.accent === "emerald" ? "text-emerald-500" : active.accent === "blue" ? "text-primary" : "text-amber-500"
-              }`}>With MOU-Guru</p>
-              <p class="text-sm text-foreground/80 leading-relaxed">{active.outcome}</p>
+            <div
+              class={`rounded-2xl border p-4 ${
+                active.accent === "emerald"
+                  ? "border-emerald-500/20 bg-emerald-500/5"
+                  : active.accent === "blue"
+                  ? "border-primary/20 bg-primary/5"
+                  : "border-amber-500/20 bg-amber-500/5"
+              }`}
+            >
+              <p
+                class={`text-[9px] uppercase tracking-widest font-bold mb-2 ${
+                  active.accent === "emerald"
+                    ? "text-emerald-500"
+                    : active.accent === "blue"
+                    ? "text-primary"
+                    : "text-amber-500"
+                }`}
+              >
+                With MOU-Guru
+              </p>
+              <p class="text-sm text-foreground/80 leading-relaxed">
+                {active.outcome}
+              </p>
             </div>
           </div>
 
@@ -234,7 +313,10 @@ export default function SolutionsCarousel() {
         <div class="lg:col-span-7 rounded-[2.5rem] border border-border/25 bg-background/50 backdrop-blur-2xl p-8 relative overflow-hidden shadow-xl">
           <div
             class="absolute inset-0 opacity-20 pointer-events-none transition-all duration-1000"
-            style={{ background: `radial-gradient(ellipse at bottom right, ${active.accentColor}33, transparent 60%)` }}
+            style={{
+              background:
+                `radial-gradient(ellipse at bottom right, ${active.accentColor}33, transparent 60%)`,
+            }}
           />
           <div class="relative z-10 h-full">
             <LiveDemo solution={active} step={step} />

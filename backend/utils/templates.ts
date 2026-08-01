@@ -19,6 +19,7 @@ export type MouFormData = {
   binding_metadata: Record<string, boolean>;
   content_html?: string;
   source_template_id?: string;
+  category?: string;
 };
 
 export interface MouTemplate {

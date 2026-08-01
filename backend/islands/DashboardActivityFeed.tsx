@@ -69,7 +69,10 @@ export default function DashboardActivityFeed() {
     return (
       <div class="space-y-4">
         {[1, 2, 3].map((i) => (
-          <div key={i} class="animate-pulse flex items-start gap-3 p-3 rounded-xl bg-background/30">
+          <div
+            key={i}
+            class="animate-pulse flex items-start gap-3 p-3 rounded-xl bg-background/30"
+          >
             <div class="w-8 h-8 rounded-full bg-border/20 shrink-0" />
             <div class="flex-1 space-y-2">
               <div class="h-3 bg-border/20 rounded w-3/4" />

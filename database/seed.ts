@@ -48,14 +48,17 @@ export async function seedDatabase() {
     if (moeDept && techDept) {
       const defaultPasswordHash = await hashPassword("password123");
 
-      await execute(`
+      await execute(
+        `
         INSERT INTO app_users (email, full_name, role, tenant_id, department_id, is_active, password_hash)
         VALUES
           ('admin@moe.go.ke',          'MoE Admin',           'admin',  '11111111-1111-1111-1111-111111111111', '${moeDept.department_id}',  true, $1),
           ('editor@moe.go.ke',         'MoE Legal Counsel',   'editor', '11111111-1111-1111-1111-111111111111', '${moeDept.department_id}',  true, $1),
           ('manager@techhub.co.ke',    'Partnership Manager', 'editor', '22222222-2222-2222-2222-222222222222', '${techDept.department_id}', true, $1)
         ON CONFLICT (email) DO NOTHING;
-      `, [defaultPasswordHash]);
+      `,
+        [defaultPasswordHash],
+      );
 
       await execute(
         `UPDATE app_users

@@ -57,29 +57,33 @@ export const handler: Handlers<DashboardData> = {
 };
 
 export default function Dashboard({ data, state }: PageProps<DashboardData>) {
-  const { stats, mous, recentSimulations, tenant, workQueue } = data;
+  const { stats, mous: _mous, recentSimulations, tenant, workQueue } = data;
 
   // @ts-ignore: Deno Fresh ctx.state typing doesn't expose custom state fields
   const user = state.user as { name: string; role: string } | undefined;
 
   // Greeting based on time of day
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const greeting = hour < 12
+    ? "Good morning"
+    : hour < 17
+    ? "Good afternoon"
+    : "Good evening";
 
   // Segment message based on org type
-  let segmentMessage =
+  let _segmentMessage =
     "Get the pulse of your active MOUs, partner credibility, and legal risk alerts in one continuous view.";
   if (tenant?.organization_type === "university") {
-    segmentMessage =
+    _segmentMessage =
       "Manage academic partnerships, research grants, and student exchange agreements efficiently.";
   } else if (tenant?.organization_type === "government") {
-    segmentMessage =
+    _segmentMessage =
       "Oversee public sector MOUs, compliance requirements, and inter-agency collaborations.";
   } else if (tenant?.organization_type === "ngo") {
-    segmentMessage =
+    _segmentMessage =
       "Track donor agreements, project MOUs, and implementation partnerships.";
   } else if (tenant?.organization_type === "corporate") {
-    segmentMessage =
+    _segmentMessage =
       "Monitor B2B contracts, vendor agreements, and joint venture protocols.";
   }
 
@@ -88,12 +92,16 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
   const expiringCount = stats?.expiring_soon || 0;
   const pendingSigCount = stats?.pending_signatures || 0;
   const dueSoonCount = stats?.obligations_due_14d || 0;
-  const hasUrgent = overdueCount > 0 || expiringCount > 0 || pendingSigCount > 0;
+  const hasUrgent = overdueCount > 0 || expiringCount > 0 ||
+    pendingSigCount > 0;
 
   // Trend calculations
-  const mouTrend = (stats?.mous_this_month || 0) - (stats?.mous_last_month || 0);
+  const mouTrend = (stats?.mous_this_month || 0) -
+    (stats?.mous_last_month || 0);
   const completionRate = stats?.total_obligations
-    ? Math.round(((stats?.completed_obligations || 0) / stats.total_obligations) * 100)
+    ? Math.round(
+      ((stats?.completed_obligations || 0) / stats.total_obligations) * 100,
+    )
     : 0;
 
   return (
@@ -104,10 +112,11 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
         <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none" />
 
         <div class="relative z-10 max-w-[1600px] mx-auto space-y-6">
-
-          {/* ══════════════════════════════════════════════════════════════
+          {
+            /* ══════════════════════════════════════════════════════════════
               ZONE 1: Identity Bar
-              ══════════════════════════════════════════════════════════════ */}
+              ══════════════════════════════════════════════════════════════ */
+          }
           <header class="glass-card px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-0">
             <div class="flex items-center gap-4">
               <span class="text-xs uppercase tracking-[0.2em] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
@@ -119,7 +128,9 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 </h1>
                 <p class="text-xs text-muted-foreground">
                   {hasUrgent
-                    ? `${overdueCount + expiringCount + pendingSigCount} items need your attention`
+                    ? `${
+                      overdueCount + expiringCount + pendingSigCount
+                    } items need your attention`
                     : "All systems operational"}
                 </p>
               </div>
@@ -143,76 +154,112 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
             </div>
           </header>
 
-          {/* ══════════════════════════════════════════════════════════════
+          {
+            /* ══════════════════════════════════════════════════════════════
               ZONE 2: Triage Strip
-              ══════════════════════════════════════════════════════════════ */}
-          {hasUrgent ? (
-            <div class="flex flex-wrap gap-3">
-              {overdueCount > 0 && (
-                <a
-                  href="/mou?filter=overdue"
-                  class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all group"
-                >
-                  <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-                  <span class="text-sm font-bold text-red-500">
-                    {overdueCount} Overdue
-                  </span>
-                  <span class="text-[10px] text-red-500/60 uppercase tracking-wider">
-                    Obligations
-                  </span>
-                  <svg class="w-3 h-3 text-red-500/40 group-hover:text-red-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </a>
-              )}
-              {expiringCount > 0 && (
-                <a
-                  href="/mou?filter=expiring"
-                  class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all group"
-                >
-                  <span class="h-2 w-2 rounded-full bg-amber-500" />
-                  <span class="text-sm font-bold text-amber-500">
-                    {expiringCount} Expiring
-                  </span>
-                  <span class="text-[10px] text-amber-500/60 uppercase tracking-wider">
-                    This Month
-                  </span>
-                  <svg class="w-3 h-3 text-amber-500/40 group-hover:text-amber-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </a>
-              )}
-              {pendingSigCount > 0 && (
-                <a
-                  href="/mou?filter=pending_signature"
-                  class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 transition-all group"
-                >
-                  <span class="h-2 w-2 rounded-full bg-blue-500" />
-                  <span class="text-sm font-bold text-blue-500">
-                    {pendingSigCount} Pending
-                  </span>
-                  <span class="text-[10px] text-blue-500/60 uppercase tracking-wider">
-                    Signatures
-                  </span>
-                  <svg class="w-3 h-3 text-blue-500/40 group-hover:text-blue-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </a>
-              )}
-            </div>
-          ) : (
-            <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-green-500/10 border border-green-500/20">
-              <span class="text-lg">✨</span>
-              <span class="text-sm font-bold text-green-500">All clear</span>
-              <span class="text-xs text-green-500/60">
-                No urgent items require your attention
-              </span>
-            </div>
-          )}
+              ══════════════════════════════════════════════════════════════ */
+          }
+          {hasUrgent
+            ? (
+              <div class="flex flex-wrap gap-3">
+                {overdueCount > 0 && (
+                  <a
+                    href="/mou?filter=overdue"
+                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all group"
+                  >
+                    <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                    <span class="text-sm font-bold text-red-500">
+                      {overdueCount} Overdue
+                    </span>
+                    <span class="text-[10px] text-red-500/60 uppercase tracking-wider">
+                      Obligations
+                    </span>
+                    <svg
+                      class="w-3 h-3 text-red-500/40 group-hover:text-red-500 transition-colors"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </a>
+                )}
+                {expiringCount > 0 && (
+                  <a
+                    href="/mou?filter=expiring"
+                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all group"
+                  >
+                    <span class="h-2 w-2 rounded-full bg-amber-500" />
+                    <span class="text-sm font-bold text-amber-500">
+                      {expiringCount} Expiring
+                    </span>
+                    <span class="text-[10px] text-amber-500/60 uppercase tracking-wider">
+                      This Month
+                    </span>
+                    <svg
+                      class="w-3 h-3 text-amber-500/40 group-hover:text-amber-500 transition-colors"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </a>
+                )}
+                {pendingSigCount > 0 && (
+                  <a
+                    href="/mou?filter=pending_signature"
+                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 transition-all group"
+                  >
+                    <span class="h-2 w-2 rounded-full bg-blue-500" />
+                    <span class="text-sm font-bold text-blue-500">
+                      {pendingSigCount} Pending
+                    </span>
+                    <span class="text-[10px] text-blue-500/60 uppercase tracking-wider">
+                      Signatures
+                    </span>
+                    <svg
+                      class="w-3 h-3 text-blue-500/40 group-hover:text-blue-500 transition-colors"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </a>
+                )}
+              </div>
+            )
+            : (
+              <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-green-500/10 border border-green-500/20">
+                <span class="text-lg">✨</span>
+                <span class="text-sm font-bold text-green-500">All clear</span>
+                <span class="text-xs text-green-500/60">
+                  No urgent items require your attention
+                </span>
+              </div>
+            )}
 
-          {/* ══════════════════════════════════════════════════════════════
+          {
+            /* ══════════════════════════════════════════════════════════════
               ZONE 3 + 4: Portfolio Health + Activity Feed
-              ══════════════════════════════════════════════════════════════ */}
+              ══════════════════════════════════════════════════════════════ */
+          }
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
             {/* ZONE 3: Portfolio Health Pulse */}
             <div class="xl:col-span-7 glass-card p-6">
@@ -275,16 +322,26 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   <span class="text-xs font-bold text-muted-foreground">
                     Completion Rate
                   </span>
-                  <span class={`text-sm font-black ${
-                    completionRate >= 70 ? "text-green-500" : completionRate >= 40 ? "text-amber-500" : "text-red-500"
-                  }`}>
+                  <span
+                    class={`text-sm font-black ${
+                      completionRate >= 70
+                        ? "text-green-500"
+                        : completionRate >= 40
+                        ? "text-amber-500"
+                        : "text-red-500"
+                    }`}
+                  >
                     {completionRate}%
                   </span>
                 </div>
                 <div class="h-2.5 bg-border/20 rounded-full overflow-hidden">
                   <div
                     class={`h-full rounded-full transition-all duration-1000 ${
-                      completionRate >= 70 ? "bg-green-500" : completionRate >= 40 ? "bg-amber-500" : "bg-red-500"
+                      completionRate >= 70
+                        ? "bg-green-500"
+                        : completionRate >= 40
+                        ? "bg-amber-500"
+                        : "bg-red-500"
                     }`}
                     style={{ width: `${completionRate}%` }}
                   />
@@ -299,20 +356,32 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                       This Month
                     </span>
                     {mouTrend !== 0 && (
-                      <span class={`text-[10px] font-bold ${mouTrend > 0 ? "text-green-500" : "text-red-500"}`}>
-                        {mouTrend > 0 ? "↑" : "↓"}{Math.abs(mouTrend)}
+                      <span
+                        class={`text-[10px] font-bold ${
+                          mouTrend > 0 ? "text-green-500" : "text-red-500"
+                        }`}
+                      >
+                        {mouTrend > 0 ? "↑" : "↓"}
+                        {Math.abs(mouTrend)}
                       </span>
                     )}
                   </div>
                   <p class="text-lg font-black text-foreground">
-                    {stats?.mous_this_month || 0} <span class="text-xs text-muted-foreground font-normal">new</span>
+                    {stats?.mous_this_month || 0}{" "}
+                    <span class="text-xs text-muted-foreground font-normal">
+                      new
+                    </span>
                   </p>
                 </div>
                 <div class="p-3 rounded-xl bg-background/20 border border-white/5">
                   <p class="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
                     Obligations Due (14d)
                   </p>
-                  <p class={`text-lg font-black ${dueSoonCount > 0 ? "text-amber-500" : "text-foreground"}`}>
+                  <p
+                    class={`text-lg font-black ${
+                      dueSoonCount > 0 ? "text-amber-500" : "text-foreground"
+                    }`}
+                  >
                     {dueSoonCount}
                   </p>
                 </div>
@@ -339,9 +408,11 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
             </div>
           </div>
 
-          {/* ══════════════════════════════════════════════════════════════
+          {
+            /* ══════════════════════════════════════════════════════════════
               ZONE 5: My Active Work Queue
-              ══════════════════════════════════════════════════════════════ */}
+              ══════════════════════════════════════════════════════════════ */
+          }
           <div class="glass-card p-6">
             <div class="flex items-center justify-between mb-6">
               <div>
@@ -356,17 +427,29 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 </p>
               </div>
               <div class="hidden sm:flex h-10 w-10 rounded-xl bg-primary/10 items-center justify-center text-primary">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                  />
                 </svg>
               </div>
             </div>
             <DashboardWorkQueue items={workQueue} />
           </div>
 
-          {/* ══════════════════════════════════════════════════════════════
+          {
+            /* ══════════════════════════════════════════════════════════════
               ZONE 6: Intelligence Glance + Quick Actions
-              ══════════════════════════════════════════════════════════════ */}
+              ══════════════════════════════════════════════════════════════ */
+          }
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Intelligence Glance */}
             <div class="glass-card p-6">
@@ -387,56 +470,76 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 </a>
               </div>
 
-              {recentSimulations.length === 0 ? (
-                <div class="text-center py-6">
-                  <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
-                    <svg class="w-6 h-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
-                  </div>
-                  <p class="text-sm font-bold text-foreground mb-1">No risks detected</p>
-                  <p class="text-xs text-muted-foreground mb-4">
-                    Run an AI synthesis to analyze your agreements
-                  </p>
-                  <a
-                    href="/synthesis"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors"
-                  >
-                    Run Analysis
-                  </a>
-                </div>
-              ) : (
-                <div class="space-y-3">
-                  {recentSimulations.slice(0, 2).map((sim) => (
-                    <div
-                      key={sim.simulation_id}
-                      class="p-4 rounded-xl bg-background/30 border border-white/5 hover:bg-background/50 transition-colors"
-                    >
-                      <div class="flex items-center gap-2 mb-2">
-                        <span class={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
-                          sim.legal_risk_level === "critical" ? "bg-red-500/10 text-red-500" :
-                          sim.legal_risk_level === "high" ? "bg-orange-500/10 text-orange-500" :
-                          sim.legal_risk_level === "medium" ? "bg-amber-500/10 text-amber-500" :
-                          "bg-green-500/10 text-green-500"
-                        }`}>
-                          {sim.legal_risk_level}
-                        </span>
-                        {sim.estimated_impact_financial > 0 && (
-                          <span class="text-[9px] font-mono text-muted-foreground">
-                            Ksh {sim.estimated_impact_financial.toLocaleString()}
-                          </span>
-                        )}
-                      </div>
-                      <p class="text-xs font-bold text-foreground mb-1 line-clamp-1">
-                        {sim.scenario_title}
-                      </p>
-                      <p class="text-[11px] text-muted-foreground line-clamp-2">
-                        {sim.ai_analysis}
-                      </p>
+              {recentSimulations.length === 0
+                ? (
+                  <div class="text-center py-6">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                      <svg
+                        class="w-6 h-6 text-primary"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                        />
+                      </svg>
                     </div>
-                  ))}
-                </div>
-              )}
+                    <p class="text-sm font-bold text-foreground mb-1">
+                      No risks detected
+                    </p>
+                    <p class="text-xs text-muted-foreground mb-4">
+                      Run an AI synthesis to analyze your agreements
+                    </p>
+                    <a
+                      href="/synthesis"
+                      class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors"
+                    >
+                      Run Analysis
+                    </a>
+                  </div>
+                )
+                : (
+                  <div class="space-y-3">
+                    {recentSimulations.slice(0, 2).map((sim) => (
+                      <div
+                        key={sim.simulation_id}
+                        class="p-4 rounded-xl bg-background/30 border border-white/5 hover:bg-background/50 transition-colors"
+                      >
+                        <div class="flex items-center gap-2 mb-2">
+                          <span
+                            class={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+                              sim.legal_risk_level === "critical"
+                                ? "bg-red-500/10 text-red-500"
+                                : sim.legal_risk_level === "high"
+                                ? "bg-orange-500/10 text-orange-500"
+                                : sim.legal_risk_level === "medium"
+                                ? "bg-amber-500/10 text-amber-500"
+                                : "bg-green-500/10 text-green-500"
+                            }`}
+                          >
+                            {sim.legal_risk_level}
+                          </span>
+                          {sim.estimated_impact_financial > 0 && (
+                            <span class="text-[9px] font-mono text-muted-foreground">
+                              Ksh{" "}
+                              {sim.estimated_impact_financial.toLocaleString()}
+                            </span>
+                          )}
+                        </div>
+                        <p class="text-xs font-bold text-foreground mb-1 line-clamp-1">
+                          {sim.scenario_title}
+                        </p>
+                        <p class="text-[11px] text-muted-foreground line-clamp-2">
+                          {sim.ai_analysis}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
             </div>
 
             {/* Quick Actions */}
@@ -492,7 +595,6 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </AppLayout>
@@ -513,38 +615,98 @@ function ActionCard(
     switch (icon) {
       case "mou":
         return (
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
           </svg>
         );
       case "search":
         return (
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
           </svg>
         );
       case "network":
         return (
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+            />
           </svg>
         );
       case "shield":
         return (
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+            />
           </svg>
         );
       case "analytics":
         return (
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+            />
           </svg>
         );
       default:
         return (
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+            />
           </svg>
         );
     }

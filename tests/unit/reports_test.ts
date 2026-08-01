@@ -2,6 +2,7 @@ import {
   assertEquals,
   assertStringIncludes,
 } from "https://deno.land/std@0.216.0/assert/mod.ts";
+import type { MockHandlerLike } from "../../database/connection.ts";
 
 Deno.test({
   name: "saveMOUReport writes report file with tenant summary",
@@ -62,7 +63,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      }) as unknown,
+      }) as MockHandlerLike,
     );
 
     try {

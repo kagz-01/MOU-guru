@@ -84,7 +84,7 @@ export const handler: Handlers<IntegrationsData> = {
 export default function IntegrationsSettings(
   { data }: PageProps<IntegrationsData>,
 ) {
-    const {
+  const {
     user,
     aiProvider,
     aiFeatures,
@@ -95,7 +95,6 @@ export default function IntegrationsSettings(
     <AppLayout user={user} active="settings-integrations">
       <div class="bg-background text-foreground p-4 md:p-8 relative">
         <div class="relative z-10 max-w-6xl mx-auto space-y-10 pb-20">
-
           {success && (
             <div class="p-4 bg-primary/10 border-2 border-primary/30 rounded-lg">
               <p class="text-primary font-bold uppercase tracking-widest text-sm">
@@ -111,26 +110,27 @@ export default function IntegrationsSettings(
                 Connected Apps
               </h2>
               <p class="text-sm text-muted-foreground mb-8">
-                Connect external services for notifications, data sync, and single sign-on.
+                Connect external services for notifications, data sync, and
+                single sign-on.
               </p>
               <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <WorkspaceAppCard 
-                  name="Slack" 
-                  description="Receive reminder alerts directly in Slack channels." 
-                  icon="💬" 
-                  connected={false} 
+                <WorkspaceAppCard
+                  name="Slack"
+                  description="Receive reminder alerts directly in Slack channels."
+                  icon="💬"
+                  connected={false}
                 />
-                <WorkspaceAppCard 
-                  name="Salesforce" 
-                  description="Sync counterparty data and trigger MOU workflows." 
-                  icon="☁️" 
-                  connected={false} 
+                <WorkspaceAppCard
+                  name="Salesforce"
+                  description="Sync counterparty data and trigger MOU workflows."
+                  icon="☁️"
+                  connected={false}
                 />
-                <WorkspaceAppCard 
-                  name="Custom SMTP" 
-                  description="Bring your own email server for whitelabeled emails." 
-                  icon="📧" 
-                  connected={false} 
+                <WorkspaceAppCard
+                  name="Custom SMTP"
+                  description="Bring your own email server for whitelabeled emails."
+                  icon="📧"
+                  connected={false}
                 />
               </div>
             </section>
@@ -208,7 +208,12 @@ export default function IntegrationsSettings(
 }
 
 function WorkspaceAppCard(
-  { name, description, icon, connected }: { name: string; description: string; icon: string; connected: boolean },
+  { name, description, icon, connected }: {
+    name: string;
+    description: string;
+    icon: string;
+    connected: boolean;
+  },
 ) {
   return (
     <div
@@ -229,12 +234,12 @@ function WorkspaceAppCard(
           {description}
         </p>
       </div>
-      
-      <button 
+
+      <button
         type="button"
         class={`w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors ${
-          connected 
-            ? "bg-primary/20 text-primary hover:bg-primary/30" 
+          connected
+            ? "bg-primary/20 text-primary hover:bg-primary/30"
             : "bg-white/[0.05] text-foreground hover:bg-white/[0.1] border border-border/50"
         }`}
       >

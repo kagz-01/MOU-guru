@@ -1,5 +1,5 @@
 import { HandlerContext } from "$fresh/server.ts";
-import { execute } from "../../../../../utils/db.ts";
+import { queryObject } from "../../../../../utils/db.ts";
 
 export const handler = {
   async GET(req: Request, ctx: HandlerContext) {
@@ -16,21 +16,19 @@ export const handler = {
       }
 
       // 1. Fetch invites for this party on this MOU
-      const result = await execute({
-        sql: `
-          SELECT invite_id, channel, recipient, status, created_at 
-          FROM invite_tokens 
-          WHERE mou_id = $1 AND party_id = $2
-          ORDER BY created_at DESC
-        `,
-        args: [mouId, partyId],
-      });
+      const result = await queryObject(
+        `SELECT invite_id, channel, recipient, status, created_at 
+         FROM invite_tokens 
+         WHERE mou_id = $1 AND party_id = $2
+         ORDER BY created_at DESC`,
+        [mouId, partyId],
+      );
 
-      return new Response(JSON.stringify({ history: result.rows }), {
+      return new Response(JSON.stringify({ history: result }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("[Invite History API Error]", error);
       return new Response(
         JSON.stringify({ message: "Internal server error" }),

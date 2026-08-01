@@ -5,13 +5,13 @@ interface MOU {
   reference_no: string;
   title: string;
   status: string;
-  start_date?: string;
+  start_date?: string | Date;
   end_date: string | Date;
   blockchain_tx_hash?: string;
   is_finalized: boolean;
   stamp_status?: string;
-  created_at?: string;
-  updated_at?: string;
+  created_at?: string | Date;
+  updated_at?: string | Date;
 }
 
 interface MOUStats {
@@ -21,7 +21,13 @@ interface MOUStats {
   reminder_count: number;
 }
 
-type FilterTab = "All" | "Active" | "Draft" | "Pending Approval" | "Expired" | "Terminated";
+type FilterTab =
+  | "All"
+  | "Active"
+  | "Draft"
+  | "Pending Approval"
+  | "Expired"
+  | "Terminated";
 type SortKey = "expiry" | "updated" | "alpha";
 
 const STATUS_STYLE: Record<string, string> = {
@@ -42,26 +48,61 @@ function ExpiryChip({ date, status }: { date: string | Date; status: string }) {
   if (status === "Expired" || status === "Terminated") {
     return <span class="text-[10px] font-mono text-rose-400/70">Ended</span>;
   }
-  if (days < 0) return <span class="text-[10px] font-mono text-rose-400">Expired</span>;
-  if (days <= 7) return <span class="text-[10px] font-bold text-rose-400 animate-pulse">⚠ {days}d left</span>;
-  if (days <= 30) return <span class="text-[10px] font-bold text-amber-400">{days}d left</span>;
-  return <span class="text-[10px] font-mono text-muted-foreground">{new Date(date).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}</span>;
+  if (days < 0) {
+    return <span class="text-[10px] font-mono text-rose-400">Expired</span>;
+  }
+  if (days <= 7) {
+    return (
+      <span class="text-[10px] font-bold text-rose-400 animate-pulse">
+        ⚠ {days}d left
+      </span>
+    );
+  }
+  if (days <= 30) {
+    return (
+      <span class="text-[10px] font-bold text-amber-400">{days}d left</span>
+    );
+  }
+  return (
+    <span class="text-[10px] font-mono text-muted-foreground">
+      {new Date(date).toLocaleDateString("en-KE", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })}
+    </span>
+  );
 }
 
-function ProgressBar({ total, completed }: { total: number; completed: number }) {
+function ProgressBar(
+  { total, completed }: { total: number; completed: number },
+) {
   if (total === 0) {
-    return <span class="text-[10px] text-muted-foreground/40 italic">No obligations</span>;
+    return (
+      <span class="text-[10px] text-muted-foreground/40 italic">
+        No obligations
+      </span>
+    );
   }
   const pct = Math.round((completed / total) * 100);
-  const color = pct === 100 ? "bg-emerald-500" : pct >= 50 ? "bg-primary" : "bg-amber-400";
+  const color = pct === 100
+    ? "bg-emerald-500"
+    : pct >= 50
+    ? "bg-primary"
+    : "bg-amber-400";
   return (
     <div>
       <div class="flex justify-between items-center mb-1">
-        <span class="text-[10px] text-muted-foreground">{completed}/{total} obligations</span>
+        <span class="text-[10px] text-muted-foreground">
+          {completed}/{total} obligations
+        </span>
         <span class="text-[10px] font-bold text-foreground">{pct}%</span>
       </div>
       <div class="h-1.5 rounded-full bg-border/30 overflow-hidden">
-        <div class={`h-full rounded-full ${color} transition-all duration-700`} style={{ width: `${pct}%` }} />
+        <div
+          class={`h-full rounded-full ${color} transition-all duration-700`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );
@@ -74,7 +115,13 @@ export default function MouTableIsland(
   const [filter, setFilter] = useState<FilterTab>("All");
   const [sort, setSort] = useState<SortKey>("expiry");
 
-  const tabs: FilterTab[] = ["All", "Active", "Draft", "Pending Approval", "Expired"];
+  const tabs: FilterTab[] = [
+    "All",
+    "Active",
+    "Draft",
+    "Pending Approval",
+    "Expired",
+  ];
 
   let visible = mous.filter((m) => {
     const matchSearch = m.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -84,8 +131,13 @@ export default function MouTableIsland(
   });
 
   visible = [...visible].sort((a, b) => {
-    if (sort === "expiry") return new Date(a.end_date).getTime() - new Date(b.end_date).getTime();
-    if (sort === "updated") return new Date(b.updated_at || b.created_at || 0).getTime() - new Date(a.updated_at || a.created_at || 0).getTime();
+    if (sort === "expiry") {
+      return new Date(a.end_date).getTime() - new Date(b.end_date).getTime();
+    }
+    if (sort === "updated") {
+      return new Date(b.updated_at || b.created_at || 0).getTime() -
+        new Date(a.updated_at || a.created_at || 0).getTime();
+    }
     if (sort === "alpha") return a.title.localeCompare(b.title);
     return 0;
   });
@@ -97,9 +149,12 @@ export default function MouTableIsland(
         {/* Filter Tabs */}
         <div class="flex gap-1 flex-wrap">
           {tabs.map((tab) => {
-            const count = tab === "All" ? mous.length : mous.filter((m) => m.status === tab).length;
+            const count = tab === "All"
+              ? mous.length
+              : mous.filter((m) => m.status === tab).length;
             return (
               <button
+                type="button"
                 key={tab}
                 onClick={() => setFilter(tab)}
                 class={`px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all border ${
@@ -110,7 +165,11 @@ export default function MouTableIsland(
               >
                 {tab}
                 {count > 0 && (
-                  <span class={`ml-1.5 ${filter === tab ? "opacity-70" : "opacity-50"}`}>
+                  <span
+                    class={`ml-1.5 ${
+                      filter === tab ? "opacity-70" : "opacity-50"
+                    }`}
+                  >
                     ({count})
                   </span>
                 )}
@@ -122,8 +181,18 @@ export default function MouTableIsland(
         <div class="flex gap-3 w-full md:w-auto">
           {/* Search */}
           <div class="relative flex-1 md:w-64">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <svg
+              class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
             <input
               type="text"
@@ -137,7 +206,8 @@ export default function MouTableIsland(
           {/* Sort */}
           <select
             value={sort}
-            onChange={(e) => setSort((e.target as HTMLSelectElement).value as SortKey)}
+            onChange={(e) =>
+              setSort((e.target as HTMLSelectElement).value as SortKey)}
             class="bg-background/40 border border-border/30 rounded-full px-4 py-2.5 text-xs text-muted-foreground focus:outline-none focus:border-primary/50 transition-all"
           >
             <option value="expiry">Sort: Expiry</option>
@@ -176,8 +246,14 @@ export default function MouTableIsland(
       {visible.length > 0 && (
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {visible.map((mou) => {
-            const stats = mouStats[mou.mou_id] ?? { total_obligations: 0, completed_obligations: 0, reminder_count: 0 };
-            const hasNoReminders = stats.total_obligations > 0 && stats.reminder_count === 0 && mou.status === "Active";
+            const stats = mouStats[mou.mou_id] ??
+              {
+                total_obligations: 0,
+                completed_obligations: 0,
+                reminder_count: 0,
+              };
+            const hasNoReminders = stats.total_obligations > 0 &&
+              stats.reminder_count === 0 && mou.status === "Active";
             const days = daysUntil(mou.end_date);
             const isUrgent = days > 0 && days <= 30 && mou.status === "Active";
 
@@ -185,7 +261,9 @@ export default function MouTableIsland(
               <div
                 key={mou.mou_id}
                 class={`group relative bg-background/40 backdrop-blur-xl rounded-[1.75rem] border shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col ${
-                  isUrgent ? "border-amber-500/30 hover:border-amber-500/50" : "border-border/30 hover:border-primary/30"
+                  isUrgent
+                    ? "border-amber-500/30 hover:border-amber-500/50"
+                    : "border-border/30 hover:border-primary/30"
                 }`}
               >
                 {/* Urgency glow */}
@@ -205,7 +283,12 @@ export default function MouTableIsland(
                         {mou.title}
                       </h3>
                     </div>
-                    <span class={`shrink-0 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border ${STATUS_STYLE[mou.status] ?? "bg-border/20 text-muted-foreground border-border/20"}`}>
+                    <span
+                      class={`shrink-0 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border ${
+                        STATUS_STYLE[mou.status] ??
+                          "bg-border/20 text-muted-foreground border-border/20"
+                      }`}
+                    >
                       {mou.status}
                     </span>
                   </div>

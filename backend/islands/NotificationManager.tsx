@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type {
   NotificationPreferences as NotificationPreferencesModel,
-} from "../database/models/notification_preference.ts";
+} from "../../database/models/notification_preference.ts";
 
 type TabId = "preferences" | "reminders" | "hub";
 
@@ -164,14 +164,6 @@ export default function NotificationManager({
   });
   const unreadCount = history.filter((h) => !h.is_read).length;
   const hubBadge = urgent.length + unreadCount;
-
-  if (isLoading) {
-    return (
-      <div class="p-8 text-center text-muted-foreground animate-pulse">
-        Loading settings...
-      </div>
-    );
-  }
 
   if (!prefs) {
     return (

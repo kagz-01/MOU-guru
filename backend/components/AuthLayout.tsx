@@ -24,20 +24,20 @@ const signupProof = [
 ];
 
 export default function AuthLayout(
-  { children, title, subtitle, mode = "login" }: AuthLayoutProps,
+  { children, mode = "login" }: AuthLayoutProps,
 ) {
   const proof = mode === "signup" ? signupProof : loginProof;
 
   return (
     <div class="min-h-screen w-full flex font-sans">
-
       {/* ── LEFT BRANDING PANEL ── */}
       <div class="hidden lg:flex w-[45%] shrink-0 bg-[#09090b] text-white flex-col relative overflow-hidden border-r border-white/5">
         {/* Subtle grid overlay */}
         <div
           class="absolute inset-0 opacity-[0.04] pointer-events-none"
           style={{
-            backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
             backgroundSize: "40px 40px",
           }}
         />
@@ -67,8 +67,18 @@ export default function AuthLayout(
             </p>
             <h2 class="text-4xl xl:text-5xl font-serif font-black leading-[1.05] text-white">
               {mode === "signup"
-                ? <>Your agreements deserve<br /><span class="text-primary">better infrastructure.</span></>
-                : <>Your agreements are<br /><span class="text-primary">waiting for you.</span></>}
+                ? (
+                  <>
+                    Your agreements deserve<br />
+                    <span class="text-primary">better infrastructure.</span>
+                  </>
+                )
+                : (
+                  <>
+                    Your agreements are<br />
+                    <span class="text-primary">waiting for you.</span>
+                  </>
+                )}
             </h2>
             <p class="text-base text-white/50 leading-7 max-w-sm">
               {mode === "signup"
@@ -112,7 +122,8 @@ export default function AuthLayout(
         <div
           class="absolute inset-0 opacity-[0.06] pointer-events-none"
           style={{
-            backgroundImage: "radial-gradient(circle at center, currentColor 1px, transparent 1px)",
+            backgroundImage:
+              "radial-gradient(circle at center, currentColor 1px, transparent 1px)",
             backgroundSize: "20px 20px",
           }}
         />
@@ -130,7 +141,11 @@ export default function AuthLayout(
               stroke="currentColor"
               stroke-width="2.5"
             >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
             Back to home
           </a>

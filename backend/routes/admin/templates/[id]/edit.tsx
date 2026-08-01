@@ -2,6 +2,13 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../../../islands/AppLayout.tsx";
 import { getTemplateById } from "../../../../../database/models/template.ts";
 
+interface TemplateRecord {
+  template_id?: string;
+  title?: string;
+  content_html?: string;
+  [key: string]: unknown;
+}
+
 export const handler: Handlers = {
   async GET(_req, ctx) {
     const { id } = ctx.params;
@@ -11,9 +18,11 @@ export const handler: Handlers = {
   },
 };
 
-export default function EditTemplate({ data, state }: PageProps<{ tpl: any }>) {
+export default function EditTemplate(
+  { data, state }: PageProps<{ tpl: TemplateRecord }>,
+) {
   // Ensure AppLayout receives required `name` and `role` strings
-  // @ts-ignore
+  // @ts-ignore: template content type
   const rawUser = state.user as { name?: string; role?: string } | undefined;
   const user = rawUser && rawUser.name && rawUser.role
     ? { name: rawUser.name, role: rawUser.role }
@@ -38,11 +47,13 @@ export default function EditTemplate({ data, state }: PageProps<{ tpl: any }>) {
             <div
               id="preview"
               class="p-2 bg-white rounded min-h-[200px] overflow-auto"
+              // deno-lint-ignore react-no-danger
               dangerouslySetInnerHTML={{ __html: tpl.content_html || "" }}
             />
             <div class="mt-3 flex gap-2">
               <button
                 id="save"
+                type="button"
                 class="px-4 py-2 rounded bg-primary text-primary-foreground"
               >
                 Save
@@ -54,6 +65,7 @@ export default function EditTemplate({ data, state }: PageProps<{ tpl: any }>) {
           </div>
         </div>
         <script
+          // deno-lint-ignore react-no-danger
           dangerouslySetInnerHTML={{
             __html: `
           (function(){

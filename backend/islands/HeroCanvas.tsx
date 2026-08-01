@@ -73,12 +73,15 @@ export default function HeroCanvas() {
     };
 
     const vertexShader = compileShader(gl.VERTEX_SHADER, vertexShaderSource);
-    const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+    const fragmentShader = compileShader(
+      gl.FRAGMENT_SHADER,
+      fragmentShaderSource,
+    );
     if (!vertexShader || !fragmentShader) return;
 
     const program = gl.createProgram();
     if (!program) return;
-    
+
     gl.attachShader(program, vertexShader);
     gl.attachShader(program, fragmentShader);
     gl.linkProgram(program);
@@ -92,8 +95,18 @@ export default function HeroCanvas() {
 
     // Full-screen quad
     const positions = new Float32Array([
-      -1.0, -1.0,  1.0, -1.0, -1.0,  1.0,
-      -1.0,  1.0,  1.0, -1.0,  1.0,  1.0,
+      -1.0,
+      -1.0,
+      1.0,
+      -1.0,
+      -1.0,
+      1.0,
+      -1.0,
+      1.0,
+      1.0,
+      -1.0,
+      1.0,
+      1.0,
     ]);
 
     const positionBuffer = gl.createBuffer();
@@ -108,18 +121,18 @@ export default function HeroCanvas() {
     const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
 
     let animId: number;
-    let startTime = performance.now();
+    const startTime = performance.now();
 
     const resize = () => {
       // Crisp rendering based on device pixel ratio
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = globalThis.devicePixelRatio || 1;
       canvas.width = canvas.offsetWidth * dpr;
       canvas.height = canvas.offsetHeight * dpr;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
     };
 
-    window.addEventListener("resize", resize);
+    globalThis.addEventListener("resize", resize);
     resize();
 
     const render = (time: number) => {
@@ -133,7 +146,7 @@ export default function HeroCanvas() {
 
     return () => {
       cancelAnimationFrame(animId);
-      window.removeEventListener("resize", resize);
+      globalThis.removeEventListener("resize", resize);
     };
   }, []);
 

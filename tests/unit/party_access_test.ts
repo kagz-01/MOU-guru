@@ -2,7 +2,10 @@ import {
   assert,
   assertEquals,
 } from "https://deno.land/std@0.216.0/assert/mod.ts";
-import { setMockConnectionOverride } from "../../database/connection.ts";
+import {
+  type MockHandlerLike,
+  setMockConnectionOverride,
+} from "../../database/connection.ts";
 import { createParty } from "../../database/models/party.ts";
 import {
   getAccessibleMOUById,
@@ -34,7 +37,7 @@ Deno.test({
         }
 
         return { rows: [] };
-      }) as unknown,
+      }) as MockHandlerLike,
     );
 
     const partyId = await createParty({
@@ -74,7 +77,7 @@ Deno.test({
           };
         }
         return { rows: [] };
-      }) as unknown,
+      }) as MockHandlerLike,
     );
 
     const mous = await getAccessibleMOUsForTenant("tenant-123");
@@ -105,7 +108,7 @@ Deno.test({
           };
         }
         return { rows: [] };
-      }) as unknown,
+      }) as MockHandlerLike,
     );
 
     const mou = await getAccessibleMOUById("mou-2", "tenant-123");

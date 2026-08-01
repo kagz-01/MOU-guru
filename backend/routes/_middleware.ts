@@ -271,7 +271,7 @@ export async function handler(
     ) {
       req.headers.set("x-default-lang", DEFAULT_AUTH_LANG);
     }
-  } catch (e) {
+  } catch (_e) {
     // ignore language resolution errors
   }
 

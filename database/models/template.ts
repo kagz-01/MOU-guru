@@ -9,7 +9,7 @@ export type TemplateRow = {
   category: string | null;
   icon: string | null;
   content_html: string | null;
-  data: any | null;
+  data: Record<string, unknown> | null;
   visibility: string;
   is_ai_generated: boolean;
   fork_count: number;

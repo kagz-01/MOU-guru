@@ -6,15 +6,27 @@ export const handler: Handlers = {
     // @ts-ignore: Fresh state
     const user = ctx.state.user as { tenant_id: string } | undefined;
     if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     const { id } = ctx.params;
     const body = await req.json() as { status: string };
 
-    const ALLOWED = ["Pending", "In Progress", "Completed", "Overdue", "Waived"];
+    const ALLOWED = [
+      "Pending",
+      "In Progress",
+      "Completed",
+      "Overdue",
+      "Waived",
+    ];
     if (!ALLOWED.includes(body.status)) {
-      return new Response(JSON.stringify({ error: "Invalid status" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Invalid status" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // Verify the obligation belongs to this tenant
@@ -24,8 +36,11 @@ export const handler: Handlers = {
        WHERE o.obligation_id = $1 AND m.tenant_id = $2`,
       [id, user.tenant_id],
     );
-    if (!check.rows[0]) {
-      return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers: { "Content-Type": "application/json" } });
+    if (!check[0]) {
+      return new Response(JSON.stringify({ error: "Not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     await execute(

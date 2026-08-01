@@ -14,7 +14,6 @@ export default function SynthesisWarRoom({ state }: PageProps) {
         <div class="fixed bottom-1/4 right-0 w-[300px] h-[300px] bg-rose-500/3 rounded-full blur-[100px] pointer-events-none" />
 
         <div class="relative z-10 max-w-6xl mx-auto space-y-10 pb-20">
-
           {/* ── Hero Header ── */}
           <header class="relative overflow-hidden p-8 md:p-12 rounded-[2.5rem] bg-background/40 backdrop-blur-2xl border border-border/30 shadow-2xl">
             <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/15 via-transparent to-transparent pointer-events-none" />
@@ -28,7 +27,10 @@ export default function SynthesisWarRoom({ state }: PageProps) {
                   Agreement Intelligence
                 </h1>
                 <p class="max-w-xl text-base text-muted-foreground leading-relaxed">
-                  A cross-portfolio analysis engine that reads all your active agreements simultaneously — detecting legal exposures, extracting patterns, and generating strategic recommendations you can act on immediately.
+                  A cross-portfolio analysis engine that reads all your active
+                  agreements simultaneously — detecting legal exposures,
+                  extracting patterns, and generating strategic recommendations
+                  you can act on immediately.
                 </p>
               </div>
 

@@ -60,7 +60,7 @@ export const handler: Handlers<AgreementsData> = {
          GROUP BY m.mou_id`,
         [mouIds],
       );
-      mouStats = Object.fromEntries(statsRes.rows.map((s) => [s.mou_id, s]));
+      mouStats = Object.fromEntries(statsRes.map((s) => [s.mou_id, s]));
     }
 
     return ctx.render({ mous, mouStats, templates });
@@ -84,6 +84,7 @@ export default function AgreementsPage(
   return (
     <AppLayout user={user} active="mous">
       <script
+        // deno-lint-ignore react-no-danger
         dangerouslySetInnerHTML={{
           __html: `window.__REMOTE_TEMPLATES__ = ${jsonTemplates};`,
         }}

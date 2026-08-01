@@ -59,7 +59,7 @@ export default function EntityDirectory(
   { data, state }: PageProps<{ parties: PartyWithStats[]; tenantId: string }>,
 ) {
   const user = state.user as { name: string; role: string } | undefined;
-  const { parties, tenantId } = data;
+  const { parties, tenantId: _tenantId } = data;
 
   return (
     <AppLayout user={user} active="parties">

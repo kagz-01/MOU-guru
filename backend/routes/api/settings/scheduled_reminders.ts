@@ -16,7 +16,9 @@ interface ReminderRow {
 export const handler: Handlers = {
   async GET(_req, ctx) {
     // @ts-ignore: Fresh state
-    const user = ctx.state.user as { tenant_id: string; id: string } | undefined;
+    const user = ctx.state.user as
+      | { tenant_id: string; id: string }
+      | undefined;
     if (!user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
@@ -38,7 +40,7 @@ export const handler: Handlers = {
       [user.tenant_id],
     );
 
-    return new Response(JSON.stringify({ reminders: res.rows || [] }), {
+    return new Response(JSON.stringify({ reminders: res || [] }), {
       headers: { "Content-Type": "application/json" },
     });
   },
@@ -75,7 +77,7 @@ export const handler: Handlers = {
        WHERE r.reminder_id = $1 AND m.tenant_id = $2`,
       [reminder_id, user.tenant_id],
     );
-    if (Number(checkRes.rows[0]?.count) === 0) {
+    if (Number(checkRes[0]?.count) === 0) {
       return new Response(JSON.stringify({ error: "Not found" }), {
         status: 404,
         headers: { "Content-Type": "application/json" },
@@ -98,9 +100,12 @@ export const handler: Handlers = {
         `UPDATE reminders SET scheduled_for = scheduled_for + ($1 || ' days')::interval WHERE reminder_id = $2`,
         [days.toString(), reminder_id],
       );
-      return new Response(JSON.stringify({ ok: true, action: "snoozed", days }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ ok: true, action: "snoozed", days }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
 
     return new Response(JSON.stringify({ error: "Unknown action" }), {

@@ -6,11 +6,11 @@ import {
   Tenant,
   updateTenant,
 } from "../../../database/models/tenant.ts";
-import { SUPPORTED_AUTH_LANGS } from "../../utils/auth_locale.ts";
-import { SECTORS } from "../../utils/sectors.ts";
+import { SUPPORTED_AUTH_LANGS as _SUPPORTED_AUTH_LANGS } from "../../utils/auth_locale.ts";
+import { SECTORS as _SECTORS } from "../../utils/sectors.ts";
 import {
   buildTenantCredibilitySummary,
-  CredibilityEvidence,
+  CredibilityEvidence as _CredibilityEvidence,
   CredibilitySummary,
 } from "../../services/credibility.ts";
 import OrganizationManager from "../../islands/OrganizationManager.tsx";
@@ -107,7 +107,6 @@ export default function OrganizationSettings(
     <AppLayout active="settings-organization" user={user}>
       <div class="bg-background text-foreground p-4 md:p-8 relative">
         <div class="relative z-10 max-w-6xl mx-auto space-y-10 pb-20">
-
           {success && (
             <div class="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-lg">
               <p class="text-primary font-medium">

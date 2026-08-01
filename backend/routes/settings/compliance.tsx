@@ -161,7 +161,6 @@ export default function ComplianceSettings(
     <AppLayout user={user} active="settings-compliance">
       <div class="bg-background text-foreground p-4 md:p-8 relative">
         <div class="relative z-10 max-w-6xl mx-auto space-y-10 pb-20">
-
           {success && (
             <div class="p-4 bg-primary/10 border-2 border-primary/30 rounded-lg">
               <p class="text-primary font-bold uppercase tracking-widest text-sm">

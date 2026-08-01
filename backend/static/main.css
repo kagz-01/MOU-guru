@@ -12,20 +12,20 @@
      ───────────────────────────────────────────── */
   :root,
   [data-theme="dark"] {
-    --background:           0 0% 3%;       /* #080808 */
-    --foreground:           38 28% 89%;    /* #EDE8DC cream */
-    --primary:              38 28% 84%;    /* #E5DFD0 warm cream */
-    --primary-foreground:   0 0% 3%;       /* black on cream buttons */
-    --secondary:            0 0% 14%;      /* #242424 */
+    --background: 0 0% 3%; /* #080808 */
+    --foreground: 38 28% 89%; /* #EDE8DC cream */
+    --primary: 38 28% 84%; /* #E5DFD0 warm cream */
+    --primary-foreground: 0 0% 3%; /* black on cream buttons */
+    --secondary: 0 0% 14%; /* #242424 */
     --secondary-foreground: 38 28% 89%;
-    --accent:               38 28% 89%;    /* cream */
-    --accent-foreground:    0 0% 3%;
-    --border:               0 0% 13%;      /* #212121 */
-    --muted:                0 0% 9%;       /* #171717 */
-    --muted-foreground:     38 10% 52%;    /* warm mid-grey */
-    --card:                 0 0% 6%;       /* #0F0F0F */
-    --card-foreground:      38 28% 89%;
-    --radius:               1.5rem;
+    --accent: 38 28% 89%; /* cream */
+    --accent-foreground: 0 0% 3%;
+    --border: 0 0% 13%; /* #212121 */
+    --muted: 0 0% 9%; /* #171717 */
+    --muted-foreground: 38 10% 52%; /* warm mid-grey */
+    --card: 0 0% 6%; /* #0F0F0F */
+    --card-foreground: 38 28% 89%;
+    --radius: 1.5rem;
   }
 
   /* ─────────────────────────────────────────────
@@ -33,20 +33,20 @@
      #1A1A1A bg · Cream text
      ───────────────────────────────────────────── */
   [data-theme="semi-dark"] {
-    --background:           0 0% 10%;      /* #1A1A1A */
-    --foreground:           38 28% 89%;    /* cream */
-    --primary:              38 28% 84%;    /* cream */
-    --primary-foreground:   0 0% 10%;      /* charcoal on cream */
-    --secondary:            0 0% 18%;      /* #2E2E2E */
+    --background: 0 0% 10%; /* #1A1A1A */
+    --foreground: 38 28% 89%; /* cream */
+    --primary: 38 28% 84%; /* cream */
+    --primary-foreground: 0 0% 10%; /* charcoal on cream */
+    --secondary: 0 0% 18%; /* #2E2E2E */
     --secondary-foreground: 38 28% 89%;
-    --accent:               38 28% 89%;
-    --accent-foreground:    0 0% 10%;
-    --border:               0 0% 19%;      /* #303030 */
-    --muted:                0 0% 14%;      /* #242424 */
-    --muted-foreground:     38 10% 56%;
-    --card:                 0 0% 12%;      /* #1F1F1F */
-    --card-foreground:      38 28% 89%;
-    --radius:               1.5rem;
+    --accent: 38 28% 89%;
+    --accent-foreground: 0 0% 10%;
+    --border: 0 0% 19%; /* #303030 */
+    --muted: 0 0% 14%; /* #242424 */
+    --muted-foreground: 38 10% 56%;
+    --card: 0 0% 12%; /* #1F1F1F */
+    --card-foreground: 38 28% 89%;
+    --radius: 1.5rem;
   }
 
   /* ─────────────────────────────────────────────
@@ -54,20 +54,20 @@
      #F5F0E8 bg · Near-black text · Charcoal primary
      ───────────────────────────────────────────── */
   [data-theme="semi-light"] {
-    --background:           38 43% 93%;    /* #F5F0E8 cream */
-    --foreground:           0 0% 4%;       /* #0A0A0A */
-    --primary:              0 0% 10%;      /* #1A1A1A charcoal */
-    --primary-foreground:   38 43% 93%;    /* cream on charcoal */
-    --secondary:            38 20% 85%;    /* #DDD8CE warm grey */
+    --background: 38 43% 93%; /* #F5F0E8 cream */
+    --foreground: 0 0% 4%; /* #0A0A0A */
+    --primary: 0 0% 10%; /* #1A1A1A charcoal */
+    --primary-foreground: 38 43% 93%; /* cream on charcoal */
+    --secondary: 38 20% 85%; /* #DDD8CE warm grey */
     --secondary-foreground: 0 0% 4%;
-    --accent:               0 0% 10%;
-    --accent-foreground:    38 43% 93%;
-    --border:               38 15% 80%;    /* #CFC9BC */
-    --muted:                38 28% 88%;    /* #E8E2D5 */
-    --muted-foreground:     0 0% 42%;
-    --card:                 38 50% 97%;    /* #FAF7F2 */
-    --card-foreground:      0 0% 4%;
-    --radius:               1.5rem;
+    --accent: 0 0% 10%;
+    --accent-foreground: 38 43% 93%;
+    --border: 38 15% 80%; /* #CFC9BC */
+    --muted: 38 28% 88%; /* #E8E2D5 */
+    --muted-foreground: 0 0% 42%;
+    --card: 38 50% 97%; /* #FAF7F2 */
+    --card-foreground: 0 0% 4%;
+    --radius: 1.5rem;
   }
 
   /* ─────────────────────────────────────────────
@@ -75,20 +75,20 @@
      #FAFAFA bg · Near-black text · Near-black primary
      ───────────────────────────────────────────── */
   [data-theme="light"] {
-    --background:           0 0% 98%;      /* #FAFAFA */
-    --foreground:           0 0% 4%;       /* #0A0A0A */
-    --primary:              0 0% 7%;       /* #111111 */
-    --primary-foreground:   0 0% 98%;      /* white on black */
-    --secondary:            38 20% 91%;    /* #EDE8E0 */
+    --background: 0 0% 98%; /* #FAFAFA */
+    --foreground: 0 0% 4%; /* #0A0A0A */
+    --primary: 0 0% 7%; /* #111111 */
+    --primary-foreground: 0 0% 98%; /* white on black */
+    --secondary: 38 20% 91%; /* #EDE8E0 */
     --secondary-foreground: 0 0% 4%;
-    --accent:               0 0% 7%;
-    --accent-foreground:    0 0% 98%;
-    --border:               0 0% 88%;      /* #E0E0E0 */
-    --muted:                0 0% 95%;      /* #F2F2F2 */
-    --muted-foreground:     0 0% 45%;      /* #737373 */
-    --card:                 0 0% 100%;     /* #FFFFFF */
-    --card-foreground:      0 0% 4%;
-    --radius:               1.5rem;
+    --accent: 0 0% 7%;
+    --accent-foreground: 0 0% 98%;
+    --border: 0 0% 88%; /* #E0E0E0 */
+    --muted: 0 0% 95%; /* #F2F2F2 */
+    --muted-foreground: 0 0% 45%; /* #737373 */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 0 0% 4%;
+    --radius: 1.5rem;
   }
 }
 
@@ -114,7 +114,8 @@
   /* Fluid glass cards */
   .glass-card {
     @apply bg-background/60 backdrop-blur-xl border border-white/5
-      shadow-2xl shadow-black/10 transition-all duration-500 hover:-translate-y-1;
+      shadow-2xl shadow-black/10 transition-all duration-500
+      hover:-translate-y-1;
     border-radius: var(--radius);
   }
 
@@ -124,12 +125,22 @@
     border-radius: var(--radius);
   }
 
-  .status-draft        { @apply text-muted-foreground border-muted-foreground; }
-  .status-active       { @apply text-emerald-400 border-emerald-400; }
-  .status-pending-approval { @apply text-amber-400 border-amber-400; }
+  .status-draft {
+    @apply text-muted-foreground border-muted-foreground;
+  }
+  .status-active {
+    @apply text-emerald-400 border-emerald-400;
+  }
+  .status-pending-approval {
+    @apply text-amber-400 border-amber-400;
+  }
   .status-expired,
-  .status-terminated   { @apply text-rose-500 border-rose-500; }
-  .status-renewed      { @apply text-sky-400 border-sky-400; }
+  .status-terminated {
+    @apply text-rose-500 border-rose-500;
+  }
+  .status-renewed {
+    @apply text-sky-400 border-sky-400;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -188,16 +199,27 @@ body {
   @apply bg-background text-foreground antialiased font-sans;
 }
 
-
 @keyframes ledger-arrive {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.ledger-arrive       { animation: ledger-arrive 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.ledger-arrive-delay { animation-delay: 140ms; }
+.ledger-arrive {
+  animation: ledger-arrive 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ledger-arrive-delay {
+  animation-delay: 140ms;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
@@ -206,24 +228,59 @@ body {
 }
 
 @keyframes slideRight {
-  0%   { transform: translateX(-100%); }
-  50%  { transform: translateX(0); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 @keyframes slideUp {
-  0%, 100% { transform: translateY(16px); opacity: 0.5; }
-  50%       { transform: translateY(0);    opacity: 1; }
+  0%,
+  100% {
+    transform: translateY(16px);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 @keyframes scanLine {
-  0%   { transform: scaleX(0); transform-origin: left;  opacity: 0; }
-  30%  { transform: scaleX(1); transform-origin: left;  opacity: 1; }
-  70%  { transform: scaleX(1); transform-origin: right; opacity: 1; }
-  100% { transform: scaleX(0); transform-origin: right; opacity: 0; }
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+  }
+  30% {
+    transform: scaleX(1);
+    transform-origin: left;
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    transform-origin: right;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+    opacity: 0;
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

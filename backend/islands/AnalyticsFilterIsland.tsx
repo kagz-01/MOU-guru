@@ -1,4 +1,4 @@
-import { useState, useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 
 interface Department {
   department_id: string;
@@ -37,7 +37,7 @@ export default function AnalyticsFilterIsland({
   const applyFilters = () => {
     setIsApplying(true);
 
-    const url = new URL(window.location.href);
+    const url = new URL(globalThis.location.href);
     const params = new URLSearchParams(url.search);
 
     // Update range param
@@ -56,7 +56,7 @@ export default function AnalyticsFilterIsland({
 
     // Navigate with new params
     const newUrl = `${url.pathname}?${params.toString()}`;
-    window.location.href = newUrl;
+    globalThis.location.href = newUrl;
   };
 
   const handleRangeChange = (value: string) => {
@@ -67,8 +67,7 @@ export default function AnalyticsFilterIsland({
     setSelectedDept(value);
   };
 
-  const hasActiveFilters =
-    selectedRange !== "all" || selectedDept !== "";
+  const hasActiveFilters = selectedRange !== "all" || selectedDept !== "";
 
   return (
     <div class="glass-card rounded-2xl px-5 py-3 shadow-lg border border-border/30 bg-background/50 backdrop-blur-xl">

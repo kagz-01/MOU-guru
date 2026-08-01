@@ -54,14 +54,13 @@ export const handler: Handlers<TeamData> = {
 };
 
 export default function TeamSettings(props: PageProps<TeamData>) {
-  const { users, tenantName, currentUserId, isAdmin } = props.data;
+  const { users, tenantName: _tenantName, currentUserId, isAdmin } = props.data;
   const user = (props.state as { user?: { name: string; role: string } }).user;
 
   return (
     <AppLayout active="settings-team" user={user}>
       <div class="bg-background text-foreground p-4 md:p-8 relative">
         <div class="relative z-10 max-w-6xl mx-auto space-y-10 pb-20">
-
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Main User List (30%) */}
             <div class="lg:col-span-4 space-y-6">
@@ -96,15 +95,31 @@ export default function TeamSettings(props: PageProps<TeamData>) {
               {/* Placeholder for future functionality (e.g., Security, SSO, Roles) */}
               <div class="p-8 rounded-[2rem] border border-border/20 border-dashed bg-background/20 flex flex-col items-center justify-center text-center space-y-4">
                 <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-2">
-                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  <svg
+                    class="w-6 h-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                    />
                   </svg>
                 </div>
-                <h3 class="text-foreground font-bold font-serif text-lg tracking-tight">Security & SSO</h3>
+                <h3 class="text-foreground font-bold font-serif text-lg tracking-tight">
+                  Security & SSO
+                </h3>
                 <p class="text-sm text-muted-foreground max-w-[250px]">
-                  Configure SAML/SSO and advanced security policies for your team.
+                  Configure SAML/SSO and advanced security policies for your
+                  team.
                 </p>
-                <button class="px-4 py-2 mt-2 text-xs font-bold uppercase tracking-widest text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors">
+                <button
+                  type="button"
+                  class="px-4 py-2 mt-2 text-xs font-bold uppercase tracking-widest text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors"
+                >
                   Coming Soon
                 </button>
               </div>

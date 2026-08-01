@@ -1,4 +1,7 @@
-import { setMockConnectionOverride } from "./database/connection.ts";
+import {
+  type MockHandlerLike,
+  setMockConnectionOverride,
+} from "./database/connection.ts";
 import { handler as approveHandler } from "./backend/routes/api/mou/[id]/approve-party.ts";
 import { handler as finalizeHandler } from "./backend/routes/api/mou/[id]/finalize.ts";
 import { createJWT } from "./utils/auth.ts";
@@ -105,7 +108,7 @@ setMockConnectionOverride(
     }
     if (text.includes("FROM mou_stamps")) return { rows: [] };
     return { rows: [] };
-  }) as unknown,
+  }) as MockHandlerLike,
 );
 
 const token = await createJWT({

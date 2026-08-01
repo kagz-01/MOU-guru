@@ -46,7 +46,9 @@ export default function AdminTemplates({ data, state }: PageProps<Data>) {
                 <div>
                   <h3 class="font-semibold">{t.title}</h3>
                   <p class="text-sm text-muted-foreground">
-                    {t.category} • {new Date(t.created_at).toLocaleDateString()}
+                    {t.category} • {t.created_at
+                      ? new Date(t.created_at).toLocaleDateString()
+                      : "N/A"}
                   </p>
                 </div>
                 <div class="flex gap-2">

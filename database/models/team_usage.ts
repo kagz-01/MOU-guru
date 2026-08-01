@@ -13,7 +13,9 @@ export interface TeamMemberUsage {
   monthly_budget: number | null;
 }
 
-export async function getTeamUsageStats(tenantId: string): Promise<TeamMemberUsage[]> {
+export async function getTeamUsageStats(
+  tenantId: string,
+): Promise<TeamMemberUsage[]> {
   const sql = `
     WITH user_agreements AS (
       SELECT created_by, COUNT(*) as agreements_count
@@ -54,15 +56,15 @@ export async function getTeamUsageStats(tenantId: string): Promise<TeamMemberUsa
     ai_scans: number;
   }>(sql, [tenantId]);
 
-  return result.map(row => {
+  return result.map((row) => {
     // Calculate last active relative string
     let lastActiveStr = "Never";
     if (row.last_login) {
       const now = new Date();
       const lastLogin = new Date(row.last_login);
       const diffTime = Math.abs(now.getTime() - lastLogin.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-      
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
       if (diffDays <= 1) {
         lastActiveStr = "Today";
       } else if (diffDays === 2) {
@@ -71,11 +73,13 @@ export async function getTeamUsageStats(tenantId: string): Promise<TeamMemberUsa
         lastActiveStr = `${diffDays} days ago`;
       }
     } else {
-       // fallback to created_at if never logged in
-       const diffTime = Math.abs(new Date().getTime() - new Date(row.created_at).getTime());
-       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-       if (diffDays <= 1) lastActiveStr = "Joined Today";
-       else lastActiveStr = `Joined ${diffDays} days ago`;
+      // fallback to created_at if never logged in
+      const diffTime = Math.abs(
+        new Date().getTime() - new Date(row.created_at).getTime(),
+      );
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      if (diffDays <= 1) lastActiveStr = "Joined Today";
+      else lastActiveStr = `Joined ${diffDays} days ago`;
     }
 
     return {

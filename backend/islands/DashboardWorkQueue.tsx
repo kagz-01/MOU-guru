@@ -17,25 +17,29 @@ interface DashboardWorkQueueProps {
   items: WorkQueueItem[];
 }
 
-const TYPE_CONFIG: Record<string, { icon: string; color: string; bg: string }> = {
-  signature: {
-    icon: "✍️",
-    color: "text-blue-500",
-    bg: "bg-blue-500/10",
-  },
-  obligation: {
-    icon: "📋",
-    color: "text-amber-500",
-    bg: "bg-amber-500/10",
-  },
-  draft: {
-    icon: "📝",
-    color: "text-muted-foreground",
-    bg: "bg-border/20",
-  },
-};
+const TYPE_CONFIG: Record<string, { icon: string; color: string; bg: string }> =
+  {
+    signature: {
+      icon: "✍️",
+      color: "text-blue-500",
+      bg: "bg-blue-500/10",
+    },
+    obligation: {
+      icon: "📋",
+      color: "text-amber-500",
+      bg: "bg-amber-500/10",
+    },
+    draft: {
+      icon: "📝",
+      color: "text-muted-foreground",
+      bg: "bg-border/20",
+    },
+  };
 
-const PRIORITY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
+const PRIORITY_CONFIG: Record<
+  string,
+  { label: string; color: string; bg: string }
+> = {
   urgent: {
     label: "Urgent",
     color: "text-red-500",
@@ -83,7 +87,7 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
     return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
   };
 
-  const handleMarkComplete = async (item: WorkQueueItem) => {
+  const handleMarkComplete = (item: WorkQueueItem) => {
     if (item.item_type !== "obligation") return;
     setCompletingId(item.mou_id + item.item_title);
     // Optimistic UI - in production, this would call an API
@@ -94,7 +98,8 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
     <div class="space-y-2">
       {items.map((item, idx) => {
         const typeConfig = TYPE_CONFIG[item.item_type] || TYPE_CONFIG.draft;
-        const priorityConfig = PRIORITY_CONFIG[item.priority] || PRIORITY_CONFIG.normal;
+        const priorityConfig = PRIORITY_CONFIG[item.priority] ||
+          PRIORITY_CONFIG.normal;
         const dueLabel = formatDate(item.due_date);
         const isCompleting = completingId === (item.mou_id + item.item_title);
 
@@ -106,7 +111,9 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
             }`}
           >
             {/* Type icon */}
-            <div class={`w-9 h-9 rounded-lg ${typeConfig.bg} flex items-center justify-center shrink-0`}>
+            <div
+              class={`w-9 h-9 rounded-lg ${typeConfig.bg} flex items-center justify-center shrink-0`}
+            >
               <span class="text-sm">{typeConfig.icon}</span>
             </div>
 
@@ -116,7 +123,9 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
                 <p class="text-xs font-bold text-foreground truncate">
                   {item.item_title}
                 </p>
-                <span class={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${priorityConfig.bg} ${priorityConfig.color}`}>
+                <span
+                  class={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${priorityConfig.bg} ${priorityConfig.color}`}
+                >
                   {priorityConfig.label}
                 </span>
               </div>
@@ -127,9 +136,13 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
 
             {/* Due date */}
             {dueLabel && (
-              <span class={`text-[10px] font-mono shrink-0 ${
-                item.priority === "urgent" ? "text-red-500 font-bold" : "text-muted-foreground"
-              }`}>
+              <span
+                class={`text-[10px] font-mono shrink-0 ${
+                  item.priority === "urgent"
+                    ? "text-red-500 font-bold"
+                    : "text-muted-foreground"
+                }`}
+              >
                 {dueLabel}
               </span>
             )}
