@@ -2,6 +2,8 @@
 // Server-side PDF/DOCX/TXT file parser for template uploads.
 import { Handlers } from "$fresh/server.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
+import { MouFormData } from "../../../utils/templates.ts";
+import { generateTemplate } from "../../../services/templateGenerator.ts";
 
 async function parsePdf(buffer: ArrayBuffer): Promise<string> {
   try {
@@ -37,6 +39,134 @@ async function parseDocx(buffer: ArrayBuffer): Promise<string> {
     console.error("[Template Parse] DOCX parsing failed:", err);
     throw new Error("Failed to parse DOCX file");
   }
+}
+
+function sanitizeHtml(html: string): string {
+  let sanitized = html || "";
+  sanitized = sanitized.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  sanitized = sanitized.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
+  sanitized = sanitized.replace(
+    /<(\/)?(html|body|head|meta|title|link|iframe|object|embed|style|script)[^>]*>/gi,
+    "",
+  );
+  sanitized = sanitized.replace(/\s(on\w+)\s*=\s*(['"]).*?\2/gi, "");
+  sanitized = sanitized.replace(
+    /\s(href|src)\s*=\s*(['"])(javascript:|data:)[^'">]*\2/gi,
+    "",
+  );
+
+  const allowedTags = new Set([
+    "p",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "strong",
+    "b",
+    "em",
+    "i",
+    "u",
+    "ul",
+    "ol",
+    "li",
+    "br",
+    "hr",
+    "a",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "td",
+    "th",
+    "div",
+    "span",
+  ]);
+
+  sanitized = sanitized.replace(
+    /<\/?([a-z][a-z0-9]*)\b[^>]*>/gi,
+    (match, tag) => {
+      return allowedTags.has(tag.toLowerCase())
+        ? match.replace(/\s(style|on\w+|formaction|xmlns)=(['"]).*?\2/gi, "")
+        : "";
+    },
+  );
+
+  return sanitized;
+}
+
+function safeString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function safeBoolean(value: unknown, fallback = false): boolean {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    return value.toLowerCase() === "true" || value === "1";
+  }
+  return fallback;
+}
+
+function normalizeAiResponse(
+  gen: unknown,
+  heuristic: MouFormData,
+): MouFormData | null {
+  if (!gen || typeof gen !== "object") return null;
+  const obj = gen as Record<string, unknown>;
+
+  const contentHtml = sanitizeHtml(
+    safeString(obj.content_html) || heuristic.content_html || "",
+  );
+  const title = safeString(obj.title) || heuristic.title;
+  if (!title || !contentHtml) return null;
+
+  const bindingMetadata =
+    typeof obj.binding_metadata === "object" && obj.binding_metadata !== null
+      ? {
+        description: safeBoolean(
+          (obj.binding_metadata as Record<string, unknown>).description,
+          heuristic.binding_metadata.description,
+        ),
+        governing_law: safeBoolean(
+          (obj.binding_metadata as Record<string, unknown>).governing_law,
+          heuristic.binding_metadata.governing_law,
+        ),
+        ip_terms: safeBoolean(
+          (obj.binding_metadata as Record<string, unknown>).ip_terms,
+          heuristic.binding_metadata.ip_terms,
+        ),
+        renewal_terms: safeBoolean(
+          (obj.binding_metadata as Record<string, unknown>).renewal_terms,
+          heuristic.binding_metadata.renewal_terms,
+        ),
+        termination_clause: safeBoolean(
+          (obj.binding_metadata as Record<string, unknown>).termination_clause,
+          heuristic.binding_metadata.termination_clause,
+        ),
+      }
+      : heuristic.binding_metadata;
+
+  return {
+    reference_no: safeString(obj.reference_no),
+    title,
+    start_date: safeString(obj.start_date),
+    end_date: safeString(obj.end_date),
+    description: safeString(obj.description) || heuristic.description,
+    governing_law: safeString(obj.governing_law) || heuristic.governing_law,
+    confidentiality: safeBoolean(
+      obj.confidentiality,
+      heuristic.confidentiality,
+    ),
+    ip_terms: safeString(obj.ip_terms),
+    renewal_terms: safeString(obj.renewal_terms),
+    termination_clause: safeString(obj.termination_clause),
+    owning_department_id: Number(obj.owning_department_id) ||
+      heuristic.owning_department_id,
+    binding_metadata: bindingMetadata,
+    content_html: contentHtml,
+    source_template_id: safeString(obj.source_template_id) || undefined,
+  };
 }
 
 export const handler: Handlers = {
@@ -107,12 +237,102 @@ export const handler: Handlers = {
         );
       }
 
+      // Heuristic extraction: split by common headings to build a simple MouFormData
+      function heuristicExtract(text: string): MouFormData {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const title = lines[0] ||
+          `Imported: ${(file && file.name) || "uploaded"}`;
+
+        // naive section splitter
+        const sections: Record<string, string[]> = {};
+        let current = "BODY";
+        sections[current] = [];
+        for (const line of lines) {
+          const up = line.toUpperCase();
+          if (
+            /^(PARTIES|PURPOSE|TERMS|TERMS AND CONDITIONS|TERMS & CONDITIONS|MILESTONES|DELIVERABLES|PAYMENT|SCOPE|GOVERNING LAW|CONFIDENTIALITY)$/
+              .test(up)
+          ) {
+            current = up;
+            sections[current] = [];
+            continue;
+          }
+          sections[current].push(line);
+        }
+
+        const description = (sections["PURPOSE"] || sections["BODY"] || [])
+          .slice(0, 6).join("\n\n");
+
+        const content_html_parts: string[] = [];
+        for (const k of Object.keys(sections)) {
+          content_html_parts.push(`<h3>${k}</h3>`);
+          content_html_parts.push(`<p>${sections[k].join(" ")}</p>`);
+        }
+
+        const structured: MouFormData = {
+          reference_no: "",
+          title: title.substring(0, 200),
+          start_date: "",
+          end_date: "",
+          description: description.substring(0, 2000),
+          governing_law: "Laws of Kenya",
+          confidentiality: /CONFIDENTIAL|NON-DISCLOSURE|NDA/i.test(text),
+          ip_terms: "",
+          renewal_terms: "",
+          termination_clause: "",
+          owning_department_id: 1,
+          binding_metadata: {
+            description: true,
+            governing_law: false,
+            ip_terms: false,
+            renewal_terms: false,
+            termination_clause: false,
+          },
+          content_html: sanitizeHtml(content_html_parts.join("\n")),
+          source_template_id: undefined,
+        };
+        return structured;
+      }
+
+      const heuristic = heuristicExtract(content);
+
+      // Check whether the client asked for AI normalization
+      const useAiFlag = (formData.get("use_ai") as string) || "false";
+      const useAi = useAiFlag === "true" || useAiFlag === "1";
+
+      let aiStructured: MouFormData | null = null;
+      let ai_error: string | null = null;
+
+      if (useAi) {
+        try {
+          const prompt =
+            `Normalize the following extracted MOU text into a JSON object matching this schema: {reference_no,title,start_date,end_date,description,governing_law,confidentiality,ip_terms,renewal_terms,termination_clause,owning_department_id,binding_metadata,content_html,source_template_id}. Return only valid JSON.\n\nEXTRACTED TEXT:\n${content}`;
+          const gen = await generateTemplate(prompt);
+          const normalized = normalizeAiResponse(gen, heuristic);
+
+          if (!normalized) {
+            throw new Error(
+              "AI response could not be normalized into valid MouFormData",
+            );
+          }
+
+          aiStructured = normalized;
+        } catch (e) {
+          console.error("[Template Parse] AI normalization failed:", e);
+          ai_error = e instanceof Error ? e.message : String(e);
+          aiStructured = null;
+        }
+      }
+
       return new Response(
         JSON.stringify({
           success: true,
           content: content.trim(),
           filename: file.name,
           size: file.size,
+          structured: heuristic,
+          ai_structured: aiStructured,
+          ai_error,
         }),
         { headers: { "Content-Type": "application/json" } },
       );

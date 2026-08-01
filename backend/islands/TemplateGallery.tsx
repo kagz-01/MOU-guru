@@ -20,12 +20,15 @@ export default function TemplateGallery(
   const [remoteTemplates, setRemoteTemplates] = useState<MouTemplate[] | null>(
     null,
   );
+  const [useAi, setUseAi] = useState(false);
 
   useEffect(() => {
     // Prefer SSR-provided templates when available
     try {
       // @ts-ignore
-      const fromWindow = (window as any).__REMOTE_TEMPLATES__ as MouTemplate[] | undefined;
+      const fromWindow = (window as any).__REMOTE_TEMPLATES__ as
+        | MouTemplate[]
+        | undefined;
       if (fromWindow && Array.isArray(fromWindow)) {
         setRemoteTemplates(fromWindow as MouTemplate[]);
         return;
@@ -34,12 +37,14 @@ export default function TemplateGallery(
       // otherwise fetch remotely
       (async () => {
         try {
-          const res = await fetch('/api/templates?visibility=public');
+          const res = await fetch("/api/templates?visibility=public");
           if (!res.ok) return;
           const json = await res.json();
-          if (json && json.templates) setRemoteTemplates(json.templates as MouTemplate[]);
+          if (json && json.templates) {
+            setRemoteTemplates(json.templates as MouTemplate[]);
+          }
         } catch (e) {
-          console.warn('Failed to load remote templates', e);
+          console.warn("Failed to load remote templates", e);
         }
       })();
     } catch (e) {
@@ -62,6 +67,10 @@ export default function TemplateGallery(
   const applyImported = (data: MouFormData) => {
     onSelectTemplate({ ...emptyTemplateData, ...data });
   };
+
+  const currentPreview = pending?.previewMode === "ai" && pending?.aiStructured
+    ? pending.aiStructured
+    : pending?.importedData || pending?.template?.data;
 
   return (
     <div
@@ -139,38 +148,41 @@ export default function TemplateGallery(
                   const file = (e.target as HTMLInputElement).files?.[0];
                   if (!file) return;
 
-                  let content = "";
-
-                  if (file.name.endsWith(".txt") || file.name.endsWith(".md")) {
-                    content = await file.text();
-                  } else {
-                    try {
-                      const formData = new FormData();
-                      formData.append("file", file);
-                      const res = await fetch("/api/templates/parse", {
-                        method: "POST",
-                        body: formData,
-                      });
-                      const data = await res.json();
-                      if (!res.ok) {
-                        alert(data.error || "Failed to parse file");
-                        return;
-                      }
-                      content = data.content;
-                    } catch {
-                      alert("Failed to parse file. Please try again.");
+                  try {
+                    const formData = new FormData();
+                    formData.append("file", file as Blob);
+                    formData.append("use_ai", useAi ? "true" : "false");
+                    const res = await fetch("/api/templates/parse", {
+                      method: "POST",
+                      body: formData,
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                      alert(data.error || "Failed to parse file");
                       return;
                     }
-                  }
 
-                  setPending({
-                    importedData: {
-                      ...emptyTemplateData,
-                      title: `Imported: ${file.name.replace(/\.[^/.]+$/, "")}`,
-                      content_html: content,
-                    },
-                    label: file.name,
-                  });
+                    const structured = data.structured ?? null;
+                    const aiStructured = data.ai_structured ?? null;
+
+                    setPending({
+                      importedData: structured || {
+                        ...emptyTemplateData,
+                        title: `Imported: ${
+                          file.name.replace(/\.[^/.]+$/, "")
+                        }`,
+                        content_html: data.content || "",
+                      },
+                      aiStructured,
+                      ai_error: data.ai_error || null,
+                      label: file.name,
+                      previewMode: aiStructured ? "ai" : "heuristic",
+                    });
+                  } catch (err) {
+                    console.error(err);
+                    alert("Failed to parse file. Please try again.");
+                    return;
+                  }
                 }}
               />
               <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
@@ -184,6 +196,17 @@ export default function TemplateGallery(
               <p class="text-xs text-muted-foreground relative z-10">
                 Browse your system to import an existing MOU.
               </p>
+              <div class="mt-3 relative z-10 flex items-center gap-3 text-xs">
+                <label class="inline-flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={useAi}
+                    onChange={() => setUseAi(!useAi)}
+                    class="h-4 w-4"
+                  />
+                  <span class="text-muted-foreground">Use AI to normalize</span>
+                </label>
+              </div>
               <div class="mt-4 relative z-10">
                 <button
                   type="button"
@@ -265,13 +288,62 @@ export default function TemplateGallery(
       {pending && (
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div class="bg-background rounded-lg p-6 w-[min(800px,92%)] shadow-xl">
-            <h3 class="text-xl font-bold mb-4">
-              {pending.label || pending.template?.title}
-            </h3>
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <h3 class="text-xl font-bold">
+                {pending.label || pending.template?.title}
+              </h3>
+              {pending.aiStructured && (
+                <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPending({ ...pending, previewMode: "heuristic" })}
+                    class={`px-3 py-2 rounded-full transition-all ${
+                      pending.previewMode === "heuristic"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-background/20"
+                    }`}
+                  >
+                    Heuristic
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPending({ ...pending, previewMode: "ai" })}
+                    class={`px-3 py-2 rounded-full transition-all ${
+                      pending.previewMode === "ai"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-background/20"
+                    }`}
+                  >
+                    AI Normalized
+                  </button>
+                </div>
+              )}
+            </div>
+            {pending.ai_error && (
+              <div class="rounded-lg border border-warn/20 bg-warn/10 p-3 mb-4 text-sm text-warn-foreground">
+                AI normalization failed: {pending.ai_error}
+              </div>
+            )}
+            {currentPreview && (
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 text-sm text-muted-foreground">
+                <div class="rounded-lg border border-border/20 bg-background/50 p-4">
+                  <p class="font-semibold text-foreground mb-2">Preview Source</p>
+                  <p>{pending.previewMode === "ai" && pending.aiStructured ? "AI Normalized" : pending.previewMode === "heuristic" ? "Heuristic" : "Template"}</p>
+                </div>
+                <div class="rounded-lg border border-border/20 bg-background/50 p-4">
+                  <p class="font-semibold text-foreground mb-2">Key fields</p>
+                  <p><span class="font-medium">Title:</span> {currentPreview.title || "Untitled"}</p>
+                  <p><span class="font-medium">Governing law:</span> {currentPreview.governing_law || "Laws of Kenya"}</p>
+                  <p><span class="font-medium">Confidentiality:</span> {currentPreview.confidentiality ? "Yes" : "No"}</p>
+                </div>
+              </div>
+            )}
             <div
               class="max-h-[60vh] overflow-y-auto mb-4 prose text-sm"
               dangerouslySetInnerHTML={{
-                __html: pending.importedData?.content_html ||
+                __html: currentPreview?.content_html ||
                   pending.template?.data.content_html ||
                   "<p>No preview available</p>",
               }}
@@ -291,8 +363,8 @@ export default function TemplateGallery(
                     applyTemplate(pending.template);
                   } else if (pending.template) {
                     applyTemplate(pending.template);
-                  } else if (pending.importedData) {
-                    applyImported(pending.importedData);
+                  } else if (currentPreview) {
+                    applyImported(currentPreview);
                   }
                   setPending(null);
                 }}
