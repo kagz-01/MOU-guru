@@ -127,8 +127,9 @@ export default function Solutions(_props: PageProps) {
         </section>
 
         {/* ─────────────────────────────────────────────────────────────
-          SECTION 4 · THE RESULT
-          Premium outcomes grid.
+          SECTION 4 · THE RESULT (What you actually get)
+          Message: "After the agreement is executed, this is what you have."
+          Concrete outcomes, not feature bullets.
         ──────────────────────────────────────────────────────────────── */}
         <section class="py-24 border-b border-border/10">
           <ScrollReveal animation="slide-up">

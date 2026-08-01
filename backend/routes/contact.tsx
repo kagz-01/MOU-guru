@@ -114,65 +114,68 @@ export default function Contact({ data }: PageProps<ContactData>) {
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
             {/* Left: Context sidebar */}
-            <ScrollReveal animation="slide-right" class="lg:col-span-4 space-y-6">
-              <div class="rounded-[2rem] border border-border/25 bg-background/50 backdrop-blur-xl p-8 space-y-8">
-                <div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-primary font-bold mb-4">
-                    What to expect
-                  </p>
-                  <div class="space-y-5">
-                    {[
-                      {
-                        step: "01",
-                        title: "We read it properly",
-                        body: "Not a ticket system. A real person reads what you send.",
-                      },
-                      {
-                        step: "02",
-                        title: "We reply within 24 hours",
-                        body: "Usually faster. Always with a specific response, not a template.",
-                      },
-                      {
-                        step: "03",
-                        title: "We match your context",
-                        body: "If you mention a sector, we come prepared with how others in that sector are using the platform.",
-                      },
-                    ].map((item) => (
-                      <div key={item.step} class="flex gap-4">
-                        <div class="w-8 h-8 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-center text-[10px] font-black text-primary shrink-0 mt-0.5">
-                          {item.step}
+            <div class="lg:col-span-4 space-y-6">
+              <ScrollReveal animation="slide-right">
+                <div class="rounded-[2.5rem] border border-border/25 bg-background/50 backdrop-blur-xl p-8 space-y-8">
+                  <div>
+                    <p class="text-xs uppercase tracking-[0.3em] text-primary font-bold mb-4">
+                      What to expect
+                    </p>
+                    <div class="space-y-5">
+                      {[
+                        {
+                          step: "01",
+                          title: "We read it properly",
+                          body: "Not a ticket system. A real person reads what you send.",
+                        },
+                        {
+                          step: "02",
+                          title: "We reply within 24 hours",
+                          body: "Usually faster. Always with a specific response, not a template.",
+                        },
+                        {
+                          step: "03",
+                          title: "We match your context",
+                          body: "If you mention a sector, we come prepared with how others in that sector are using the platform.",
+                        },
+                      ].map((item) => (
+                        <div key={item.step} class="flex gap-4">
+                          <div class="w-8 h-8 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-center text-[10px] font-black text-primary shrink-0 mt-0.5">
+                            {item.step}
+                          </div>
+                          <div>
+                            <p class="text-sm font-bold text-foreground mb-1">{item.title}</p>
+                            <p class="text-xs text-muted-foreground leading-relaxed">{item.body}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p class="text-sm font-bold text-foreground mb-1">{item.title}</p>
-                          <p class="text-xs text-muted-foreground leading-relaxed">{item.body}</p>
-                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div class="pt-4 border-t border-border/15 space-y-3">
+                    <p class="text-xs uppercase tracking-[0.25em] text-muted-foreground font-bold">
+                      Also reachable via
+                    </p>
+                    <a
+                      href="mailto:hello@mouguru.com"
+                      class="flex items-center gap-3 text-sm text-foreground hover:text-primary transition-colors group"
+                    >
+                      <div class="w-8 h-8 rounded-lg border border-border/30 bg-background/60 flex items-center justify-center group-hover:border-primary/30 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
                       </div>
-                    ))}
+                      <span class="font-medium">hello@mouguru.com</span>
+                    </a>
                   </div>
                 </div>
-
-                <div class="pt-4 border-t border-border/15 space-y-3">
-                  <p class="text-xs uppercase tracking-[0.25em] text-muted-foreground font-bold">
-                    Also reachable via
-                  </p>
-                  <a
-                    href="mailto:hello@mouguru.com"
-                    class="flex items-center gap-3 text-sm text-foreground hover:text-primary transition-colors group"
-                  >
-                    <div class="w-8 h-8 rounded-lg border border-border/30 bg-background/60 flex items-center justify-center group-hover:border-primary/30 transition-colors">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                    <span class="font-medium">hello@mouguru.com</span>
-                  </a>
-                </div>
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
+            </div>
 
             {/* Right: The form */}
-            <ScrollReveal animation="slide-left" class="lg:col-span-8">
-              <div class="rounded-[2rem] border border-primary/20 bg-background/50 backdrop-blur-xl shadow-[0_0_60px_-20px_rgba(var(--primary),0.2)] overflow-hidden">
+            <div class="lg:col-span-8">
+              <ScrollReveal animation="slide-left">
+                <div class="rounded-[2.5rem] border border-primary/20 bg-background/50 backdrop-blur-xl shadow-[0_0_60px_-20px_rgba(var(--primary),0.2)] overflow-hidden">
                 {/* Titlebar */}
                 <div class="h-12 border-b border-border/15 bg-background/40 flex items-center px-6 gap-2">
                   <div class="w-2.5 h-2.5 rounded-full bg-rose-500/70" />
@@ -311,8 +314,9 @@ export default function Contact({ data }: PageProps<ContactData>) {
                     </form>
                   )}
                 </div>
-              </div>
-            </ScrollReveal>
+                </div>
+              </ScrollReveal>
+            </div>
           </div>
         </section>
 
