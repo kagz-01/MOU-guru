@@ -95,7 +95,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   Welcome back, {user?.name}
                 </span>
               </div>
-              <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-black tracking-tight mb-4">
+              <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4">
                 Operational control for every agreement.
               </h1>
               <p class="max-w-2xl text-lg text-muted-foreground leading-relaxed">
@@ -206,10 +206,10 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                     icon="mou"
                   />
                   <ActionCard
-                    title="Partner Network"
-                    subtitle="Review credibility signals & history"
-                    href="/parties"
-                    icon="network"
+                    title="Semantic Search"
+                    subtitle="Query document library in plain language"
+                    href="/search"
+                    icon="search"
                   />
                   <ActionCard
                     title="Active Agreements"
@@ -222,6 +222,18 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                     subtitle="Run deep AI review on drafts"
                     href="/synthesis"
                     icon="shield"
+                  />
+                  <ActionCard
+                    title="Partner Network"
+                    subtitle="Review credibility signals & history"
+                    href="/parties"
+                    icon="network"
+                  />
+                  <ActionCard
+                    title="Platform Analytics"
+                    subtitle="View agreement status insights & rate metrics"
+                    href="/analytics"
+                    icon="analytics"
                   />
                 </div>
               </div>
@@ -249,11 +261,17 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 <div class="relative border-l border-white/10 ml-3 space-y-6 pb-4">
                   {recentSimulations.length === 0
                     ? (
-                      <div class="pl-6 pt-2">
+                      <div class="pl-6 pt-2 space-y-4">
                         <p class="text-sm text-muted-foreground">
                           System monitoring is active. No immediate risks
                           detected in pending agreements.
                         </p>
+                        <a
+                          href="/synthesis"
+                          class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                        >
+                          Open Synthesis Room →
+                        </a>
                       </div>
                     )
                     : (
@@ -276,9 +294,12 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                             <p class="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
                               {simulation.ai_analysis}
                             </p>
-                            <button class="mt-3 text-[11px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors">
+                            <a
+                              href="/synthesis"
+                              class="mt-3 inline-block text-[11px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
+                            >
                               Review Details →
-                            </button>
+                            </a>
                           </div>
                         </div>
                       ))

@@ -54,10 +54,50 @@ export default function AppLayout(
       icon: <IconDocument class="w-5 h-5" />,
     },
     {
+      label: "Reminders",
+      href: "/reminders",
+      id: "reminders",
+      icon: (
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+      ),
+    },
+    {
       label: "Partners",
       href: "/parties",
       id: "parties",
       icon: <IconHandshake class="w-5 h-5" />,
+    },
+    {
+      label: "Search Center",
+      href: "/search",
+      id: "search",
+      icon: (
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          />
+        </svg>
+      ),
     },
     {
       label: "Reports",
@@ -103,7 +143,7 @@ export default function AppLayout(
 
   const intelItems: NavItem[] = [
     {
-      label: "AI Insights",
+      label: "AI Synthesis",
       href: "/synthesis",
       id: "synthesis",
       icon: <IconTarget class="w-5 h-5" />,
