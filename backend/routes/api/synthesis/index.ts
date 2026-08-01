@@ -3,20 +3,52 @@ import { getAllMOUs } from "../../../../database/models/mou.ts";
 import { generateThematicSynthesis } from "../../../services/hybrid-ai.ts";
 
 export const handler: Handlers = {
-  async GET(_req) {
+  async GET(req) {
     try {
-      const allMOUs = await getAllMOUs(
-        String(process.env.DEFAULT_TENANT_ID ?? ""),
-      );
+      const url = new URL(req.url);
+      const range = url.searchParams.get("range") || "all";
+      const type = url.searchParams.get("type") || "all";
 
-      // Filter to active/pending — the most strategically relevant
-      const activeMOUs = allMOUs.filter(
+      const tenantId = String(Deno.env.get("DEFAULT_TENANT_ID") ?? "");
+      const allMOUs = await getAllMOUs(tenantId);
+
+      // Filter to active/pending
+      let filtered = allMOUs.filter(
         (m) => m.status === "Active" || m.status === "Pending Approval",
       );
 
-      const report = await generateThematicSynthesis(activeMOUs);
+      // Apply date range filter
+      if (range !== "all") {
+        const now = new Date();
+        const cutoffDays = range === "30d" ? 30 : range === "90d" ? 90 : 365;
+        const cutoff = new Date(now.getTime() - cutoffDays * 86400 * 1000);
+        filtered = filtered.filter((m) => {
+          const createdAt = m.created_at ? new Date(m.created_at) : null;
+          return createdAt ? createdAt >= cutoff : true;
+        });
+      }
 
-      return new Response(JSON.stringify(report), {
+      // Apply type filter (match against title/description keywords)
+      if (type !== "all") {
+        const keyword = type.toLowerCase();
+        filtered = filtered.filter((m) => {
+          const haystack = `${m.title} ${m.description || ""}`.toLowerCase();
+          return haystack.includes(keyword);
+        });
+      }
+
+      const report = await generateThematicSynthesis(filtered);
+
+      // Also return the list of MOUs that were analysed for the UI
+      const mouList = filtered.map((m) => ({
+        mou_id: m.mou_id,
+        title: m.title,
+        status: m.status,
+        governing_law: m.governing_law || null,
+        confidentiality_level: m.confidentiality_level,
+      }));
+
+      return new Response(JSON.stringify({ ...report, analysed_mous: mouList }), {
         headers: {
           "Content-Type": "application/json",
           "Cache-Control": "no-cache",

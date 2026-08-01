@@ -7,6 +7,7 @@ export type NotificationPreferences = {
   email_enabled: boolean;
   sms_enabled: boolean;
   whatsapp_enabled: boolean;
+  whatsapp_number: string | null;
   in_app_enabled: boolean;
   quiet_hours_start: string;
   quiet_hours_end: string;
@@ -20,6 +21,7 @@ const DEFAULT_PREFS: NotificationPreferences = {
   email_enabled: true,
   sms_enabled: true,
   whatsapp_enabled: false,
+  whatsapp_number: null,
   in_app_enabled: true,
   quiet_hours_start: "22:00",
   quiet_hours_end: "07:00",
@@ -33,7 +35,7 @@ export async function getPreferences(
 ): Promise<NotificationPreferences> {
   try {
     const rows = await queryObject<NotificationPreferences>(
-      `SELECT user_id, email_enabled, sms_enabled, whatsapp_enabled, in_app_enabled,
+      `SELECT user_id, email_enabled, sms_enabled, whatsapp_enabled, whatsapp_number, in_app_enabled,
               quiet_hours_start, quiet_hours_end, timezone, reminder_days_before, calendar_sync
        FROM notification_preferences
        WHERE user_id = $1`,
@@ -52,14 +54,15 @@ export async function upsertPreferences(
   try {
     await execute(
       `INSERT INTO notification_preferences (
-        user_id, email_enabled, sms_enabled, whatsapp_enabled, in_app_enabled,
+        user_id, email_enabled, sms_enabled, whatsapp_enabled, whatsapp_number, in_app_enabled,
         quiet_hours_start, quiet_hours_end, timezone, reminder_days_before, calendar_sync,
         updated_at
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NOW())
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW())
       ON CONFLICT (user_id) DO UPDATE SET
         email_enabled = EXCLUDED.email_enabled,
         sms_enabled = EXCLUDED.sms_enabled,
         whatsapp_enabled = EXCLUDED.whatsapp_enabled,
+        whatsapp_number = EXCLUDED.whatsapp_number,
         in_app_enabled = EXCLUDED.in_app_enabled,
         quiet_hours_start = EXCLUDED.quiet_hours_start,
         quiet_hours_end = EXCLUDED.quiet_hours_end,
@@ -72,6 +75,7 @@ export async function upsertPreferences(
         prefs.email_enabled,
         prefs.sms_enabled,
         prefs.whatsapp_enabled,
+        prefs.whatsapp_number,
         prefs.in_app_enabled,
         prefs.quiet_hours_start,
         prefs.quiet_hours_end,

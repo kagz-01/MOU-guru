@@ -96,9 +96,9 @@ export default function TeamManager(
   };
 
   return (
-    <div class="space-y-4">
+    <div class="flex flex-col space-y-3">
       {error && (
-        <div class="p-3 bg-red-500/10 border border-red-500/30 text-red-400 text-xs rounded-xl font-medium">
+        <div class="col-span-full p-3 bg-red-500/10 border border-red-500/30 text-red-400 text-xs rounded-xl font-medium">
           {error}
         </div>
       )}
@@ -110,7 +110,7 @@ export default function TeamManager(
         return (
           <div
             key={member.user_id}
-            class="p-5 rounded-[1.5rem] backdrop-blur-xl border border-border/40 bg-background/60 backdrop-blur-xl hover:border-primary/30 hover:shadow-lg transition-all"
+            class="p-5 rounded-[1.5rem] border border-border/40 bg-background/60 backdrop-blur-xl hover:border-primary/30 hover:shadow-lg transition-all"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
@@ -147,7 +147,7 @@ export default function TeamManager(
                           value={editRole}
                           onChange={(e) =>
                             setEditRole((e.target as HTMLSelectElement).value)}
-                          class="px-3 py-1.5 bg-background/40 border border-border/40 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                          class="px-3 py-2 bg-background/40 border border-border/40 rounded-lg text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                         >
                           {ROLE_OPTIONS.map((r) => (
                             <option key={r.value} value={r.value}>
@@ -159,14 +159,14 @@ export default function TeamManager(
                           type="button"
                           onClick={() => handleRoleChange(member.user_id)}
                           disabled={isSubmitting}
-                          class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-white bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50"
+                          class="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50 transition-colors shadow-md"
                         >
                           Save
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+                          class="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground hover:bg-foreground/5 rounded-lg transition-colors"
                         >
                           Cancel
                         </button>
@@ -180,7 +180,7 @@ export default function TeamManager(
                             setEditingId(member.user_id);
                             setEditRole(member.role);
                           }}
-                          class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-muted-foreground bg-foreground/10 hover:bg-foreground/20 rounded-lg border border-border/10 transition-colors"
+                          class="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground bg-foreground/5 hover:bg-foreground/10 rounded-lg border border-border/20 transition-colors"
                         >
                           Edit Role
                         </button>
@@ -188,7 +188,7 @@ export default function TeamManager(
                           type="button"
                           onClick={() =>
                             handleDeactivate(member.user_id, member.full_name)}
-                          class="px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-lg border border-red-500/20 transition-colors"
+                          class="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-rose-500 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg border border-rose-500/20 transition-colors"
                         >
                           Deactivate
                         </button>

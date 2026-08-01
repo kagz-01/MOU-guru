@@ -5,9 +5,13 @@ export type MouFormData = {
   title: string;
   start_date: string;
   end_date: string;
+  agreement_type: string;
+  business_objective: string;
+  party_names: string[];
   description: string;
   governing_law: string;
   confidentiality: boolean;
+  confidentiality_level?: string;
   ip_terms: string;
   renewal_terms: string;
   termination_clause: string;
@@ -45,9 +49,13 @@ export const emptyTemplateData: MouFormData = {
   title: "",
   start_date: "",
   end_date: "",
+  agreement_type: "",
+  business_objective: "",
+  party_names: ["", ""],
   description: "",
   governing_law: "Laws of Kenya",
   confidentiality: false,
+  confidentiality_level: "internal",
   ip_terms: "",
   renewal_terms: "",
   termination_clause: "",

@@ -10,9 +10,18 @@ import {
   getAllTemplates,
   TemplateRow,
 } from "../../../database/models/template.ts";
+import { queryObject } from "../../../database/connection.ts";
+
+type MOUStats = {
+  mou_id: string;
+  total_obligations: number;
+  completed_obligations: number;
+  reminder_count: number;
+};
 
 type AgreementsData = {
   mous: MOU[];
+  mouStats: Record<string, MOUStats>;
   templates?: TemplateRow[];
 };
 
@@ -33,16 +42,35 @@ export const handler: Handlers<AgreementsData> = {
     }
 
     const mous = await getAccessibleMOUsForTenant(user.tenant_id);
-    // Fetch public templates for SSR hydration into the TemplateGallery
     const templates = await getAllTemplates();
-    return ctx.render({ mous, templates });
+
+    let mouStats: Record<string, MOUStats> = {};
+    if (mous.length > 0) {
+      const mouIds = mous.map((m) => m.mou_id);
+      const statsRes = await queryObject<MOUStats>(
+        `SELECT
+           m.mou_id,
+           COUNT(DISTINCT o.obligation_id)::int AS total_obligations,
+           COUNT(DISTINCT CASE WHEN o.status = 'Completed' THEN o.obligation_id END)::int AS completed_obligations,
+           COUNT(DISTINCT r.reminder_id)::int AS reminder_count
+         FROM mous m
+         LEFT JOIN obligations o ON o.mou_id = m.mou_id
+         LEFT JOIN reminders r ON r.mou_id = m.mou_id AND r.status = 'Scheduled'
+         WHERE m.mou_id = ANY($1::uuid[])
+         GROUP BY m.mou_id`,
+        [mouIds],
+      );
+      mouStats = Object.fromEntries(statsRes.rows.map((s) => [s.mou_id, s]));
+    }
+
+    return ctx.render({ mous, mouStats, templates });
   },
 };
 
 export default function AgreementsPage(
   { data, state }: PageProps<AgreementsData>,
 ) {
-  const { mous } = data;
+  const { mous, mouStats } = data;
   const templates = data.templates ?? [];
   // @ts-ignore: Deno Fresh ctx.state typing does not expose custom fields
   const user = state.user as { name: string; role: string } | undefined;
@@ -55,76 +83,50 @@ export default function AgreementsPage(
 
   return (
     <AppLayout user={user} active="mous">
-      {/* Inject SSR templates for TemplateGallery to hydrate from */}
       <script
         dangerouslySetInnerHTML={{
           __html: `window.__REMOTE_TEMPLATES__ = ${jsonTemplates};`,
         }}
       />
-      {/* Ambient Background Orbs */}
       <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full mix-blend-screen opacity-50">
-        </div>
-        <div class="absolute bottom-[-10%] right-[-5%] w-[35%] h-[35%] bg-accent/20 blur-[120px] rounded-full mix-blend-screen opacity-50">
-        </div>
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full mix-blend-screen opacity-50" />
+        <div class="absolute bottom-[-10%] right-[-5%] w-[35%] h-[35%] bg-accent/20 blur-[120px] rounded-full mix-blend-screen opacity-50" />
       </div>
 
-      <div class="min-h-screen bg-transparent text-foreground p-4 md:p-8 relative z-10">
-        <header class="mb-12 space-y-8">
+      <div class="bg-transparent text-foreground p-4 md:p-8 relative z-10">
+        <header class="mb-10 space-y-8">
           <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-border/40 pb-8">
             <div>
               <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
                 Agreement Registry
               </p>
-              <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black tracking-tight">
+              <h1 class="text-3xl font-serif font-black tracking-tight">
                 All Agreements
               </h1>
-              <p class="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
-                Complete registry of institutional protocols. Filter by status,
-                search by title or reference, and drill into individual
-                agreement details.
+              <p class="mt-3 max-w-2xl text-base text-muted-foreground leading-relaxed">
+                Complete registry of institutional protocols. Filter, search,
+                and track obligation progress across every active agreement.
               </p>
             </div>
             <a
               href="/mou/new"
-              class="rounded-full bg-primary px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.2em] text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:scale-105"
+              class="rounded-full bg-primary px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.2em] text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:scale-105 shrink-0"
             >
-              Create Agreement
+              + Create Agreement
             </a>
           </div>
 
-          <div>
-            {/* Server-rendered island provides initial counts and then updates */}
-            <SummaryCardsIsland
-              initial={{
-                total: totalCount,
-                active: activeCount,
-                draft: draftCount,
-              }}
-            />
-          </div>
+          <SummaryCardsIsland
+            initial={{
+              total: totalCount,
+              active: activeCount,
+              draft: draftCount,
+            }}
+          />
         </header>
 
-        <MouTableIsland mous={mous} />
+        <MouTableIsland mous={mous} mouStats={mouStats} />
       </div>
     </AppLayout>
-  );
-}
-
-function SummaryCard(
-  { label, value, color }: { label: string; value: number; color: string },
-) {
-  return (
-    <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
-      <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-      <div class="relative z-10">
-        <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 group-hover:text-foreground transition-colors">
-          {label}
-        </p>
-        <p class={`text-6xl font-serif font-black tracking-tighter ${color}`}>
-          {value}
-        </p>
-      </div>
-    </div>
   );
 }

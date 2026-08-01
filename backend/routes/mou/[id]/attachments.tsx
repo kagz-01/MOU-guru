@@ -92,7 +92,7 @@ export default function MOUAttachments({ data, state }: PageProps<PageData>) {
       user={state.user as { name: string; role: string } | undefined}
       active="mous"
     >
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
+      <div class="bg-background text-foreground p-4 md:p-8">
         <div class="max-w-6xl mx-auto space-y-8 md:space-y-12">
           <div class="mb-6">
             <div class="mb-4 flex items-center gap-3">

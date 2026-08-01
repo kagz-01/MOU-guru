@@ -71,21 +71,28 @@ import * as $api_mou_summary from "./routes/api/mou/summary.ts";
 import * as $api_notifications_index from "./routes/api/notifications/index.ts";
 import * as $api_notifications_preferences from "./routes/api/notifications/preferences.ts";
 import * as $api_notifications_stream from "./routes/api/notifications/stream.ts";
+import * as $api_obligations_id_status from "./routes/api/obligations/[id]/status.ts";
+import * as $api_obligations_set_reminder from "./routes/api/obligations/set_reminder.ts";
 import * as $api_parties from "./routes/api/parties.ts";
 import * as $api_parties_create from "./routes/api/parties/create.ts";
 import * as $api_reminders_calendar from "./routes/api/reminders/calendar.ts";
 import * as $api_reminders_index from "./routes/api/reminders/index.ts";
 import * as $api_reports_delete from "./routes/api/reports/delete.ts";
 import * as $api_reports_generate from "./routes/api/reports/generate.ts";
+import * as $api_reports_preview from "./routes/api/reports/preview.ts";
 import * as $api_search_index from "./routes/api/search/index.ts";
 import * as $api_settings_billing from "./routes/api/settings/billing.ts";
 import * as $api_settings_language from "./routes/api/settings/language.ts";
+import * as $api_settings_notifications from "./routes/api/settings/notifications.ts";
+import * as $api_settings_scheduled_reminders from "./routes/api/settings/scheduled_reminders.ts";
 import * as $api_settings_user_language from "./routes/api/settings/user_language.ts";
 import * as $api_settings_wallet_topup from "./routes/api/settings/wallet-topup.ts";
 import * as $api_settings_wallet from "./routes/api/settings/wallet.ts";
 import * as $api_stamps_id_verify from "./routes/api/stamps/[id]/verify.ts";
+import * as $api_synthesis_followup from "./routes/api/synthesis/followup.ts";
 import * as $api_synthesis_index from "./routes/api/synthesis/index.ts";
 import * as $api_team_id_manage from "./routes/api/team/[id]/manage.ts";
+import * as $api_team_usage from "./routes/api/team/usage.ts";
 import * as $api_templates_id_ from "./routes/api/templates/[id].ts";
 import * as $api_templates_generate from "./routes/api/templates/generate.ts";
 import * as $api_templates_index from "./routes/api/templates/index.ts";
@@ -109,7 +116,6 @@ import * as $mou_index from "./routes/mou/index.tsx";
 import * as $mou_init from "./routes/mou/init.tsx";
 import * as $mou_new from "./routes/mou/new.tsx";
 import * as $parties from "./routes/parties.tsx";
-import * as $reminders from "./routes/reminders.tsx";
 import * as $reports from "./routes/reports.tsx";
 import * as $reports_tenantId_filename_ from "./routes/reports/[tenantId]/[filename].ts";
 import * as $reset from "./routes/reset.tsx";
@@ -131,9 +137,11 @@ import * as $verify from "./routes/verify.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
 import * as $AmendmentManager from "./islands/AmendmentManager.tsx";
 import * as $AmendmentModal from "./islands/AmendmentModal.tsx";
+import * as $AnalyticsFilterIsland from "./islands/AnalyticsFilterIsland.tsx";
 import * as $AnalyticsRefreshIsland from "./islands/AnalyticsRefreshIsland.tsx";
 import * as $AppLayout from "./islands/AppLayout.tsx";
 import * as $AuthLottie from "./islands/AuthLottie.tsx";
+import * as $BillingManager from "./islands/BillingManager.tsx";
 import * as $ChatMetricsDashboard from "./islands/ChatMetricsDashboard.tsx";
 import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
 import * as $CommandPalette from "./islands/CommandPalette.tsx";
@@ -157,6 +165,9 @@ import * as $MouTableIsland from "./islands/MouTableIsland.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
 import * as $NegotiationDrawer from "./islands/NegotiationDrawer.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
+import * as $NotificationManager from "./islands/NotificationManager.tsx";
+import * as $ObligationTracker from "./islands/ObligationTracker.tsx";
+import * as $OrganizationManager from "./islands/OrganizationManager.tsx";
 import * as $PartnerCredibility from "./islands/PartnerCredibility.tsx";
 import * as $PartnerDirectoryIsland from "./islands/PartnerDirectoryIsland.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
@@ -177,7 +188,12 @@ import * as $TemplateGallery from "./islands/TemplateGallery.tsx";
 import * as $TemplateLibrary from "./islands/TemplateLibrary.tsx";
 import * as $ThematicSynthesis from "./islands/ThematicSynthesis.tsx";
 import * as $ThemeToggle from "./islands/ThemeToggle.tsx";
+import * as $TiltCard from "./islands/TiltCard.tsx";
 import * as $WalletIsland from "./islands/WalletIsland.tsx";
+import * as $charts_BarChartIsland from "./islands/charts/BarChartIsland.tsx";
+import * as $charts_DonutChartIsland from "./islands/charts/DonutChartIsland.tsx";
+import * as $charts_HeatmapIsland from "./islands/charts/HeatmapIsland.tsx";
+import * as $charts_ProgressRingIsland from "./islands/charts/ProgressRingIsland.tsx";
 import type { Manifest } from "$fresh/server.ts";
 
 const manifest = {
@@ -251,21 +267,29 @@ const manifest = {
     "./routes/api/notifications/index.ts": $api_notifications_index,
     "./routes/api/notifications/preferences.ts": $api_notifications_preferences,
     "./routes/api/notifications/stream.ts": $api_notifications_stream,
+    "./routes/api/obligations/[id]/status.ts": $api_obligations_id_status,
+    "./routes/api/obligations/set_reminder.ts": $api_obligations_set_reminder,
     "./routes/api/parties.ts": $api_parties,
     "./routes/api/parties/create.ts": $api_parties_create,
     "./routes/api/reminders/calendar.ts": $api_reminders_calendar,
     "./routes/api/reminders/index.ts": $api_reminders_index,
     "./routes/api/reports/delete.ts": $api_reports_delete,
     "./routes/api/reports/generate.ts": $api_reports_generate,
+    "./routes/api/reports/preview.ts": $api_reports_preview,
     "./routes/api/search/index.ts": $api_search_index,
     "./routes/api/settings/billing.ts": $api_settings_billing,
     "./routes/api/settings/language.ts": $api_settings_language,
+    "./routes/api/settings/notifications.ts": $api_settings_notifications,
+    "./routes/api/settings/scheduled_reminders.ts":
+      $api_settings_scheduled_reminders,
     "./routes/api/settings/user_language.ts": $api_settings_user_language,
     "./routes/api/settings/wallet-topup.ts": $api_settings_wallet_topup,
     "./routes/api/settings/wallet.ts": $api_settings_wallet,
     "./routes/api/stamps/[id]/verify.ts": $api_stamps_id_verify,
+    "./routes/api/synthesis/followup.ts": $api_synthesis_followup,
     "./routes/api/synthesis/index.ts": $api_synthesis_index,
     "./routes/api/team/[id]/manage.ts": $api_team_id_manage,
+    "./routes/api/team/usage.ts": $api_team_usage,
     "./routes/api/templates/[id].ts": $api_templates_id_,
     "./routes/api/templates/generate.ts": $api_templates_generate,
     "./routes/api/templates/index.ts": $api_templates_index,
@@ -289,7 +313,6 @@ const manifest = {
     "./routes/mou/init.tsx": $mou_init,
     "./routes/mou/new.tsx": $mou_new,
     "./routes/parties.tsx": $parties,
-    "./routes/reminders.tsx": $reminders,
     "./routes/reports.tsx": $reports,
     "./routes/reports/[tenantId]/[filename].ts": $reports_tenantId_filename_,
     "./routes/reset.tsx": $reset,
@@ -313,9 +336,11 @@ const manifest = {
     "./islands/Accordion.tsx": $Accordion,
     "./islands/AmendmentManager.tsx": $AmendmentManager,
     "./islands/AmendmentModal.tsx": $AmendmentModal,
+    "./islands/AnalyticsFilterIsland.tsx": $AnalyticsFilterIsland,
     "./islands/AnalyticsRefreshIsland.tsx": $AnalyticsRefreshIsland,
     "./islands/AppLayout.tsx": $AppLayout,
     "./islands/AuthLottie.tsx": $AuthLottie,
+    "./islands/BillingManager.tsx": $BillingManager,
     "./islands/ChatMetricsDashboard.tsx": $ChatMetricsDashboard,
     "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
     "./islands/CommandPalette.tsx": $CommandPalette,
@@ -339,6 +364,9 @@ const manifest = {
     "./islands/MouWizard.tsx": $MouWizard,
     "./islands/NegotiationDrawer.tsx": $NegotiationDrawer,
     "./islands/NotificationBell.tsx": $NotificationBell,
+    "./islands/NotificationManager.tsx": $NotificationManager,
+    "./islands/ObligationTracker.tsx": $ObligationTracker,
+    "./islands/OrganizationManager.tsx": $OrganizationManager,
     "./islands/PartnerCredibility.tsx": $PartnerCredibility,
     "./islands/PartnerDirectoryIsland.tsx": $PartnerDirectoryIsland,
     "./islands/PartyManager.tsx": $PartyManager,
@@ -359,7 +387,12 @@ const manifest = {
     "./islands/TemplateLibrary.tsx": $TemplateLibrary,
     "./islands/ThematicSynthesis.tsx": $ThematicSynthesis,
     "./islands/ThemeToggle.tsx": $ThemeToggle,
+    "./islands/TiltCard.tsx": $TiltCard,
     "./islands/WalletIsland.tsx": $WalletIsland,
+    "./islands/charts/BarChartIsland.tsx": $charts_BarChartIsland,
+    "./islands/charts/DonutChartIsland.tsx": $charts_DonutChartIsland,
+    "./islands/charts/HeatmapIsland.tsx": $charts_HeatmapIsland,
+    "./islands/charts/ProgressRingIsland.tsx": $charts_ProgressRingIsland,
   },
   baseUrl: import.meta.url,
 } satisfies Manifest;

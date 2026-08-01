@@ -5,17 +5,8 @@ import {
   upsertSettingsBulk,
 } from "../../../database/models/tenant_setting.ts";
 
-interface IntegrationStatus {
-  provider: string;
-  connected: boolean;
-  lastTested?: string;
-}
-
 interface IntegrationsData {
   user: { name: string; role: string } | undefined;
-  emailStatus: IntegrationStatus;
-  smsStatus: IntegrationStatus;
-  whatsappStatus: IntegrationStatus;
   aiProvider: string;
   aiFeatures: {
     synthesis: boolean;
@@ -37,21 +28,12 @@ export const handler: Handlers<IntegrationsData> = {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
 
-    const hasResendKey = !!Deno.env.get("RESEND_API_KEY");
-    const hasAtKey = !!Deno.env.get("AT_API_KEY");
-    const hasWhatsApp = !!Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
     const hasGemini = !!Deno.env.get("GEMINI_API_KEY");
 
     const stored = await getSettingsByCategory(user.tenant_id, "integrations");
 
     return ctx.render({
       user,
-      emailStatus: { provider: "Resend", connected: hasResendKey },
-      smsStatus: { provider: "Africa's Talking", connected: hasAtKey },
-      whatsappStatus: {
-        provider: "WhatsApp Business API",
-        connected: hasWhatsApp,
-      },
       aiProvider: (stored.aiProvider as string) ||
         (hasGemini ? "gemini" : "ollama"),
       aiFeatures: {
@@ -87,18 +69,6 @@ export const handler: Handlers<IntegrationsData> = {
 
     return ctx.render({
       user,
-      emailStatus: {
-        provider: "Resend",
-        connected: !!Deno.env.get("RESEND_API_KEY"),
-      },
-      smsStatus: {
-        provider: "Africa's Talking",
-        connected: !!Deno.env.get("AT_API_KEY"),
-      },
-      whatsappStatus: {
-        provider: "WhatsApp Business API",
-        connected: !!Deno.env.get("WHATSAPP_PHONE_NUMBER_ID"),
-      },
       aiProvider: settings.aiProvider as string,
       aiFeatures: {
         synthesis: settings.aiSynthesis as boolean,
@@ -114,11 +84,8 @@ export const handler: Handlers<IntegrationsData> = {
 export default function IntegrationsSettings(
   { data }: PageProps<IntegrationsData>,
 ) {
-  const {
+    const {
     user,
-    emailStatus,
-    smsStatus,
-    whatsappStatus,
     aiProvider,
     aiFeatures,
     success,
@@ -126,26 +93,8 @@ export default function IntegrationsSettings(
 
   return (
     <AppLayout user={user} active="settings-integrations">
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8 relative">
-        <div class="fixed top-0 right-1/3 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[130px] pointer-events-none" />
-        <div class="fixed bottom-0 left-1/4 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[110px] pointer-events-none" />
+      <div class="bg-background text-foreground p-4 md:p-8 relative">
         <div class="relative z-10 max-w-6xl mx-auto space-y-10 pb-20">
-          <header class="animate-fade-in">
-            <div class="relative overflow-hidden p-8 md:p-12 rounded-[2.5rem] bg-background/40 backdrop-blur-2xl border border-border/30 shadow-2xl group">
-              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-50 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-              <div class="relative z-10">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
-                  Connected Apps
-                </div>
-                <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black tracking-tight mb-3">
-                  Integrations
-                </h1>
-                <p class="text-muted-foreground text-base max-w-2xl leading-relaxed">
-                  Providers, APIs, and AI configuration.
-                </p>
-              </div>
-            </div>
-          </header>
 
           {success && (
             <div class="p-4 bg-primary/10 border-2 border-primary/30 rounded-lg">
@@ -156,20 +105,32 @@ export default function IntegrationsSettings(
           )}
 
           <form method="POST" class="space-y-10">
-            {/* Messaging Providers */}
+            {/* Third Party Apps */}
             <section class="p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl relative overflow-hidden bg-background/50 backdrop-blur-xl">
               <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground pb-4 border-b border-border/20 mb-6">
-                Messaging Providers
+                Connected Apps
               </h2>
               <p class="text-sm text-muted-foreground mb-8">
-                Connection status for notification delivery channels.
+                Connect external services for notifications, data sync, and single sign-on.
               </p>
-              <div class="grid gap-4 md:grid-cols-3">
-                <ProviderCard status={emailStatus} envVar="RESEND_API_KEY" />
-                <ProviderCard status={smsStatus} envVar="AT_API_KEY" />
-                <ProviderCard
-                  status={whatsappStatus}
-                  envVar="WHATSAPP_PHONE_NUMBER_ID"
+              <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <WorkspaceAppCard 
+                  name="Slack" 
+                  description="Receive reminder alerts directly in Slack channels." 
+                  icon="💬" 
+                  connected={false} 
+                />
+                <WorkspaceAppCard 
+                  name="Salesforce" 
+                  description="Sync counterparty data and trigger MOU workflows." 
+                  icon="☁️" 
+                  connected={false} 
+                />
+                <WorkspaceAppCard 
+                  name="Custom SMTP" 
+                  description="Bring your own email server for whitelabeled emails." 
+                  icon="📧" 
+                  connected={false} 
                 />
               </div>
             </section>
@@ -246,32 +207,39 @@ export default function IntegrationsSettings(
   );
 }
 
-function ProviderCard(
-  { status, envVar }: { status: IntegrationStatus; envVar: string },
+function WorkspaceAppCard(
+  { name, description, icon, connected }: { name: string; description: string; icon: string; connected: boolean },
 ) {
   return (
     <div
-      class={`p-6 rounded-2xl border backdrop-blur-md transition-all ${
-        status.connected
+      class={`p-6 rounded-2xl border backdrop-blur-md transition-all flex flex-col justify-between h-full ${
+        connected
           ? "border-primary/30 bg-primary/10 shadow-lg shadow-primary/10"
-          : "border-border/40 bg-background/40 hover:bg-background/60"
+          : "border-border/40 bg-background/40"
       }`}
     >
-      <div class="flex items-center justify-between mb-3">
-        <span class="text-sm font-bold">{status.provider}</span>
-        <span
-          class={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md ${
-            status.connected
-              ? "bg-primary/20 text-primary border border-primary/30"
-              : "bg-muted text-muted-foreground border border-border"
-          }`}
-        >
-          {status.connected ? "Connected" : "Not configured"}
-        </span>
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-border/50 flex items-center justify-center text-xl">
+            {icon}
+          </div>
+          <span class="text-sm font-bold">{name}</span>
+        </div>
+        <p class="text-xs text-muted-foreground leading-relaxed mb-6">
+          {description}
+        </p>
       </div>
-      <p class="text-xs text-muted-foreground font-mono">
-        {envVar}: {status.connected ? "••••••••" : "Not set"}
-      </p>
+      
+      <button 
+        type="button"
+        class={`w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors ${
+          connected 
+            ? "bg-primary/20 text-primary hover:bg-primary/30" 
+            : "bg-white/[0.05] text-foreground hover:bg-white/[0.1] border border-border/50"
+        }`}
+      >
+        {connected ? "Configure" : "Connect"}
+      </button>
     </div>
   );
 }

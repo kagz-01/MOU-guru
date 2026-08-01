@@ -39,9 +39,12 @@ import {
   generateExperienceProfile,
 } from "../../engine/experience.ts";
 import MOUExecution from "../../islands/MOUExecution.tsx";
+import MouComments from "../../islands/MouComments.tsx";
 import DisputeSimulationPanel from "../../islands/DisputeSimulationPanel.tsx";
 import AmendmentManager from "../../islands/AmendmentManager.tsx";
 import { getAmendmentsByMOU } from "../../../database/models/amendment.ts";
+import ObligationTracker from "../../islands/ObligationTracker.tsx";
+import { queryObject as _qo } from "../../../database/connection.ts";
 
 type MOUViewData = {
   mou: MOU;
@@ -208,7 +211,7 @@ export default function MOUOperativeDossier(
     stamp,
   } = data;
 
-  const isCritical = simulations.some((s) =>
+  const _isCritical = simulations.some((s) =>
     s.legal_risk_level === "critical" || s.legal_risk_level === "high"
   );
 
@@ -301,7 +304,7 @@ export default function MOUOperativeDossier(
       user={state.user as { name: string; role: string } | undefined}
       active="mous"
     >
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
+      <div class="bg-background text-foreground p-4 md:p-8">
         {/* Navigation Breadcrumb */}
         <div class="mb-6">
           <div class="mb-4 flex items-center gap-3">
@@ -337,6 +340,19 @@ export default function MOUOperativeDossier(
               dueSoon: dueSoonCount,
               overdue: overdueCount,
               parties: parties.length,
+            }}
+          />
+          {/* Scroll to obligations section when redirected from Action Hub */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                if (location.search.includes('section=obligations')) {
+                  setTimeout(function() {
+                    var el = document.getElementById('obligations');
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }, 400);
+                }
+              `,
             }}
           />
         </div>
@@ -444,6 +460,13 @@ export default function MOUOperativeDossier(
                     </div>
                   </div>
 
+                  <MouComments
+                    mouId={`${mou.mou_id}`}
+                    currentPartyId={currentUserPartyId
+                      ? String(currentUserPartyId)
+                      : undefined}
+                  />
+
                   <div class="grid grid-cols-2 gap-4">
                     <div class="glass-card rounded-2xl p-4 border border-border/30">
                       <p class="text-2xl font-serif font-black text-foreground">
@@ -465,6 +488,47 @@ export default function MOUOperativeDossier(
                 </div>
               </div>
             </header>
+
+            <section class="glass-card rounded-[2rem] p-6 border border-border/40">
+              <div class="flex items-center justify-between gap-4 mb-4">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-muted-foreground">
+                    Agreement metadata
+                  </p>
+                  <h2 class="text-xl font-bold text-foreground">
+                    Phase 1 summary
+                  </h2>
+                </div>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div class="rounded-3xl border border-border/30 bg-background/80 p-4">
+                  <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+                    Agreement type
+                  </p>
+                  <p class="text-sm font-semibold text-foreground">
+                    {mou.agreement_type || "Not specified"}
+                  </p>
+                </div>
+                <div class="rounded-3xl border border-border/30 bg-background/80 p-4">
+                  <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+                    Business objective
+                  </p>
+                  <p class="text-sm font-semibold text-foreground">
+                    {mou.business_objective || "Not specified"}
+                  </p>
+                </div>
+                <div class="rounded-3xl border border-border/30 bg-background/80 p-4">
+                  <p class="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+                    Parties
+                  </p>
+                  <p class="text-sm font-semibold text-foreground">
+                    {mou.party_names && mou.party_names.length > 0
+                      ? mou.party_names.join(" / ")
+                      : "Not captured"}
+                  </p>
+                </div>
+              </div>
+            </section>
 
             <MOUExecution
               mouId={`${mou.mou_id}`}
@@ -673,102 +737,7 @@ export default function MOUOperativeDossier(
               </div>
             </section>
 
-            <section class="glass-card rounded-[2rem] p-6 border border-border/40">
-              <div class="flex items-center justify-between gap-4 mb-4">
-                <div>
-                  <p class="text-xs uppercase tracking-widest text-muted-foreground">
-                    Execution record
-                  </p>
-                  <h2 class="text-xl font-bold text-foreground">
-                    Signed & finalized state
-                  </h2>
-                </div>
-                <span class="text-xs font-semibold uppercase tracking-widest text-primary">
-                  {mou.is_finalized ? "Finalized" : "Pending"}
-                </span>
-              </div>
-              <div class="rounded-2xl border border-border/40 bg-foreground/20 p-4 space-y-2 text-sm">
-                <p>
-                  <span class="font-semibold">Version:</span>{" "}
-                  {mou.version_no ?? 1}
-                </p>
-                <p>
-                  <span class="font-semibold">Signed state:</span>{" "}
-                  {mou.signed_state ? "Captured" : "Not yet recorded"}
-                </p>
-                <p>
-                  <span class="font-semibold">Finalized:</span>{" "}
-                  {mou.is_finalized ? "Yes" : "No"}
-                </p>
-                {mou.signed_state?.parties?.length
-                  ? (
-                    <div class="mt-3 text-xs text-muted-foreground space-y-4">
-                      <div class="font-semibold">Party signatures:</div>
-                      {mou.signed_state.parties.map((signature) => (
-                        <div
-                          key={`${signature.party_id}-${signature.signed_at}`}
-                          class="space-y-1"
-                        >
-                          <p>
-                            • {signature.name} ({signature.role}) signed by{" "}
-                            {signature.signer_name} at{" "}
-                            {new Date(signature.signed_at).toLocaleString()}
-                          </p>
-                          {signature.signature_metadata
-                            ? (
-                              <div class="ml-4 text-[11px] text-foreground/80">
-                                <p>Metadata:</p>
-                                {Object.entries(signature.signature_metadata)
-                                  .map(([key, value]) => (
-                                    <p key={key}>- {key}: {String(value)}</p>
-                                  ))}
-                              </div>
-                            )
-                            : null}
-                        </div>
-                      ))}
-                    </div>
-                  )
-                  : null}
-                {partySignatureSummaries.size > 0
-                  ? (
-                    <div class="mt-4 rounded-2xl border border-border/40 bg-foreground/10 p-4 text-xs">
-                      <p class="font-semibold uppercase tracking-widest text-muted-foreground mb-2">
-                        Party signature summary
-                      </p>
-                      <div class="space-y-3">
-                        {Array.from(partySignatureSummaries.values()).map((
-                          summary,
-                        ) => (
-                          <div
-                            key={`${summary.partyName}-${summary.partyRole}`}
-                            class="rounded-xl border border-border/20 bg-background/80 p-3"
-                          >
-                            <p class="font-semibold">
-                              {summary.partyName} ({summary.partyRole})
-                            </p>
-                            <p>Signed clauses: {summary.signedCount}</p>
-                            <p>
-                              Last signed: {summary.latestSignature
-                                ? new Date(summary.latestSignature)
-                                  .toLocaleString()
-                                : "Not yet signed"}
-                            </p>
-                            {summary.metadata
-                              ? (
-                                <p class="text-muted-foreground">
-                                  Metadata captured
-                                </p>
-                              )
-                              : null}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                  : null}
-              </div>
-            </section>
+
 
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -822,99 +791,40 @@ export default function MOUOperativeDossier(
               </div>
             </section>
 
-            {/* Obligations Timeline */}
-            <section class="glass-card rounded-[2rem] p-8 md:p-12 border border-border/40">
-              <h2 class="text-xl font-bold text-foreground flex items-center gap-3 mb-10 border-b border-border/40 pb-6">
-                <svg
-                  class="w-5 h-5 text-primary"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                Lifecycle Obligations
-              </h2>
-
-              <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-px before:bg-gradient-to-b before:from-primary/50 before:via-border/50 before:to-transparent">
-                {obligations.length === 0
-                  ? (
-                    <div class="text-muted-foreground italic pl-12">
-                      No obligations currently tracked in the system.
-                    </div>
-                  )
-                  : (
-                    obligations.map((obs) => (
-                      <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                        {/* Timeline Dot */}
-                        <div
-                          class={`flex items-center justify-center w-10 h-10 rounded-full border-[3px] border-background shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg z-10
-                          ${
-                            obs.status === "Completed"
-                              ? "bg-primary shadow-primary/30"
-                              : obs.status === "Overdue"
-                              ? "bg-rose-500 shadow-rose-500/30"
-                              : "bg-amber-400 shadow-amber-400/30"
-                          }
-                        `}
-                        >
-                        </div>
-
-                        {/* Card */}
-                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-foreground/20 border border-border/5 p-5 rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-border/20 hover:bg-foreground/40 group-hover:shadow-2xl">
-                          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-                            <span
-                              class={`text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border ${
-                                obs.status === "Completed"
-                                  ? "bg-primary/10 text-primary border-primary/20"
-                                  : obs.status === "Overdue"
-                                  ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                                  : "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                              }`}
-                            >
-                              {obs.status}
-                            </span>
-                            <span class="text-[10px] font-mono text-muted-foreground flex items-center gap-1.5">
-                              <svg
-                                class="w-3 h-3"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="2"
-                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                />
-                              </svg>
-                              {new Date(obs.due_date).toLocaleDateString()}
-                            </span>
-                          </div>
-                          <h3 class="font-bold text-foreground mb-2 text-lg">
-                            {obs.title}
-                          </h3>
-                          <p class="text-sm text-muted-foreground leading-relaxed mb-4">
-                            {obs.description}
-                          </p>
-                          <div class="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
-                            <span class="rounded-full bg-background/5 px-2.5 py-1 border border-border/10">
-                              {obs.obligation_type ?? "Operational"}
-                            </span>
-                            <span class="rounded-full bg-background/5 px-2.5 py-1 border border-border/10">
-                              {obs.status === "Completed" ? "Done" : obs.status}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  )}
+            {/* Obligations Tracker — anchor for ?section=obligations */}
+            <section
+              id="obligations"
+              class="glass-card rounded-[2rem] p-6 md:p-10 border border-border/40 scroll-mt-24"
+            >
+              <div class="flex items-center justify-between gap-4 mb-6 border-b border-border/20 pb-5">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-muted-foreground mb-1">Lifecycle</p>
+                  <h2 class="text-xl font-bold text-foreground flex items-center gap-2">
+                    <span>📋</span> Obligations Tracker
+                  </h2>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    {obligations.filter((o) => o.status === "Completed").length} done
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    {overdueCount} overdue
+                  </span>
+                </div>
               </div>
+              <ObligationTracker
+                mouId={`${mou.mou_id}`}
+                initialObligations={obligations.map((o) => ({
+                  obligation_id: `${o.obligation_id}`,
+                  mou_id: `${o.mou_id}`,
+                  title: o.title,
+                  description: o.description,
+                  due_date: `${o.due_date}`,
+                  status: o.status,
+                  assigned_party: o.assigned_party,
+                  reminder_count: 0,
+                }))}
+              />
             </section>
           </div>
 
@@ -970,6 +880,13 @@ export default function MOUOperativeDossier(
                 isFinalized={!!mou.is_finalized}
               />
             </section>
+
+            <MouComments
+              mouId={`${mou.mou_id}`}
+              currentPartyId={currentUserPartyId
+                ? String(currentUserPartyId)
+                : undefined}
+            />
 
             {/* Amendments */}
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">

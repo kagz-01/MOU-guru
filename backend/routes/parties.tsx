@@ -7,6 +7,7 @@ type PartyWithStats = {
   party_id: string;
   name: string;
   type: string;
+  contact_name: string | null;
   email: string | null;
   address: string | null;
   mou_count: number;
@@ -31,6 +32,7 @@ export const handler: Handlers<
               WHEN p.party_type = 'organization' THEN 'Organization'
               ELSE 'External Entity'
             END AS type,
+            MAX(c.name) AS contact_name,
             MAX(c.email) AS email,
             p.address,
             COUNT(DISTINCT mp.mou_id)::int as mou_count,
@@ -38,7 +40,7 @@ export const handler: Handlers<
            FROM parties p
            LEFT JOIN mou_parties mp ON p.party_id = mp.party_id
            LEFT JOIN mous m ON mp.mou_id = m.mou_id AND m.tenant_id = $1
-           LEFT JOIN contacts c ON p.party_id = c.party_id
+           LEFT JOIN contacts c ON p.party_id = c.party_id AND c.is_primary = true
            WHERE p.tenant_id = $1
            GROUP BY p.party_id, p.name, p.party_type, p.address
            ORDER BY mou_count DESC`,
@@ -61,12 +63,10 @@ export default function EntityDirectory(
 
   return (
     <AppLayout user={user} active="parties">
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8 relative">
+      <div class="bg-background text-foreground p-4 md:p-8 relative">
         {/* Ambient orbs */}
-        <div class="fixed top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-        <div class="fixed bottom-0 right-1/4 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
 
-        <div class="relative z-10 max-w-7xl mx-auto">
+        <div class="relative z-10 max-w-[1600px] mx-auto">
           <header class="mb-10">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>

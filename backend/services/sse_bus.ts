@@ -11,6 +11,7 @@ type MouEvent = {
   // chat fields
   comment_id?: string;
   comment_text?: string;
+  parent_comment_id?: string | null;
   author_party_id?: number | null;
   recipient_party_ids?: number[] | null;
   created_at?: string;

@@ -34,10 +34,8 @@ export default function ReportsPage({ data, state }: PageProps<ReportsData>) {
 
   return (
     <AppLayout user={user} active="reports">
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8 relative">
+      <div class="bg-background text-foreground p-4 md:p-8 relative">
         {/* Ambient orbs */}
-        <div class="fixed top-0 right-1/3 w-[450px] h-[450px] bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
-        <div class="fixed bottom-0 left-1/4 w-[350px] h-[350px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
         <div class="relative z-10 max-w-5xl mx-auto">
           <header class="mb-10">

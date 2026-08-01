@@ -74,14 +74,14 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
 
   return (
     <AppLayout user={user} active="dashboard">
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8 xl:p-12 relative overflow-hidden">
+      <div class="bg-background text-foreground p-4 md:p-8 xl:p-12 relative overflow-hidden">
         {/* Subtle Ambient Background Gradients for Liquid Glass Effect */}
         <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none">
         </div>
         <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none">
         </div>
 
-        <div class="relative z-10 max-w-7xl mx-auto space-y-8">
+        <div class="relative z-10 max-w-[1600px] mx-auto space-y-8">
           {/* HERO SECTION */}
           <header class="glass-card p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8 border-b-0">
             <div class="flex-1">

@@ -40,13 +40,22 @@ export const handler: Handlers = {
 
       // Basic validation
       if (
-        !data.reference_no || !data.title || !data.start_date || !data.end_date
+        !data.reference_no || !data.title || !data.start_date ||
+        !data.end_date ||
+        !data.agreement_type || !data.business_objective ||
+        !Array.isArray(data.party_names) || data.party_names.length < 2 ||
+        !data.party_names[0] || !data.party_names[1]
       ) {
         return new Response(
-          JSON.stringify({ message: "Missing required core details" }),
+          JSON.stringify({ message: "Missing required agreement metadata" }),
           { status: 400 },
         );
       }
+
+      const confidentialityLevel = data.confidentiality_level || (
+        data.confidentiality ? "confidential" : "internal"
+      );
+      const bindingMetadata = data.binding_metadata || {};
 
       // 3. Create MOU in database (with UUID support)
       const mou = await createMOU({
@@ -57,7 +66,12 @@ export const handler: Handlers = {
         end_date: new Date(data.end_date),
         status: "Draft",
         governing_law: data.governing_law || "",
-        confidentiality_level: data.confidentiality_level || "internal",
+        agreement_type: data.agreement_type || "",
+        business_objective: data.business_objective || "",
+        party_names: Array.isArray(data.party_names)
+          ? data.party_names.filter((name: unknown) => typeof name === "string")
+          : [],
+        confidentiality_level: confidentialityLevel,
         ip_terms: data.ip_terms || "",
         renewal_terms: data.renewal_terms || "",
         termination_clause: data.termination_clause || "",
@@ -66,6 +80,7 @@ export const handler: Handlers = {
         created_by: user.user_id,
         content_html: data.content_html || "",
         source_template_id: data.source_template_id || undefined,
+        binding_metadata: bindingMetadata,
       });
 
       console.log(`✅ MOU created: ${mou.mou_id}`);
@@ -153,6 +168,9 @@ export const handler: Handlers = {
           message: "MOU created successfully",
           mou_id: mou.mou_id,
           reference_no: mou.reference_no,
+          agreement_type: mou.agreement_type,
+          business_objective: mou.business_objective,
+          party_names: mou.party_names,
           riskScore: analysisResult?.riskScore ?? null,
           flaggedRisks: analysisResult?.flaggedRisks ?? [],
           suggestions: analysisResult?.suggestions ?? {},

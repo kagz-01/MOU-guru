@@ -38,6 +38,12 @@ export default function MouComments(
   >("all");
   const [typingUsers, setTypingUsers] = useState<PresenceUser[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<PresenceUser[]>([]);
+  const [replyTo, setReplyTo] = useState<
+    {
+      commentId: string;
+      userName: string;
+    } | null
+  >(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -129,14 +135,14 @@ export default function MouComments(
               ...prev,
               {
                 comment_id: data.comment_id || "",
-                user_name: data.party_name || "User",
+                user_name: data.party_name || data.author_name || "User",
                 comment_text: data.comment_text || "",
                 clause_reference: data.clause || selectedClause,
                 created_at: data.created_at || new Date().toISOString(),
                 status: "open",
                 author_party_id: data.author_party_id ?? null,
                 recipient_party_ids: data.recipient_party_ids ?? null,
-                parent_comment_id: null,
+                parent_comment_id: data.parent_comment_id ?? null,
                 parent: null,
               } as Comment,
             ];
@@ -179,12 +185,14 @@ export default function MouComments(
           body: JSON.stringify({
             text: newText,
             clause_reference: selectedClause,
+            parent_comment_id: replyTo?.commentId || null,
             party_id: partyId,
           }),
         });
 
         if (res.ok) {
           setNewText("");
+          setReplyTo(null);
           return true;
         }
         if (res.status === 403) {
@@ -233,6 +241,14 @@ export default function MouComments(
       console.error(err);
     }
   };
+
+  const startReply = (commentId: string, userName: string) => {
+    const mention = `@${userName} `;
+    setReplyTo({ commentId, userName });
+    setNewText((prev) => prev.startsWith(mention) ? prev : `${mention}${prev}`);
+  };
+
+  const cancelReply = () => setReplyTo(null);
 
   // ── Filter comments ───────────────────────────────────────────────────
   const filteredComments = comments.filter((c) => {
@@ -327,7 +343,11 @@ export default function MouComments(
             <>
               {topLevelComments.map((c) => (
                 <div key={c.comment_id} class="space-y-2">
-                  <CommentBubble comment={c} onResolve={toggleResolve} />
+                  <CommentBubble
+                    comment={c}
+                    onResolve={toggleResolve}
+                    onReply={startReply}
+                  />
                   {repliesByParent[c.comment_id]?.map((reply) => (
                     <div
                       key={reply.comment_id}
@@ -336,6 +356,7 @@ export default function MouComments(
                       <CommentBubble
                         comment={reply}
                         onResolve={toggleResolve}
+                        onReply={startReply}
                       />
                     </div>
                   ))}
@@ -345,7 +366,7 @@ export default function MouComments(
           )}
       </div>
 
-      /* ── Typing indicator UI ────────────────────────────────────── */
+      {/* ── Typing indicator UI ────────────────────────────────────── */}
       {(typingUsers.length > 0 || onlineUsers.length > 0) && (
         <div class="flex gap-3 mb-2 text-[10px] text-muted-foreground uppercase tracking-widest">
           {typingUsers.length > 0 && (
@@ -354,6 +375,21 @@ export default function MouComments(
             </span>
           )}
           {onlineUsers.length > 0 && <span>· {onlineUsers.length} online</span>}
+        </div>
+      )}
+
+      {replyTo && (
+        <div class="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-foreground">
+          <span>
+            Replying to <strong>{replyTo.userName}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={cancelReply}
+            class="text-xs uppercase font-bold text-primary hover:underline"
+          >
+            Cancel
+          </button>
         </div>
       )}
 
@@ -421,9 +457,11 @@ export default function MouComments(
 function CommentBubble({
   comment,
   onResolve,
+  onReply,
 }: {
   comment: Comment;
   onResolve: (id: string) => void;
+  onReply: (commentId: string, userName: string) => void;
 }) {
   return (
     <div class="p-4 border-2 border-border bg-muted/20">
@@ -447,6 +485,14 @@ function CommentBubble({
           <span class="text-[9px] text-muted-foreground">
             {new Date(comment.created_at).toLocaleString()}
           </span>
+          <button
+            type="button"
+            onClick={() => onReply(comment.comment_id, comment.user_name)}
+            class="text-[9px] px-2 py-0.5 border border-border bg-background hover:bg-muted uppercase font-mono cursor-pointer"
+            title="Reply to this comment"
+          >
+            Reply
+          </button>
           <button
             type="button"
             onClick={() => onResolve(comment.comment_id)}

@@ -291,9 +291,19 @@ export default function TemplateGallery(
           <p class="text-sm text-muted-foreground relative z-10 mb-2 w-full text-left">
             Browse your system to import an existing MOU or agreement.
           </p>
-          <p class="text-xs text-muted-foreground relative z-10 mb-5 w-full text-left">
+          <p class="text-xs text-muted-foreground relative z-10 mb-2 w-full text-left">
             Use searchable PDF or DOCX. Scanned PDFs need OCR, and old .doc
             files should be converted to .docx first.
+          </p>
+          <p class="text-xs text-primary relative z-10 mb-4 w-full text-left">
+            <a
+              href="https://www.google.com/search?q=ocr+pdf+converter"
+              target="_blank"
+              rel="noreferrer"
+              class="underline hover:text-primary-foreground"
+            >
+              Need OCR? Convert your scanned PDF into searchable text.
+            </a>
           </p>
           <div class="relative z-10 flex items-center justify-center gap-3 p-4 rounded-xl bg-background border border-border/10 mb-4 w-full">
             <label class="inline-flex items-center gap-2 cursor-pointer">

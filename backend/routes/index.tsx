@@ -43,11 +43,11 @@ export default function Home(_props: PageProps) {
                   </span>
                   Operational Intelligence Layer
                 </div>
-                <h1 class="text-5xl sm:text-6xl lg:text-7xl font-serif font-black leading-[0.98] tracking-tight text-foreground">
+                <h1 class="type-hero font-serif font-black text-foreground">
                   Your agreements should<br />
                   <span class="bg-gradient-to-r from-primary via-emerald-400 to-teal-400 bg-clip-text text-transparent">run themselves.</span>
                 </h1>
-                <p class="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-lg">
+                <p class="type-lead text-muted-foreground max-w-lg">
                   Deadlines missed in cluttered inboxes. Approvals buried in chat logs. 
                   Signed PDFs lost on local drives. MOU-Guru turns static, forgotten contracts 
                   into automated, self-enforcing operational protocols.
@@ -164,11 +164,11 @@ export default function Home(_props: PageProps) {
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
                 The Old Way
               </p>
-              <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight">
+              <h2 class="type-display font-serif font-black text-foreground">
                 Agreements signed.<br />
                 <span class="bg-gradient-to-r from-muted-foreground/60 to-muted-foreground/20 bg-clip-text text-transparent">Then forgotten.</span>
               </h2>
-              <p class="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
+              <p class="type-body mt-5 text-muted-foreground max-w-3xl mx-auto">
                 The agreement is executed — and immediately vanishes into inbox archives, 
                 detached shared drives, and unstructured chat strings.
               </p>
@@ -221,7 +221,7 @@ export default function Home(_props: PageProps) {
                     </span>
                     <p class="text-2xl transition-transform duration-300 group-hover:scale-110">{p.icon}</p>
                   </div>
-                  <h3 class="font-serif font-black text-foreground text-base mb-2 group-hover:text-primary transition-colors">{p.title}</h3>
+                  <h3 class="type-h3 font-serif font-black text-foreground mb-2 group-hover:text-primary transition-colors">{p.title}</h3>
                   <p class="text-xs text-muted-foreground leading-relaxed">{p.body}</p>
                 </div>
               ))}
@@ -250,10 +250,10 @@ export default function Home(_props: PageProps) {
                 The Platform
               </p>
               <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-                <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight max-w-2xl">
+                <h2 class="type-display font-serif font-black text-foreground">
                   Five capabilities.<br />One integrated workflow.
                 </h2>
-                <p class="text-sm text-muted-foreground max-w-sm leading-relaxed lg:text-right">
+                <p class="type-body text-muted-foreground max-w-lg lg:text-right">
                   Examine each capability in detail. Everything communicates within a single platform engine.
                 </p>
               </div>
@@ -272,10 +272,10 @@ export default function Home(_props: PageProps) {
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
                 The Journey
               </p>
-              <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground">
+              <h2 class="type-display font-serif font-black text-foreground">
                 From clause to closure.
               </h2>
-              <p class="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
+              <p class="type-body mt-5 text-muted-foreground max-w-3xl mx-auto">
                 We organize the lifecycle of institutional agreements into four precise operational states.
               </p>
             </div>
@@ -322,7 +322,7 @@ export default function Home(_props: PageProps) {
                       {phase.step}
                     </div>
                     <p class="text-3xl mb-4 transition-transform duration-300 group-hover:-translate-y-1">{phase.icon}</p>
-                    <h3 class="text-xl font-serif font-black text-foreground mb-3">{phase.title}</h3>
+                    <h3 class="type-h3 font-serif font-black text-foreground mb-3">{phase.title}</h3>
                     <p class="text-xs text-muted-foreground leading-relaxed">{phase.desc}</p>
                     {i < 3 && (
                       <div class="hidden lg:block absolute top-5 -right-3 text-muted-foreground/20 text-lg pointer-events-none">→</div>
@@ -342,10 +342,10 @@ export default function Home(_props: PageProps) {
             <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-center">
               <div class="space-y-6">
                 <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">Built for</p>
-                <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight">
+                <h2 class="type-display font-serif font-black text-foreground">
                   Agreements with weight.
                 </h2>
-                <p class="text-sm text-muted-foreground leading-relaxed max-w-sm">
+                <p class="type-body text-muted-foreground max-w-lg">
                   From multi-agency public contracts to joint ventures and enterprise supplies — 
                   if agreement execution demands precision, MOU-Guru delivers.
                 </p>
@@ -378,7 +378,7 @@ export default function Home(_props: PageProps) {
                     class="rounded-2xl border border-border/30 bg-background/40 backdrop-blur-sm p-6 hover:border-primary/30 hover:bg-white/[0.01] hover:-translate-y-1 transition-all duration-300 group"
                   >
                     <p class="text-3xl mb-4 transition-transform group-hover:scale-105">{seg.icon}</p>
-                    <h3 class="font-serif font-black text-foreground text-base mb-2">{seg.title}</h3>
+                    <h3 class="type-h3 font-serif font-black text-foreground mb-2">{seg.title}</h3>
                     <p class="text-xs text-muted-foreground leading-relaxed">{seg.desc}</p>
                   </div>
                 ))}
@@ -396,11 +396,11 @@ export default function Home(_props: PageProps) {
               <div class="space-y-6">
                 <div>
                   <p class="text-xs uppercase tracking-[0.35em] text-primary mb-4">The Foundation</p>
-                  <h2 class="text-4xl font-serif font-black text-foreground leading-tight">
+                  <h2 class="type-display font-serif font-black text-foreground">
                     Protocol.<br />Precision.<br />Partnership.
                   </h2>
                 </div>
-                <p class="text-sm text-muted-foreground leading-relaxed max-w-sm">
+                <p class="type-body text-muted-foreground max-w-lg">
                   Our three core architectural principles guide every single workflow we enforce on the platform.
                 </p>
                 <a href="/about" class="inline-flex items-center gap-2 text-primary text-sm font-bold hover:gap-3 transition-all group">
@@ -438,10 +438,10 @@ export default function Home(_props: PageProps) {
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
               Your move
             </p>
-            <h2 class="text-5xl sm:text-6xl font-serif font-black text-foreground leading-[1.05] mt-4">
+            <h2 class="type-display font-serif font-black text-foreground mt-4">
               Your next agreement<br />shouldn't be a liability.
             </h2>
-            <p class="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed mt-6">
+            <p class="type-body text-muted-foreground max-w-3xl mx-auto mt-6">
               Launch the workspace and transform static documents into self-monitoring operational processes.
             </p>
             <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10 max-w-sm sm:max-w-none mx-auto px-4">

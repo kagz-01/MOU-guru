@@ -159,26 +159,8 @@ export default function ComplianceSettings(
 
   return (
     <AppLayout user={user} active="settings-compliance">
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8 relative">
-        <div class="fixed top-0 right-1/3 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[130px] pointer-events-none" />
-        <div class="fixed bottom-0 left-1/4 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[110px] pointer-events-none" />
+      <div class="bg-background text-foreground p-4 md:p-8 relative">
         <div class="relative z-10 max-w-6xl mx-auto space-y-10 pb-20">
-          <header class="animate-fade-in">
-            <div class="relative overflow-hidden p-8 md:p-12 rounded-[2.5rem] bg-background/40 backdrop-blur-2xl border border-border/30 shadow-2xl group">
-              <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-50 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-              <div class="relative z-10">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
-                  Legal & Security
-                </div>
-                <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black tracking-tight mb-3">
-                  Compliance
-                </h1>
-                <p class="text-muted-foreground text-base max-w-2xl leading-relaxed">
-                  Verification, anchoring, and legal defaults.
-                </p>
-              </div>
-            </div>
-          </header>
 
           {success && (
             <div class="p-4 bg-primary/10 border-2 border-primary/30 rounded-lg">

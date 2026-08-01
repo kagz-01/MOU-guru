@@ -2,6 +2,11 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../islands/AppLayout.tsx";
 import { queryObject } from "../../database/connection.ts";
 import AnalyticsRefreshIsland from "../islands/AnalyticsRefreshIsland.tsx";
+import AnalyticsFilterIsland from "../islands/AnalyticsFilterIsland.tsx";
+import DonutChartIsland from "../islands/charts/DonutChartIsland.tsx";
+import HeatmapIsland from "../islands/charts/HeatmapIsland.tsx";
+import ProgressRingIsland from "../islands/charts/ProgressRingIsland.tsx";
+import BarChartIsland from "../islands/charts/BarChartIsland.tsx";
 
 // ── Data Types ──────────────────────────────────────────────────────────────
 
@@ -60,6 +65,11 @@ type HeatmapDay = {
   overdue: number;
 };
 
+type Department = {
+  department_id: string;
+  name: string;
+};
+
 type AnalyticsData = {
   kpi: KPIData;
   mouByStatus: MOUStatus[];
@@ -73,6 +83,11 @@ type AnalyticsData = {
   departmentMOUs: DepartmentMOUs[];
   reminderStats: ReminderStats;
   heatmap: HeatmapDay[];
+  departments: Department[];
+  filters: {
+    range: string;
+    dept: string;
+  };
   trends: {
     mousThisMonth: number;
     mousLastMonth: number;
@@ -90,9 +105,40 @@ export const handler: Handlers<AnalyticsData> = {
     const user = ctx.state.user as { tenant_id: string } | undefined;
     const tenantId = user?.tenant_id ?? null;
 
+    // Read filter params from URL
+    const url = new URL(ctx.url);
+    const rangeParam = url.searchParams.get("range") || "all";
+    const deptParam = url.searchParams.get("dept") || "";
+
+    // Compute date bounds
+    let dateFilter = "";
+    const now = new Date();
+    if (rangeParam !== "all") {
+      const rangeMap: Record<string, number> = {
+        "30d": 30,
+        "90d": 90,
+        "6m": 180,
+        "1y": 365,
+        ytd: Math.floor(
+          (now.getTime() - new Date(now.getFullYear(), 0, 1).getTime()) /
+            86400000
+        ),
+      };
+      const days = rangeMap[rangeParam];
+      if (days) {
+        const startDate = new Date(now);
+        startDate.setDate(startDate.getDate() - days);
+        dateFilter = ` AND o.created_at >= '${startDate.toISOString().slice(0, 10)}'::date`;
+      }
+    }
+
     const tid = tenantId ? [tenantId] : [];
     const tenantJoin = tenantId ? "JOIN mous m ON o.mou_id = m.mou_id" : "";
     const tenantJoinAlt = tenantId ? "JOIN mous m ON s.mou_id = m.mou_id" : "";
+
+    // Department filter for queries that can use it
+    const deptFilter = deptParam ? ` AND o.responsible_party_id IN (SELECT party_id FROM parties WHERE department_id = '${deptParam}')` : "";
+    const deptFilterMou = deptParam ? ` AND m.owning_department_id = '${deptParam}'` : "";
 
     // Run all queries in parallel
     const [
@@ -109,6 +155,7 @@ export const handler: Handlers<AnalyticsData> = {
       kpiRows,
       heatmapRows,
       trendRows,
+      departmentRows,
     ] = await Promise.all([
       // 1. MOUs by status
       queryObject<MOUStatus>(
@@ -132,16 +179,18 @@ export const handler: Handlers<AnalyticsData> = {
       queryObject<ObligationByStatus>(
         `SELECT o.status, COUNT(*)::int as count
          FROM obligations o ${tenantJoin}
+         WHERE 1=1 ${dateFilter} ${deptFilter}
          GROUP BY o.status ORDER BY count DESC`,
-        tid,
+        tenantId ? tid : [],
       ),
 
       // 4. Obligations by type
       queryObject<ObligationByType>(
         `SELECT COALESCE(o.obligation_type, 'General') as obligation_type, COUNT(*)::int as count
          FROM obligations o ${tenantJoin}
+         WHERE 1=1 ${dateFilter} ${deptFilter}
          GROUP BY obligation_type ORDER BY count DESC LIMIT 8`,
-        tid,
+        tenantId ? tid : [],
       ),
 
       // 5. Party activity (completed vs overdue)
@@ -153,9 +202,10 @@ export const handler: Handlers<AnalyticsData> = {
          FROM obligations o
          JOIN parties p ON o.responsible_party_id = p.party_id
          ${tenantJoin}
+         WHERE 1=1 ${dateFilter} ${deptFilter}
          GROUP BY p.party_id, p.name
          ORDER BY total DESC LIMIT 10`,
-        tid,
+        tenantId ? tid : [],
       ),
 
       // 6. Risk breakdown
@@ -163,8 +213,9 @@ export const handler: Handlers<AnalyticsData> = {
         `SELECT s.legal_risk_level, COUNT(*)::int as count,
                 COALESCE(SUM(s.estimated_impact_financial), 0)::numeric as total_impact
          FROM dispute_simulations s ${tenantJoinAlt}
+         WHERE 1=1 ${dateFilter}
          GROUP BY s.legal_risk_level`,
-        tid,
+        tenantId ? tid : [],
       ),
 
       // 7. Upcoming deadlines (next 30 days)
@@ -177,6 +228,7 @@ export const handler: Handlers<AnalyticsData> = {
          WHERE o.status IN ('Pending', 'In Progress')
            AND o.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days'
            ${tenantId ? "AND m.tenant_id = $1" : ""}
+           ${deptFilterMou}
          ORDER BY o.due_date ASC LIMIT 15`,
         tid,
       ),
@@ -187,9 +239,10 @@ export const handler: Handlers<AnalyticsData> = {
                 COUNT(*)::int as created,
                 COUNT(CASE WHEN status = 'Completed' THEN 1 END)::int as completed
          FROM obligations o ${tenantJoin}
+         WHERE 1=1 ${dateFilter} ${deptFilter}
          GROUP BY month, DATE_TRUNC('month', created_at)
          ORDER BY DATE_TRUNC('month', created_at) DESC LIMIT 8`,
-        tid,
+        tenantId ? tid : [],
       ),
 
       // 9. Department MOU distribution
@@ -225,10 +278,10 @@ export const handler: Handlers<AnalyticsData> = {
             ? "WHERE tenant_id = $1 AND status = 'Active'"
             : "WHERE status = 'Active'"
         }) as "activeMOUs",
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin}) as "totalObligations",
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.status = 'Completed') as "completedObligations",
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.status = 'Overdue') as "overdueObligations",
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '14 days' AND o.status != 'Completed') as "upcomingDeadlines",
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE 1=1 ${dateFilter} ${deptFilter}) as "totalObligations",
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.status = 'Completed' ${dateFilter} ${deptFilter}) as "completedObligations",
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.status = 'Overdue' ${dateFilter} ${deptFilter}) as "overdueObligations",
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} WHERE o.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '14 days' AND o.status != 'Completed' ${deptFilter}) as "upcomingDeadlines",
            (SELECT COUNT(*)::int FROM reminders) as "totalRemindersSent"
          `,
         tid,
@@ -240,8 +293,9 @@ export const handler: Handlers<AnalyticsData> = {
                 COUNT(CASE WHEN o.status = 'Overdue' THEN 1 END)::int as overdue
          FROM obligations o ${tenantJoin}
          WHERE o.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '60 days'
+         ${deptFilter}
          GROUP BY o.due_date ORDER BY o.due_date`,
-        tid,
+        tenantId ? tid : [],
       ),
 
       // 13. Trend data (this month vs last month)
@@ -260,10 +314,18 @@ export const handler: Handlers<AnalyticsData> = {
            (SELECT COUNT(*)::int FROM mous ${
           tenantId ? "WHERE tenant_id = $1 AND" : "WHERE"
         } created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND created_at < DATE_TRUNC('month', CURRENT_DATE)) as mous_last,
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE)) as obls_this,
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.created_at < DATE_TRUNC('month', CURRENT_DATE)) as obls_last,
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE)) as completed_this,
-           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.completion_date < DATE_TRUNC('month', CURRENT_DATE)) as completed_last`,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE) ${deptFilter}) as obls_this,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.created_at < DATE_TRUNC('month', CURRENT_DATE) ${deptFilter}) as obls_last,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE) ${deptFilter}) as completed_this,
+           (SELECT COUNT(*)::int FROM obligations o ${tenantJoin} AND o.status = 'Completed' AND o.completion_date >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND o.completion_date < DATE_TRUNC('month', CURRENT_DATE) ${deptFilter}) as completed_last`,
+        tid,
+      ),
+
+      // 14. Departments list (for filter dropdown)
+      queryObject<Department>(
+        `SELECT department_id, name FROM departments ${
+          tenantId ? "WHERE tenant_id = $1" : ""
+        } ORDER BY name`,
         tid,
       ),
     ]);
@@ -317,6 +379,11 @@ export const handler: Handlers<AnalyticsData> = {
         in_app_sent: 0,
       },
       heatmap: heatmapRows,
+      departments: departmentRows,
+      filters: {
+        range: rangeParam,
+        dept: deptParam,
+      },
       trends: {
         mousThisMonth: trendRows[0]?.mous_this || 0,
         mousLastMonth: trendRows[0]?.mous_last || 0,
@@ -366,209 +433,6 @@ const TYPE_PALETTE = [
   "#84cc16",
 ];
 
-// ── SVG Donut Chart ─────────────────────────────────────────────────────────
-
-function DonutChart(
-  { data, colors, size = 200, strokeWidth = 28 }: {
-    data: { label: string; value: number }[];
-    colors: string[];
-    size?: number;
-    strokeWidth?: number;
-  },
-) {
-  const total = data.reduce((a, d) => a + d.value, 0);
-  if (total === 0) {
-    return (
-      <div
-        style={{ width: `${size}px`, height: `${size}px` }}
-        class="rounded-full border-4 border-border/30 flex items-center justify-center"
-      >
-        <span class="text-xs text-muted-foreground">No data</span>
-      </div>
-    );
-  }
-
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  let cumulativePercent = 0;
-
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      {data.map((item, i) => {
-        const percent = item.value / total;
-        const strokeDasharray = `${circumference * percent} ${
-          circumference * (1 - percent)
-        }`;
-        const rotation = cumulativePercent * 360 - 90;
-        cumulativePercent += percent;
-
-        return (
-          <circle
-            key={item.label}
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            stroke={colors[i % colors.length]}
-            stroke-width={strokeWidth}
-            stroke-dasharray={strokeDasharray}
-            transform={`rotate(${rotation} ${size / 2} ${size / 2})`}
-            class="transition-all duration-700"
-          />
-        );
-      })}
-      <text
-        x="50%"
-        y="46%"
-        text-anchor="middle"
-        class="fill-foreground font-serif font-black"
-        font-size="28"
-      >
-        {total}
-      </text>
-      <text
-        x="50%"
-        y="62%"
-        text-anchor="middle"
-        class="fill-muted-foreground"
-        font-size="10"
-        letter-spacing="0.15em"
-      >
-        TOTAL
-      </text>
-    </svg>
-  );
-}
-
-// ── SVG Progress Ring ───────────────────────────────────────────────────────
-
-function ProgressRing(
-  { value, max, size = 80, strokeWidth = 8, color = "#16a34a", label }: {
-    value: number;
-    max: number;
-    size?: number;
-    strokeWidth?: number;
-    color?: string;
-    label?: string;
-  },
-) {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const percent = max > 0 ? value / max : 0;
-  const offset = circumference * (1 - percent);
-
-  return (
-    <div class="flex flex-col items-center gap-2">
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="currentColor"
-          stroke-width={strokeWidth}
-          class="text-border/30"
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={color}
-          stroke-width={strokeWidth}
-          stroke-dasharray={circumference}
-          stroke-dashoffset={offset}
-          stroke-linecap="round"
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          class="transition-all duration-1000"
-        />
-        <text
-          x="50%"
-          y="50%"
-          text-anchor="middle"
-          dominant-baseline="central"
-          class="fill-foreground font-mono font-bold"
-          font-size={size * 0.22}
-        >
-          {Math.round(percent * 100)}%
-        </text>
-      </svg>
-      {label && (
-        <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-          {label}
-        </span>
-      )}
-    </div>
-  );
-}
-
-// ── Heatmap Grid ────────────────────────────────────────────────────────────
-
-function HeatmapGrid(
-  { data, startDate }: { data: HeatmapDay[]; startDate: Date },
-) {
-  const weeks: HeatmapDay[][] = [];
-  const lookup = new Map(data.map((d) => [d.date, d]));
-
-  // Build 8 weeks of grid
-  for (let w = 0; w < 8; w++) {
-    const week: HeatmapDay[] = [];
-    for (let d = 0; d < 7; d++) {
-      const date = new Date(startDate);
-      date.setDate(date.getDate() + w * 7 + d);
-      const key = date.toISOString().slice(0, 10);
-      week.push(
-        lookup.get(key) || { date: key, count: 0, overdue: 0 },
-      );
-    }
-    weeks.push(week);
-  }
-
-  const maxCount = Math.max(...data.map((d) => d.count), 1);
-
-  return (
-    <div class="overflow-x-auto">
-      <div class="flex gap-1">
-        {weeks.map((week, wi) => (
-          <div key={wi} class="flex flex-col gap-1">
-            {week.map((day) => {
-              const intensity = day.count / maxCount;
-              const bg = day.overdue > 0
-                ? `rgba(220, 38, 38, ${Math.max(intensity * 0.8, 0.15)})`
-                : day.count > 0
-                ? `rgba(22, 163, 74, ${Math.max(intensity * 0.7, 0.1)})`
-                : "rgba(148, 163, 184, 0.05)";
-              return (
-                <div
-                  key={day.date}
-                  class="w-5 h-5 rounded-sm transition-colors relative group cursor-default"
-                  style={{ backgroundColor: bg }}
-                >
-                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-foreground text-background text-[9px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                    {day.date.slice(5)}: {day.count} due
-                    {day.overdue > 0 ? ` (${day.overdue} overdue)` : ""}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      <div class="flex items-center gap-4 mt-3 text-[9px] text-muted-foreground">
-        <div class="flex items-center gap-1">
-          <div class="w-3 h-3 rounded-sm bg-border/10" /> No obligations
-        </div>
-        <div class="flex items-center gap-1">
-          <div class="w-3 h-3 rounded-sm bg-primary/30" /> Due
-        </div>
-        <div class="flex items-center gap-1">
-          <div class="w-3 h-3 rounded-sm bg-red-500/50" /> Overdue
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ── Main Component ──────────────────────────────────────────────────────────
 
 export default function AnalyticsHub(
@@ -587,6 +451,8 @@ export default function AnalyticsHub(
     departmentMOUs,
     reminderStats,
     heatmap,
+    departments,
+    filters,
     trends,
   } = data;
 
@@ -605,7 +471,7 @@ export default function AnalyticsHub(
       user={state.user as { name: string; role: string } | undefined}
       active="analytics"
     >
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
+      <div class="bg-background text-foreground p-4 md:p-8">
         {/* ── Header ── */}
         <header class="mb-10 relative overflow-hidden p-8 md:p-12 rounded-[2rem] glass-card border border-border/40 shadow-2xl">
           <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent">
@@ -637,6 +503,15 @@ export default function AnalyticsHub(
 
         {/* ── Live Refresh Island ── */}
         <AnalyticsRefreshIsland initialKpi={kpi} />
+
+        {/* ── Filter Bar ── */}
+        <div class="mb-8">
+          <AnalyticsFilterIsland
+            departments={departments}
+            currentRange={filters.range}
+            currentDept={filters.dept}
+          />
+        </div>
 
         {/* ── KPI Row ── */}
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
@@ -689,64 +564,32 @@ export default function AnalyticsHub(
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {/* MOU Status Donut */}
           <SectionCard title="Agreement Status">
-            <div class="flex items-center gap-6">
-              <DonutChart
-                data={mouByStatus.map((s) => ({
-                  label: s.status,
-                  value: s.count,
-                }))}
-                colors={mouStatusColors}
-                size={160}
-              />
-              <div class="flex-1 space-y-2">
-                {mouByStatus.map((s, i) => (
-                  <div key={s.status} class="flex items-center gap-2 text-xs">
-                    <div
-                      class="w-3 h-3 rounded-full shrink-0"
-                      style={{ backgroundColor: mouStatusColors[i] }}
-                    />
-                    <span class="font-bold text-foreground">{s.status}</span>
-                    <span class="ml-auto font-mono text-muted-foreground">
-                      {s.count}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <DonutChartIsland
+              data={mouByStatus.map((s) => ({
+                label: s.status,
+                value: s.count,
+              }))}
+              colors={mouStatusColors}
+              size={160}
+            />
           </SectionCard>
 
           {/* Obligation Status Donut */}
           <SectionCard title="Obligation Health">
-            <div class="flex items-center gap-6">
-              <DonutChart
-                data={obligationsByStatus.map((s) => ({
-                  label: s.status,
-                  value: s.count,
-                }))}
-                colors={obligationStatusColors}
-                size={160}
-              />
-              <div class="flex-1 space-y-2">
-                {obligationsByStatus.map((s, i) => (
-                  <div key={s.status} class="flex items-center gap-2 text-xs">
-                    <div
-                      class="w-3 h-3 rounded-full shrink-0"
-                      style={{ backgroundColor: obligationStatusColors[i] }}
-                    />
-                    <span class="font-bold text-foreground">{s.status}</span>
-                    <span class="ml-auto font-mono text-muted-foreground">
-                      {s.count}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <DonutChartIsland
+              data={obligationsByStatus.map((s) => ({
+                label: s.status,
+                value: s.count,
+              }))}
+              colors={obligationStatusColors}
+              size={160}
+            />
           </SectionCard>
 
           {/* Compliance Score */}
           <SectionCard title="Compliance Score">
-            <div class="flex flex-col items-center justify-center py-4 gap-6">
-              <ProgressRing
+            <div class="flex flex-col items-center justify-center py-4">
+              <ProgressRingIsland
                 value={kpi.complianceScore}
                 max={100}
                 size={140}
@@ -757,33 +600,11 @@ export default function AnalyticsHub(
                   ? "#f59e0b"
                   : "#dc2626"}
                 label="Overall"
+                showDetails
+                completedCount={kpi.completedObligations}
+                dueSoonCount={kpi.upcomingDeadlines}
+                overdueCount={kpi.overdueObligations}
               />
-              <div class="grid grid-cols-3 gap-4 w-full">
-                <div class="text-center">
-                  <p class="text-lg font-black text-green-500">
-                    {kpi.completedObligations}
-                  </p>
-                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">
-                    Done
-                  </p>
-                </div>
-                <div class="text-center">
-                  <p class="text-lg font-black text-amber-500">
-                    {kpi.upcomingDeadlines}
-                  </p>
-                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">
-                    Due Soon
-                  </p>
-                </div>
-                <div class="text-center">
-                  <p class="text-lg font-black text-red-500">
-                    {kpi.overdueObligations}
-                  </p>
-                  <p class="text-[9px] uppercase tracking-widest text-muted-foreground">
-                    Overdue
-                  </p>
-                </div>
-              </div>
             </div>
           </SectionCard>
         </div>
@@ -791,111 +612,40 @@ export default function AnalyticsHub(
         {/* ── Row 2: Growth Timeline + Velocity ── */}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <SectionCard title="Agreement Growth">
-            {mouByMonth.length === 0
-              ? (
-                <p class="text-muted-foreground italic text-center py-8">
-                  Not enough data yet.
-                </p>
-              )
-              : (
-                <div class="flex items-end gap-1.5 h-40 pt-2">
-                  {mouByMonth.map((item) => {
-                    const maxCount = Math.max(
-                      ...mouByMonth.map((m) => m.count),
-                      1,
-                    );
-                    const heightPct = (item.count / maxCount) * 100;
-                    return (
-                      <div
-                        key={item.month + item.date}
-                        class="flex-1 flex flex-col items-center gap-1 group"
-                      >
-                        <div class="relative flex-1 w-full flex flex-col justify-end">
-                          <span class="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] font-mono text-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                            {item.count}
-                          </span>
-                          <div
-                            class="bg-primary/60 hover:bg-primary transition-colors rounded-t-sm w-full border border-primary/20"
-                            style={{ height: `${Math.max(heightPct, 3)}%` }}
-                          />
-                        </div>
-                        <span class="text-[8px] font-mono text-muted-foreground uppercase">
-                          {item.month}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+            <BarChartIsland
+              data={mouByMonth.map((item) => ({
+                label: item.month,
+                value: item.count,
+              }))}
+              title=""
+              height={160}
+              primaryColor="#3b82f6"
+              showValues
+            />
           </SectionCard>
 
           <SectionCard title="Obligation Velocity">
-            {velocity.length === 0
-              ? (
-                <p class="text-muted-foreground italic text-center py-8">
-                  No obligation data yet.
-                </p>
-              )
-              : (
-                <div class="space-y-3">
-                  {velocity.map((v) => {
-                    const maxV = Math.max(
-                      ...velocity.map((x) => Math.max(x.created, x.completed)),
-                      1,
-                    );
-                    return (
-                      <div key={v.month} class="flex items-center gap-3">
-                        <span class="text-[10px] font-mono text-muted-foreground w-8 shrink-0">
-                          {v.month}
-                        </span>
-                        <div class="flex-1 space-y-1">
-                          <div class="flex items-center gap-2">
-                            <div class="h-2 bg-border/20 rounded-full flex-1 overflow-hidden">
-                              <div
-                                class="h-full bg-primary/60 rounded-full transition-all duration-700"
-                                style={{
-                                  width: `${(v.created / maxV) * 100}%`,
-                                }}
-                              />
-                            </div>
-                            <span class="text-[9px] font-mono text-muted-foreground w-6 text-right">
-                              {v.created}
-                            </span>
-                          </div>
-                          <div class="flex items-center gap-2">
-                            <div class="h-2 bg-border/20 rounded-full flex-1 overflow-hidden">
-                              <div
-                                class="h-full bg-green-500/60 rounded-full transition-all duration-700"
-                                style={{
-                                  width: `${(v.completed / maxV) * 100}%`,
-                                }}
-                              />
-                            </div>
-                            <span class="text-[9px] font-mono text-muted-foreground w-6 text-right">
-                              {v.completed}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  <div class="flex items-center gap-4 text-[9px] text-muted-foreground pt-2">
-                    <div class="flex items-center gap-1">
-                      <div class="w-3 h-2 bg-primary/60 rounded" /> Created
-                    </div>
-                    <div class="flex items-center gap-1">
-                      <div class="w-3 h-2 bg-green-500/60 rounded" /> Completed
-                    </div>
-                  </div>
-                </div>
-              )}
+            <BarChartIsland
+              data={velocity.map((v) => ({
+                label: v.month,
+                value: v.created,
+                secondaryValue: v.completed,
+              }))}
+              title=""
+              height={160}
+              primaryColor="#3b82f6"
+              secondaryColor="#16a34a"
+              primaryLabel="Created"
+              secondaryLabel="Completed"
+              showValues
+            />
           </SectionCard>
         </div>
 
         {/* ── Row 3: Heatmap ── */}
         <div class="mb-8">
           <SectionCard title="Obligation Deadline Heatmap (Next 60 Days)">
-            <HeatmapGrid data={heatmap} startDate={heatmapStart} />
+            <HeatmapIsland data={heatmap} startDate={heatmapStart} />
           </SectionCard>
         </div>
 

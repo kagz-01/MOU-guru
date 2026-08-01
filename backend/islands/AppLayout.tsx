@@ -2,7 +2,7 @@ import { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import ThemeToggle from "../islands/ThemeToggle.tsx";
 import NotificationBell from "../islands/NotificationBell.tsx";
-import CommandPalette from "../islands/CommandPalette.tsx";
+import SemanticSearch from "../islands/SemanticSearch.tsx";
 import {
   IconDashboard,
   IconDocument,
@@ -54,50 +54,10 @@ export default function AppLayout(
       icon: <IconDocument class="w-5 h-5" />,
     },
     {
-      label: "Reminders",
-      href: "/reminders",
-      id: "reminders",
-      icon: (
-        <svg
-          class="w-5 h-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width={2}
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-      ),
-    },
-    {
       label: "Partners",
       href: "/parties",
       id: "parties",
       icon: <IconHandshake class="w-5 h-5" />,
-    },
-    {
-      label: "Search Center",
-      href: "/search",
-      id: "search",
-      icon: (
-        <svg
-          class="w-5 h-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width={2}
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-          />
-        </svg>
-      ),
     },
     {
       label: "Reports",
@@ -150,7 +110,52 @@ export default function AppLayout(
     },
   ];
 
-  const settingsItems: NavItem[] = isAdmin
+  // Personal settings — visible to ALL users
+  const personalItems: NavItem[] = [
+    {
+      label: "Notifications",
+      href: "/settings/notifications",
+      id: "settings-notifications",
+      badge: 3,
+      icon: (
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: "My Profile",
+      href: "/settings/user",
+      id: "settings-user",
+      icon: (
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width={2}
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+          />
+        </svg>
+      ),
+    },
+  ];
+
+  const adminItems: NavItem[] = isAdmin
     ? [
       {
         label: "Organization",
@@ -199,27 +204,6 @@ export default function AppLayout(
         ),
       },
       {
-        label: "Notifications",
-        href: "/settings/notifications",
-        id: "settings-notifications",
-        badge: 3,
-        icon: (
-          <svg
-            class="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width={2}
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-            />
-          </svg>
-        ),
-      },
-      {
         label: "Compliance",
         href: "/settings/compliance",
         id: "settings-compliance",
@@ -263,11 +247,10 @@ export default function AppLayout(
     : [];
 
   const groups: NavGroup[] = [
-    { title: "Core", items: coreItems },
+    { title: "Workspace", items: coreItems },
     { title: "Intelligence", items: intelItems },
-    ...(settingsItems.length > 0
-      ? [{ title: "Settings", items: settingsItems }]
-      : []),
+    { title: "My Settings", items: personalItems },
+    ...(adminItems.length > 0 ? [{ title: "Admin", items: adminItems }] : []),
   ];
 
   const renderNavGroup = (group: NavGroup) => (
@@ -365,9 +348,9 @@ export default function AppLayout(
             </a>
           </div>
 
-          {/* Center: Command Palette */}
-          <div class="hidden md:flex flex-1 max-w-md mx-8">
-            <CommandPalette />
+          {/* Center: Search Centre trigger */}
+          <div class="hidden md:flex flex-1 max-w-sm mx-6">
+            <SemanticSearch />
           </div>
 
           {/* Right: user actions */}
@@ -393,7 +376,7 @@ export default function AppLayout(
         </div>
       </header>
 
-      <div class="flex flex-1" style={{ height: "calc(100vh - 3.5rem)" }}>
+      <div class="flex flex-1 min-h-[calc(100vh-3.5rem)]">
         {/* Desktop sidebar */}
         <div class="hidden md:block">
           {sidebar}
@@ -437,7 +420,7 @@ export default function AppLayout(
         )}
 
         {/* Main content */}
-        <main class="flex-1 p-4 md:p-8 lg:p-10 animate-fade-in overflow-y-auto">
+        <main class="flex-1 p-4 md:p-8 lg:p-10 animate-fade-in overflow-y-auto min-h-0 pb-12">
           {children}
         </main>
       </div>

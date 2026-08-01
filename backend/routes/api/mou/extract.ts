@@ -8,11 +8,14 @@ type ExtractedMouPayload = {
   description: string;
   start_date: string;
   end_date: string;
+  agreement_type?: string;
+  business_objective?: string;
+  party_names?: string[];
   governing_law: string;
+  confidentiality: boolean;
   termination_clause: string;
   ip_terms: string;
   renewal_terms: string;
-  party_names?: string[];
   effective_date?: string;
   obligation_hints?: string[];
   binding_metadata?: Record<string, boolean>;
@@ -31,6 +34,8 @@ type ParserResult = {
     party_names?: string[];
     effective_date?: string;
     obligation_hints?: string[];
+    agreement_type?: string;
+    business_objective?: string;
   };
 };
 
@@ -85,6 +90,16 @@ async function readExtractableText(file: File): Promise<string> {
 
 async function tryRunPythonParser(file: File): Promise<ParserResult | null> {
   try {
+    // Allow tests or environments to skip spawning the Python parser by setting
+    // SKIP_PY_PARSER=1 in the environment. This helps CI and local tests.
+    try {
+      // Deno.env may throw if permissions are not granted; safely guard it.
+      if (Deno?.env?.get && Deno.env.get("SKIP_PY_PARSER") === "1") {
+        return null;
+      }
+    } catch (_err) {
+      // ignore env access errors and proceed to try running python
+    }
     const root = Deno.cwd();
     const scriptPath = `${root}/scripts/document_scraper.py`;
     const tempDir = await Deno.makeTempDir();
@@ -161,7 +176,70 @@ export async function extractTextWithParser(file: File): Promise<string> {
   return parserResult.text;
 }
 
-export function deriveExtractionPayload(
+export function extractPartyNamesFromText(text: string): string[] {
+  const normalizedText = text.replace(/\s+/g, " ").trim();
+  const betweenMatch = normalizedText.match(
+    /between\s+(.+?)\s+(?:and|&)\s+(.+?)(?=[\.,;\n]|$)/i,
+  );
+  if (betweenMatch) {
+    const first = betweenMatch[1].trim().replace(/\s+$/, "");
+    const second = betweenMatch[2].trim().replace(/\s+$/, "");
+    return [first, second].filter(Boolean);
+  }
+
+  const partyMatches = normalizedText.match(
+    /party\s+a\s*[:\-]?\s*([^\n\.,;]+)/i,
+  );
+  const partyBMatches = normalizedText.match(
+    /party\s+b\s*[:\-]?\s*([^\n\.,;]+)/i,
+  );
+  if (partyMatches && partyBMatches) {
+    return [partyMatches[1].trim(), partyBMatches[1].trim()].filter(Boolean);
+  }
+
+  return [];
+}
+
+function extractAgreementTypeFromText(text: string): string {
+  const normalizedText = text.toLowerCase();
+  if (/non[- ]disclosure|nda/.test(normalizedText)) return "NDA";
+  if (/joint venture/.test(normalizedText)) return "Joint Venture";
+  if (
+    /service agreement|services? agreement|service delivery|service contract/
+      .test(normalizedText)
+  ) {
+    return "Service Agreement";
+  }
+  if (
+    /supply agreement|supplier|sales agreement|vendor|procurement/.test(
+      normalizedText,
+    )
+  ) {
+    return "Supply Agreement";
+  }
+  if (/partnership agreement|partnership/.test(normalizedText)) {
+    return "Partnership Agreement";
+  }
+  return "Other";
+}
+
+function extractBusinessObjectiveFromText(text: string): string {
+  const objectiveMatch = text.match(
+    /(?:purpose|objective|aim|goal|scope)\s*[:\-]\s*([^\.\n]{20,160})/i,
+  );
+  if (objectiveMatch) {
+    return objectiveMatch[1].trim();
+  }
+  const sentenceMatch = text.match(
+    /(?:purpose|objective|aim|scope).{0,120}?\b(\w[\w\s]{20,160}?)\./i,
+  );
+  if (sentenceMatch) {
+    return sentenceMatch[1].trim();
+  }
+  return "Formalize collaboration between the parties.";
+}
+
+function deriveExtractionPayload(
   filename: string,
   text: string,
   parserMeta?: {
@@ -171,6 +249,8 @@ export function deriveExtractionPayload(
       party_names?: string[];
       effective_date?: string;
       obligation_hints?: string[];
+      agreement_type?: string;
+      business_objective?: string;
     };
   },
 ): ExtractedMouPayload {
@@ -242,9 +322,14 @@ export function deriveExtractionPayload(
   const endDate =
     new Date(Date.now() + years * 365 * 24 * 60 * 60 * 1000).toISOString()
       .split("T")[0];
-  const partyNames = parserMeta?.structured?.party_names?.filter(Boolean) || [];
+  const partyNames = parserMeta?.structured?.party_names?.filter(Boolean) ||
+    extractPartyNamesFromText(text);
   const obligationHints =
     parserMeta?.structured?.obligation_hints?.filter(Boolean) || [];
+  const agreementType = parserMeta?.structured?.agreement_type ||
+    extractAgreementTypeFromText(text);
+  const businessObjective = parserMeta?.structured?.business_objective ||
+    extractBusinessObjectiveFromText(text);
 
   return {
     reference_no: referenceNo,
@@ -252,11 +337,14 @@ export function deriveExtractionPayload(
     description,
     start_date: startDate,
     end_date: endDate,
+    agreement_type: agreementType,
+    business_objective: businessObjective,
+    party_names: partyNames,
     governing_law: governingLaw,
+    confidentiality: /CONFIDENTIAL|NON-DISCLOSURE|NDA/i.test(text),
     termination_clause: terminationClause,
     ip_terms: ipTerms,
     renewal_terms: renewalTerms,
-    party_names: partyNames,
     effective_date: startDate,
     obligation_hints: obligationHints,
     binding_metadata: {
@@ -304,11 +392,26 @@ export const handler: Handlers = {
       const parserResult = await tryRunPythonParser(file);
       const extractedText = parserResult?.text ||
         await extractTextWithParser(file);
-      const text = [
-        file.name,
-        file.type || "",
-        extractedText,
-      ].join(" ");
+
+      // If extraction yields very little text, return a clear guidance message
+      if (!extractedText || extractedText.trim().length < 20) {
+        const fallback = deriveExtractionPayload(file.name, "", {
+          parser: parserResult?.parser || "python-lightweight-parser",
+          confidence: parserResult?.confidence ?? 0,
+          structured: parserResult?.structured,
+        });
+
+        fallback.isLikelyMou = false;
+        fallback.confidence = Math.min(0.3, fallback.confidence || 0.3);
+        fallback.reviewMessage =
+          "Could not extract readable text from the uploaded file. If this is a scanned image PDF, try uploading a text-based PDF or run OCR. Please verify the file contains the agreement you want to create.";
+
+        return new Response(JSON.stringify(fallback), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      const text = [file.name, file.type || "", extractedText].join(" ");
       const payload = deriveExtractionPayload(file.name, text, {
         parser: parserResult?.parser || "python-lightweight-parser",
         confidence: parserResult?.confidence ??

@@ -1577,6 +1577,31 @@ export default function MOUExecution({
                       </div>
                     )}
 
+                    {(() => {
+                      const historyEntry = partySignatureHistory.get(String(party.party_id));
+                      if (historyEntry && historyEntry.signatures.length > 0) {
+                        return (
+                          <div class="pt-2 border-t border-border/5 text-[10px]">
+                            <p class="uppercase tracking-widest text-muted-foreground mb-2">
+                              Signatures
+                            </p>
+                            <ul class="space-y-1.5">
+                              {historyEntry.signatures.map((sig) => (
+                                <li key={sig.clause} class="flex items-center gap-2">
+                                  <span class="text-emerald-400 font-bold">✓</span>
+                                  <span class="font-medium truncate">{getFieldLabel(sig.clause)}</span>
+                                  <span class="text-muted-foreground truncate max-w-[100px]">
+                                    by {sig.signer_name}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
+
                     <div class="space-y-2 mt-auto pt-2 border-t border-border/5">
                       <div class="flex items-center justify-between gap-3">
                         <span class="text-[9px] uppercase tracking-widest text-muted-foreground">
@@ -2595,10 +2620,19 @@ export default function MOUExecution({
                               : "bg-muted text-muted-foreground"
                           }`}
                         >
-                          {log.action}
+                          {log.action === "FINALIZE" ? "Finalized" : log.action === "SIGN_CLAUSE" ? "Signed" : log.action === "UPDATE_STATUS" ? "Status Update" : log.action}
                         </span>
-                        <span class="text-xs font-mono font-bold text-muted-foreground">
-                          TX //{" "}
+                        <span class="text-sm font-semibold text-foreground">
+                          {(() => {
+                            const actor = (log.new_values?.signer_name as string) || "A party";
+                            const clause = log.new_values?.clause ? String(log.new_values.clause).replace(/_/g, " ") : "";
+                            if (log.action === "FINALIZE") return `Agreement was finalized and sealed`;
+                            if (log.action === "SIGN_CLAUSE") return `${actor} signed the ${clause} clause`;
+                            if (log.action === "UPDATE_STATUS") return `Agreement status updated to ${log.new_values?.status || ""}`;
+                            return `Performed ${log.action}`;
+                          })()}
+                        </span>
+                        <span class="text-[10px] font-mono font-bold text-muted-foreground border-l border-border pl-3">
                           {new Date(String(log.created_at)).toLocaleString()}
                         </span>
                       </div>

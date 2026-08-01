@@ -2,6 +2,7 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
 import SolutionsCarousel from "../islands/SolutionsCarousel.tsx";
+import TiltCard from "../islands/TiltCard.tsx";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -29,12 +30,12 @@ export default function Solutions(_props: PageProps) {
                   </span>
                   Solutions
                 </div>
-                <h1 class="text-5xl sm:text-6xl font-serif font-black leading-[1.02] tracking-tight text-foreground">
+                <h1 class="type-hero font-serif font-black text-foreground">
                   Every agreement<br />
                   breaks the same<br />
                   <span class="bg-gradient-to-r from-primary to-emerald-400 bg-clip-text text-transparent">three ways.</span>
                 </h1>
-                <p class="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-lg">
+                <p class="type-lead text-muted-foreground max-w-lg">
                   It gets lost. It stalls. It becomes impossible to prove.
                   MOU-Guru is built to prevent all three — across every
                   type of institutional agreement.
@@ -66,18 +67,19 @@ export default function Solutions(_props: PageProps) {
                     color: "text-orange-400 bg-orange-500/10 border-orange-500/20",
                   },
                 ].map((item) => (
-                  <div
-                    key={item.label}
-                    class={`rounded-2xl border p-5 flex items-start gap-4 hover:scale-[1.01] transition-transform duration-200 ${item.accent}`}
-                  >
-                    <span class="text-2xl shrink-0">{item.icon}</span>
-                    <div class="space-y-1">
-                      <span class={`text-[9px] uppercase tracking-widest font-black px-2 py-0.5 rounded-md border ${item.color}`}>
-                        {item.label}
-                      </span>
-                      <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-1">{item.body}</p>
+                  <TiltCard key={item.label} class="rounded-2xl h-full">
+                    <div
+                      class={`h-full rounded-2xl border p-5 flex items-start gap-4 ${item.accent}`}
+                    >
+                      <span class="text-2xl shrink-0">{item.icon}</span>
+                      <div class="space-y-1">
+                        <span class={`text-[9px] uppercase tracking-widest font-black px-2 py-0.5 rounded-md border ${item.color}`}>
+                          {item.label}
+                        </span>
+                        <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-1">{item.body}</p>
+                      </div>
                     </div>
-                  </div>
+                  </TiltCard>
                 ))}
               </div>
             </div>
@@ -112,10 +114,10 @@ export default function Solutions(_props: PageProps) {
                 Platform use cases
               </p>
               <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight max-w-xl">
+                <h2 class="type-display font-serif font-black text-foreground">
                   Pick your workflow.<br />See it resolve.
                 </h2>
-                <p class="text-xs sm:text-sm text-muted-foreground max-w-xs leading-relaxed sm:text-right">
+                <p class="type-body text-muted-foreground max-w-lg sm:text-right">
                   Each tab shows the old way vs the MOU-Guru way — with a live demo updating in real time.
                 </p>
               </div>
@@ -137,10 +139,10 @@ export default function Solutions(_props: PageProps) {
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
                 The Outcome
               </p>
-              <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight">
+              <h2 class="type-display font-serif font-black text-foreground">
                 What you walk away with.
               </h2>
-              <p class="mt-5 text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
+              <p class="type-body mt-5 text-muted-foreground max-w-3xl mx-auto">
                 Not just a signed document. A living record of everything
                 that was agreed, approved, and executed — always findable,
                 always provable.
@@ -188,14 +190,15 @@ export default function Solutions(_props: PageProps) {
                   accent: "hover:border-teal-500/30",
                 },
               ].map((card) => (
-                <div
-                  key={card.title}
-                  class={`rounded-2xl border border-border/20 bg-background/40 backdrop-blur-sm p-7 hover:bg-white/[0.01] hover:-translate-y-1 hover:scale-[1.01] transition-all duration-300 group ${card.accent}`}
-                >
-                  <p class="text-3xl mb-4 transition-transform duration-300 group-hover:scale-110">{card.icon}</p>
-                  <h3 class="font-serif font-black text-foreground text-base mb-2 group-hover:text-primary transition-colors">{card.title}</h3>
-                  <p class="text-xs text-muted-foreground leading-relaxed">{card.body}</p>
-                </div>
+                <TiltCard key={card.title} class="rounded-2xl h-full group">
+                  <div
+                    class={`h-full rounded-2xl border border-border/20 bg-background/40 backdrop-blur-sm p-7 transition-all duration-300 ${card.accent}`}
+                  >
+                    <p class="text-3xl mb-4 transition-transform duration-300 group-hover:scale-110">{card.icon}</p>
+                    <h3 class="type-h3 font-serif font-black text-foreground mb-2 group-hover:text-primary transition-colors">{card.title}</h3>
+                    <p class="text-xs text-muted-foreground leading-relaxed">{card.body}</p>
+                  </div>
+                </TiltCard>
               ))}
             </div>
           </ScrollReveal>
@@ -207,10 +210,10 @@ export default function Solutions(_props: PageProps) {
         <section class="py-24 text-center space-y-8 bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.02)_0%,transparent_70%)] rounded-[2.5rem]">
           <ScrollReveal animation="slide-up">
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">Your Move</p>
-            <h2 class="text-5xl sm:text-6xl font-serif font-black text-foreground leading-[1.05] mt-4">
+            <h2 class="type-display font-serif font-black text-foreground mt-4">
               Stop letting protocols<br />expire in silence.
             </h2>
-            <p class="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed mt-6">
+            <p class="type-body text-muted-foreground max-w-3xl mx-auto mt-6">
               Establish a structured framework for your institution's agreements.
             </p>
             <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10 max-w-sm sm:max-w-none mx-auto px-4">

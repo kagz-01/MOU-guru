@@ -58,7 +58,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
       user={state.user as { name: string; role: string } | undefined}
       active="mous"
     >
-      <div class="min-h-screen bg-background text-foreground p-4 md:p-8">
+      <div class="bg-background text-foreground p-4 md:p-8">
         <div class="max-w-4xl mx-auto">
           {/* Navigation & Header */}
           <div class="mb-8">

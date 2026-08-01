@@ -59,7 +59,7 @@ function formatValue(value: unknown) {
   return String(value);
 }
 
-async function getFilteredMOUs(
+export async function getFilteredMOUs(
   tenantId: string,
   filters: ReportFilters,
 ): Promise<MOU[]> {

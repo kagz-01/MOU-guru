@@ -18,7 +18,7 @@ export default function About(_props: PageProps) {
         ──────────────────────────────────────────────────────────────── */}
         <section class="pt-24 pb-16">
           <ScrollReveal animation="slide-up">
-            <div class="max-w-4xl space-y-6">
+            <div class="max-w-5xl space-y-6">
               <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/5 text-primary text-[10px] font-bold uppercase tracking-[0.22em] w-fit shadow-[0_0_15px_rgba(var(--primary),0.05)]">
                 <span class="relative flex h-1.5 w-1.5">
                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
@@ -26,7 +26,7 @@ export default function About(_props: PageProps) {
                 </span>
                 Our story
               </div>
-              <h1 class="text-6xl sm:text-7xl lg:text-8xl font-serif font-black leading-[0.95] tracking-tight text-foreground">
+              <h1 class="type-hero font-serif font-black text-foreground">
                 We got tired of<br />
                 <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">watching</span><br />
                 good agreements<br />
@@ -54,7 +54,7 @@ export default function About(_props: PageProps) {
               </div>
 
               {/* Right: The story */}
-              <div class="space-y-8 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-2xl">
+              <div class="type-lead space-y-8 text-muted-foreground max-w-4xl">
                 <p>
                   <span class="text-foreground font-black text-2xl">
                     Somewhere in Africa right now,
@@ -103,10 +103,10 @@ export default function About(_props: PageProps) {
           <ScrollReveal animation="slide-up">
             <div class="mb-16">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">What we stand on</p>
-              <h2 class="text-5xl font-serif font-black text-foreground leading-tight">
+              <h2 class="type-display font-serif font-black text-foreground">
                 Three non-negotiables.
               </h2>
-              <p class="mt-5 text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
+              <p class="type-body mt-5 text-muted-foreground max-w-3xl">
                 These aren't marketing pillars. They're the actual constraints
                 we've imposed on every feature we build.
               </p>
@@ -143,15 +143,15 @@ export default function About(_props: PageProps) {
                   </div>
                   <p class="text-xs uppercase tracking-[0.3em] text-primary font-bold">Protocol</p>
                 </div>
-                <h3 class="text-3xl sm:text-4xl font-serif font-black text-foreground">
+                <h3 class="type-h2 font-serif font-black text-foreground">
                   An agreement that can be broken silently isn't an agreement.
                 </h3>
-                <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                <p class="type-body text-muted-foreground">
                   Every executed MOU on our platform is cryptographically anchored.
                   Once both parties execute, the record is sealed. Nobody gets to quietly rewrite history.
                   The hash exists. The timestamp exists. The proof exists.
                 </p>
-                <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed border-l-2 border-primary/40 pl-4 italic">
+                <p class="type-body text-muted-foreground border-l-2 border-primary/40 pl-4 italic">
                   "If you can't prove it happened, it didn't happen. We make sure you can always prove it."
                 </p>
               </div>
@@ -169,17 +169,17 @@ export default function About(_props: PageProps) {
                   </div>
                   <p class="text-xs uppercase tracking-[0.3em] text-accent font-bold">Precision</p>
                 </div>
-                <h3 class="text-3xl sm:text-4xl font-serif font-black text-foreground">
+                <h3 class="type-h2 font-serif font-black text-foreground">
                   Vague language is where accountability goes to die.
                 </h3>
-                <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                <p class="type-body text-muted-foreground">
                   "Reasonable timeframe." "Best efforts." "As soon as possible."
                   Every one of those phrases is a dispute waiting to happen.
                   Our semantic engine doesn't just store clauses — it parses them
                   into structured obligations: who owes what, to whom, by when,
                   and what happens if they don't.
                 </p>
-                <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed border-l-2 border-accent/40 pl-4 italic">
+                <p class="type-body text-muted-foreground border-l-2 border-accent/40 pl-4 italic">
                   "Ambiguity is not a feature. We treat it as a bug — and we fix it."
                 </p>
               </div>
@@ -242,17 +242,17 @@ export default function About(_props: PageProps) {
                   </div>
                   <p class="text-xs uppercase tracking-[0.3em] text-emerald-500 font-bold">Partnership</p>
                 </div>
-                <h3 class="text-3xl sm:text-4xl font-serif font-black text-foreground">
+                <h3 class="type-h2 font-serif font-black text-foreground">
                   Trust isn't given. It's architected.
                 </h3>
-                <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                <p class="type-body text-muted-foreground">
                   Real partnerships require real visibility. Every party on
                   MOU-Guru gets a live view of the same shared truth — not a
                   curated version someone emailed them last Thursday.
                   Negotiations happen in the agreement. Payments release on
                   conditions, not on trust. Nobody has to guess where things stand.
                 </p>
-                <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed border-l-2 border-emerald-500/40 pl-4 italic">
+                <p class="type-body text-muted-foreground border-l-2 border-emerald-500/40 pl-4 italic">
                   "Transparency doesn't slow deals down. It's the thing that makes them actually close."
                 </p>
               </div>
@@ -268,17 +268,17 @@ export default function About(_props: PageProps) {
             <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-16 items-center">
               <div class="space-y-6">
                 <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground font-bold">Built for</p>
-                <h2 class="text-4xl sm:text-5xl font-serif font-black text-foreground leading-tight">
+                <h2 class="type-display font-serif font-black text-foreground">
                   Handshakes and PDFs<br />
                   <span class="text-primary">no longer suffice.</span>
                 </h2>
-                <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                <p class="type-body text-muted-foreground">
                   Government agencies. Procurement teams. Enterprise legal
                   departments. Development finance institutions. Organizations
                   where a missed milestone costs real money — and a disputed
                   clause costs even more.
                 </p>
-                <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                <p class="type-body text-muted-foreground">
                   We built MOU-Guru for the people in those rooms who know
                   that the current process is broken but have been handed
                   no real alternative. This is the alternative.
@@ -298,7 +298,7 @@ export default function About(_props: PageProps) {
                     class="rounded-2xl border border-border/30 bg-background/60 p-5 hover:border-primary/25 hover:bg-white/[0.01] hover:-translate-y-1 transition-all duration-300 group"
                   >
                     <p class="text-2xl mb-3 transition-transform group-hover:scale-105">{item.icon}</p>
-                    <p class="font-serif font-black text-foreground text-base mb-1">{item.label}</p>
+                    <h3 class="type-h3 font-serif font-black text-foreground mb-1">{item.label}</h3>
                     <p class="text-xs text-muted-foreground leading-relaxed">{item.sub}</p>
                   </div>
                 ))}
@@ -315,17 +315,17 @@ export default function About(_props: PageProps) {
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
               If you've read this far
             </p>
-            <h2 class="text-5xl sm:text-6xl font-serif font-black text-foreground leading-[1.05] mt-4">
+            <h2 class="type-display font-serif font-black text-foreground mt-4">
               You already know<br />
               <span class="text-primary">this is for you.</span>
             </h2>
-            <p class="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed mt-6">
+            <p class="type-body text-muted-foreground max-w-3xl mx-auto mt-6">
               You've probably been in the room where the signed agreement
               couldn't be found. Where the dispute came down to "well, we
               agreed to this verbally." Where the audit failed because the
               trail didn't exist.
             </p>
-            <p class="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
+            <p class="type-body text-muted-foreground max-w-3xl mx-auto">
               That doesn't have to be the story next time.
             </p>
             <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10 max-w-sm sm:max-w-none mx-auto px-4">

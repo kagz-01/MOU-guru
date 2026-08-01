@@ -330,6 +330,7 @@ export const handler: Handlers = {
         type: "chat_message",
         comment_id: comment.comment_id,
         comment_text: comment.comment_text,
+        parent_comment_id: parentCommentId,
         author_party_id: comment.author_party_id,
         recipient_party_ids: comment.recipient_party_ids,
         created_at: comment.created_at,

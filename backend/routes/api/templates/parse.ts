@@ -23,7 +23,10 @@ async function parsePdf(buffer: ArrayBuffer): Promise<string> {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
       const pageText = content.items
-        .map((item: any) => item?.str ?? "")
+        .map((item) => {
+          const record = item as { str?: string };
+          return record?.str ?? "";
+        })
         .join(" ");
       textParts.push(pageText);
     }
@@ -31,7 +34,9 @@ async function parsePdf(buffer: ArrayBuffer): Promise<string> {
     return textParts.join("\n\n");
   } catch (err) {
     console.error("[Template Parse] PDF parsing failed:", err);
-    throw new Error("Failed to parse PDF file");
+    throw new Error(
+      "Failed to parse PDF file. Use a searchable PDF with selectable text, not a scanned image.",
+    );
   }
 }
 
@@ -42,7 +47,9 @@ async function parseDocx(buffer: ArrayBuffer): Promise<string> {
     return result.value;
   } catch (err) {
     console.error("[Template Parse] DOCX parsing failed:", err);
-    throw new Error("Failed to parse DOCX file");
+    throw new Error(
+      "Failed to parse DOCX file. Please upload a valid .docx document.",
+    );
   }
 }
 
@@ -201,6 +208,61 @@ function normalizeAiResponse(
   };
 }
 
+function heuristicExtract(text: string): MouFormData {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const title = lines[0] || `Imported: uploaded`;
+
+  // naive section splitter
+  const sections: Record<string, string[]> = {};
+  let current = "BODY";
+  sections[current] = [];
+  for (const line of lines) {
+    const up = line.toUpperCase();
+    if (
+      /^(PARTIES|PURPOSE|TERMS|TERMS AND CONDITIONS|TERMS & CONDITIONS|MILESTONES|DELIVERABLES|PAYMENT|SCOPE|GOVERNING LAW|CONFIDENTIALITY)$/
+        .test(up)
+    ) {
+      current = up;
+      sections[current] = [];
+      continue;
+    }
+    sections[current].push(line);
+  }
+
+  const description = (sections["PURPOSE"] || sections["BODY"] || [])
+    .slice(0, 6).join("\n\n");
+
+  const content_html_parts: string[] = [];
+  for (const k of Object.keys(sections)) {
+    content_html_parts.push(`<h3>${k}</h3>`);
+    content_html_parts.push(`<p>${sections[k].join(" ")}</p>`);
+  }
+
+  const structured: MouFormData = {
+    reference_no: "",
+    title: title.substring(0, 200),
+    start_date: "",
+    end_date: "",
+    description: description.substring(0, 2000),
+    governing_law: "Laws of Kenya",
+    confidentiality: /CONFIDENTIAL|NON-DISCLOSURE|NDA/i.test(text),
+    ip_terms: "",
+    renewal_terms: "",
+    termination_clause: "",
+    owning_department_id: 1,
+    binding_metadata: {
+      description: true,
+      governing_law: false,
+      ip_terms: false,
+      renewal_terms: false,
+      termination_clause: false,
+    },
+    content_html: sanitizeHtml(content_html_parts.join("\n")),
+    source_template_id: undefined,
+  };
+  return structured;
+}
+
 export const handler: Handlers = {
   async POST(req) {
     try {
@@ -252,17 +314,23 @@ export const handler: Handlers = {
 
       const buffer = await file.arrayBuffer();
       let content = "";
+      const fileName = file.name.toLowerCase();
 
-      if (file.name.endsWith(".pdf")) {
+      if (fileName.endsWith(".pdf")) {
         content = await parsePdf(buffer);
-      } else if (file.name.endsWith(".docx")) {
+      } else if (fileName.endsWith(".docx")) {
         content = await parseDocx(buffer);
-      } else if (file.name.endsWith(".txt") || file.name.endsWith(".md")) {
+      } else if (fileName.endsWith(".doc")) {
+        throw new Error(
+          "DOC files are not supported by the parser. Please convert to .docx or upload a searchable PDF.",
+        );
+      } else if (fileName.endsWith(".txt") || fileName.endsWith(".md")) {
         content = new TextDecoder().decode(buffer);
       } else {
         return new Response(
           JSON.stringify({
-            error: "Unsupported file format. Use PDF, DOCX, TXT, or MD.",
+            error:
+              "Unsupported file format. Use PDF, DOCX, TXT, MD, or convert .doc to .docx.",
           }),
           { status: 400, headers: { "Content-Type": "application/json" } },
         );
@@ -273,63 +341,6 @@ export const handler: Handlers = {
           JSON.stringify({ error: "Could not extract text from file" }),
           { status: 400, headers: { "Content-Type": "application/json" } },
         );
-      }
-
-      // Heuristic extraction: split by common headings to build a simple MouFormData
-      function heuristicExtract(text: string): MouFormData {
-        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        const title = lines[0] ||
-          `Imported: ${(file && file.name) || "uploaded"}`;
-
-        // naive section splitter
-        const sections: Record<string, string[]> = {};
-        let current = "BODY";
-        sections[current] = [];
-        for (const line of lines) {
-          const up = line.toUpperCase();
-          if (
-            /^(PARTIES|PURPOSE|TERMS|TERMS AND CONDITIONS|TERMS & CONDITIONS|MILESTONES|DELIVERABLES|PAYMENT|SCOPE|GOVERNING LAW|CONFIDENTIALITY)$/
-              .test(up)
-          ) {
-            current = up;
-            sections[current] = [];
-            continue;
-          }
-          sections[current].push(line);
-        }
-
-        const description = (sections["PURPOSE"] || sections["BODY"] || [])
-          .slice(0, 6).join("\n\n");
-
-        const content_html_parts: string[] = [];
-        for (const k of Object.keys(sections)) {
-          content_html_parts.push(`<h3>${k}</h3>`);
-          content_html_parts.push(`<p>${sections[k].join(" ")}</p>`);
-        }
-
-        const structured: MouFormData = {
-          reference_no: "",
-          title: title.substring(0, 200),
-          start_date: "",
-          end_date: "",
-          description: description.substring(0, 2000),
-          governing_law: "Laws of Kenya",
-          confidentiality: /CONFIDENTIAL|NON-DISCLOSURE|NDA/i.test(text),
-          ip_terms: "",
-          renewal_terms: "",
-          termination_clause: "",
-          owning_department_id: 1,
-          binding_metadata: {
-            description: true,
-            governing_law: false,
-            ip_terms: false,
-            renewal_terms: false,
-            termination_clause: false,
-          },
-          content_html: sanitizeHtml(content_html_parts.join("\n")),
-          source_template_id: undefined,
-        };
-        return structured;
       }
 
       const heuristic = heuristicExtract(content);

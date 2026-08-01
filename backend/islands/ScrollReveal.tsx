@@ -23,10 +23,14 @@ export default function ScrollReveal({
   class: className = "",
   threshold = 0.1,
 }: ScrollRevealProps) {
+  // isMounted tracks client hydration — before mount, render fully visible
+  // so SSR layout is never broken by hidden/transform states
+  const [isMounted, setIsMounted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setIsMounted(true);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -34,30 +38,27 @@ export default function ScrollReveal({
           if (ref.current) observer.unobserve(ref.current);
         }
       },
-      {
-        threshold,
-      },
+      { threshold },
     );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
+    if (ref.current) observer.observe(ref.current);
     return () => {
       if (ref.current) observer.unobserve(ref.current);
     };
   }, [threshold]);
 
+  // Before JS hydrates: render fully visible so layout is correct
+  if (!isMounted) {
+    return (
+      <div ref={ref} class={className}>
+        {children}
+      </div>
+    );
+  }
+
+  // After hydration: apply animation
   const hiddenStyle: Record<string, string> = {
     opacity: "0",
     transform: "",
-    visibility: "hidden",
-  };
-
-  const visibleStyle: Record<string, string> = {
-    opacity: "1",
-    transform: "none",
-    visibility: "visible",
   };
 
   switch (animation) {
@@ -85,7 +86,9 @@ export default function ScrollReveal({
     transitionDelay: `${delay}ms`,
     transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
     willChange: "opacity, transform",
-    ...(!isVisible ? hiddenStyle : visibleStyle),
+    ...(isVisible
+      ? { opacity: "1", transform: "none" }
+      : hiddenStyle),
   };
 
   return (

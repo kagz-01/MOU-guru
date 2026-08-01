@@ -1,17 +1,52 @@
 import { useEffect, useRef } from "preact/hooks";
 
-interface Node {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  pulse: number;
-  pulseSpeed: number;
-  label?: string;
-}
+const vertexShaderSource = `
+  attribute vec2 position;
+  void main() {
+    gl_Position = vec4(position, 0.0, 1.0);
+  }
+`;
 
-const NODE_LABELS = ["MOU", "Party A", "Party B", "Sign", "Clause", "Escrow", "Audit", "Approval"];
+const fragmentShaderSource = `
+  precision highp float;
+  uniform float u_time;
+  uniform vec2 u_resolution;
+
+  void main() {
+    // Normalize coordinates and adjust for aspect ratio
+    vec2 st = gl_FragCoord.xy / u_resolution.xy;
+    st.x *= u_resolution.x / u_resolution.y;
+
+    vec3 color = vec3(0.0);
+    float t = u_time * 0.12;
+    
+    // Create organic fluid blobs that move smoothly over time
+    vec2 p1 = vec2(sin(t * 1.1) * 0.8 + 1.0, cos(t * 0.8) * 0.5 + 0.5);
+    vec2 p2 = vec2(cos(t * 1.3) * 0.6 + 1.0, sin(t * 0.9) * 0.7 + 0.5);
+    vec2 p3 = vec2(sin(t * 0.7) * 0.9 + 1.0, cos(t * 1.2) * 0.6 + 0.5);
+
+    // Calculate distances to blobs
+    float d1 = length(st - p1);
+    float d2 = length(st - p2);
+    float d3 = length(st - p3);
+
+    // Brand colors: deep blue, emerald, teal
+    vec3 c1 = vec3(0.01, 0.10, 0.20); // Deep Blue
+    vec3 c2 = vec3(0.00, 0.15, 0.10); // Emerald
+    vec3 c3 = vec3(0.02, 0.20, 0.25); // Teal
+
+    // Additive blending for a glowing fluid effect (Aurora)
+    color += c1 * (0.3 / (d1 * d1 + 0.1));
+    color += c2 * (0.3 / (d2 * d2 + 0.1));
+    color += c3 * (0.3 / (d3 * d3 + 0.1));
+
+    // Dark vignette at the edges to blend into the page
+    float vignette = length(gl_FragCoord.xy / u_resolution.xy - 0.5);
+    color *= smoothstep(0.9, 0.2, vignette);
+
+    gl_FragColor = vec4(color, 1.0);
+  }
+`;
 
 export default function HeroCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -20,131 +55,95 @@ export default function HeroCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    // We use WebGL for premium 'Hard in Figma' fluid shader effects
+    const gl = canvas.getContext("webgl");
+    if (!gl) return;
+
+    const compileShader = (type: number, source: string) => {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error("Shader compile error:", gl.getShaderInfoLog(shader));
+        gl.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    };
+
+    const vertexShader = compileShader(gl.VERTEX_SHADER, vertexShaderSource);
+    const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+    if (!vertexShader || !fragmentShader) return;
+
+    const program = gl.createProgram();
+    if (!program) return;
+    
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error("Program link error:", gl.getProgramInfoLog(program));
+      return;
+    }
+
+    gl.useProgram(program);
+
+    // Full-screen quad
+    const positions = new Float32Array([
+      -1.0, -1.0,  1.0, -1.0, -1.0,  1.0,
+      -1.0,  1.0,  1.0, -1.0,  1.0,  1.0,
+    ]);
+
+    const positionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+
+    const positionLocation = gl.getAttribLocation(program, "position");
+    gl.enableVertexAttribArray(positionLocation);
+    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+    const timeLocation = gl.getUniformLocation(program, "u_time");
+    const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
 
     let animId: number;
-    let mouse = { x: -999, y: -999 };
+    let startTime = performance.now();
 
     const resize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
+      // Crisp rendering based on device pixel ratio
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = canvas.offsetWidth * dpr;
+      canvas.height = canvas.offsetHeight * dpr;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
     };
-    resize();
+
     window.addEventListener("resize", resize);
+    resize();
 
-    const onMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouse = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    };
-    canvas.addEventListener("mousemove", onMouseMove);
-
-    // Spawn nodes
-    const COUNT = 28;
-    const nodes: Node[] = Array.from({ length: COUNT }, (_, i) => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      r: Math.random() * 2.5 + 1.5,
-      pulse: Math.random() * Math.PI * 2,
-      pulseSpeed: 0.012 + Math.random() * 0.01,
-      label: i < NODE_LABELS.length ? NODE_LABELS[i] : undefined,
-    }));
-
-    const MAX_DIST = 180;
-    const MOUSE_DIST = 140;
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Update positions
-      for (const n of nodes) {
-        n.x += n.vx;
-        n.y += n.vy;
-        n.pulse += n.pulseSpeed;
-        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
-        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
-
-        // Gentle mouse repulsion
-        const dx = n.x - mouse.x;
-        const dy = n.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < MOUSE_DIST) {
-          const force = (MOUSE_DIST - dist) / MOUSE_DIST;
-          n.vx += (dx / dist) * force * 0.08;
-          n.vy += (dy / dist) * force * 0.08;
-          const speed = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
-          if (speed > 1.8) {
-            n.vx = (n.vx / speed) * 1.8;
-            n.vy = (n.vy / speed) * 1.8;
-          }
-        }
-      }
-
-      // Draw edges
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const dx = nodes[i].x - nodes[j].x;
-          const dy = nodes[i].y - nodes[j].y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < MAX_DIST) {
-            const alpha = (1 - d / MAX_DIST) * 0.25;
-            ctx.beginPath();
-            ctx.moveTo(nodes[i].x, nodes[i].y);
-            ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(59,130,246,${alpha})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Draw nodes
-      for (const n of nodes) {
-        const glow = Math.sin(n.pulse) * 0.5 + 0.5;
-
-        // Outer glow ring
-        const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 6);
-        grad.addColorStop(0, `rgba(59,130,246,${0.15 + glow * 0.12})`);
-        grad.addColorStop(1, "rgba(59,130,246,0)");
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 6, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // Core dot
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + glow * 1.2, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(96,165,250,${0.6 + glow * 0.4})`;
-        ctx.fill();
-
-        // Label for named nodes
-        if (n.label) {
-          ctx.font = "bold 9px 'Inter', sans-serif";
-          ctx.fillStyle = `rgba(148,163,184,${0.45 + glow * 0.35})`;
-          ctx.textAlign = "center";
-          ctx.fillText(n.label, n.x, n.y - n.r - 7);
-        }
-      }
-
-      animId = requestAnimationFrame(draw);
+    const render = (time: number) => {
+      const uTime = (time - startTime) / 1000;
+      gl.uniform1f(timeLocation, uTime);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      animId = requestAnimationFrame(render);
     };
 
-    draw();
+    animId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
-      canvas.removeEventListener("mousemove", onMouseMove);
     };
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      class="absolute inset-0 w-full h-full"
-      style={{ opacity: 0.7 }}
-    />
+    <div class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none -z-10">
+      <canvas
+        ref={canvasRef}
+        class="w-full h-full"
+        style={{ opacity: 0.8, filter: "blur(12px) contrast(1.1)" }}
+      />
+    </div>
   );
 }

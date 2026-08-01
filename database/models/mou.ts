@@ -34,6 +34,9 @@ export type MOU = {
     | "Terminated"
     | "Renewed";
   governing_law: string;
+  agreement_type?: string;
+  business_objective?: string;
+  party_names?: string[];
   confidentiality_level: "public" | "internal" | "confidential" | "secret";
   ip_terms: string;
   renewal_terms: string;
@@ -165,18 +168,16 @@ export async function getMOUsByStatus(
 }
 
 export async function createMOU(
-  mou: Omit<
-    MOU,
-    "mou_id" | "created_at" | "updated_at" | "is_finalized" | "binding_metadata"
-  >,
+  mou: Omit<MOU, "mou_id" | "created_at" | "updated_at" | "is_finalized">,
 ): Promise<MOU> {
   const rows = await queryObject<MOU>(
     `INSERT INTO mous (
       reference_no, title, description, start_date, end_date, status,
-      governing_law, confidentiality_level, ip_terms, renewal_terms,
+      governing_law, agreement_type, business_objective, party_names,
+      confidentiality_level, ip_terms, renewal_terms,
       termination_clause, tenant_id, owning_department_id, created_by,
-      content_html, source_template_id
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+      content_html, source_template_id, binding_metadata
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
     RETURNING *`,
     [
       mou.reference_no,
@@ -186,6 +187,9 @@ export async function createMOU(
       mou.end_date,
       mou.status,
       mou.governing_law,
+      mou.agreement_type || null,
+      mou.business_objective || null,
+      mou.party_names || null,
       mou.confidentiality_level,
       mou.ip_terms,
       mou.renewal_terms,
@@ -195,6 +199,7 @@ export async function createMOU(
       mou.created_by,
       mou.content_html || null,
       mou.source_template_id || null,
+      mou.binding_metadata || null,
     ],
   );
   return rows[0]!;
@@ -214,6 +219,9 @@ export async function updateMOU(
       "description",
       "status",
       "governing_law",
+      "agreement_type",
+      "business_objective",
+      "party_names",
       "confidentiality_level",
       "ip_terms",
       "renewal_terms",

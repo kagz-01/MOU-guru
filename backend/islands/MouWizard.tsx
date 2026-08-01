@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { emptyTemplateData, MouFormData } from "../utils/templates.ts";
 
 type FlaggedRisk = {
@@ -31,6 +31,10 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   const [extractionSummary, setExtractionSummary] = useState<string | null>(
     null,
   );
+  const [extractionIsLikely, setExtractionIsLikely] = useState<boolean | null>(
+    null,
+  );
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const totalSteps = 3;
 
@@ -60,7 +64,11 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   const nextStep = () => {
     if (step === 1) {
       if (
-        !data.reference_no || !data.title || !data.start_date || !data.end_date
+        !data.reference_no || !data.title || !data.start_date ||
+        !data.end_date ||
+        !data.agreement_type || !data.business_objective ||
+        !data.party_names || data.party_names.length < 2 ||
+        data.party_names.slice(0, 2).some((p) => !p || !String(p).trim())
       ) {
         setError("Please fill out all required fields in this step.");
         return;
@@ -141,6 +149,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       }
 
       const result = await response.json();
+      setExtractionIsLikely(Boolean(result?.isLikelyMou));
       const structuredSummaryParts = [
         result.reviewMessage || "Document reviewed.",
         result.parser ? `Parser: ${result.parser}` : null,
@@ -176,6 +185,12 @@ export default function MouWizard({ initialData }: MouWizardProps) {
 
       setExtractionSummary(structuredSummaryParts.join(" • "));
 
+      // If the server flagged the document as not likely an MOU or extraction failed,
+      // expose a helpful suggestion to the user to OCR the file or upload a text-based PDF.
+      if (result && result.isLikelyMou === false) {
+        setExtractionSummary(result.reviewMessage || extractionSummary);
+      }
+
       if (!result.isLikelyMou) {
         setError(
           result.reviewMessage ||
@@ -203,13 +218,20 @@ export default function MouWizard({ initialData }: MouWizardProps) {
     setIsSubmitting(true);
     setError(null);
 
+    const payload = {
+      ...data,
+      confidentiality_level: data.confidentiality_level ||
+        (data.confidentiality ? "confidential" : "internal"),
+      binding_metadata: data.binding_metadata || {},
+    };
+
     try {
       const response = await fetch("/api/mou/create", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -369,6 +391,9 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                     <input
                       type="file"
                       accept="*/*"
+                      ref={(el) => {
+                        fileInputRef.current = el;
+                      }}
                       onChange={handleFileUpload}
                       disabled={isExtracting}
                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait z-20"
@@ -399,6 +424,33 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                       <p class="mt-2 text-sm text-muted-foreground">
                         {extractionSummary}
                       </p>
+
+                      {extractionIsLikely === false && (
+                        <div class="mt-3 p-3 bg-background/5 rounded-md border border-border/10">
+                          <p class="text-sm text-foreground">
+                            If your file is a scanned PDF or image, the
+                            extractor may not read text. Try OCR and upload a
+                            text-based PDF, or download and re-upload a
+                            searchable PDF.
+                          </p>
+                          <div class="mt-2 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => fileInputRef.current?.click()}
+                              class="px-3 py-1 rounded-full bg-background/10 hover:bg-background/20"
+                            >
+                              Upload OCR'd PDF
+                            </button>
+                            <a
+                              class="text-sm text-primary underline"
+                              href="https://github.com/your-org/ocr-help"
+                              target="_blank"
+                            >
+                              How to OCR a PDF
+                            </a>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -428,6 +480,112 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                         placeholder="Partnership with..."
                         class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
                       />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="space-y-2 group">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+                        Agreement Type *
+                      </label>
+                      <select
+                        name="agreement_type"
+                        value={data.agreement_type}
+                        onChange={handleChange}
+                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
+                      >
+                        <option value="">Select agreement type</option>
+                        <option value="NDA">NDA</option>
+                        <option value="Service Agreement">
+                          Service Agreement
+                        </option>
+                        <option value="Joint Venture">Joint Venture</option>
+                        <option value="Supply Agreement">
+                          Supply Agreement
+                        </option>
+                        <option value="Partnership Agreement">
+                          Partnership Agreement
+                        </option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div class="space-y-2 group">
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+                        Business Objective *
+                      </label>
+                      <input
+                        type="text"
+                        name="business_objective"
+                        value={data.business_objective}
+                        onChange={handleChange}
+                        placeholder="e.g. Formalize renewable energy collaboration"
+                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
+                      />
+                    </div>
+                  </div>
+                  <div class="mt-6">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4 mb-3">
+                      Parties *
+                    </label>
+
+                    <div class="space-y-3">
+                      {(data.party_names || ["", ""]).map((p, idx) => (
+                        <div class="flex items-center gap-3" key={idx}>
+                          <input
+                            type="text"
+                            value={p || ""}
+                            onChange={(e) => {
+                              const current = data.party_names || ["", ""];
+                              const next = [...current];
+                              next[idx] = (e.target as HTMLInputElement).value;
+                              setData((prev) => ({
+                                ...prev,
+                                party_names: next,
+                              }));
+                            }}
+                            placeholder={`Party ${idx + 1} name`}
+                            class="flex-1 px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const current = data.party_names || [];
+                              if (current.length <= 1) {
+                                // keep at least one entry
+                                setData((prev) => ({
+                                  ...prev,
+                                  party_names: [""],
+                                }));
+                                return;
+                              }
+                              const next = [...current];
+                              next.splice(idx, 1);
+                              setData((prev) => ({
+                                ...prev,
+                                party_names: next,
+                              }));
+                            }}
+                            class="px-4 py-2 text-sm rounded-full border hover:bg-rose-500/5"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const current = data.party_names || [];
+                            setData((prev) => ({
+                              ...prev,
+                              party_names: [...current, ""],
+                            }));
+                          }}
+                          class="mt-2 px-4 py-2 rounded-full bg-background/10 hover:bg-background/20"
+                        >
+                          + Add another party
+                        </button>
+                      </div>
                     </div>
                   </div>
 
