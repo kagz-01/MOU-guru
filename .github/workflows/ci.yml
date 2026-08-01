@@ -37,25 +37,3 @@ jobs:
 
       - name: Type check
         run: deno task check
-
-  deploy:
-    needs: check
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Deno
-        uses: denoland/setup-deno@v1
-        with:
-          deno-version: v2.x
-
-      - name: Deploy to Deno Deploy
-        uses: denoland/deployctl@v1
-        with:
-          project: mou-guru
-          entrypoint: main.ts
-          root: .
-          token: ${{ secrets.DENO_DEPLOY_TOKEN }}
