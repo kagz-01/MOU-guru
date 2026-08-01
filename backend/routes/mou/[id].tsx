@@ -1,4 +1,5 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
+import { useState } from "preact/hooks";
 import {
   getAccessibleMOUById,
   getMOUById,
@@ -39,7 +40,7 @@ import {
   generateExperienceProfile,
 } from "../../engine/experience.ts";
 import MOUExecution from "../../islands/MOUExecution.tsx";
-import MouComments from "../../islands/MouComments.tsx";
+import NegotiationCanvas from "../../islands/NegotiationCanvas.tsx";
 import DisputeSimulationPanel from "../../islands/DisputeSimulationPanel.tsx";
 import AmendmentManager from "../../islands/AmendmentManager.tsx";
 import { getAmendmentsByMOU } from "../../../database/models/amendment.ts";
@@ -299,6 +300,9 @@ export default function MOUOperativeDossier(
       },
     ];
 
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatUnread, setChatUnread] = useState(0);
+
   return (
     <AppLayout
       user={state.user as { name: string; role: string } | undefined}
@@ -459,13 +463,6 @@ export default function MOUOperativeDossier(
                       </div>
                     </div>
                   </div>
-
-                  <MouComments
-                    mouId={`${mou.mou_id}`}
-                    currentPartyId={currentUserPartyId
-                      ? String(currentUserPartyId)
-                      : undefined}
-                  />
 
                   <div class="grid grid-cols-2 gap-4">
                     <div class="glass-card rounded-2xl p-4 border border-border/30">
@@ -881,11 +878,18 @@ export default function MOUOperativeDossier(
               />
             </section>
 
-            <MouComments
+            <NegotiationCanvas
               mouId={`${mou.mou_id}`}
-              currentPartyId={currentUserPartyId
-                ? String(currentUserPartyId)
-                : undefined}
+              isOpen={isChatOpen}
+              onClose={() => setIsChatOpen(false)}
+              currentPartyId={currentUserPartyId ?? null}
+              parties={parties.map((p) => ({
+                party_id: Number(p.party_id),
+                name: String(p.name),
+                role: String(p.role),
+              }))}
+              onUnreadChange={(n) => setChatUnread(n)}
+              contentSelector=".mou-content"
             />
 
             {/* Amendments */}
@@ -985,6 +989,25 @@ export default function MOUOperativeDossier(
           </div>
         </div>
       </div>
+
+      {/* Floating Chat Button */}
+      {!isChatOpen && (
+        <button
+          type="button"
+          onClick={() => { setIsChatOpen(true); setChatUnread(0); }}
+          class="fixed bottom-6 right-6 z-30 group"
+          aria-label="Open Negotiation Canvas"
+        >
+          <div class="relative w-14 h-14 bg-background/60 backdrop-blur-xl border border-border/30 rounded-2xl shadow-2xl shadow-black/20 flex items-center justify-center text-2xl hover:scale-105 hover:shadow-primary/20 transition-all duration-200 active:scale-95">
+            💬
+            {chatUnread > 0 && (
+              <span class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-primary text-primary-foreground text-[10px] font-black rounded-full flex items-center justify-center shadow-lg shadow-primary/40 animate-bounce">
+                {chatUnread > 9 ? "9+" : chatUnread}
+              </span>
+            )}
+          </div>
+        </button>
+      )}
     </AppLayout>
   );
 }

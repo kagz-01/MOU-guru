@@ -149,7 +149,6 @@ import * as $CountryPhoneIsland from "./islands/CountryPhoneIsland.tsx";
 import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
 import * as $DashboardActivityFeed from "./islands/DashboardActivityFeed.tsx";
 import * as $DashboardWorkQueue from "./islands/DashboardWorkQueue.tsx";
-import * as $DiscussionDrawer from "./islands/DiscussionDrawer.tsx";
 import * as $DisputeResults from "./islands/DisputeResults.tsx";
 import * as $DisputeSimulationPanel from "./islands/DisputeSimulationPanel.tsx";
 import * as $DisputeSimulator from "./islands/DisputeSimulator.tsx";
@@ -165,6 +164,7 @@ import * as $MouComments from "./islands/MouComments.tsx";
 import * as $MouFlow from "./islands/MouFlow.tsx";
 import * as $MouTableIsland from "./islands/MouTableIsland.tsx";
 import * as $MouWizard from "./islands/MouWizard.tsx";
+import * as $NegotiationCanvas from "./islands/NegotiationCanvas.tsx";
 import * as $NegotiationDrawer from "./islands/NegotiationDrawer.tsx";
 import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $NotificationManager from "./islands/NotificationManager.tsx";
@@ -350,7 +350,6 @@ const manifest = {
     "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
     "./islands/DashboardActivityFeed.tsx": $DashboardActivityFeed,
     "./islands/DashboardWorkQueue.tsx": $DashboardWorkQueue,
-    "./islands/DiscussionDrawer.tsx": $DiscussionDrawer,
     "./islands/DisputeResults.tsx": $DisputeResults,
     "./islands/DisputeSimulationPanel.tsx": $DisputeSimulationPanel,
     "./islands/DisputeSimulator.tsx": $DisputeSimulator,
@@ -366,6 +365,7 @@ const manifest = {
     "./islands/MouFlow.tsx": $MouFlow,
     "./islands/MouTableIsland.tsx": $MouTableIsland,
     "./islands/MouWizard.tsx": $MouWizard,
+    "./islands/NegotiationCanvas.tsx": $NegotiationCanvas,
     "./islands/NegotiationDrawer.tsx": $NegotiationDrawer,
     "./islands/NotificationBell.tsx": $NotificationBell,
     "./islands/NotificationManager.tsx": $NotificationManager,

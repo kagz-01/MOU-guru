@@ -1,6 +1,6 @@
 // islands/MOUExecution.tsx
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import NegotiationDrawer from "./NegotiationDrawer.tsx";
+import NegotiationCanvas from "./NegotiationCanvas.tsx";
 import AmendmentModal from "./AmendmentModal.tsx";
 import ReportBreachModal from "./ReportBreachModal.tsx";
 import RemindersManager from "./RemindersManager.tsx";
@@ -2760,8 +2760,8 @@ export default function MOUExecution({
             </div>
           )}
       </section>
-      {/* Negotiation Drawer */}
-      <NegotiationDrawer
+      {/* Negotiation Canvas */}
+      <NegotiationCanvas
         mouId={mouId}
         isOpen={isChatOpen}
         onClose={() => setIsChatOpen(false)}
