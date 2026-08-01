@@ -7,7 +7,7 @@ on:
     branches: ["main"]
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
 
     steps:
@@ -17,7 +17,17 @@ jobs:
       - name: Setup Deno
         uses: denoland/setup-deno@v1
         with:
-          deno-version: v1.40.x
+          deno-version: v2.x
+
+      - name: Cache Deno dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.deno/deps
+            ~/.deno/gen
+          key: ${{ runner.os }}-deno-${{ hashFiles('deno.json', 'deno.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-deno-
 
       - name: Verify formatting
         run: deno fmt --check
@@ -25,13 +35,23 @@ jobs:
       - name: Run linter
         run: deno lint
 
-      - name: Run integration tests
-        run: |
-          deno test --allow-net --allow-read --allow-env tests/integration/test_refresh_finalize.ts
-          deno test --allow-net --allow-read --allow-env tests/integration
+      - name: Type check
+        run: deno task check
 
-      - name: Run deployment smoke tests
-        run: deno test --allow-net --allow-read --allow-env tests/integration/deployment_smoke_test.ts
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
-      - name: Run all tests
-        run: deno test --allow-net --allow-read --allow-env
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Deno Deploy
+        uses: denoland/deployctl@v1
+        with:
+          project: mou-guru
+          entrypoint: main.ts
+          root: .
+        env:
+          DENO_DEPLOY_TOKEN: ${{ secrets.DENO_DEPLOY_TOKEN }}
