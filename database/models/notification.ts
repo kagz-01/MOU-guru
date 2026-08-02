@@ -6,7 +6,10 @@ export type NotificationType =
   | "mou_invite"
   | "mou_signed"
   | "mou_finalized"
-  | "mou_amended";
+  | "mou_amended"
+  | "info"
+  | "warning"
+  | "critical";
 
 export type Notification = {
   notification_id: string;
@@ -58,6 +61,43 @@ export async function createNotification(
   return record;
 }
 
+/**
+ * Dispatch an in-app notification to all parties in an MOU except the actor.
+ */
+export async function dispatchMouNotification(
+  mouId: string,
+  actorUserId: string,
+  title: string,
+  body: string,
+  type: NotificationType,
+  entityType: string,
+  entityId: string,
+): Promise<void> {
+  try {
+    const recipients = await queryObject(
+      `SELECT DISTINCT c.user_id
+       FROM parties pa
+       JOIN contacts c ON c.party_id = pa.party_id
+       WHERE pa.mou_id = $1 AND c.user_id IS NOT NULL AND c.user_id != $2`,
+      [mouId, actorUserId],
+    ) as { user_id: string }[];
+
+    for (const r of recipients) {
+      await createNotification({
+        user_id: r.user_id,
+        type,
+        title,
+        body,
+        entity_type: entityType,
+        entity_id: entityId,
+        is_read: false,
+      });
+    }
+  } catch (err) {
+    console.error("Failed to dispatch notifications:", err);
+  }
+}
+
 export async function getNotificationsForUser(
   userId: string,
   limit = 20,
@@ -84,11 +124,12 @@ export async function getNotificationsForUser(
 
 export async function markNotificationRead(
   notificationId: string,
+  userId: string,
 ): Promise<void> {
   try {
     await execute(
-      `UPDATE notifications SET is_read = true WHERE notification_id = $1`,
-      [notificationId],
+      `UPDATE notifications SET is_read = true WHERE notification_id = $1 AND user_id = $2`,
+      [notificationId, userId],
     );
   } catch (_) {
     // fallback
@@ -97,4 +138,20 @@ export async function markNotificationRead(
   if (cached) {
     notificationsCache.set(notificationId, { ...cached, is_read: true });
   }
+}
+
+export async function markAllNotificationsRead(
+  userId: string,
+): Promise<void> {
+  await execute(
+    `UPDATE notifications SET is_read = true WHERE user_id = $1`,
+    [userId],
+  );
+}
+
+export async function deleteAllNotifications(userId: string): Promise<void> {
+  await execute(
+    `DELETE FROM notifications WHERE user_id = $1`,
+    [userId],
+  );
 }

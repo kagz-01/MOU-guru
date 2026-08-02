@@ -1,6 +1,7 @@
 // backend/routes/api/analytics/activity.ts
 // Recent activity feed for analytics dashboard
 import { Handlers } from "$fresh/server.ts";
+import { authenticateRequest } from "../../../../utils/auth_helpers.ts";
 import { queryObject } from "../../../../database/connection.ts";
 
 type ActivityEvent = {
@@ -16,24 +17,8 @@ type ActivityEvent = {
 export const handler: Handlers = {
   async GET(req) {
     try {
-      const authHeader = req.headers.get("Authorization");
-      let token: string | null = null;
-      if (authHeader?.startsWith("Bearer ")) {
-        token = authHeader.substring(7);
-      } else {
-        const cookies = req.headers.get("cookie") || "";
-        const tokenMatch = cookies.match(/auth_token=([^;]+)/);
-        token = tokenMatch ? tokenMatch[1] : null;
-      }
-
-      let tenantId: string | null = null;
-      if (token) {
-        const { verifyJWT } = await import("../../../../utils/auth.ts");
-        const decoded = await verifyJWT(token);
-        if (decoded) {
-          tenantId = (decoded as { tenant_id?: string }).tenant_id ?? null;
-        }
-      }
+      const decoded = await authenticateRequest(req);
+      const tenantId = (decoded as { tenant_id?: string })?.tenant_id ?? null;
 
       const tid = tenantId ? [tenantId] : [];
 

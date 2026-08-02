@@ -92,7 +92,7 @@ Build MOU-Guru as a Kenya-native agreement execution platform with:
    - show binding clause readiness and pending party list
    - implement finalize button only when eligible
 5. Add smoke tests:
-   - `scripts/smoke_sign_finalize.ts` validate sign -> refresh -> finalize
+   - `tests/integration/stamp_flow.ts` validate sign -> refresh -> finalize
    - cover two-party and multi-party cases
 6. Document core flow:
    - update `USER-FLOW.md` with party-aware execution

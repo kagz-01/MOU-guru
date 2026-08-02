@@ -12,20 +12,11 @@ export function buildSecurityHeaders(extraHeaders: HeadersInit = {}): Headers {
   const headers = new Headers(extraHeaders);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "DENY");
-  if (Deno.env.get("DENO_ENV") === "production") {
-    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-    headers.set(
-      "Content-Security-Policy",
-      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
-    );
-  } else {
-    // In dev, the CSP is relaxed slightly for local tooling and previews.
-    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-    headers.set(
-      "Content-Security-Policy",
-      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self';",
-    );
-  }
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set(
+    "Content-Security-Policy",
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';",
+  );
   return headers;
 }
 
@@ -64,23 +55,6 @@ export function forbidGuestWrites(
     );
   }
 
-  return null;
-}
-
-// Early guard to ensure explicit guest writes always return JSON 403 instead of a login redirect
-export function forbidExplicitGuestWritesEarly(req: Request): Response | null {
-  const method = req.method.toUpperCase();
-  const writeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
-  if (!writeMethods.has(method)) return null;
-
-  const url = new URL(req.url);
-  if (url.searchParams.get("guest") === "true") {
-    return jsonError(
-      403,
-      "forbidden",
-      "Guest sessions cannot perform write operations",
-    );
-  }
   return null;
 }
 

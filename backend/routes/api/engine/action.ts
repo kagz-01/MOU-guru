@@ -1,5 +1,5 @@
 import { Handlers } from "$fresh/server.ts";
-import { markNotificationRead } from "../../../../database/models/engine_views.ts";
+import { markNotificationRead } from "../../../../database/models/notification.ts";
 import { execute } from "../../../../database/connection.ts";
 
 export const handler: Handlers = {

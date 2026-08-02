@@ -5,33 +5,7 @@ import {
 } from "../../../../../database/models/amendment.ts";
 import { queryObject } from "../../../../../database/connection.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
-
-async function dispatchMouNotification(
-  mouId: string,
-  userId: string,
-  title: string,
-  body: string,
-) {
-  try {
-    const recipients = await queryObject(
-      `SELECT DISTINCT c.user_id
-       FROM parties pa
-       JOIN contacts c ON c.party_id = pa.party_id
-       WHERE pa.mou_id = $1 AND c.user_id IS NOT NULL AND c.user_id != $2`,
-      [mouId, userId],
-    ) as { user_id: string }[];
-
-    for (const r of recipients) {
-      await queryObject(
-        `INSERT INTO notifications (user_id, title, body, type, entity_type, entity_id)
-         VALUES ($1, $2, $3, 'info', 'amendment', $4)`,
-        [r.user_id, title, body, mouId],
-      );
-    }
-  } catch (err) {
-    console.error("Failed to dispatch notifications:", err);
-  }
-}
+import { dispatchMouNotification } from "../../../../../database/models/notification.ts";
 
 async function applyAmendmentToMOU(
   mouId: string,
@@ -168,6 +142,9 @@ export const handler: Handlers = {
           : `Your amendment "${amendment.title}" has been rejected.${
             comments ? ` Reason: ${comments}` : ""
           }`,
+        "info" as const,
+        "amendment",
+        amendment.mou_id,
       );
 
       return new Response(

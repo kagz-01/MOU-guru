@@ -1,5 +1,6 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
+import { SSOButton } from "../components/SSOButton.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
 import {
   AUTH_COPY,
@@ -30,25 +31,6 @@ export const handler: Handlers<SignupData> = {
     return ctx.render({ redirect, currentLang });
   },
 };
-
-// SSO button — shared with login
-function SSOButton(
-  { href, icon, label }: {
-    href: string;
-    icon: preact.JSX.Element;
-    label: string;
-  },
-) {
-  return (
-    <a
-      href={href}
-      class="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-xl border border-border/50 bg-background hover:bg-muted/60 hover:border-border transition-all duration-200 font-semibold text-sm text-foreground"
-    >
-      {icon}
-      <span>{label}</span>
-    </a>
-  );
-}
 
 export default function Signup({ data }: PageProps<SignupData>) {
   const { redirect, currentLang } = data || {};

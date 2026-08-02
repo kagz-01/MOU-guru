@@ -1,5 +1,6 @@
 import { Handlers } from "$fresh/server.ts";
-import { execute, queryObject } from "../../../../database/connection.ts";
+import { queryObject } from "../../../../database/connection.ts";
+import { createReminder } from "../../../../database/models/reminder.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -45,11 +46,15 @@ export const handler: Handlers = {
     const dueDate = new Date(check[0].due_date);
     const scheduledFor = new Date(dueDate.getTime() - days_before * 86_400_000);
 
-    await execute(
-      `INSERT INTO reminders (obligation_id, mou_id, reminder_type, scheduled_for, status, created_at)
-       VALUES ($1, $2, $3, $4, 'Scheduled', NOW())`,
-      [obligation_id, mou_id, reminder_type, scheduledFor.toISOString()],
-    );
+    await createReminder({
+      obligation_id,
+      mou_id,
+      recipient_contact_id: "",
+      reminder_type: reminder_type as "email" | "sms" | "in_app",
+      scheduled_for: scheduledFor,
+      status: "Scheduled",
+      retry_count: 0,
+    });
 
     return new Response(
       JSON.stringify({ ok: true, scheduled_for: scheduledFor.toISOString() }),

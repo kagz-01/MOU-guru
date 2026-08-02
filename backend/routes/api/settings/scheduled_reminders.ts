@@ -1,5 +1,6 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../database/connection.ts";
+import { updateReminderStatus } from "../../../../database/models/reminder.ts";
 
 interface ReminderRow {
   reminder_id: string;
@@ -85,10 +86,7 @@ export const handler: Handlers = {
     }
 
     if (action === "cancel") {
-      await queryObject(
-        `UPDATE reminders SET status = 'Cancelled' WHERE reminder_id = $1`,
-        [reminder_id],
-      );
+      await updateReminderStatus(reminder_id, "Cancelled");
       return new Response(JSON.stringify({ ok: true, action: "cancelled" }), {
         headers: { "Content-Type": "application/json" },
       });

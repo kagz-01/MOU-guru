@@ -1,21 +1,15 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../../database/connection.ts";
+import { extractToken } from "../../../../../utils/auth_helpers.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 import { requireMOUAccess } from "../../../../../utils/mou_guard.ts";
-
-function getToken(req: Request): string | null {
-  const auth = req.headers.get("Authorization");
-  if (auth?.startsWith("Bearer ")) return auth.substring(7);
-  const cookies = req.headers.get("cookie") || "";
-  const m = cookies.match(/auth_token=([^;]+)/);
-  return m ? m[1] : null;
-}
+import { createNotification } from "../../../../../database/models/notification.ts";
 
 export const handler: Handlers = {
   /** POST /api/mou/:id/flags - create a clause flag */
   async POST(req, ctx) {
     try {
-      const token = getToken(req);
+      const token = extractToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
@@ -52,17 +46,17 @@ export const handler: Handlers = {
       ) as { created_by: string }[];
 
       if (mouRes.length > 0 && mouRes[0].created_by !== decoded.user_id) {
-        await queryObject(
-          `INSERT INTO notifications (user_id, title, body, type, entity_type, entity_id)
-           VALUES ($1, '⚑ Clause Flagged in Your MOU', $2, 'warning', 'mou', $3)`,
-          [
-            mouRes[0].created_by,
-            `A party has flagged a clause: "${
-              (clause_snippet || "").substring(0, 80)
-            }"`,
-            mouId,
-          ],
-        );
+        await createNotification({
+          user_id: mouRes[0].created_by,
+          type: "warning",
+          title: "⚑ Clause Flagged in Your MOU",
+          body: `A party has flagged a clause: "${
+            (clause_snippet || "").substring(0, 80)
+          }"`,
+          entity_type: "mou",
+          entity_id: mouId,
+          is_read: false,
+        });
       }
 
       return new Response(
@@ -81,7 +75,7 @@ export const handler: Handlers = {
   /** PUT /api/mou/:id/flags - resolve or withdraw a flag */
   async PUT(req, ctx) {
     try {
-      const token = getToken(req);
+      const token = extractToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });

@@ -41,7 +41,7 @@ export const handler: Handlers = {
 
       if (data.action === "mark_read") {
         if (data.notification_id) {
-          await markNotificationRead(data.notification_id);
+          await markNotificationRead(data.notification_id, userId);
           return new Response(JSON.stringify({ success: true }));
         }
         return new Response("Missing notification_id", { status: 400 });

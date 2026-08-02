@@ -5,7 +5,7 @@ import {
   getVerificationRecord,
   updateVerificationRecord,
 } from "../../database/models/verification_records.ts";
-import { sendSMS } from "./notifications.ts";
+import { AfricaTalkingSMSAdapter } from "./delivery.ts";
 import { sendDelivery } from "./delivery.ts";
 
 export type VerificationStatus =
@@ -176,8 +176,8 @@ export const SmsOTPAdapter: IdentityAdapter = {
     const otp = generateVerificationCode();
     const message =
       `Your MOU-Guru verification code is ${otp}. It expires in 10 minutes.`;
-    const success = await sendSMS(phone, message);
-    if (!success) throw new Error("Failed to send SMS OTP");
+    const result = await AfricaTalkingSMSAdapter.sendPhoneSMS(phone, message);
+    if (!result.success) throw new Error("Failed to send SMS OTP");
 
     storeVerificationSecret(id, otp, this.name);
     return { verification_id: id };

@@ -1,6 +1,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { authenticateUser, createJWT } from "../../utils/auth.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
+import { SSOButton } from "../components/SSOButton.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
 import {
   AUTH_COPY,
@@ -59,25 +60,6 @@ export const handler: Handlers<LoginData> = {
     return new Response("", { status: 303, headers });
   },
 };
-
-// Reusable SSO button
-function SSOButton(
-  { href, icon, label }: {
-    href: string;
-    icon: preact.JSX.Element;
-    label: string;
-  },
-) {
-  return (
-    <a
-      href={href}
-      class="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-xl border border-border/50 bg-background hover:bg-muted/60 hover:border-border transition-all duration-200 font-semibold text-sm text-foreground group"
-    >
-      {icon}
-      <span>{label}</span>
-    </a>
-  );
-}
 
 export default function Login({ data }: PageProps<LoginData>) {
   const { error, redirect, currentLang } = data;

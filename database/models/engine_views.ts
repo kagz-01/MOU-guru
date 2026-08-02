@@ -1,4 +1,4 @@
-import { execute, queryObject } from "../connection.ts";
+import { queryObject } from "../connection.ts";
 
 export interface DashboardStats {
   tenant_id: string;
@@ -169,43 +169,6 @@ export async function getRecentSimulations(
      WHERE m.tenant_id = $1
      ORDER BY s.created_at DESC LIMIT $2`,
     [tenantId, limit],
-  );
-}
-
-/**
- * Marks a notification as read
- */
-export async function markNotificationRead(
-  notificationId: string,
-  userId: string,
-): Promise<void> {
-  await execute(
-    `UPDATE notifications SET is_read = true WHERE notification_id = $1 AND user_id = $2`,
-    [notificationId, userId],
-  );
-}
-
-export async function clearNotifications(userId: string): Promise<void> {
-  await execute(
-    `UPDATE notifications SET is_read = true WHERE user_id = $1`,
-    [userId],
-  );
-}
-
-export async function deleteNotification(
-  notificationId: string,
-  userId: string,
-): Promise<void> {
-  await execute(
-    `DELETE FROM notifications WHERE notification_id = $1 AND user_id = $2`,
-    [notificationId, userId],
-  );
-}
-
-export async function deleteAllNotifications(userId: string): Promise<void> {
-  await execute(
-    `DELETE FROM notifications WHERE user_id = $1`,
-    [userId],
   );
 }
 

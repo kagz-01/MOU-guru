@@ -10,8 +10,7 @@
     "build": "deno task css:prod && deno run -A dev.ts build",
     "preview": "deno run -A main.ts",
     "update": "deno run -A -r https://fresh.deno.dev/update .",
-    "db:setup": "deno run -A --env scripts/setup_dev_db.ts",
-    "db:migrate": "deno run -A --env scripts/run_migrations_and_seed.ts",
+    "db:setup": "deno run -A --env database/bootstrap.ts",
     "css:prod": "cd backend && npx tailwindcss -i static/main.css -o static/styles.css --config tailwind.config.ts --minify"
   },
   "lint": {

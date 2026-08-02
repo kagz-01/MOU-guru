@@ -1,19 +1,12 @@
 import { Handlers } from "$fresh/server.ts";
 import { generateTemplate } from "../../../services/templateGenerator.ts";
+import { extractToken } from "../../../../utils/auth_helpers.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
 import {
   createInMemoryRateLimiter,
   jsonError,
   requirePermission,
 } from "../../../../utils/guards.ts";
-
-function getToken(req: Request): string | null {
-  const auth = req.headers.get("Authorization");
-  if (auth?.startsWith("Bearer ")) return auth.substring(7);
-  const cookies = req.headers.get("cookie") || "";
-  const m = cookies.match(/auth_token=([^;]+)/);
-  return m ? m[1] : null;
-}
 
 const generateRateLimiter = createInMemoryRateLimiter({
   windowMs: 60_000,
@@ -23,7 +16,7 @@ const generateRateLimiter = createInMemoryRateLimiter({
 export const handler: Handlers = {
   async POST(req) {
     try {
-      const token = getToken(req);
+      const token = extractToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });

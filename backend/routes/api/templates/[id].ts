@@ -1,21 +1,14 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../database/connection.ts";
+import { extractToken } from "../../../../utils/auth_helpers.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
 import { jsonError, requirePermission } from "../../../../utils/guards.ts";
-
-function getToken(req: Request): string | null {
-  const auth = req.headers.get("Authorization");
-  if (auth?.startsWith("Bearer ")) return auth.substring(7);
-  const cookies = req.headers.get("cookie") || "";
-  const m = cookies.match(/auth_token=([^;]+)/);
-  return m ? m[1] : null;
-}
 
 export const handler: Handlers = {
   /** GET /api/templates/:id - fetch a single template with its content */
   async GET(req, ctx) {
     try {
-      const token = getToken(req);
+      const token = extractToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
@@ -53,7 +46,7 @@ export const handler: Handlers = {
   /** PUT /api/templates/:id - update template title/content */
   async PUT(req, ctx) {
     try {
-      const token = getToken(req);
+      const token = extractToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
@@ -100,7 +93,7 @@ export const handler: Handlers = {
   /** DELETE /api/templates/:id - delete a template the user owns */
   async DELETE(req, ctx) {
     try {
-      const token = getToken(req);
+      const token = extractToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });

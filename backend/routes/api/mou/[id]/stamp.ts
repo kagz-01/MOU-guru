@@ -23,7 +23,7 @@
  */
 
 import { Handlers } from "$fresh/server.ts";
-import { verifyJWT } from "../../../../../utils/auth.ts";
+import { authenticateRequest } from "../../../../../utils/auth_helpers.ts";
 import {
   getAccessibleMOUById,
   updateMOU,
@@ -42,29 +42,12 @@ import {
 export const handler: Handlers = {
   async POST(req, ctx) {
     try {
-      // 1. Verify JWT from Authorization header or cookie
-      const authHeader = req.headers.get("Authorization");
-      let token: string | null = null;
-      if (authHeader?.startsWith("Bearer ")) {
-        token = authHeader.substring(7);
-      } else {
-        const cookies = req.headers.get("cookie") || "";
-        const tokenMatch = cookies.match(/auth_token=([^;]+)/);
-        token = tokenMatch ? tokenMatch[1] : null;
-      }
-
-      if (!token) {
+      const decoded = await authenticateRequest(req);
+      if (!decoded) {
         return new Response(
           JSON.stringify({ error: "Missing or invalid authorization" }),
           { status: 401 },
         );
-      }
-
-      const decoded = await verifyJWT(token);
-      if (!decoded) {
-        return new Response(JSON.stringify({ error: "Invalid token" }), {
-          status: 401,
-        });
       }
 
       const tenantId = decoded.tenant_id;

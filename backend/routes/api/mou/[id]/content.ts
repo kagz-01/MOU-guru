@@ -1,20 +1,13 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../../database/connection.ts";
+import { extractToken } from "../../../../../utils/auth_helpers.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
-
-function getToken(req: Request): string | null {
-  const auth = req.headers.get("Authorization");
-  if (auth?.startsWith("Bearer ")) return auth.substring(7);
-  const cookies = req.headers.get("cookie") || "";
-  const m = cookies.match(/auth_token=([^;]+)/);
-  return m ? m[1] : null;
-}
 
 export const handler: Handlers = {
   /** GET /api/mou/:id/content - get editable HTML content + version history */
   async GET(req, ctx) {
     try {
-      const token = getToken(req);
+      const token = extractToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
@@ -75,7 +68,7 @@ export const handler: Handlers = {
   /** POST /api/mou/:id/content - save content + snapshot version */
   async POST(req, ctx) {
     try {
-      const token = getToken(req);
+      const token = extractToken(req);
       if (!token) return new Response("Unauthorized", { status: 401 });
       const decoded = await verifyJWT(token);
       if (!decoded) return new Response("Unauthorized", { status: 401 });

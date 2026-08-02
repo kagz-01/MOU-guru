@@ -25,20 +25,6 @@ type ExtractedMouPayload = {
   parser: string;
 };
 
-type ParserResult = {
-  text: string;
-  parser: string;
-  confidence: number;
-  source: string;
-  structured?: {
-    party_names?: string[];
-    effective_date?: string;
-    obligation_hints?: string[];
-    agreement_type?: string;
-    business_objective?: string;
-  };
-};
-
 const DEFAULT_REVIEW =
   "The document does not clearly resemble an MOU. Please review the file and confirm that it contains the agreement you want to create.";
 
@@ -88,71 +74,7 @@ async function readExtractableText(file: File): Promise<string> {
   }
 }
 
-async function tryRunPythonParser(file: File): Promise<ParserResult | null> {
-  try {
-    // Allow tests or environments to skip spawning the Python parser by setting
-    // SKIP_PY_PARSER=1 in the environment. This helps CI and local tests.
-    try {
-      // Deno.env may throw if permissions are not granted; safely guard it.
-      if (Deno?.env?.get && Deno.env.get("SKIP_PY_PARSER") === "1") {
-        return null;
-      }
-    } catch (_err) {
-      // ignore env access errors and proceed to try running python
-    }
-    const root = Deno.cwd();
-    const scriptPath = `${root}/scripts/document_scraper.py`;
-    const tempDir = await Deno.makeTempDir();
-    const extension = (file.name.split(".").pop() || "bin").toLowerCase();
-    const tempPath = `${tempDir}/upload.${extension}`;
-    await Deno.writeFile(tempPath, new Uint8Array(await file.arrayBuffer()));
-
-    const command = new Deno.Command("./.venv/bin/python", {
-      args: [scriptPath, tempPath],
-      cwd: root,
-      stdout: "piped",
-      stderr: "piped",
-    });
-
-    const result = await command.output();
-    await Deno.remove(tempPath, { recursive: false }).catch(() => undefined);
-    await Deno.remove(tempDir, { recursive: true }).catch(() => undefined);
-
-    if (!result.success) {
-      return null;
-    }
-
-    const output = new TextDecoder().decode(result.stdout).trim();
-    const parsed = JSON.parse(output);
-    const content = String(parsed?.content || "").replace(/\s+/g, " ").trim();
-    if (!content) {
-      return null;
-    }
-
-    return {
-      text: content,
-      parser: parsed?.metadata?.parser || "python-lightweight-parser",
-      confidence:
-        parsed?.metadata?.content_length && parsed.metadata.content_length > 80
-          ? 0.9
-          : 0.78,
-      source: file.name,
-      structured: parsed?.structured || undefined,
-    };
-  } catch (_) {
-    return null;
-  }
-}
-
 export async function extractTextWithParser(file: File): Promise<string> {
-  const pythonResult = await tryRunPythonParser(file);
-  if (pythonResult) {
-    console.log(
-      `Parser path engaged for ${file.name} via ${pythonResult.parser}`,
-    );
-    return pythonResult.text;
-  }
-
   const rawText = await readExtractableText(file);
   const normalizedText = rawText.replace(/\s+/g, " ").trim();
 
@@ -160,20 +82,7 @@ export async function extractTextWithParser(file: File): Promise<string> {
     return "";
   }
 
-  const parserResult: ParserResult = {
-    text: normalizedText,
-    parser: "lightweight-text-parser",
-    confidence: normalizedText.length > 80 ? 0.84 : 0.68,
-    source: file.name,
-  };
-
-  if (parserResult.text.length > 0) {
-    console.log(
-      `Parser path engaged for ${file.name} via ${parserResult.parser}`,
-    );
-  }
-
-  return parserResult.text;
+  return normalizedText;
 }
 
 export function extractPartyNamesFromText(text: string): string[] {
@@ -389,16 +298,13 @@ export const handler: Handlers = {
 
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      const parserResult = await tryRunPythonParser(file);
-      const extractedText = parserResult?.text ||
-        await extractTextWithParser(file);
+      const extractedText = await extractTextWithParser(file);
 
       // If extraction yields very little text, return a clear guidance message
       if (!extractedText || extractedText.trim().length < 20) {
         const fallback = deriveExtractionPayload(file.name, "", {
-          parser: parserResult?.parser || "python-lightweight-parser",
-          confidence: parserResult?.confidence ?? 0,
-          structured: parserResult?.structured,
+          parser: "text-extraction",
+          confidence: 0,
         });
 
         fallback.isLikelyMou = false;
@@ -413,10 +319,8 @@ export const handler: Handlers = {
 
       const text = [file.name, file.type || "", extractedText].join(" ");
       const payload = deriveExtractionPayload(file.name, text, {
-        parser: parserResult?.parser || "python-lightweight-parser",
-        confidence: parserResult?.confidence ??
-          (extractedText.length > 80 ? 0.9 : 0.78),
-        structured: parserResult?.structured,
+        parser: "text-extraction",
+        confidence: extractedText.length > 80 ? 0.9 : 0.78,
       });
 
       return new Response(JSON.stringify(payload), {

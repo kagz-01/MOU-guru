@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { RISK_CONFIG } from "../components/riskConfig.ts";
 import DisputeSimulator from "./DisputeSimulator.tsx";
 import DisputeResults from "./DisputeResults.tsx";
 
@@ -19,32 +20,6 @@ interface DisputeSimulationPanelProps {
   simulations: Simulation[];
   isFinalized: boolean;
 }
-
-const RISK_COLORS: Record<
-  string,
-  { text: string; bg: string; border: string }
-> = {
-  low: {
-    text: "text-emerald-400",
-    bg: "bg-emerald-500/10",
-    border: "border-emerald-500/20",
-  },
-  medium: {
-    text: "text-amber-400",
-    bg: "bg-amber-500/10",
-    border: "border-amber-500/20",
-  },
-  high: {
-    text: "text-orange-400",
-    bg: "bg-orange-500/10",
-    border: "border-orange-500/20",
-  },
-  critical: {
-    text: "text-red-500",
-    bg: "bg-red-500/10",
-    border: "border-red-500/20",
-  },
-};
 
 export default function DisputeSimulationPanel(
   { mouId, parties, simulations, isFinalized }: DisputeSimulationPanelProps,
@@ -116,8 +91,9 @@ export default function DisputeSimulationPanel(
         : (
           <div class="space-y-3">
             {localSims.map((sim) => {
-              const colors = RISK_COLORS[sim.legal_risk_level] ||
-                RISK_COLORS.medium;
+              const colors =
+                RISK_CONFIG[sim.legal_risk_level as keyof typeof RISK_CONFIG] ||
+                RISK_CONFIG.medium;
               return (
                 <button
                   type="button"

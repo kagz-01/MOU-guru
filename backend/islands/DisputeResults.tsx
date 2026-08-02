@@ -1,3 +1,5 @@
+import { RISK_CONFIG } from "../components/riskConfig.ts";
+
 interface DisputeResultsProps {
   simulation: {
     simulation_id: string;
@@ -10,41 +12,6 @@ interface DisputeResultsProps {
   };
   onClose: () => void;
 }
-
-const RISK_CONFIG = {
-  low: {
-    color: "text-emerald-400",
-    bg: "bg-emerald-500/10",
-    border: "border-emerald-500/20",
-    glow: "shadow-[0_0_30px_rgba(16,185,129,0.1)]",
-    barWidth: "25%",
-    label: "LOW",
-  },
-  medium: {
-    color: "text-amber-400",
-    bg: "bg-amber-500/10",
-    border: "border-amber-500/20",
-    glow: "shadow-[0_0_30px_rgba(245,158,11,0.1)]",
-    barWidth: "50%",
-    label: "MEDIUM",
-  },
-  high: {
-    color: "text-orange-400",
-    bg: "bg-orange-500/10",
-    border: "border-orange-500/20",
-    glow: "shadow-[0_0_30px_rgba(249,115,22,0.15)]",
-    barWidth: "75%",
-    label: "HIGH",
-  },
-  critical: {
-    color: "text-red-500",
-    bg: "bg-red-500/10",
-    border: "border-red-500/20",
-    glow: "shadow-[0_0_30px_rgba(239,68,68,0.2)]",
-    barWidth: "100%",
-    label: "CRITICAL",
-  },
-};
 
 export default function DisputeResults(
   { simulation, onClose }: DisputeResultsProps,
@@ -70,7 +37,7 @@ export default function DisputeResults(
           <div class="flex-1">
             <div class="flex items-center gap-3 mb-2">
               <span
-                class={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-lg border ${risk.color} ${risk.bg} ${risk.border}`}
+                class={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-lg border ${risk.text} ${risk.bg} ${risk.border}`}
               >
                 {risk.label} RISK
               </span>
@@ -110,7 +77,7 @@ export default function DisputeResults(
               <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
                 Risk Severity
               </p>
-              <span class={`text-xs font-bold ${risk.color}`}>
+              <span class={`text-xs font-bold ${risk.text}`}>
                 {risk.label}
               </span>
             </div>

@@ -1,7 +1,7 @@
 // backend/routes/api/notifications/stream.ts
 // SSE endpoint for real-time notification updates
 import { Handlers } from "$fresh/server.ts";
-import { verifyJWT } from "../../../../utils/auth.ts";
+import { authenticateRequest } from "../../../../utils/auth_helpers.ts";
 import { queryObject } from "../../../../database/connection.ts";
 
 // Store active SSE connections per user
@@ -21,17 +21,7 @@ export function notifyUser(userId: string, notification: unknown) {
 }
 
 async function getUserFromRequest(req: Request): Promise<string | null> {
-  const authHeader = req.headers.get("Authorization");
-  let token: string | null = null;
-  if (authHeader?.startsWith("Bearer ")) {
-    token = authHeader.substring(7);
-  } else {
-    const cookies = req.headers.get("cookie") || "";
-    const tokenMatch = cookies.match(/auth_token=([^;]+)/);
-    token = tokenMatch ? tokenMatch[1] : null;
-  }
-  if (!token) return null;
-  const decoded = await verifyJWT(token);
+  const decoded = await authenticateRequest(req);
   if (!decoded) return null;
   return (decoded as { user_id: string }).user_id;
 }

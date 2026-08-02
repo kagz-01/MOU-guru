@@ -1,21 +1,16 @@
 import { Handlers } from "$fresh/server.ts";
 import { queryObject } from "../../../../database/connection.ts";
-import { verifyJWT } from "../../../../utils/auth.ts";
+import { authenticateRequest } from "../../../../utils/auth_helpers.ts";
+import {
+  createReminder,
+  updateReminderStatus,
+} from "../../../../database/models/reminder.ts";
 
 export const handler: Handlers = {
   /** GET /api/reminders?mou_id=xyz - fetch all reminders for an MOU */
   async GET(req) {
     try {
-      const authHeader = req.headers.get("Authorization");
-      let token: string | null = null;
-      if (authHeader?.startsWith("Bearer ")) token = authHeader.substring(7);
-      else {
-        const cookies = req.headers.get("cookie") || "";
-        const m = cookies.match(/auth_token=([^;]+)/);
-        token = m ? m[1] : null;
-      }
-      if (!token) return new Response("Unauthorized", { status: 401 });
-      const decoded = await verifyJWT(token);
+      const decoded = await authenticateRequest(req);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
       const url = new URL(req.url);
@@ -56,16 +51,7 @@ export const handler: Handlers = {
   /** POST /api/reminders - create a new reminder */
   async POST(req) {
     try {
-      const authHeader = req.headers.get("Authorization");
-      let token: string | null = null;
-      if (authHeader?.startsWith("Bearer ")) token = authHeader.substring(7);
-      else {
-        const cookies = req.headers.get("cookie") || "";
-        const m = cookies.match(/auth_token=([^;]+)/);
-        token = m ? m[1] : null;
-      }
-      if (!token) return new Response("Unauthorized", { status: 401 });
-      const decoded = await verifyJWT(token);
+      const decoded = await authenticateRequest(req);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
       const {
@@ -97,25 +83,21 @@ export const handler: Handlers = {
         return new Response("No contact found for user", { status: 400 });
       }
 
-      const result = await queryObject(
-        `INSERT INTO reminders 
-         (obligation_id, mou_id, recipient_contact_id, reminder_type, scheduled_for, message_body, status)
-         VALUES ($1, $2, $3, $4, $5, $6, 'Scheduled')
-         RETURNING reminder_id`,
-        [
-          obligation_id,
-          mou_id,
-          recipientContactId,
-          reminder_type,
-          scheduled_for,
-          message_body || null,
-        ],
-      );
+      const reminder = await createReminder({
+        obligation_id,
+        mou_id,
+        recipient_contact_id: recipientContactId,
+        reminder_type: reminder_type as "email" | "sms" | "in_app",
+        scheduled_for: new Date(scheduled_for),
+        message_body: message_body || null,
+        status: "Scheduled",
+        retry_count: 0,
+      });
 
       return new Response(
         JSON.stringify({
           success: true,
-          reminder_id: (result[0] as { reminder_id: string }).reminder_id,
+          reminder_id: reminder.reminder_id,
         }),
         {
           headers: { "Content-Type": "application/json" },
@@ -130,16 +112,7 @@ export const handler: Handlers = {
   /** DELETE /api/reminders?reminder_id=xyz - cancel a reminder */
   async DELETE(req) {
     try {
-      const authHeader = req.headers.get("Authorization");
-      let token: string | null = null;
-      if (authHeader?.startsWith("Bearer ")) token = authHeader.substring(7);
-      else {
-        const cookies = req.headers.get("cookie") || "";
-        const m = cookies.match(/auth_token=([^;]+)/);
-        token = m ? m[1] : null;
-      }
-      if (!token) return new Response("Unauthorized", { status: 401 });
-      const decoded = await verifyJWT(token);
+      const decoded = await authenticateRequest(req);
       if (!decoded) return new Response("Unauthorized", { status: 401 });
 
       const url = new URL(req.url);
@@ -149,11 +122,7 @@ export const handler: Handlers = {
         return new Response("reminder_id required", { status: 400 });
       }
 
-      await queryObject(
-        `UPDATE reminders SET status = 'Cancelled' 
-         WHERE reminder_id = $1`,
-        [reminder_id],
-      );
+      await updateReminderStatus(reminder_id, "Cancelled");
 
       return new Response(JSON.stringify({ success: true }), {
         headers: { "Content-Type": "application/json" },

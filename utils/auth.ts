@@ -52,18 +52,6 @@ export function getAuthRuntimeConfig(
   return { isValid: errors.length === 0, errors, warnings };
 }
 
-export function ensureAuthRuntimeConfig(
-  env: Record<string, string | undefined> = getEnvSnapshot(),
-): AuthConfigResult {
-  const result = getAuthRuntimeConfig(env);
-  if (!result.isValid) {
-    throw new Error(
-      `Invalid authentication configuration: ${result.errors.join(" ")}`,
-    );
-  }
-  return result;
-}
-
 // JWT_SECRET must be set in production. Refuse to start without it.
 const _rawSecret = Deno.env.get("JWT_SECRET");
 if (!_rawSecret || _rawSecret === "your-secret-key") {
@@ -190,16 +178,6 @@ setInterval(_blacklistCleanupLoop, 60_000);
 
 export function invalidateToken(token: string): void {
   _tokenBlacklist.set(token, Date.now() + BLACKLIST_TTL_MS);
-}
-
-export function invalidateAllUserTokens(
-  userId: string,
-  tenantId: string,
-): void {
-  // Invalidate tokens by checking JWT payload in a logout registry
-  // For immediate effect, we also store user-level invalidation
-  const userKey = `user:${userId}:${tenantId}`;
-  _tokenBlacklist.set(userKey, Date.now() + BLACKLIST_TTL_MS);
 }
 
 export async function verifyJWT(token: string): Promise<JWTPayload | null> {

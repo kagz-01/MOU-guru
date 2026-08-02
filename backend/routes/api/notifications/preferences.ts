@@ -1,7 +1,7 @@
 // backend/routes/api/notifications/preferences.ts
 // API endpoint for reading and writing notification preferences
 import { Handlers } from "$fresh/server.ts";
-import { verifyJWT } from "../../../../utils/auth.ts";
+import { authenticateRequest } from "../../../../utils/auth_helpers.ts";
 import {
   getPreferences,
   upsertPreferences,
@@ -10,17 +10,7 @@ import {
 async function getUserFromRequest(
   req: Request,
 ): Promise<{ user_id: string } | null> {
-  const authHeader = req.headers.get("Authorization");
-  let token: string | null = null;
-  if (authHeader?.startsWith("Bearer ")) {
-    token = authHeader.substring(7);
-  } else {
-    const cookies = req.headers.get("cookie") || "";
-    const tokenMatch = cookies.match(/auth_token=([^;]+)/);
-    token = tokenMatch ? tokenMatch[1] : null;
-  }
-  if (!token) return null;
-  const decoded = await verifyJWT(token);
+  const decoded = await authenticateRequest(req);
   if (!decoded) return null;
   return decoded as { user_id: string };
 }
