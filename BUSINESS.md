@@ -20,6 +20,10 @@
 11. [Go-To-Market Strategy](#11-go-to-market-strategy)
 12. [Competitive Moat](#12-competitive-moat)
 
+**Dual Billing Model:** MOU-Guru uses a dual billing model: subscription tiers
+for platform access, plus a token wallet for pay-per-document features. 1 Token
+= 100 KES.
+
 ---
 
 ## 1. The Market Opportunity
@@ -74,9 +78,9 @@ documents cannot be silently tampered with.
 
 ### ⚡ Automated Compliance
 
-The autonomous reminder engine fires email/SMS/Slack notifications 30, 14, and 7
-days before every obligation deadline — without anyone having to think about it.
-Missed deadlines become the exception, not the norm.
+The autonomous reminder engine fires email/SMS/in-app notifications 30, 14, and
+7 days before every obligation deadline — without anyone having to think about
+it. Missed deadlines become the exception, not the norm.
 
 ---
 
@@ -103,21 +107,21 @@ to the platform, gated by usage limits.
 
 ### Tier Structure
 
-| Feature                   | 🌱 Free   | 🚀 Pro     | 🏢 Enterprise           |
-| ------------------------- | --------- | ---------- | ----------------------- |
-| **Price**                 | $0/month  | $149/month | $499/month              |
-| **Max MOUs**              | 5         | 50         | Unlimited               |
-| **AI Synthesis calls**    | 10        | 200/month  | Unlimited               |
-| **Users per org**         | 3         | 25         | Unlimited + SSO         |
-| **In-App Notifications**  | ✅        | ✅         | ✅                      |
-| **Email Reminders**       | ❌        | ✅         | ✅                      |
-| **SMS Reminders**         | ❌        | ❌         | ✅                      |
-| **Audit Log Retention**   | 30 days   | 1 year     | 7 years                 |
-| **External Guest Portal** | ❌        | ✅         | ✅                      |
-| **Custom Domain**         | ❌        | ❌         | ✅                      |
-| **White-label Branding**  | ❌        | ❌         | ✅                      |
-| **SLA Guarantee**         | ❌        | 99.5%      | 99.9%                   |
-| **Dedicated Support**     | Community | Email      | Slack + Account Manager |
+| Feature                   | 🌱 Free   | 🚀 Pro     | 🏢 Enterprise            |
+| ------------------------- | --------- | ---------- | ------------------------ |
+| **Price**                 | $0/month  | $149/month | $499/month               |
+| **Max MOUs**              | 5         | 50         | Unlimited                |
+| **AI Synthesis calls**    | 10        | 200/month  | Unlimited                |
+| **Users per org**         | 3         | 25         | Unlimited + SSO          |
+| **In-App Notifications**  | ✅        | ✅         | ✅                       |
+| **Email Reminders**       | ❌        | ✅         | ✅                       |
+| **SMS Reminders**         | ❌        | ❌         | ✅                       |
+| **Audit Log Retention**   | 30 days   | 1 year     | 7 years                  |
+| **External Guest Portal** | ❌        | ✅         | ✅                       |
+| **Custom Domain**         | ❌        | ❌         | ✅                       |
+| **White-label Branding**  | ❌        | ❌         | ✅                       |
+| **SLA Guarantee**         | ❌        | 99.5%      | 99.9%                    |
+| **Dedicated Support**     | Community | Email      | In-App + Account Manager |
 
 ### Annual Billing Discount
 

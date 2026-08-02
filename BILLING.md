@@ -48,9 +48,9 @@ sequenceDiagram
    - If successful, retrieves the `MpesaReceiptNumber` and upgrades the tenant's
      `subscription_tier`.
 
-4. **Database Migration (`008_billing.sql`)**
-   - Adds the `billing_transactions` table to track every attempt, failure, and
-     receipt.
+4. **Billing Table (`schema.sql:611-627`)**
+   - The `billing_transactions` table is defined inline in `schema.sql` (lines
+     611–627) to track every attempt, failure, and receipt.
 
 ## Pay-Per-Document Billing (Token Wallet System)
 
@@ -92,6 +92,40 @@ sequenceDiagram
     Backend->>Database: INSERT mou_payments (status: Completed)
     Backend-->>Frontend: 201 OK (New Balance: 4)
     Frontend->>User: Payment Successful, MOU Unlocked
+```
+
+## Wallet Top-Up via M-Pesa STK Push
+
+Users can top up their token wallet from the **Settings > Wallet** page. The
+top-up flow uses the same Daraja STK Push mechanism as subscription billing:
+
+- **`wallet_topup_transactions`** table tracks top-up history (amount, status,
+  M-Pesa receipt number).
+- **UI:** `WalletIsland.tsx` displays the current wallet balance and provides
+  the top-up interface.
+
+### Top-Up Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant WalletIsland
+    participant Backend
+    participant Safaricom
+    participant Database
+
+    User->>WalletIsland: Enters amount & phone, clicks "Top Up"
+    WalletIsland->>Backend: POST /api/settings/wallet/topup
+    Backend->>Safaricom: POST /mpesa/stkpush/v1/processrequest
+    Safaricom-->>Backend: CheckoutRequestID
+    Backend->>Database: INSERT wallet_topup_transactions (Pending)
+    Backend-->>WalletIsland: 200 OK (Check Phone)
+    Safaricom->>User: M-Pesa PIN Prompt
+    User->>Safaricom: Enters PIN
+    Safaricom->>Backend: POST /api/billing/mpesa-callback (Webhook)
+    Backend->>Database: UPDATE wallet_topup_transactions (Completed)
+    Backend->>Database: UPDATE tenants SET wallet_balance = wallet_balance + tokens
+    Backend->>Database: INSERT wallet_transactions (credit, tokens added)
 ```
 
 ## Going Live

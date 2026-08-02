@@ -165,18 +165,21 @@ Remaining work:
 - ⬜ Add notification batching for high-volume periods
 - ⬜ Per-user quiet hours (currently uses tenant admin defaults)
 
-### G. Test coverage and CI/CD ⬜ **NOT STARTED**
+### G. Test coverage and CI/CD 🟡 **CI IN PLACE**
 
-**Current gap:** Core flows tested; need stronger release automation.
+**Current gap:** Basic CI (fmt, lint, type check) is running via
+`.github/workflows/ci.yml` on pushes to `main` and all PRs. The quality gate
+command is `deno task check`.
 
-What needs to be done:
+What still needs to be done:
 
-- ⬜ Add CI workflow for lint, tests, type checks, migration validation
 - ⬜ Add deployment smoke tests for health and key APIs
 - ⬜ Introduce staging environment and rollback plan
+- ⬜ Expand CI to include integration test suite
 
 Relevant files:
 
+- [.github/workflows/ci.yml](.github/workflows/ci.yml)
 - [deno.json](deno.json)
 - [tests/integration](tests/integration)
 
@@ -234,7 +237,7 @@ Relevant islands and routes:
 
 ### Phase 5 — Release readiness (2–3 days)
 
-1. ⬜ Add CI/CD pipeline
+1. ✅ Add CI/CD pipeline (`.github/workflows/ci.yml` — fmt + lint + type check)
 2. ⬜ Add staging deployment smoke tests
 3. ⬜ Prepare rollback and runbook documentation
 
@@ -248,7 +251,7 @@ If we want to move toward production quickly, these should be implemented first:
 2. **Metrics/alerting for critical flows** (Phase 2)
 3. **Payment callback idempotency and validation** (Phase 4)
 4. **Verification consent and compliance metadata** (Phase 3)
-5. **CI/CD pipeline and deployment smoke tests** (Phase 5)
+5. **Staging deployment smoke tests** (Phase 5)
 
 ---
 
@@ -260,7 +263,7 @@ Start with work that reduces operational risk the most:
 2. Observability and logging (Phase 2) ⬜ **IN PROGRESS**
 3. Payment reliability (Phase 4)
 4. Compliance and consent handling (Phase 3)
-5. Release automation and deployment playbooks (Phase 5)
+5. Release automation and deployment playbooks (Phase 5) — CI in place ✅
 
 This sequence gives the highest return early and makes the platform safer to
 deploy in a real production environment.

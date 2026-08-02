@@ -41,6 +41,10 @@ const payloadHash = await createImmutableAuditHash(
 This guarantees that the specific image data or typed text that was used to sign
 the clause is cryptographically bound to the resulting `pqc_hash`.
 
+**Hash algorithm:** The system uses **SHA-256** to produce the hex-encoded hash
+that is anchored on-chain. The `sha256Hash` parameter passed to
+`submitMouHashToBlockchain()` is always a 64-character lowercase hex string.
+
 ### 2. Blockchain Relayer
 
 To ensure zero-friction onboarding, B2B clients do not need cryptocurrency
@@ -69,6 +73,44 @@ audit log:
 4. If they match, a success message verifies the cryptographic integrity. If
    they differ, the document is flagged as compromised.
 
+## Simulation Mode
+
+When the required environment variables (`RELAYER_PRIVATE_KEY` and
+`MOU_REGISTRY_ADDRESS`) are missing or set to placeholder values, the blockchain
+service automatically enters **Simulation Mode**. No cryptocurrency wallet or
+RPC connection is required.
+
+In Simulation Mode:
+
+- The `submitMouHashToBlockchain()` function logs the MOU ID and truncated hash
+  to the terminal.
+- A 1.5-second artificial delay simulates network latency.
+- A random 64-character hex string is returned as the mock transaction hash.
+- The application continues to function normally — all finalize, draft, and
+  verification flows remain operational.
+
+This allows full local development without POL tokens or a Polygon RPC endpoint.
+To activate live anchoring, follow the
+[Deployment Instructions](#deployment-instructions-testnet) below.
+
+## Fallback Behavior (Anchoring Failures)
+
+When operating in live mode, the blockchain service handles failures gracefully:
+
+- **Duplicate anchor (`MOU already anchored`):** If the smart contract rejects
+  the transaction because the MOU was previously anchored, the service returns
+  the sentinel string `ALREADY_ANCHORED:{mouId}` instead of throwing. The
+  finalize flow continues normally and the existing on-chain proof is preserved.
+- **Other transaction errors:** The error message is thrown and propagated to
+  the caller. The finalize endpoint catches this and surfaces it as a
+  user-facing error, allowing the admin to retry. The MOU remains in a
+  `Finalized` state locally — the missing on-chain hash does not block document
+  access or signature verification.
+- **Read-only verification failure:** `verifyMouOnChain()` returns an empty
+  string if the contract is unreachable or the MOU has no stored hash. The
+  frontend displays an appropriate "not anchored" state rather than an error
+  toast.
+
 ## Deployment Instructions (Testnet)
 
 1. Export a Metamask Private Key to `RELAYER_PRIVATE_KEY` in `.env`.
@@ -76,8 +118,3 @@ audit log:
    [Polygon Faucet](https://faucet.polygon.technology/).
 3. Run `deno run -A contracts/deploy.ts`.
 4. Copy the deployed contract address to `MOU_REGISTRY_ADDRESS` in `.env`.
-
-> [!NOTE]
-> If these environment variables are absent, the application gracefully degrades
-> to **Simulation Mode**, logging the anchoring events to the terminal instead
-> of broadcasting them to Polygon.

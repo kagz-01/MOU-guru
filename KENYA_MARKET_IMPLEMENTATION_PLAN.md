@@ -1,4 +1,4 @@
-.0# Kenya Market Implementation Plan
+# Kenya Market Implementation Plan
 
 ## Purpose
 
@@ -81,7 +81,7 @@ Build MOU-Guru as a Kenya-native agreement execution platform with:
    - validate party ownership and binding clause selection
    - record signature metadata and timestamp
 2. Add refresh route:
-   - return MOU state, parties, signatures, current user party IDlets c
+   - return MOU state, parties, signatures, current user party IDs
    - support UI polling after sign actions
 3. Strengthen finalization route:
    - require complete binding clause signatures from all parties
@@ -346,7 +346,7 @@ M-PESA payment confirmation for premium features and pay-per-document billing.
 ### Tasks
 
 1. Add billing transaction model:
-   - `backend/models/mpesa_transaction.ts`
+   - `database/models/mpesa_payment.ts`
    - track `amount`, `status`, `reference`, `mou_id`, `party_id`
 2. Add payment route:
    - `POST /api/mou/[id]/pay`

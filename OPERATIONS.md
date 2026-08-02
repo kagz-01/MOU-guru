@@ -201,18 +201,36 @@ The analytics page (`/analytics`) provides real-time operational intelligence:
 
 ## 8. DevSecOps & Quality Assurance
 
-MOU-Guru uses a specialized Python-based DevSecOps pipeline located in
-`.agent/scripts/`.
+MOU-Guru uses Deno's built-in tooling and a GitHub Actions CI pipeline.
 
-- **Master Checklist:** Run `python .agent/scripts/checklist.py .` before any
-  commit. This runs security scanners, linters, schema validation, and UX
-  audits.
-- **E2E Testing:** We use Playwright for end-to-end browser testing. Run
-  `python .agent/skills/webapp-testing/scripts/playwright_runner.py .` to
-  execute the UI tests.
-- **UX Audit:** Run `python .agent/skills/frontend-design/scripts/ux_audit.py .`
-  to ensure the platform conforms to the "Brutalist Trust" design system (e.g.
-  no banned colors).
+### CI Pipeline
+
+`.github/workflows/ci.yml` runs on every push to `main` and on all pull
+requests:
+
+1. `deno fmt --check` — enforces consistent formatting
+2. `deno lint` — catches common mistakes and enforces style
+3. `deno task check` — runs the full quality gate (see below)
+
+### Quality Gate
+
+```bash
+deno task check
+```
+
+Runs formatting, linting, and type checking in one command. Use this before
+every commit:
+
+```bash
+deno task check
+```
+
+### Database Commands
+
+```bash
+deno task db:setup    # Run migrations + seeds (one-time setup)
+deno task db:migrate  # Run pending migrations only
+```
 
 ## 9. Security Hardening Summary (v2026-07-29)
 

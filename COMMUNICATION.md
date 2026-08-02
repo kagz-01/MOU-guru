@@ -29,6 +29,18 @@ The chat layer must enable:
 
 ---
 
+## API Endpoints Summary
+
+| Endpoint                          | File              | Purpose                        |
+| --------------------------------- | ----------------- | ------------------------------ |
+| `POST /api/mou/[id]/comments`     | `comments.ts`     | Send/read messages             |
+| `POST /api/mou/[id]/reactions`    | `reactions.ts`    | Toggle emoji reactions on msgs |
+| `POST /api/mou/[id]/translate`    | `translate.ts`    | On-demand message translation  |
+| `GET  /api/mou/[id]/chat-metrics` | `chat-metrics.ts` | Per-MOU engagement analytics   |
+| `GET/POST /api/mou/[id]/presence` | `presence.ts`     | Online status & typing signals |
+
+---
+
 ## 2. Who Can Communicate With Whom
 
 | Role                 | Read               | Write              | When                  |

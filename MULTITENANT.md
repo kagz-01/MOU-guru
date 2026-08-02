@@ -117,7 +117,9 @@ Roles are hierarchical. Each role inherits the permissions of the one below it.
 | `viewer`              | Own Tenant    | Read-only access to MOUs within their tenant                     |
 | `guest_collaborator`* | Single MOU    | Access only to the shared MOU portal (external parties)          |
 
-> *`guest_collaborator` is the future external party role — see Section 7.
+> *`guest_collaborator` is defined in `utils/guards.ts` for application-layer
+> permission checks but is **not** included in the database CHECK constraint
+> (`schema.sql`). It is the future external party role — see Section 7.
 
 ### Granular Permission Scopes
 
@@ -227,20 +229,24 @@ reaches a route. It:
 3. Injects `ctx.state.user.tenant_id` into the request context
 4. All downstream routes use this value automatically
 
-### Layer 3: Database Layer (Row-Level Security)
+### Layer 3: Database Layer (Query-Level Filtering)
 
-The `005_multitenant.sql` migration enables CockroachDB's **Row-Level Security
-(RLS)** on the core tables:
+Tenant isolation at the database level is enforced through **mandatory
+`tenant_id` filtering** on every query. There is no CockroachDB Row-Level
+Security (RLS) configured — isolation relies on the application and middleware
+layers above.
+
+Every data access function requires a `tenant_id` parameter and includes it in
+the `WHERE` clause:
 
 ```sql
-ALTER TABLE mous ENABLE ROW LEVEL SECURITY;
-ALTER TABLE app_users ENABLE ROW LEVEL SECURITY;
-ALTER TABLE departments ENABLE ROW LEVEL SECURITY;
+SELECT * FROM mous WHERE tenant_id = $1 AND id = $2
+SELECT * FROM app_users WHERE tenant_id = $1
 ```
 
-This is the **database-level safety net**. Even if a bug bypassed the
-application and middleware layers, CockroachDB itself would refuse to serve rows
-belonging to a different tenant. This is defence-in-depth.
+This is the **query-level safety net**. The `requireMOUAccess()` guard
+(`utils/mou_guard.ts`) validates that the requested MOU belongs to the user's
+tenant before any operation proceeds.
 
 ---
 
@@ -419,17 +425,17 @@ Incoming Request
 The `subscription_tier` field on the Tenant model enables feature-gating for the
 commercial SaaS model:
 
-| Feature                  | `free`  | `pro`  | `enterprise` |
-| ------------------------ | ------- | ------ | ------------ |
-| Max MOUs                 | 5       | 50     | Unlimited    |
-| AI Synthesis calls/month | 10      | 200    | Unlimited    |
-| Users per org            | 3       | 25     | Unlimited    |
-| Custom domain mapping    | ❌      | ❌     | ✅           |
-| Row-Level Security       | ✅      | ✅     | ✅           |
-| Audit Log retention      | 30 days | 1 year | 7 years      |
-| Dedicated SLA            | ❌      | ❌     | ✅           |
-| White-label branding     | ❌      | ❌     | ✅           |
-| External guest portal    | ❌      | ✅     | ✅           |
+| Feature                      | `free`  | `pro`  | `enterprise` |
+| ---------------------------- | ------- | ------ | ------------ |
+| Max MOUs                     | 5       | 50     | Unlimited    |
+| AI Synthesis calls/month     | 10      | 200    | Unlimited    |
+| Users per org                | 3       | 25     | Unlimited    |
+| Custom domain mapping        | ❌      | ❌     | ✅           |
+| Query-Level Tenant Isolation | ✅      | ✅     | ✅           |
+| Audit Log retention          | 30 days | 1 year | 7 years      |
+| Dedicated SLA                | ❌      | ❌     | ✅           |
+| White-label branding         | ❌      | ❌     | ✅           |
+| External guest portal        | ❌      | ✅     | ✅           |
 
 This creates a natural upsell funnel: organizations start for free, hit the
 limits, and upgrade to unlock the advanced features they now depend on.
@@ -446,8 +452,9 @@ The multi-tenant architecture provides these specific, verifiable guarantees:
 2. **Runtime Isolation:** The JWT middleware injects `tenant_id` from a
    server-signed token. Users cannot spoof or modify it.
 
-3. **Database-Level Isolation:** CockroachDB Row-Level Security provides a final
-   firewall even against application-layer bugs or SQL injection.
+3. **Query-Level Isolation:** Every database query requires a `tenant_id`
+   parameter and filters on it. The `requireMOUAccess()` guard validates
+   MOU-to-tenant ownership before any operation.
 
 4. **Cryptographic Integrity:** JWTs are signed with `HS512`. Any tampering with
    the token payload invalidates the signature, causing immediate rejection at
@@ -458,7 +465,8 @@ The multi-tenant architecture provides these specific, verifiable guarantees:
    changes. Full forensic trail for compliance (GDPR, Data Protection Act).
 
 6. **Zero Cross-Tenant Data Leakage:** Even in the event of a logic bug, the
-   database-level Row-Level Security policy acts as an ultimate backstop.
+   mandatory `tenant_id` query filtering and `requireMOUAccess()` guard act as a
+   backstop.
 
 ## 12. Real-Time Collaboration & Chat Metrics
 

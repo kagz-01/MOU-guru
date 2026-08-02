@@ -100,12 +100,96 @@ Key design goals:
   directly enforced by a single FK, but application code scopes queries by
   `tenant_id`.
 
+### `signatories`
+
+- Tracks sequential signing workflow for MOUs.
+- Fields:
+  - `signatory_id` (UUID, PK)
+  - `mou_id` (FK → `mous`)
+  - `contact_id` (FK → `contacts`)
+  - `signature_order` (INT — sequential signing order)
+  - `status`: `Pending | Signed | Rejected | Declined`
+  - `signed_at` (TIMESTAMP)
+  - `signature_hash` (VARCHAR — cryptographic signature)
+  - `signature_image_url` (VARCHAR)
+  - `rejection_reason` (TEXT)
+  - `created_at`, `updated_at`
+- Indexes:
+  - `idx_signatories_mou_id`
+  - `idx_signatories_contact_id`
+  - `idx_signatories_status`
+  - `idx_signatories_signature_order`
+
+### `attachments`
+
+- Stores file attachments linked to MOUs (documents, images, etc.).
+- Fields:
+  - `attachment_id` (UUID, PK)
+  - `mou_id` (FK → `mous`)
+  - `file_name` (VARCHAR)
+  - `file_type` (VARCHAR)
+  - `file_size_bytes` (INT)
+  - `file_path` (VARCHAR)
+  - `s3_key` (VARCHAR — cloud storage key)
+  - `document_hash` (VARCHAR — integrity verification)
+  - `upload_by_user_id` (FK → `app_users`)
+  - `is_primary` (BOOLEAN)
+  - `created_at`, `updated_at`
+- Indexes:
+  - `idx_attachments_mou_id`
+  - `idx_attachments_file_type`
+  - `idx_attachments_is_primary`
+
+### `amendments`
+
+- Tracks amendments and version-controlled changes to MOUs.
+- Fields:
+  - `amendment_id` (UUID, PK)
+  - `mou_id` (FK → `mous`)
+  - `amendment_no` (INT — sequential, unique per mou)
+  - `title` (VARCHAR)
+  - `description` (TEXT)
+  - `effective_date` (DATE)
+  - `proposed_by` (FK → `app_users`)
+  - `status`: `Draft | Proposed | Accepted | Rejected`
+  - `changes_json` (JSONB — structured diff)
+  - `reviewed_by` (FK → `app_users`, nullable)
+  - `reviewed_at` (TIMESTAMP, nullable)
+  - `review_comments` (TEXT, nullable)
+  - `created_at`, `updated_at`
+- Unique constraint: `(mou_id, amendment_no)`
+- Indexes:
+  - `idx_amendments_mou_id`
+  - `idx_amendments_status`
+
 ### `obligations`, `milestones`, `reminders`
 
 - Supports Phase 3 AI obligation extraction and operational tracking.
 - Each obligation references `mou_id` and `responsible_party_id`.
 - Milestones optionally map to obligations and responsible parties.
 - Reminders are scheduled notifications for obligation-related actions.
+
+### `dispute_simulations`
+
+- Stores AI-powered dispute simulation and what-if scenarios.
+- Fields:
+  - `simulation_id` (UUID, PK)
+  - `mou_id` (FK → `mous`)
+  - `created_by` (FK → `app_users`)
+  - `scenario_title` (VARCHAR)
+  - `scenario_description` (TEXT)
+  - `breach_party_id` (FK → `parties`, nullable)
+  - `breach_scenario` (VARCHAR)
+  - `ai_analysis` (TEXT)
+  - `legal_risk_level`: `low | medium | high | critical`
+  - `recommended_remedies` (TEXT)
+  - `estimated_impact_text` (TEXT)
+  - `estimated_impact_financial` (DECIMAL)
+  - `created_at`, `updated_at`
+- Indexes:
+  - `idx_dispute_simulations_mou_id`
+  - `idx_dispute_simulations_created_by`
+  - `idx_dispute_simulations_legal_risk_level`
 
 ## Security and Compliance Tables
 
@@ -197,8 +281,6 @@ Key design goals:
 
 ### `notifications`
 
-### `notifications`
-
 - In-app user notifications.
 - Fields:
   - `notification_id` (UUID, PK)
@@ -285,6 +367,12 @@ Key design goals:
 - Stores computed AI experience state for MOUs.
 - Enables offline retrieval of AI profile data without re-running synthesis on
   every request.
+- Fields:
+  - `mou_id` (UUID, PK, FK → `mous`)
+  - `profile_json` (JSONB — serialized AI experience profile)
+  - `last_updated` (TIMESTAMP)
+- Indexes:
+  - `idx_experience_states_mou_id`
 
 ### `clause_embeddings`
 
@@ -311,10 +399,55 @@ Key design goals:
 
 - Stores saved version snapshots of MOU content.
 - Useful for version history and rollback.
+- Fields:
+  - `version_id` (UUID, PK)
+  - `mou_id` (FK → `mous`)
+  - `content_html` (TEXT — full MOU HTML snapshot)
+  - `version_label` (VARCHAR)
+  - `saved_by` (FK → `app_users`)
+  - `created_at` (TIMESTAMP)
+- Indexes:
+  - `idx_mou_versions_mou_id`
+  - `idx_mou_versions_created_at` — `(mou_id, created_at DESC)`
 
 ### `clause_flags`
 
 - Tracks flagged clauses for review and audit.
+- Fields:
+  - `flag_id` (UUID, PK)
+  - `mou_id` (FK → `mous`)
+  - `flagged_by` (FK → `app_users`)
+  - `clause_ref` (VARCHAR)
+  - `clause_snippet` (TEXT)
+  - `reason` (TEXT)
+  - `status`: `open | resolved | withdrawn`
+  - `ai_suggestion` (TEXT)
+  - `created_at`, `updated_at`
+- Indexes:
+  - `idx_clause_flags_mou_id`
+  - `idx_clause_flags_status`
+
+### `template_uploads`
+
+- Tracks uploaded template files and their parsed content.
+- Fields:
+  - `upload_id` (UUID, PK)
+  - `owner_id` (FK → `app_users`)
+  - `tenant_id` (FK → `tenants`, nullable)
+  - `file_name` (TEXT)
+  - `storage_url` (TEXT)
+  - `mime_type` (TEXT)
+  - `file_size` (BIGINT)
+  - `parsed_text` (TEXT — extracted text content)
+  - `normalized_json` (JSONB — structured parsed output)
+  - `ai_used` (BOOLEAN)
+  - `ai_error` (TEXT)
+  - `source_template_id` (FK → `templates`, nullable)
+  - `created_at`, `updated_at`
+- Indexes:
+  - `idx_template_uploads_owner_id`
+  - `idx_template_uploads_tenant_id`
+  - `idx_template_uploads_source_template_id`
 
 ### `mou_invites`
 
@@ -340,6 +473,36 @@ Key design goals:
 - Unique constraint on `(tenant_id, category, key)`.
 - Stores compliance settings (KYC toggles, e-stamp, blockchain, legal defaults)
   and integration settings (AI provider, feature toggles).
+
+### `mou_analytics`
+
+- Precomputed analytics and reporting data per MOU.
+- Fields:
+  - `analytics_id` (UUID, PK)
+  - `mou_id` (FK → `mous`, unique)
+  - `total_obligations` (INT)
+  - `completed_obligations` (INT)
+  - `overdue_obligations` (INT)
+  - `completion_percentage` (DECIMAL)
+  - `avg_signatory_response_time_hours` (INT)
+  - `total_amendments` (INT)
+  - `last_activity_date` (TIMESTAMP)
+  - `calculated_at` (TIMESTAMP)
+- Indexes:
+  - `idx_mou_analytics_mou_id`
+
+### `system_settings`
+
+- Global system-wide configuration (not tenant-scoped).
+- Fields:
+  - `setting_id` (UUID, PK)
+  - `setting_key` (VARCHAR, unique)
+  - `setting_value` (TEXT)
+  - `description` (VARCHAR)
+  - `setting_type`: `string | boolean | integer | json`
+  - `updated_at` (TIMESTAMP)
+- Indexes:
+  - `idx_system_settings_setting_key`
 
 ## Security Hardening Notes (v2026-07-29)
 
@@ -412,6 +575,31 @@ Database-level changes supporting the real-time chat layer:
   migration blocks.
 - Duplicate migration fragments have been removed to keep the file
   deterministic.
+
+## Migration-Created Tables
+
+The following tables are **not defined in `schema.sql`** but are created via
+database migration files. They are documented here for reference:
+
+- **`mou_stamps`** — Stores e-stamp compliance metadata for MOUs. Includes KRA
+  duty amount, compliance notes, and status. Created via migration; the
+  `mou_stamps_updated_at` trigger is applied in `schema.sql`.
+- **`mou_invites`** — Tracks invitation links issued for external parties.
+  Supports channels like WhatsApp, SMS, email, in-app. Allows invite status
+  tracking and delivery metadata.
+- **`verification_records`** — Tracks identity verification attempts for
+  parties. Supports multiple providers, methods, retry counts, and statuses.
+
+## Views
+
+### `tenant_mou_stats`
+
+- Precomputed per-tenant MOU statistics for dashboard queries.
+- Defined as a `CREATE OR REPLACE VIEW` in `schema.sql` (migration 005).
+- Aggregates: `total_mous`, `active_mous`, `expired_mous`, `expiring_soon`,
+  `draft_mous`, `pending_signatures`, `pending_approvals`, `pending_reminders`,
+  `overdue_obligations`, `finalization_rate`.
+- Grouped by `tenant_id`.
 
 ## Where to find the source
 

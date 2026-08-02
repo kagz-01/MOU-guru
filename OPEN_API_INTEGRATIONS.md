@@ -139,7 +139,7 @@ payments/notifications integrations.
 
 - Purpose: delivery of interactive MOU invitations and real-time delivery status
   tracking (Sent, Delivered, Read, Failed).
-- Endpoints used: `https://graph.facebook.com/v19.0/{PHONE_ID}/messages`
+- Endpoints used: `https://graph.facebook.com/v17.0/{PHONE_ID}/messages`
 - Implementation:
   - `backend/services/delivery.ts` -> `WhatsAppBusinessAdapter`
   - `backend/routes/api/webhooks/whatsapp.ts` (Meta webhook receiver)
@@ -211,7 +211,7 @@ payments/notifications integrations.
 - `OPENDATA_API_BASE` (defaults to `https://opendata.go.ke/api/3/action`)
 - `OPENCORPORATES_API_KEY`
 
-## 6. Practical Notes
+## 7. Practical Notes
 
 - The tenant credibility service is the current working open/free integration
   path: OpenStreetMap and tenant profile data.
@@ -221,7 +221,17 @@ payments/notifications integrations.
 - Daraja and Africa's Talking are the key Kenyan platform integrations for
   payments and SMS notifications.
 
-## 8. Files to review
+## 8. Undocumented Internal Services
+
+- `backend/services/oauth.ts` — OAuth service for third-party provider
+  authentication flows.
+- `backend/services/hybrid-ai.ts` — Hybrid AI service that routes requests
+  between Gemini and local Ollama based on availability and load.
+- `utils/circuit_breaker.ts` — Circuit breaker utility for graceful degradation
+  on external API failures (wraps fetch calls with failure thresholds and
+  automatic recovery).
+
+## 9. Files to review
 
 - `backend/services/credibility.ts`
 - `backend/routes/api/billing/subscribe.ts`

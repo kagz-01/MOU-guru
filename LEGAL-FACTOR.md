@@ -58,8 +58,8 @@ backend/
 ├── scripts/
 │   └── seed_kenya_laws.ts     # Populates the DB with Kenyan statutes
 database/
-└── migrations/
-    └── ...legal_statutes.sql  # The legal knowledge base schema
+└── schema/
+    └── schema.sql             # The legal knowledge base schema (legal_statutes table, lines 646–691)
 ```
 
 **Data Flow:**
@@ -74,7 +74,7 @@ MOU Draft / Missed Obligation
          ↓
   Top 5 most relevant statutory excerpts retrieved
          ↓
-  Injected into Gemini 1.5 Pro prompt
+  Injected into gemini-1.5-pro prompt
          ↓
   AI analysis returned WITH cited_law field
 ```
@@ -97,6 +97,11 @@ Act.
 | `content`       | TEXT     | The full text of the section/clause                   |
 | `keywords`      | TEXT[]   | Tags for improved search (e.g. `["privacy", "data"]`) |
 | `search_vector` | TSVECTOR | Auto-generated column for Postgres Full-Text Search   |
+
+A Postgres trigger (`tsvector_update` on `legal_statutes`, defined in
+`schema.sql:668–678`) automatically maintains the `search_vector` column
+whenever a row is inserted or updated, enabling efficient full-text search
+without application-side indexing.
 
 ### Initial Kenya Seed (Acts Included)
 
@@ -188,7 +193,8 @@ To add a new jurisdiction or Act to the knowledge base:
    ```bash
    deno run -A backend/scripts/seed_kenya_laws.ts
    ```
-4. The `search_vector` column is updated automatically by a Postgres trigger.
+4. The `search_vector` column is updated automatically by a Postgres trigger
+   (`tsvector_update`, defined in `database/schema/schema.sql:668–678`).
 
 ---
 

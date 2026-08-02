@@ -10,10 +10,12 @@
 1. [The Post-SaaS Paradigm](#1-the-post-saas-paradigm)
 2. [Engine Architecture](#2-engine-architecture)
 3. [The Orchestrator](#3-the-orchestrator)
-4. [Agent 1: The Legal Risk Assessor](#4-agent-1-the-legal-risk-assessor)
-5. [Agent 2: The Contract Drafter](#5-agent-2-the-contract-drafter)
-6. [Constrained Tooling & Safety](#6-constrained-tooling--safety)
-7. [The "Human-in-the-Loop" Ethos](#7-the-human-in-the-loop-ethos)
+4. [Agent Roster](#4-agent-roster)
+5. [Legal Context RAG Tool](#5-legal-context-rag-tool)
+6. [Experience Event Streaming](#6-experience-event-streaming)
+7. [Cron Scheduler Integration](#7-cron-scheduler-integration)
+8. [Constrained Tooling & Safety](#8-constrained-tooling--safety)
+9. [The "Human-in-the-Loop" Ethos](#9-the-human-in-the-loop-ethos)
 
 ---
 
@@ -44,15 +46,18 @@ autonomous operatives:
 backend/engine/
 ├── orchestrator.ts             # The central heartbeat (Cron)
 ├── llm.ts                      # Deterministic LLM communication (Gemini 1.5 Pro)
-├── experience.ts              # Runtime experience profile generator
+├── experience.ts               # Runtime experience profile generator
+├── experience_events.ts        # SSE-based experience event streaming
 ├── agents/                     # Specialized autonomous operatives
 │   ├── base.ts                 # Base Agent Interface
 │   ├── drafter.ts              # Contract Drafter
 │   ├── obligation_miner.ts     # Obligation Auto-Extractor
 │   ├── risk_assessor.ts        # Dispute Simulator
+│   ├── credibility_assessor.ts # Partner Credibility Analyst
 │   └── strategic_advisor.ts    # Portfolio Analyst
-└── tools/                  
-    └── db_tools.ts             # Safe, constrained database access
+└── tools/
+    ├── db_tools.ts             # Safe, constrained database access
+    └── legal_context.ts        # Legal Factor RAG (statute retrieval)
 ```
 
 ### 2.1. Runtime Experience Orchestration
@@ -154,9 +159,93 @@ tracked in the database. **Operation:**
 4. Dispatches the brief as an executive-level in-app notification to tenant
    superadmins.
 
+### 4.5. The Credibility Assessor
+
+**Trigger:** Runs on the same cron cycle as other agents. **Operation:**
+
+1. Iterates through every tenant and fetches all associated partner parties.
+2. Calls `buildPartnerCredibilitySummary()` to score each partner's credibility
+   based on registration data, address verification, and legal status.
+3. Filters partners whose credibility score falls below 60/100.
+4. For tenants with low-confidence partners, prompts the LLM to generate a
+   **Credibility Intelligence Brief** with an executive summary, risk list, and
+   recommended actions.
+5. Dispatches a `warning`-level notification to the tenant admin with the brief.
+
+Source: `backend/engine/agents/credibility_assessor.ts`
+
 ---
 
-## 6. Constrained Tooling & Safety
+## 5. Legal Context RAG Tool
+
+The Legal Factor uses a retrieval-augmented generation (RAG) pipeline to ground
+all risk assessments and simulations in verified statutory text. Rather than
+relying solely on the LLM's parametric knowledge, the engine queries the
+`legal_statutes` database table using Postgres Full-Text Search.
+
+Source: `backend/engine/tools/legal_context.ts`
+
+**Key exports:**
+
+- `searchLegalStatutes(opts)` — Performs a full-text search against
+  `legal_statutes`, filtered by jurisdiction (default: Kenya) and optional act
+  title. Returns ranked results up to a configurable limit (default: 5).
+- `getLegalContextForJurisdiction(jurisdiction, searchQuery?)` — Primary entry
+  point. Normalizes the jurisdiction, retrieves relevant statutes, and formats
+  them into a prompt-ready text block prefixed with `[VERIFIED LEGAL STATUTES]`
+  so the LLM is instructed to cite them directly.
+
+This ensures that risk assessments, dispute simulations, and legal remedies are
+anchored to actual East African legislation rather than hallucinated case law.
+
+---
+
+## 6. Experience Event Streaming
+
+The engine supports real-time experience updates via Server-Sent Events (SSE).
+This allows the frontend to receive live profile and workflow state changes
+without polling.
+
+Source: `backend/engine/experience_events.ts`
+
+**Key exports:**
+
+- `createExperienceEventStream(mouId, initialPayload?)` — Creates a
+  `ReadableStream<Uint8Array>` subscribed to updates for a specific MOU. If an
+  `initialPayload` is provided, it is immediately enqueued as an
+  `experience:update` event.
+- `publishExperienceUpdate(mouId, payload)` — Broadcasts a JSON payload to all
+  active SSE subscribers for the given MOU. Stale controllers are automatically
+  cleaned up on enqueue failure.
+
+Internally, a `Map<string, Set<Controller>>` tracks subscribers per MOU. The
+stream uses standard SSE formatting (`event:` / `data:` lines) so the frontend
+can consume it with a native `EventSource` connection.
+
+---
+
+## 7. Cron Scheduler Integration
+
+The MOU-GAE does not run in isolation. It is triggered by the autonomous cron
+scheduler at `automation/cron/scheduler.ts`, which executes a defined set of
+tasks every 6 hours.
+
+**Task sequence:**
+
+1. Create reminders for upcoming obligations (due within 14 days).
+2. Send all scheduled reminders via email, SMS, and in-app channels.
+3. Retry previously failed reminders (max 3 attempts).
+4. Check for overdue obligations and update their status.
+5. Clean up old processed reminders (older than 30 days).
+6. **Wake up MOU-GAE** — calls `runEngineCycle()` from the orchestrator.
+
+The scheduler uses `setTimeout`-based scheduling (not `setInterval`) to avoid
+overlapping runs. It supports graceful shutdown via `stopScheduler()` for clean
+process termination.
+
+---
+
+## 8. Constrained Tooling & Safety
 
 Autonomous agents are powerful but prone to hallucination. To prevent the AI
 from accidentally dropping a database table or hallucinating SQL queries, the
@@ -168,12 +257,16 @@ They do not have raw database access. Instead, they must interact through
 - `getExpiringMOUs(days)`
 - `logDisputeSimulation(...)`
 - `saveDraftAmendment(...)`
+- `getTenants()`
+- `createNotification(...)`
 
-This guarantees structural integrity across the multi-tenant architecture.
+Legal context is retrieved through `tools/legal_context.ts` rather than
+permitting agents to query statute tables directly. This guarantees structural
+integrity across the multi-tenant architecture.
 
 ---
 
-## 7. The "Human-in-the-Loop" Ethos
+## 9. The "Human-in-the-Loop" Ethos
 
 **Ethical Design Principle:** _The AI prepares the work; the human makes the
 decision._

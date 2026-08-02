@@ -7,5 +7,41 @@
 
 # Fresh build directory
 _fresh/
+
 # npm dependencies
 node_modules/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# TLS certificates
+.certs/
+
+# Build artifacts
+build/
+*.abi
+*.bin
+
+# Agent framework (not app code)
+.agent/
+
+# Temp / debug
+tmp/
+*.tmp
+*.log
+
+# Deno
+deno.lock

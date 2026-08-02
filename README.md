@@ -27,20 +27,34 @@ technologies** and **Generative AI**.
 - **Template Library & Rich-Text Editor:** Draft, edit, and manage MOUs directly
   in-browser with real-time M-Guru AI assistance, progressive clause consensus,
   and built-in version history.
+- **Template Upload & Parsing:** Accepts PDF and DOCX uploads, extracts text and
+  clause structure for ingestion into the editor.
 - **Semantic RAG Search:** Allows users to query the MOU database using natural
   language (e.g., "show data sharing agreements with government bodies") via
   Gemini Embeddings and cosine similarity.
+- **Dispute Simulation / What-If Scenarios:** Model hypothetical dispute
+  outcomes across the MOU network before committing to legal positions.
+- **Partner Credibility Scoring:** Algorithmic scoring of partner reliability
+  based on historical MOU completion rates and obligation fulfillment.
+- **Experience / State Engine:** Tracks institutional relationship state and
+  surfaces context-aware recommendations across MOU lifecycles.
 - **Hybrid Blockchain Anchoring (Polygon Amoy):** Hashes finalized MOUs and
   anchors them to a smart contract to guarantee tamper-proof cryptographic
   verification without exposing PII.
 - **Dynamic E-Signature Engine:** Dual-mode Canvas (Draw) and Font (Type)
   signature capture stored securely as Base64 metadata mapped to clause hashes.
+- **PDF Report Generation with E-Stamps:** Generates downloadable PDF reports
+  with embedded e-stamp metadata for official documentation.
+- **OAuth Social Login:** Google, Apple, and Microsoft sign-in for frictionless
+  onboarding.
 - **Autonomous Notification Engine & Reminders:** Unified dispatcher (Resend
   email, Africa's Talking SMS, in-app DB) with per-user channel toggles, quiet
   hours, and timezone-aware scheduling. Real-time push via SSE. Cron-driven
   obligation reminders with retry logic and delivery tracking.
 - **Daraja M-PESA Pay-Per-Document Billing:** Integrated STK Push for Kenyan
   mobile payments with pay-per-document and premium feature gating.
+- **Wallet Top-Up via M-Pesa:** In-wallet credit top-up through Daraja STK Push
+  for seamless balance management.
 - **Real-Time Analytics Dashboard:** SVG donut charts, compliance scoring,
   obligation heatmap, party activity tracking, trend indicators, and live
   activity feed with auto-refresh via polling.
@@ -77,13 +91,13 @@ documentation is split into the following references:
 
 ## 🛠 Tech Stack
 
-- **Framework:** Deno + Fresh (Edge-native, minimal overhead)
+- **Framework:** Deno v2.x + Fresh v1.7.3 (Edge-native, minimal overhead)
 - **Database:** CockroachDB (Distributed SQL, resilient)
 - **Blockchain:** Polygon Amoy Testnet (Smart Contracts via Solidity, Ethers.js)
 - **AI/ML:** Gemini API (1.5 Flash for context parsing, text-embedding-004 for
   Semantic Search)
 - **Design System:** Brutalist "Trust & Authority" (Navy, Slate, Bronze) using
-  Tailwind CSS v4.
+  Tailwind CSS v3.4.1.
 
 ## 🔒 Security Posture (v2026-07-29)
 
@@ -106,7 +120,8 @@ for full breakdown.
 ## 📁 Project Architecture
 
 - `/backend`: Fresh routes, AI services, Blockchain Relayer, and Cron Scheduler.
-- `/frontend`: Preact Islands (Interactive UI components), Layouts.
+  Frontend lives in `islands/`, `routes/`, and `components/` within this
+  directory.
 - `/database`: CockroachDB connection models and schemas.
 - `/contracts`: Solidity smart contract for the MOU Registry.
 - `/automation`: Autonomous crons for monitoring MOU obligations.
@@ -119,13 +134,23 @@ for full breakdown.
 2. **Initialize the Database:**
    ```bash
    deno task db:setup
+   deno task db:migrate
    ```
 3. **Run the Application:**
    ```bash
    ENABLE_CRON=false deno task start
    ```
-4. **Operational Runbook:** See [OPERATIONS.md](./OPERATIONS.md) for startup,
+4. **Quality Gate:**
+   ```bash
+   deno task check
+   ```
+5. **Operational Runbook:** See [OPERATIONS.md](./OPERATIONS.md) for startup,
    troubleshooting, env var, and deployment guidance.
+
+## 🔄 CI / CD
+
+GitHub Actions runs on every push: `deno fmt --check`, `deno lint`, and type
+checks to enforce code quality before merge.
 
 ---
 
