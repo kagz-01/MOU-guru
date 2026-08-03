@@ -255,6 +255,9 @@ All 40 architecture audit issues resolved (4 critical, 22 high, 14 medium).
 | SSE endpoints no auth/tenant check        | JWT verify + `getMOUById(id, tenantId)`                           |
 | Dev endpoints in production               | Now requires `DENO_ENV !== "production"`                          |
 | Search used `DEFAULT_TENANT_ID`           | Now uses session `tenant_id` + JWT auth                           |
+| Synthesis used `DEFAULT_TENANT_ID`        | Now uses session `tenant_id` + JWT auth                           |
+| Team usage used `DEFAULT_TENANT_ID`       | Now uses session `tenant_id` + JWT auth                           |
+| Settings notifications type-confused      | Now uses `authenticateRequest()` for user_id                      |
 | Settings not persisted to DB              | `tenant_settings` table + rewritten compliance/integrations pages |
 | No session invalidation on deactivation   | Token blacklist in `auth.ts` with TTL                             |
 | Auth endpoints no rate limit              | Auth-specific rate limiter (60 req/min)                           |
@@ -262,6 +265,8 @@ All 40 architecture audit issues resolved (4 critical, 22 high, 14 medium).
 | Guest dashboard bypass `?guest=true`      | Removed from middleware                                           |
 | No request size limits                    | 10MB limit on `/api/*` routes                                     |
 | `DEFAULT_LOGIN_PASSWORD` bypass           | Removed from `authenticateUser()`                                 |
+| `signatory` role had no permissions       | Added `["mou:read"]` permission scope                             |
+| `guest_collaborator` not in DB schema     | Added to CHECK constraint in `app_users.role`                     |
 
 ### Medium Fixes
 

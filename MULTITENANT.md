@@ -531,10 +531,15 @@ All 40 architecture audit issues resolved (4 critical, 22 high, 14 medium).
 | --------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
 | SSE endpoints no auth/tenant check      | JWT verify + `getMOUById(id, tenantId)`                | `sign_sse.ts`, `experience_sse.ts`                        |
 | Search used `DEFAULT_TENANT_ID`         | Now uses session `tenant_id` + JWT auth                | `api/search/index.ts`                                     |
+| Synthesis used `DEFAULT_TENANT_ID`      | Now uses session `tenant_id` + JWT auth                | `api/synthesis/index.ts`                                  |
+| Team usage used `DEFAULT_TENANT_ID`     | Now uses session `tenant_id` + JWT auth                | `api/team/usage.ts`                                       |
+| Settings notifications type-confused    | Now uses `authenticateRequest()` for user_id           | `api/settings/notifications.ts`                           |
 | Settings not persisted to DB            | New `tenant_settings` table + rewritten pages          | `tenant_setting.ts`, `compliance.tsx`, `integrations.tsx` |
 | No session invalidation on deactivation | Token blacklist in `auth.ts` with TTL                  | `utils/auth.ts`                                           |
 | `is_active` user check missing          | Middleware checks `app_users.is_active` with 60s cache | `_middleware.ts`                                          |
 | Guest dashboard bypass `?guest=true`    | Removed from middleware                                | `_middleware.ts`                                          |
+| `signatory` role had no permissions     | Added `["mou:read"]` permission scope                  | `utils/guards.ts`                                         |
+| `guest_collaborator` not in DB schema   | Added to CHECK constraint in `app_users.role`          | `database/schema/schema.sql`                              |
 
 ### Middleware Enhancements
 

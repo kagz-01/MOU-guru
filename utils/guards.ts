@@ -89,6 +89,7 @@ const rolePermissions: Record<string, PermissionScope[]> = {
     "synthesis:run",
   ],
   editor: ["mou:read", "mou:write", "synthesis:run"],
+  signatory: ["mou:read"],
   viewer: ["mou:read"],
   guest_collaborator: ["mou:read"], // Restricted to specific MOU, handled at query level
 };

@@ -7,12 +7,24 @@ import {
   getNotificationsForUser,
   markNotificationRead,
 } from "../../../../database/models/notification.ts";
+import { authenticateRequest } from "../../../../utils/auth_helpers.ts";
 
 export const handler: Handlers = {
-  async GET(req, ctx) {
-    const userId = (ctx.state.user as { id?: string })?.id ||
-      process.env.DEFAULT_TENANT_ID ||
-      "11111111-1111-1111-1111-111111111111";
+  async GET(req) {
+    const user = await authenticateRequest(req);
+    if (!user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    const userId = user.user_id;
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
     const url = new URL(req.url);
     const action = url.searchParams.get("action");
@@ -31,10 +43,21 @@ export const handler: Handlers = {
     });
   },
 
-  async POST(req, ctx) {
-    const userId = (ctx.state.user as { id?: string })?.id ||
-      process.env.DEFAULT_TENANT_ID ||
-      "11111111-1111-1111-1111-111111111111";
+  async POST(req) {
+    const user = await authenticateRequest(req);
+    if (!user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    const userId = user.user_id;
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
     try {
       const data = await req.json();

@@ -1,15 +1,30 @@
 import { Handlers } from "$fresh/server.ts";
 import { getAllMOUs } from "../../../../database/models/mou.ts";
 import { generateThematicSynthesis } from "../../../services/hybrid-ai.ts";
+import { authenticateRequest } from "../../../../utils/auth_helpers.ts";
 
 export const handler: Handlers = {
   async GET(req) {
     try {
+      const user = await authenticateRequest(req);
+      if (!user) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
       const url = new URL(req.url);
       const range = url.searchParams.get("range") || "all";
       const type = url.searchParams.get("type") || "all";
 
-      const tenantId = String(Deno.env.get("DEFAULT_TENANT_ID") ?? "");
+      const tenantId = user.tenant_id;
+      if (!tenantId) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
       const allMOUs = await getAllMOUs(tenantId);
 
       // Filter to active/pending

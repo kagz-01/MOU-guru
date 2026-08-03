@@ -1,11 +1,19 @@
 import { Handlers } from "$fresh/server.ts";
 import { getTeamUsageStats } from "../../../../database/models/team_usage.ts";
+import { authenticateRequest } from "../../../../utils/auth_helpers.ts";
 
 export const handler: Handlers = {
-  async GET(_req) {
+  async GET(req) {
     try {
-      const tenantId = process.env.DEFAULT_TENANT_ID;
+      const user = await authenticateRequest(req);
+      if (!user) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
 
+      const tenantId = user.tenant_id;
       if (!tenantId) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
