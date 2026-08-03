@@ -1,72 +1,57 @@
 import { useEffect, useState } from "preact/hooks";
 
-// Cycle: Black → Charcoal → Cream → White → Black
+// Cycle: Crescent → Half Moon → Full Moon → Sun → Crescent
 const THEMES = [
   {
     id: "dark",
-    label: "Black",
+    label: "Crescent",
     icon: (
-      // Filled square — void / pure black
+      // Crescent moon — darkest
       <svg
         xmlns="http://www.w3.org/2000/svg"
         class="w-4 h-4"
         viewBox="0 0 24 24"
         fill="currentColor"
       >
-        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10c0-1.85-.51-3.58-1.39-5.06C19.07 8.19 16.22 10 13 10c-4.42 0-8-3.58-8-8 0 0 3.58 0 7 .67A9.96 9.96 0 0 1 12 2z" />
       </svg>
     ),
   },
   {
     id: "semi-dark",
-    label: "Charcoal",
+    label: "Half Moon",
     icon: (
-      // Half-filled circle — charcoal
+      // Half moon — second darkest
       <svg
         xmlns="http://www.w3.org/2000/svg"
         class="w-4 h-4"
         viewBox="0 0 24 24"
+        fill="currentColor"
       >
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        />
-        <path d="M12 3a9 9 0 0 1 0 18V3z" fill="currentColor" />
+        <path d="M12 2a10 10 0 0 0 0 20 7 7 0 0 1 0-20z" />
       </svg>
     ),
   },
   {
     id: "semi-light",
-    label: "Cream",
+    label: "Full Moon",
     icon: (
-      // Circle with warm fill — cream
+      // Full moon — bright cream
       <svg
         xmlns="http://www.w3.org/2000/svg"
         class="w-4 h-4"
         viewBox="0 0 24 24"
+        fill="currentColor"
       >
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          fill="currentColor"
-          opacity="0.3"
-          stroke="currentColor"
-          stroke-width="2"
-        />
-        <circle cx="12" cy="12" r="4" fill="currentColor" />
+        <circle cx="12" cy="12" r="10" />
       </svg>
     ),
   },
   {
     id: "light",
-    label: "White",
+    label: "Sun",
     icon: (
-      // Open circle — white / empty
+      // Sun — brightest
       <svg
         xmlns="http://www.w3.org/2000/svg"
         class="w-4 h-4"
@@ -74,8 +59,17 @@ const THEMES = [
         fill="none"
         stroke="currentColor"
         stroke-width="2"
+        stroke-linecap="round"
       >
-        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" fill="currentColor" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
       </svg>
     ),
   },
@@ -115,9 +109,6 @@ export default function ThemeToggle() {
     >
       <span key={current.id} class="animate-[fadeIn_0.2s_ease]">
         {current.icon}
-      </span>
-      <span class="text-[10px] font-bold uppercase tracking-[0.2em] hidden sm:inline">
-        {current.label}
       </span>
 
       {/* Tooltip on mobile */}

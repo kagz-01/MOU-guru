@@ -87,24 +87,24 @@ export async function getTenantStats(
        WHERE tenant_id = $1
        GROUP BY tenant_id
      ),
-     oblg_stats AS (
-       SELECT
-         COUNT(*) as total_obligations,
-         COUNT(*) FILTER (WHERE status = 'Completed') as completed_obligations,
-         COUNT(*) FILTER (WHERE status = 'Overdue') as overdue_obligations,
-         COUNT(*) FILTER (WHERE due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '14 days' AND status != 'Completed') as obligations_due_14d
-       FROM obligations o
-       JOIN mous m ON o.mou_id = m.mou_id
-       WHERE m.tenant_id = $1
-     ),
-     reminder_stats AS (
-       SELECT
-         COUNT(*) FILTER (WHERE status = 'Pending') as pending_reminders
-       FROM reminders r
-       JOIN obligations o ON r.obligation_id = o.obligation_id
-       JOIN mous m ON o.mou_id = m.mou_id
-       WHERE m.tenant_id = $1
-     )
+      oblg_stats AS (
+        SELECT
+          COUNT(*) as total_obligations,
+          COUNT(*) FILTER (WHERE o.status = 'Completed') as completed_obligations,
+          COUNT(*) FILTER (WHERE o.status = 'Overdue') as overdue_obligations,
+          COUNT(*) FILTER (WHERE o.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '14 days' AND o.status != 'Completed') as obligations_due_14d
+        FROM obligations o
+        JOIN mous m ON o.mou_id = m.mou_id
+        WHERE m.tenant_id = $1
+      ),
+      reminder_stats AS (
+        SELECT
+          COUNT(*) FILTER (WHERE r.status = 'Pending') as pending_reminders
+        FROM reminders r
+        JOIN obligations o ON r.obligation_id = o.obligation_id
+        JOIN mous m ON o.mou_id = m.mou_id
+        WHERE m.tenant_id = $1
+      )
      SELECT
        ms.*,
        COALESCE(os.total_obligations, 0) as total_obligations,
@@ -203,7 +203,7 @@ export async function getUserWorkQueue(
        m.title as mou_title,
        m.reference_no as mou_reference_no,
        m.status as mou_status,
-       COALESCE(mp.signer_name, p.name) as item_title,
+       p.name as item_title,
        NULL::text as due_date,
        CASE
          WHEN m.end_date <= CURRENT_DATE + INTERVAL '7 days' THEN 'urgent'::text
@@ -215,14 +215,14 @@ export async function getUserWorkQueue(
      JOIN parties p ON mp.party_id = p.party_id
      JOIN mous m ON mp.mou_id = m.mou_id
      WHERE m.tenant_id = $1
-       AND mp.status = 'Pending'
-       AND (p.user_id = $2 OR mp.signer_name = (SELECT full_name FROM app_users WHERE user_id = $2))
+       AND mp.approval_status = 'Pending'
+       AND mp.signed_at IS NULL
      ORDER BY m.end_date ASC
      LIMIT 5`,
-    [tenantId, userId],
+    [tenantId],
   );
 
-  // Get obligations due soon assigned to user's party
+  // Get obligations due soon for the tenant
   const obligationItems = await queryObject<WorkQueueItem>(
     `SELECT
        'obligation' as item_type,
@@ -242,14 +242,12 @@ export async function getUserWorkQueue(
        '/mou/' || m.mou_id as action_url
      FROM obligations o
      JOIN mous m ON o.mou_id = m.mou_id
-     JOIN parties p ON o.responsible_party_id = p.party_id
      WHERE m.tenant_id = $1
-       AND p.user_id = $2
        AND o.status IN ('Pending', 'In Progress')
        AND o.due_date <= CURRENT_DATE + INTERVAL '14 days'
      ORDER BY o.due_date ASC
      LIMIT 5`,
-    [tenantId, userId],
+    [tenantId],
   );
 
   // Get drafts created by user
