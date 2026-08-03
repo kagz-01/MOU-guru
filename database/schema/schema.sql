@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS app_users (
   password_hash VARCHAR(255),
   auth_provider VARCHAR(50) DEFAULT 'email',
   provider_id VARCHAR(255),
-  role VARCHAR(50) NOT NULL CHECK (role IN ('superadmin', 'admin', 'editor', 'viewer', 'signatory')),
+  role VARCHAR(50) NOT NULL CHECK (role IN ('superadmin', 'admin', 'editor', 'viewer', 'signatory', 'guest_collaborator')),
   tenant_id UUID REFERENCES tenants(tenant_id) ON DELETE CASCADE,
   department_id UUID,
   is_active BOOLEAN DEFAULT true,

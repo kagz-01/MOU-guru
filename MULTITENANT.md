@@ -108,18 +108,14 @@ Roles are hierarchical. Each role inherits the permissions of the one below it.
 
 ### Role Definitions
 
-| Role                  | Scope         | Capabilities                                                     |
-| --------------------- | ------------- | ---------------------------------------------------------------- |
-| `superadmin`          | All Tenants   | Platform management, billing, emergency access, suspend accounts |
-| `admin`               | Own Tenant    | Invite users, manage departments, see all MOUs in their org      |
-| `editor`              | Own Tenant    | Create/edit MOUs, trigger AI Synthesis, manage obligations       |
-| `signatory`           | Assigned MOUs | Digitally sign specific MOUs they are assigned to                |
-| `viewer`              | Own Tenant    | Read-only access to MOUs within their tenant                     |
-| `guest_collaborator`* | Single MOU    | Access only to the shared MOU portal (external parties)          |
-
-> *`guest_collaborator` is defined in `utils/guards.ts` for application-layer
-> permission checks but is **not** included in the database CHECK constraint
-> (`schema.sql`). It is the future external party role — see Section 7.
+| Role                 | Scope         | Capabilities                                                     |
+| -------------------- | ------------- | ---------------------------------------------------------------- |
+| `superadmin`         | All Tenants   | Platform management, billing, emergency access, suspend accounts |
+| `admin`              | Own Tenant    | Invite users, manage departments, see all MOUs in their org      |
+| `editor`             | Own Tenant    | Create/edit MOUs, trigger AI Synthesis, manage obligations       |
+| `signatory`          | Assigned MOUs | Digitally sign specific MOUs they are assigned to                |
+| `viewer`             | Own Tenant    | Read-only access to MOUs within their tenant                     |
+| `guest_collaborator` | Single MOU    | Access only to the shared MOU portal (external parties)          |
 
 ### Granular Permission Scopes
 
