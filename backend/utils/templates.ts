@@ -2130,4 +2130,859 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
       },
     ],
   },
+
+  // ============================================================================
+  // REAL ESTATE
+  // ============================================================================
+  {
+    id: "realestate",
+    title: "Real Estate",
+    description:
+      "Land leases, property management, and construction agreements.",
+    templates: [
+      {
+        id: "re-land-lease",
+        title: "Land Lease Agreement",
+        description:
+          "Long-term land lease with rental terms, use restrictions, and development rights.",
+        icon: "🏗️",
+        data: {
+          title: "Land Lease Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the lease of land from the Lessor to the Lessee for the specified purpose, including rental terms, use restrictions, development rights, and maintenance obligations.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate for material breach with 90 days' written notice. The Lessor may terminate immediately if the Lessee uses the land for unauthorized purposes.",
+          dispute_resolution:
+            "Disputes shall be resolved through arbitration under the Arbitration Act, 1995 (Kenya), with proceedings in Nairobi.",
+          ip_terms:
+            "Any improvements or structures erected on the land become the property of the Lessor upon lease expiration, unless otherwise agreed.",
+          renewal_terms:
+            "The lease renews for successive 5-year periods unless either party provides 12 months' written notice of non-renewal.",
+          payment_terms: "Quarterly in advance, due on the 1st of each quarter",
+          sla_metrics:
+            "Lessor shall maintain boundary markers and access roads. Lessee shall maintain the land in good agricultural or developmental condition.",
+          confidentiality: false,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            renewal_terms: true,
+            ip_terms: true,
+          },
+          content_html: `<h2>Land Lease Agreement</h2>
+<p>This Land Lease Agreement (the "<strong>Agreement</strong>") is entered into on the Effective Date between the Lessor and Lessee identified in the MOU header.</p>
+
+<h3>1. Definitions</h3>
+<ul>
+  <li>"<strong>Land</strong>" means the property described in Annex A, including title reference, location, acreage, and boundaries.</li>
+  <li>"<strong>Lease Term</strong>" means the initial period and any renewal periods.</li>
+  <li>"<strong>Permitted Use</strong>" means the purpose for which the Land may be used, as specified in Annex B.</li>
+</ul>
+
+<h3>2. Grant of Lease</h3>
+<p>2.1. The Lessor grants to the Lessee the right to use the Land for the Permitted Use during the Lease Term.</p>
+<p>2.2. The Lessee shall not use the Land for any purpose other than the Permitted Use without prior written consent.</p>
+
+<h3>3. Rent and Payment</h3>
+<p>3.1. The Lessee shall pay rent quarterly in advance as set out in Annex C.</p>
+<p>3.2. Rent may be reviewed annually by mutual agreement or as specified in the lease.</p>
+<p>3.3. Late payments attract interest at 2% per month above CBK base rate.</p>
+
+<h3>4. Use Restrictions</h3>
+<p>4.1. The Lessee shall not sublease, assign, or encumber the lease without prior written consent.</p>
+<p>4.2. The Lessee shall comply with all zoning, environmental, and planning regulations.</p>
+<p>4.3. The Lessee shall not make structural alterations without prior written approval.</p>
+
+<h3>5. Development Rights</h3>
+<p>5.1. The Lessee may develop the Land as specified in Annex B, subject to obtaining all necessary approvals.</p>
+<p>5.2. All improvements and structures become the property of the Lessor upon lease expiration, unless otherwise agreed.</p>
+<p>5.3. The Lessee shall obtain building approvals from the relevant county government.</p>
+
+<h3>6. Maintenance</h3>
+<p>6.1. The Lessee shall maintain the Land in good condition and not allow waste or environmental degradation.</p>
+<p>6.2. The Lessor shall maintain boundary markers and access roads.</p>
+<p>6.3. The Lessee is responsible for rates, taxes, and utilities during the lease term.</p>
+
+<h3>7. Insurance</h3>
+<p>7.1. The Lessee shall insure all improvements and structures against fire, theft, and third-party liability.</p>
+<p>7.2. The Lessor shall maintain title insurance where applicable.</p>
+
+<h3>8. Environmental Compliance</h3>
+<p>8.1. The Lessee shall comply with the <strong>Environmental Management and Coordination Act, 1999</strong>.</p>
+<p>8.2. An Environmental Impact Assessment (EIA) may be required for certain developments.</p>
+
+<h3>9. Assignment and Subletting</h3>
+<p>The Lessee may not assign or sublet without prior written consent, which shall not be unreasonably withheld.</p>
+
+<h3>10. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control, provided notice is given within 14 days.</p>
+
+<h3>11. Governing Law and Dispute Resolution</h3>
+<p>This Agreement is governed by the <strong>Laws of Kenya</strong> and the <strong>Land Act, 2012</strong>. Disputes shall be resolved through arbitration under the <strong>Arbitration Act, 1995</strong>.</p>
+
+<h3>12. Termination</h3>
+<p>12.1. Either party may terminate for material breach with <strong>90 days' written notice</strong>.</p>
+<p>12.2. The Lessor may terminate immediately for unauthorized use or environmental damage.</p>
+<p>12.3. Upon termination, the Lessee shall vacate and restore the Land unless improvements are to remain.</p>
+
+<h3>13. Re-entry</h3>
+<p>The Lessor may re-enter the Land if rent is unpaid for 60 days or upon material breach, without prejudice to other remedies.</p>
+
+<h3>14. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>15. Amendments</h3>
+<p>No modification shall be valid unless in writing and signed by both Parties.</p>
+
+<h3>16. Severability</h3>
+<p>If any provision is held invalid, the remaining provisions continue in full force.</p>
+
+<h3>17. Notices</h3>
+<p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "re-property-mgmt",
+        title: "Property Management Agreement",
+        description:
+          "Engagement of a property manager for residential or commercial properties.",
+        icon: "🏢",
+        data: {
+          title: "Property Management Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the engagement of a Property Manager to manage, maintain, and lease the Owner's property, including tenant management, maintenance, financial reporting, and commission terms.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate with 60 days' written notice. The Owner may terminate immediately for mismanagement or fraud.",
+          dispute_resolution:
+            "Disputes shall be resolved through arbitration under the Arbitration Act, 1995 (Kenya).",
+          ip_terms:
+            "No intellectual property is involved. The Manager retains operational knowledge and systems.",
+          renewal_terms:
+            "This Agreement renews annually unless either party provides 60 days' written notice.",
+          payment_terms:
+            "Commission deducted from collected rent, paid monthly",
+          sla_metrics:
+            "Rent collection: 95% target. Maintenance response: 24 hours. Financial reports: monthly. Tenant placement: within 30 days of vacancy.",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            renewal_terms: true,
+          },
+          content_html: `<h2>Property Management Agreement</h2>
+<p>This Agreement governs the engagement of the Property Manager to manage the Owner's property as described in the MOU header.</p>
+
+<h3>1. Definitions</h3>
+<ul>
+  <li>"<strong>Property</strong>" means the property described in Annex A, including address, type, and number of units.</li>
+  <li>"<strong>Tenants</strong>" means persons or entities leasing the Property.</li>
+  <li>"<strong>Management Fee</strong>" means the commission payable to the Manager.</li>
+</ul>
+
+<h3>2. Scope of Services</h3>
+<p>2.1. The Manager shall manage the Property including tenant sourcing, rent collection, maintenance, and financial reporting.</p>
+<p>2.2. Services are detailed in <strong>Annex B</strong>.</p>
+
+<h3>3. Tenant Management</h3>
+<p>3.1. The Manager shall screen prospective tenants (credit checks, references, employment verification).</p>
+<p>3.2. The Manager shall prepare and execute lease agreements on the Owner's behalf.</p>
+<p>3.3. The Manager shall handle tenant complaints, disputes, and evictions as authorized.</p>
+<p>3.4. Target tenant placement: within <strong>30 days</strong> of vacancy.</p>
+
+<h3>4. Rent Collection</h3>
+<p>4.1. The Manager shall collect rent and deposit it into the Owner's designated account within 48 hours of receipt.</p>
+<p>4.2. Target rent collection rate: <strong>95%</strong> of invoiced rent.</p>
+<p>4.3. The Manager shall issue rent reminders 7 days before the due date.</p>
+
+<h3>5. Maintenance</h3>
+<p>5.1. The Manager shall coordinate routine maintenance and repairs.</p>
+<p>5.2. Repairs below KES _____ may be authorized by the Manager. Above this amount requires Owner approval.</p>
+<p>5.3. Response time for urgent repairs: <strong>24 hours</strong>.</p>
+<p>5.4. The Manager shall maintain a list of approved contractors.</p>
+
+<h3>6. Financial Reporting</h3>
+<p>6.1. The Manager shall provide monthly financial statements by the 10th of each month.</p>
+<p>6.2. Reports shall include rent collected, expenses, maintenance costs, and net income.</p>
+<p>6.3. The Manager shall maintain separate trust accounts for the Owner's funds.</p>
+
+<h3>7. Management Fee</h3>
+<p>7.1. The Management Fee is _____% of collected rent, as specified in Annex C.</p>
+<p>7.2. Additional fees for tenant placement: _____% of annual rent.</p>
+<p>7.3. Fees are deducted from collected rent before remittance to the Owner.</p>
+
+<h3>8. Insurance</h3>
+<p>8.1. The Owner shall maintain property insurance.</p>
+<p>8.2. The Manager shall maintain professional indemnity insurance.</p>
+
+<h3>9. Compliance</h3>
+<p>The Manager shall comply with the <strong>Landlord and Tenant (Shops, Hotels and Catering Establishments) Act</strong>, <strong>Local Government Act</strong>, and all applicable regulations.</p>
+
+<h3>10. Confidentiality</h3>
+<p>The Manager shall keep confidential the Owner's financial and tenant information.</p>
+
+<h3>11. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>12. Governing Law and Dispute Resolution</h3>
+<p>This Agreement is governed by the <strong>Laws of Kenya</strong>. Disputes shall be resolved through arbitration under the <strong>Arbitration Act, 1995</strong>.</p>
+
+<h3>13. Termination</h3>
+<p>13.1. Either party may terminate with <strong>60 days' written notice</strong>.</p>
+<p>13.2. The Owner may terminate immediately for mismanagement, fraud, or material breach.</p>
+<p>13.3. Upon termination, the Manager shall return all records and keys within 14 days.</p>
+
+<h3>14. Handover</h3>
+<p>Upon termination, the Manager shall provide a complete handover including tenant files, financial records, keys, and pending maintenance issues.</p>
+
+<h3>15. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>16. Amendments</h3>
+<p>No modification shall be valid unless in writing and signed by both Parties.</p>
+
+<h3>17. Severability</h3>
+<p>If any provision is held invalid, the remaining provisions continue in full force.</p>
+
+<h3>18. Notices</h3>
+<p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "re-sale",
+        title: "Property Sale Agreement",
+        description:
+          "Sale of residential or commercial property with conditions and warranties.",
+        icon: "🏠",
+        data: {
+          title: "Property Sale Agreement",
+          agreement_type: "Other",
+          description:
+            "This Agreement governs the sale and purchase of the property described herein, including purchase price, payment terms, representations and warranties, completion requirements, and risk transfer.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "The Buyer may terminate if the Seller fails to complete within the agreed period. The Seller may terminate if the Buyer fails to make payment as agreed.",
+          dispute_resolution:
+            "Disputes shall be resolved through arbitration under the Arbitration Act, 1995 (Kenya).",
+          ip_terms:
+            "No intellectual property is involved in the sale of real property.",
+          payment_terms: "As per the payment schedule in Annex B",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+          },
+          content_html: `<h2>Property Sale Agreement</h2>
+<p>This Agreement governs the sale of the property described in Annex A (the "<strong>Property</strong>") from the Seller to the Buyer.</p>
+
+<h3>1. Property Description</h3>
+<p>1.1. The Property is described in <strong>Annex A</strong>, including title reference, location, acreage, and encumbrances.</p>
+<p>1.2. The Seller warrants good and marketable title, free from undisclosed encumbrances.</p>
+
+<h3>2. Purchase Price</h3>
+<p>2.1. The purchase price is KES _____ as specified in the MOU header.</p>
+<p>2.2. Payment shall be made as per the schedule in <strong>Annex B</strong>.</p>
+<p>2.3. A deposit of _____% is payable upon signing this Agreement.</p>
+
+<h3>3. Completion</h3>
+<p>3.1. Completion shall occur within _____ days of signing.</p>
+<p>3.2. At completion, the Seller shall transfer title and deliver possession.</p>
+<p>3.3. The Buyer shall pay the balance of the purchase price at completion.</p>
+
+<h3>4. Representations and Warranties</h3>
+<p>4.1. The Seller warrants:</p>
+<ul>
+  <li>Good and marketable title;</li>
+  <li>No undisclosed encumbrances, liens, or disputes;</li>
+  <li>All rates and taxes are current;</li>
+  <li>No planning or zoning restrictions not disclosed;</li>
+  <li>No material defects not disclosed.</li>
+</ul>
+<p>4.2. The Buyer warrants financial capacity to complete the purchase.</p>
+
+<h3>5. Due Diligence</h3>
+<p>5.1. The Buyer may conduct due diligence for _____ days from signing.</p>
+<p>5.2. The Seller shall provide all relevant documents (title, survey, rates clearance, etc.).</p>
+<p>5.3. The Buyer may engage professionals for inspection and verification.</p>
+
+<h3>6. Transfer of Title</h3>
+<p>6.1. The Seller shall execute all documents necessary to transfer title.</p>
+<p>6.2. Transfer costs (stamp duty, registration, legal fees) are borne by the Buyer unless otherwise agreed.</p>
+<p>6.3. Stamp duty at the applicable rate under the <strong>Stamp Duty Act (Cap 480)</strong> is the Buyer's responsibility.</p>
+
+<h3>7. Risk and Possession</h3>
+<p>7.1. Risk of loss or damage passes to the Buyer upon completion.</p>
+<p>7.2. Possession is delivered at completion.</p>
+
+<h3>8. Encumbrances</h3>
+<p>The Property shall be delivered free from all encumbrances, except those disclosed and accepted by the Buyer.</p>
+
+<h3>9. Compliance</h3>
+<p>9.1. Transfer shall comply with the <strong>Land Registration Act, 2012</strong> and <strong>Land Act, 2012</strong>.</p>
+<p>9.2. If the Property is agricultural land, compliance with the <strong>Land Control Act (Cap 302)</strong> may be required.</p>
+
+<h3>10. Confidentiality</h3>
+<p>Both parties shall keep confidential the terms of this Agreement and any personal information disclosed.</p>
+
+<h3>11. Force Majeure</h3>
+<p>Neither party shall be liable for delay due to events beyond reasonable control, provided notice is given within 7 days.</p>
+
+<h3>12. Governing Law and Dispute Resolution</h3>
+<p>This Agreement is governed by the <strong>Laws of Kenya</strong>. Disputes shall be resolved through arbitration under the <strong>Arbitration Act, 1995</strong>.</p>
+
+<h3>13. Termination</h3>
+<p>13.1. The Buyer may terminate if the Seller fails to complete within the agreed period.</p>
+<p>13.2. The Seller may terminate if the Buyer fails to make payment as agreed.</p>
+
+<h3>14. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>15. Amendments</h3>
+<p>No modification shall be valid unless in writing and signed by both Parties.</p>
+
+<h3>16. Severability</h3>
+<p>If any provision is held invalid, the remaining provisions continue in full force.</p>
+
+<h3>17. Notices</h3>
+<p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "re-construction",
+        title: "Construction Contract",
+        description:
+          "Building works with milestones, payment schedules, and defects liability.",
+        icon: "🔨",
+        data: {
+          title: "Construction Works Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the engagement of a Contractor for construction works, including scope, milestones, payment schedules, quality standards, defects liability, and site management.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate for material breach with 30 days' written notice. The Client may terminate for convenience with 60 days' notice.",
+          dispute_resolution:
+            "Disputes shall be resolved through the Chartered Institute of Arbitrators (Kenya Branch) arbitration under the Arbitration Act, 1995.",
+          ip_terms:
+            "Designs and drawings remain the property of the originating party. The Client receives a license for the completed works.",
+          renewal_terms:
+            "This Agreement covers a specific project and does not renew. Separate agreements may be executed for future projects.",
+          payment_terms: "Milestone-based payments as per Annex B",
+          sla_metrics:
+            "Project completion: on or before the agreed date. Quality: compliant with approved drawings and Kenya Bureau of Standards. Defects liability: 12 months from completion.",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            ip_terms: true,
+          },
+          content_html: `<h2>Construction Works Agreement</h2>
+<p>This Agreement governs the construction works described in Annex A between the Client and the Contractor.</p>
+
+<h3>1. Definitions</h3>
+<ul>
+  <li>"<strong>Works</strong>" means the construction works described in Annex A.</li>
+  <li>"<strong>Contract Sum</strong>" means the total price for the Works.</li>
+  <li>"<strong>Completion Date</strong>" means the date by which the Works must be completed.</li>
+  <li>"<strong>Defects Liability Period</strong>" means the period after completion during which the Contractor must rectify defects.</li>
+</ul>
+
+<h3>2. Scope of Works</h3>
+<p>2.1. The Works are described in <strong>Annex A</strong>, including drawings, specifications, and bills of quantities.</p>
+<p>2.2. Any variations must be agreed in writing before execution.</p>
+
+<h3>3. Contract Sum and Payment</h3>
+<p>3.1. The Contract Sum is KES _____ as specified in the MOU header.</p>
+<p>3.2. Payments are milestone-based as per <strong>Annex B</strong>.</p>
+<p>3.3. The Contractor shall submit progress claims with supporting documentation.</p>
+<p>3.4. The Client shall pay within 30 days of approved progress claims.</p>
+
+<h3>4. Time and Progress</h3>
+<p>4.1. The Works shall be completed by the Completion Date specified in Annex A.</p>
+<p>4.2. The Contractor shall submit a construction programme within 14 days of signing.</p>
+<p>4.3. Extensions of time may be granted for variations or force majeure events.</p>
+
+<h3>5. Quality and Standards</h3>
+<p>5.1. The Works shall comply with approved drawings, specifications, and the <strong>Kenya Bureau of Standards</strong>.</p>
+<p>5.2. The Client may engage an independent inspector to verify quality.</p>
+<p>5.3. Defective work must be rectified at the Contractor's cost.</p>
+
+<h3>6. Site Management</h3>
+<p>6.1. The Contractor shall provide a qualified site manager.</p>
+<p>6.2. The Contractor shall maintain safety standards in compliance with the <strong>Occupational Safety and Health Act, 2007</strong>.</p>
+<p>6.3. The Contractor shall maintain adequate insurance.</p>
+
+<h3>7. Materials</h3>
+<p>7.1. Materials shall be new and of the quality specified in Annex A.</p>
+<p>7.2. The Client may inspect materials before installation.</p>
+<p>7.3. Materials become the Client's property upon payment.</p>
+
+<h3>8. Defects Liability</h3>
+<p>8.1. The Defects Liability Period is <strong>12 months</strong> from completion.</p>
+<p>8.2. The Contractor shall rectify defects within 14 days of notification.</p>
+<p>8.3. Failure to rectify allows the Client to engage another contractor at the Contractor's cost.</p>
+
+<h3>9. Insurance</h3>
+<p>The Contractor shall maintain contractor's all-risk insurance and third-party liability insurance.</p>
+
+<h3>10. Compliance</h3>
+<p>The Works shall comply with the <strong>Physical and Land Use Planning Act, 2019</strong>, <strong>Building Code</strong>, and all applicable regulations.</p>
+
+<h3>11. Confidentiality</h3>
+<p>Both parties shall keep confidential the terms of this Agreement and proprietary information.</p>
+
+<h3>12. Force Majeure</h3>
+<p>Neither party shall be liable for delay due to events beyond reasonable control, provided notice is given within 14 days.</p>
+
+<h3>13. Governing Law and Dispute Resolution</h3>
+<p>This Agreement is governed by the <strong>Laws of Kenya</strong>. Disputes shall be resolved through the <strong>Chartered Institute of Arbitrators (Kenya Branch)</strong>.</p>
+
+<h3>14. Termination</h3>
+<p>14.1. Either party may terminate for material breach with <strong>30 days' written notice</strong>.</p>
+<p>14.2. The Client may terminate for convenience with <strong>60 days' written notice</strong>, paying for work completed.</p>
+
+<h3>15. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>16. Amendments</h3>
+<p>No modification shall be valid unless in writing and signed by both Parties.</p>
+
+<h3>17. Severability</h3>
+<p>If any provision is held invalid, the remaining provisions continue in full force.</p>
+
+<h3>18. Notices</h3>
+<p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
+        },
+      },
+    ],
+  },
+
+  // ============================================================================
+  // EMPLOYMENT
+  // ============================================================================
+  {
+    id: "employment",
+    title: "Employment & HR",
+    description: "Employment contracts, consultancy, and HR agreements.",
+    templates: [
+      {
+        id: "emp-contract",
+        title: "Employment Contract",
+        description:
+          "Standard employment terms with benefits, leave, and termination provisions.",
+        icon: "👔",
+        data: {
+          title: "Employment Contract",
+          agreement_type: "Other",
+          description:
+            "This Contract governs the employment of the Employee by the Employer, including duties, compensation, benefits, leave, confidentiality, and termination provisions.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate with 1 month's written notice during probation, or 3 months' written notice after confirmation. The Employer may terminate for gross misconduct without notice.",
+          dispute_resolution:
+            "Disputes shall first be referred to the Employment and Labour Relations Court. Mediation may be attempted before litigation.",
+          ip_terms:
+            "Intellectual property created during employment belongs to the Employer. The Employee assigns all rights to the Employer.",
+          renewal_terms:
+            "This is a continuous employment contract and does not renew. Probation and confirmation terms apply.",
+          payment_terms: "Monthly salary, paid on the _____ of each month",
+          sla_metrics:
+            "Performance reviews: quarterly. Salary review: annually. Leave processing: 14 days.",
+          confidentiality: true,
+          non_compete: false,
+          non_solicitation: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            ip_terms: true,
+          },
+          content_html: `<h2>Employment Contract</h2>
+<p>This Contract is entered into between the Employer and Employee identified in the MOU header.</p>
+
+<h3>1. Position and Duties</h3>
+<p>1.1. The Employee is engaged as <strong>_____</strong> in the <strong>_____</strong> department.</p>
+<p>1.2. Duties are as described in Annex A and as reasonably assigned by the Employer.</p>
+<p>1.3. The Employee shall report to <strong>_____</strong>.</p>
+
+<h3>2. Commencement and Probation</h3>
+<p>2.1. Employment commences on the Effective Date.</p>
+<p>2.2. The first <strong>3 months</strong> is a probationary period.</p>
+<p>2.3. Either party may terminate during probation with <strong>1 month's written notice</strong>.</p>
+<p>2.4. Upon successful completion, the Employee is confirmed in writing.</p>
+
+<h3>3. Remuneration</h3>
+<p>3.1. Basic salary: KES _____ per month.</p>
+<p>3.2. Allowances: _____ as specified in Annex B.</p>
+<p>3.3. Salary is paid monthly on the _____ of each month via bank transfer.</p>
+<p>3.4. Salary review: annually, based on performance and company policy.</p>
+
+<h3>4. Benefits</h3>
+<p>4.1. <strong>NHIF:</strong> statutory contributions as required.</p>
+<p>4.2. <strong>NSSF:</strong> statutory contributions as required.</p>
+<p>4.3. <strong>Medical Insurance:</strong> as per company policy (Annex B).</p>
+<p>4.4. <strong>Annual Leave:</strong> 21 working days per year.</p>
+<p>4.5. <strong>Sick Leave:</strong> as per the Employment Act, 2007.</p>
+<p>4.6. <strong>Compassionate Leave:</strong> 5 days per year.</p>
+<p>4.7. <strong>Public Holidays:</strong> as gazetted.</p>
+
+<h3>5. Working Hours</h3>
+<p>5.1. Standard hours: 8:00 AM to 5:00 PM, Monday to Friday.</p>
+<p>5.2. Overtime may be required and compensated as per the Employment Act, 2007.</p>
+
+<h3>6. Leave</h3>
+<p>6.1. Annual leave requests must be submitted 14 days in advance.</p>
+<p>6.2. Leave may be carried over with prior approval.</p>
+<p>6.3. Unused leave is paid out upon termination.</p>
+
+<h3>7. Confidentiality</h3>
+<p>7.1. The Employee shall keep confidential all proprietary information during and after employment.</p>
+<p>7.2. Confidential information includes trade secrets, customer data, business strategies, and financial information.</p>
+
+<h3>8. Intellectual Property</h3>
+<p>8.1. Intellectual property created during employment belongs to the Employer.</p>
+<p>8.2. The Employee assigns all rights to such IP to the Employer.</p>
+<p>8.3. The Employee shall cooperate in protecting the Employer's IP rights.</p>
+
+<h3>9. Non-Solicitation</h3>
+<p>During employment and for 12 months thereafter, the Employee shall not solicit the Employer's clients or employees.</p>
+
+<h3>10. Data Protection</h3>
+<p>The Employer shall process employee data in compliance with the <strong>Data Protection Act, 2019</strong>.</p>
+
+<h3>11. Disciplinary Procedure</h3>
+<p>11.1. Disciplinary matters are governed by the Employment Act, 2007 and company policy.</p>
+<p>11.2. The Employee has the right to a fair hearing before any disciplinary action.</p>
+
+<h3>12. Termination</h3>
+<p>12.1. After confirmation: <strong>3 months' written notice</strong> by either party, or payment in lieu.</p>
+<p>12.2. During probation: <strong>1 month's written notice</strong>.</p>
+<p>12.3. Summary dismissal for gross misconduct is permitted without notice.</p>
+<p>12.4. Final settlement within 7 days of termination as required by the Employment Act.</p>
+
+<h3>13. Compliance</h3>
+<p>This Contract is subject to the <strong>Employment Act, 2007</strong>, <strong>Labour Relations Act, 2007</strong>, and <strong>Work Injury Benefits Act, 2007</strong>.</p>
+
+<h3>14. Governing Law and Dispute Resolution</h3>
+<p>This Contract is governed by the <strong>Laws of Kenya</strong>. Disputes shall be referred to the <strong>Employment and Labour Relations Court</strong>.</p>
+
+<h3>15. Entire Agreement</h3>
+<p>This Contract constitutes the understanding between the Parties.</p>
+
+<h3>16. Amendments</h3>
+<p>No modification shall be valid unless in writing and signed by both Parties.</p>
+
+<h3>17. Severability</h3>
+<p>If any provision is held invalid, the remaining provisions continue in full force.</p>
+
+<h3>18. Notices</h3>
+<p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "emp-consultancy",
+        title: "Consultancy Agreement",
+        description:
+          "Independent contractor engagement with deliverables and IP assignment.",
+        icon: "🧑‍💼",
+        data: {
+          title: "Consultancy Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the engagement of an independent Consultant to provide services to the Client, including scope, fees, deliverables, intellectual property, and confidentiality.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate for material breach with 14 days' written notice. The Client may terminate for convenience with 30 days' notice.",
+          dispute_resolution:
+            "Disputes shall be resolved through arbitration under the Arbitration Act, 1995 (Kenya).",
+          ip_terms:
+            "All work product created under this Agreement is owned by the Client upon full payment. The Consultant retains pre-existing IP.",
+          renewal_terms:
+            "This Agreement may be extended by written agreement for additional periods.",
+          payment_terms: "Net 30 days from invoice date",
+          sla_metrics:
+            "Deliverables: as per project timeline in Annex A. Response time: 48 hours. Weekly progress reports.",
+          confidentiality: true,
+          confidentiality_duration: "2 years",
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            renewal_terms: true,
+            ip_terms: true,
+          },
+          content_html: `<h2>Consultancy Agreement</h2>
+<p>This Agreement governs the engagement of the Consultant by the Client for the services described in Annex A.</p>
+
+<h3>1. Engagement</h3>
+<p>1.1. The Consultant is engaged as an <strong>independent contractor</strong>, not an employee.</p>
+<p>1.2. The Consultant is responsible for their own taxes, insurance, and benefits.</p>
+
+<h3>2. Scope of Services</h3>
+<p>2.1. Services are defined in <strong>Annex A</strong> and may be amended by written agreement.</p>
+<p>2.2. The Consultant shall perform with reasonable skill and care.</p>
+
+<h3>3. Term</h3>
+<p>This Agreement commences on the Effective Date and continues for the term in the MOU header.</p>
+
+<h3>4. Fees and Payment</h3>
+<p>4.1. Fees: KES _____ as specified in Annex B.</p>
+<p>4.2. Invoices payable within <strong>30 days</strong>.</p>
+<p>4.3. Expenses reimbursable with prior approval and receipts.</p>
+
+<h3>5. Deliverables</h3>
+<p>5.1. Deliverables as specified in Annex A.</p>
+<p>5.2. Client review within 5 business days of delivery.</p>
+
+<h3>6. Intellectual Property</h3>
+<p>6.1. Work product owned by Client upon full payment.</p>
+<p>6.2. Consultant retains pre-existing IP.</p>
+<p>6.3. License granted for pre-existing IP incorporated into deliverables.</p>
+
+<h3>7. Confidentiality</h3>
+<p>Both parties keep confidential proprietary information for <strong>2 years</strong> following termination.</p>
+
+<h3>8. Data Protection</h3>
+<p>Both parties comply with the <strong>Data Protection Act, 2019</strong>.</p>
+
+<h3>9. Indemnification</h3>
+<p>Each party indemnifies the other against claims arising from its own breach or negligence.</p>
+
+<h3>10. Limitation of Liability</h3>
+<p>Consultant's aggregate liability not to exceed total fees paid. No indirect or consequential damages.</p>
+
+<h3>11. Force Majeure</h3>
+<p>Neither party liable for non-performance due to events beyond control.</p>
+
+<h3>12. Governing Law and Dispute Resolution</h3>
+<p>Governed by the <strong>Laws of Kenya</strong>. Disputes resolved through arbitration under the <strong>Arbitration Act, 1995</strong>.</p>
+
+<h3>13. Termination</h3>
+<p>13.1. Either party: <strong>14 days' notice</strong> for material breach.</p>
+<p>13.2. Client: <strong>30 days' notice</strong> for convenience.</p>
+<p>13.3. Payment for work completed up to termination.</p>
+
+<h3>14. Entire Agreement</h3>
+<p>This Agreement constitutes the entire understanding.</p>
+
+<h3>15. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>16. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>17. Notices</h3>
+<p>In writing to addresses in MOU header.</p>`,
+        },
+      },
+      {
+        id: "emp-secondment",
+        title: "Secondment Agreement",
+        description:
+          "Temporary assignment of an employee to another organization.",
+        icon: "🔄",
+        data: {
+          title: "Employee Secondment Agreement",
+          agreement_type: "Other",
+          description:
+            "This Agreement governs the temporary secondment of an employee from the Home Organization to the Host Organization, including duties, duration, compensation, and return obligations.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate with 30 days' written notice. The Home Organization may recall the employee with 14 days' notice.",
+          dispute_resolution:
+            "Disputes between the Home and Host Organizations shall be resolved through arbitration under the Arbitration Act, 1995 (Kenya).",
+          ip_terms:
+            "IP created during secondment is owned as agreed between the Home and Host Organizations.",
+          renewal_terms:
+            "Secondment may be extended by written agreement of all parties.",
+          payment_terms:
+            "Home Organization pays salary; Host Organization reimburses as per Annex B",
+          confidentiality: true,
+          non_compete: false,
+          non_solicitation: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            renewal_terms: true,
+          },
+          content_html: `<h2>Employee Secondment Agreement</h2>
+<p>This Agreement governs the secondment of the Employee from the Home Organization to the Host Organization.</p>
+
+<h3>1. Definitions</h3>
+<ul>
+  <li>"<strong>Home Organization</strong>" means the employer of the Employee.</li>
+  <li>"<strong>Host Organization</strong>" means the organization to which the Employee is seconded.</li>
+  <li>"<strong>Secondment Period</strong>" means the duration of the secondment.</li>
+</ul>
+
+<h3>2. Secondment</h3>
+<p>2.1. The Home Organization secondes the Employee to the Host Organization for the Secondment Period.</p>
+<p>2.2. The Employee remains an employee of the Home Organization throughout.</p>
+
+<h3>3. Duties</h3>
+<p>3.1. The Employee shall perform duties as specified by the Host Organization, as described in Annex A.</p>
+<p>3.2. The Employee shall comply with the Host Organization's policies and procedures.</p>
+
+<h3>4. Duration</h3>
+<p>4.1. Secondment commences on the Effective Date and continues for _____ months.</p>
+<p>4.2. Extension requires written agreement of all parties.</p>
+
+<h3>5. Compensation</h3>
+<p>5.1. The Home Organization continues to pay the Employee's salary and benefits.</p>
+<p>5.2. The Host Organization reimburses the Home Organization as specified in Annex B.</p>
+<p>5.3. The Host Organization may provide additional allowances as agreed.</p>
+
+<h3>6. Leave</h3>
+<p>Leave is approved by the Host Organization but processed through the Home Organization.</p>
+
+<h3>7. Confidentiality</h3>
+<p>The Employee shall keep confidential the Host Organization's proprietary information during and after the secondment.</p>
+
+<h3>8. Intellectual Property</h3>
+<p>IP created during secondment is owned as agreed between the Home and Host Organizations in Annex C.</p>
+
+<h3>9. Data Protection</h3>
+<p>Personal data processing shall comply with the <strong>Data Protection Act, 2019</strong>. A data sharing agreement between the organizations may be required.</p>
+
+<h3>10. Insurance and Liability</h3>
+<p>10.1. The Home Organization maintains employment insurance.</p>
+<p>10.2. The Host Organization maintains workplace insurance.</p>
+<p>10.3. Third-party liability during secondment is the Host Organization's responsibility.</p>
+
+<h3>11. Return</h3>
+<p>11.1. Upon completion, the Employee returns to the Home Organization.</p>
+<p>11.2. The Employee shall hand over all Host Organization materials and information.</p>
+
+<h3>12. Non-Solicitation</h3>
+<p>During secondment and for 6 months thereafter, the Employee shall not solicit the Host Organization's clients or employees.</p>
+
+<h3>13. Governing Law and Dispute Resolution</h3>
+<p>Governed by the <strong>Laws of Kenya</strong>. Disputes resolved through arbitration under the <strong>Arbitration Act, 1995</strong>.</p>
+
+<h3>14. Termination</h3>
+<p>14.1. Either party may terminate with <strong>30 days' written notice</strong>.</p>
+<p>14.2. Home Organization may recall the employee with <strong>14 days' notice</strong>.</p>
+
+<h3>15. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between all parties.</p>
+
+<h3>16. Amendments</h3>
+<p>Written agreement of all parties required.</p>
+
+<h3>17. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>18. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "emp-noncompete",
+        title: "Non-Compete Agreement",
+        description:
+          "Restrict employee from competing during and after employment.",
+        icon: "🚫",
+        data: {
+          title: "Non-Compete and Restrictive Covenants Agreement",
+          agreement_type: "NDA",
+          description:
+            "This Agreement sets out the restrictive covenants binding on the Employee during and after employment, including non-competition, non-solicitation, and confidentiality obligations.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "This Agreement terminates upon termination of employment. Restrictive covenants survive for the periods specified herein.",
+          dispute_resolution:
+            "Disputes shall be referred to the Employment and Labour Relations Court.",
+          ip_terms: "All IP created during employment belongs to the Employer.",
+          renewal_terms:
+            "This Agreement continues for the duration of employment and the restrictive periods thereafter.",
+          confidentiality: true,
+          confidentiality_duration: "2 years",
+          non_compete: true,
+          non_solicitation: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            ip_terms: true,
+          },
+          content_html:
+            `<h2>Non-Compete and Restrictive Covenants Agreement</h2>
+<p>This Agreement sets out the restrictive covenants binding on the Employee.</p>
+
+<h3>1. Non-Competition</h3>
+<p>1.1. During employment and for <strong>12 months</strong> after termination, the Employee shall not:</p>
+<ul>
+  <li>Engage in any business that competes with the Employer;</li>
+  <li>Work for a competitor of the Employer;</li>
+  <li>Be a shareholder, director, or advisor to a competitor.</li>
+</ul>
+<p>1.2. This restriction applies within <strong>Kenya</strong> (or as specified in Annex A).</p>
+<p>1.3. The Employer may waive this restriction by written notice.</p>
+
+<h3>2. Non-Solicitation of Clients</h3>
+<p>During employment and for <strong>12 months</strong> after termination, the Employee shall not:</p>
+<ul>
+  <li>Solicit the Employer's clients or customers;</li>
+  <li>Divert business from the Employer;</li>
+  <li>Encourage clients to terminate their relationship with the Employer.</li>
+</ul>
+
+<h3>3. Non-Solicitation of Employees</h3>
+<p>During employment and for <strong>12 months</strong> after termination, the Employee shall not:</p>
+<ul>
+  <li>Solicit or recruit the Employer's employees;</li>
+  <li>Encourage employees to leave the Employer.</li>
+</ul>
+
+<h3>4. Confidentiality</h3>
+<p>4.1. The Employee shall keep confidential all proprietary information during and after employment.</p>
+<p>4.2. Confidential information includes trade secrets, customer data, business strategies, and financial information.</p>
+<p>4.3. Confidentiality obligations survive for <strong>2 years</strong> after termination.</p>
+
+<h3>5. Intellectual Property</h3>
+<p>All IP created during employment belongs to the Employer. The Employee assigns all rights.</p>
+
+<h3>6. Return of Materials</h3>
+<p>Upon termination, the Employee shall return all documents, data, and materials belonging to the Employer.</p>
+
+<h3>7. Reasonableness</h3>
+<p>The Employee acknowledges that these restrictions are reasonable and necessary to protect the Employer's legitimate business interests.</p>
+
+<h3>8. Severability</h3>
+<p>If any restriction is held unenforceable, the remaining restrictions continue in full force. The court may modify unenforceable restrictions to the minimum extent necessary.</p>
+
+<h3>9. Remedies</h3>
+<p>9.1. The Employer may seek injunctive relief for breach of this Agreement.</p>
+<p>9.2. The Employee shall indemnify the Employer against losses arising from breach.</p>
+
+<h3>10. Governing Law</h3>
+<p>This Agreement is governed by the <strong>Laws of Kenya</strong>. Disputes shall be referred to the <strong>Employment and Labour Relations Court</strong>.</p>
+
+<h3>11. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>12. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>13. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
+    ],
+  },
 ];

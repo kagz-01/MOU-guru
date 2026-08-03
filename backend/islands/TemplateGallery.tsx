@@ -48,6 +48,7 @@ export default function TemplateGallery(
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [saveInProgress, setSaveInProgress] = useState(false);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const mapApiTemplate = (template: Record<string, unknown>): MouTemplate => {
     return {
@@ -187,6 +188,21 @@ export default function TemplateGallery(
     (c) => c.id === activeCategory,
   )?.templates || [];
   const publicTemplates = remoteTemplates ?? [];
+
+  // Filter templates based on search query
+  const filteredTemplates = searchQuery.trim()
+    ? categoryTemplates.filter((t) =>
+      t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      t.description.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    : categoryTemplates;
+
+  const filteredPublicTemplates = searchQuery.trim()
+    ? publicTemplates.filter((t) =>
+      t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      t.description.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    : publicTemplates;
 
   const currentPreview = pending?.previewMode === "ai" && pending?.aiStructured
     ? pending.aiStructured
@@ -414,8 +430,44 @@ export default function TemplateGallery(
 
               {/* Template Grid */}
               <div class="flex-1">
+                {/* Search Input */}
+                <div class="mb-6">
+                  <div class="relative">
+                    <svg
+                      class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      />
+                    </svg>
+                    <input
+                      type="text"
+                      placeholder="Search templates..."
+                      value={searchQuery}
+                      onInput={(e) =>
+                        setSearchQuery((e.target as HTMLInputElement).value)}
+                      class="w-full pl-10 pr-4 py-3 bg-background/50 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:outline-none transition-all text-sm"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                  {categoryTemplates.map((template) => (
+                  {filteredTemplates.map((template) => (
                     <div
                       key={template.id}
                       onClick={() => applyTemplate(template)}
@@ -461,13 +513,23 @@ export default function TemplateGallery(
                   ))}
                 </div>
 
-                {publicTemplates.length > 0 && (
+                {/* No results message */}
+                {searchQuery && filteredTemplates.length === 0 && (
+                  <div class="text-center py-12">
+                    <p class="text-muted-foreground text-sm">
+                      No templates match "{searchQuery}". Try a different search
+                      term.
+                    </p>
+                  </div>
+                )}
+
+                {filteredPublicTemplates.length > 0 && (
                   <div class="mt-12">
                     <h3 class="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">
                       Community Public Templates
                     </h3>
                     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                      {publicTemplates.map((template) => (
+                      {filteredPublicTemplates.map((template) => (
                         <div
                           key={`public-${template.id}`}
                           onClick={() => applyTemplate(template)}
