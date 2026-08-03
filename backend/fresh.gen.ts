@@ -64,9 +64,11 @@ import * as $api_mou_id_verify_chain from "./routes/api/mou/[id]/verify-chain.ts
 import * as $api_mou_id_verify_party from "./routes/api/mou/[id]/verify-party.ts";
 import * as $api_mou_id_versions from "./routes/api/mou/[id]/versions.ts";
 import * as $api_mou_analyze from "./routes/api/mou/analyze.ts";
+import * as $api_mou_context from "./routes/api/mou/context.ts";
 import * as $api_mou_create from "./routes/api/mou/create.ts";
 import * as $api_mou_extract from "./routes/api/mou/extract.ts";
 import * as $api_mou_simulate from "./routes/api/mou/simulate.ts";
+import * as $api_mou_suggest from "./routes/api/mou/suggest.ts";
 import * as $api_mou_summary from "./routes/api/mou/summary.ts";
 import * as $api_notifications_index from "./routes/api/notifications/index.ts";
 import * as $api_notifications_preferences from "./routes/api/notifications/preferences.ts";
@@ -134,13 +136,19 @@ import * as $solutions from "./routes/solutions.tsx";
 import * as $synthesis from "./routes/synthesis.tsx";
 import * as $terms from "./routes/terms.tsx";
 import * as $verify from "./routes/verify.tsx";
+import * as $Accordion from "./islands/Accordion.tsx";
 import * as $AmendmentManager from "./islands/AmendmentManager.tsx";
 import * as $AmendmentModal from "./islands/AmendmentModal.tsx";
 import * as $AnalyticsFilterIsland from "./islands/AnalyticsFilterIsland.tsx";
 import * as $AnalyticsRefreshIsland from "./islands/AnalyticsRefreshIsland.tsx";
 import * as $AppLayout from "./islands/AppLayout.tsx";
+import * as $AuthLottie from "./islands/AuthLottie.tsx";
 import * as $BillingManager from "./islands/BillingManager.tsx";
+import * as $ChatMetricsDashboard from "./islands/ChatMetricsDashboard.tsx";
+import * as $CommandCenterIsland from "./islands/CommandCenterIsland.tsx";
+import * as $CommandPalette from "./islands/CommandPalette.tsx";
 import * as $CountryPhoneIsland from "./islands/CountryPhoneIsland.tsx";
+import * as $DarajaBillingIsland from "./islands/DarajaBillingIsland.tsx";
 import * as $DashboardActivityFeed from "./islands/DashboardActivityFeed.tsx";
 import * as $DashboardWorkQueue from "./islands/DashboardWorkQueue.tsx";
 import * as $DisputeResults from "./islands/DisputeResults.tsx";
@@ -162,11 +170,13 @@ import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $NotificationManager from "./islands/NotificationManager.tsx";
 import * as $ObligationTracker from "./islands/ObligationTracker.tsx";
 import * as $OrganizationManager from "./islands/OrganizationManager.tsx";
+import * as $PartnerCredibility from "./islands/PartnerCredibility.tsx";
 import * as $PartnerDirectoryIsland from "./islands/PartnerDirectoryIsland.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
 import * as $PasswordInput from "./islands/PasswordInput.tsx";
 import * as $PublicHeader from "./islands/PublicHeader.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
+import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
 import * as $RemindersManager from "./islands/RemindersManager.tsx";
 import * as $ReportBreachModal from "./islands/ReportBreachModal.tsx";
 import * as $ReportGeneratorIsland from "./islands/ReportGeneratorIsland.tsx";
@@ -181,6 +191,7 @@ import * as $TemplateLibrary from "./islands/TemplateLibrary.tsx";
 import * as $ThematicSynthesis from "./islands/ThematicSynthesis.tsx";
 import * as $ThemeToggle from "./islands/ThemeToggle.tsx";
 import * as $TiltCard from "./islands/TiltCard.tsx";
+import * as $WalletIsland from "./islands/WalletIsland.tsx";
 import * as $charts_BarChartIsland from "./islands/charts/BarChartIsland.tsx";
 import * as $charts_DonutChartIsland from "./islands/charts/DonutChartIsland.tsx";
 import * as $charts_HeatmapIsland from "./islands/charts/HeatmapIsland.tsx";
@@ -251,9 +262,11 @@ const manifest = {
     "./routes/api/mou/[id]/verify-party.ts": $api_mou_id_verify_party,
     "./routes/api/mou/[id]/versions.ts": $api_mou_id_versions,
     "./routes/api/mou/analyze.ts": $api_mou_analyze,
+    "./routes/api/mou/context.ts": $api_mou_context,
     "./routes/api/mou/create.ts": $api_mou_create,
     "./routes/api/mou/extract.ts": $api_mou_extract,
     "./routes/api/mou/simulate.ts": $api_mou_simulate,
+    "./routes/api/mou/suggest.ts": $api_mou_suggest,
     "./routes/api/mou/summary.ts": $api_mou_summary,
     "./routes/api/notifications/index.ts": $api_notifications_index,
     "./routes/api/notifications/preferences.ts": $api_notifications_preferences,
@@ -324,13 +337,19 @@ const manifest = {
     "./routes/verify.tsx": $verify,
   },
   islands: {
+    "./islands/Accordion.tsx": $Accordion,
     "./islands/AmendmentManager.tsx": $AmendmentManager,
     "./islands/AmendmentModal.tsx": $AmendmentModal,
     "./islands/AnalyticsFilterIsland.tsx": $AnalyticsFilterIsland,
     "./islands/AnalyticsRefreshIsland.tsx": $AnalyticsRefreshIsland,
     "./islands/AppLayout.tsx": $AppLayout,
+    "./islands/AuthLottie.tsx": $AuthLottie,
     "./islands/BillingManager.tsx": $BillingManager,
+    "./islands/ChatMetricsDashboard.tsx": $ChatMetricsDashboard,
+    "./islands/CommandCenterIsland.tsx": $CommandCenterIsland,
+    "./islands/CommandPalette.tsx": $CommandPalette,
     "./islands/CountryPhoneIsland.tsx": $CountryPhoneIsland,
+    "./islands/DarajaBillingIsland.tsx": $DarajaBillingIsland,
     "./islands/DashboardActivityFeed.tsx": $DashboardActivityFeed,
     "./islands/DashboardWorkQueue.tsx": $DashboardWorkQueue,
     "./islands/DisputeResults.tsx": $DisputeResults,
@@ -352,11 +371,13 @@ const manifest = {
     "./islands/NotificationManager.tsx": $NotificationManager,
     "./islands/ObligationTracker.tsx": $ObligationTracker,
     "./islands/OrganizationManager.tsx": $OrganizationManager,
+    "./islands/PartnerCredibility.tsx": $PartnerCredibility,
     "./islands/PartnerDirectoryIsland.tsx": $PartnerDirectoryIsland,
     "./islands/PartyManager.tsx": $PartyManager,
     "./islands/PasswordInput.tsx": $PasswordInput,
     "./islands/PublicHeader.tsx": $PublicHeader,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,
+    "./islands/PuterAIDemo.tsx": $PuterAIDemo,
     "./islands/RemindersManager.tsx": $RemindersManager,
     "./islands/ReportBreachModal.tsx": $ReportBreachModal,
     "./islands/ReportGeneratorIsland.tsx": $ReportGeneratorIsland,
@@ -371,6 +392,7 @@ const manifest = {
     "./islands/ThematicSynthesis.tsx": $ThematicSynthesis,
     "./islands/ThemeToggle.tsx": $ThemeToggle,
     "./islands/TiltCard.tsx": $TiltCard,
+    "./islands/WalletIsland.tsx": $WalletIsland,
     "./islands/charts/BarChartIsland.tsx": $charts_BarChartIsland,
     "./islands/charts/DonutChartIsland.tsx": $charts_DonutChartIsland,
     "./islands/charts/HeatmapIsland.tsx": $charts_HeatmapIsland,

@@ -474,12 +474,14 @@ export const AGREEMENT_TYPE_CONFIGS: Record<string, AgreementTypeConfig> = {
 // Get step labels based on agreement type
 export function getStepLabels(agreementType: string): string[] {
   const config = AGREEMENT_TYPE_CONFIGS[agreementType];
+  const labels: string[] = ["Agreement Type", "Core Details"];
+
   if (!config) {
-    return ["Base Parameters", "Legal Boundaries", "Lifecycle Directives"];
+    labels.push("Details", "Review & Confirm");
+    return labels;
   }
 
   const maxStep = Math.max(...config.fields.map((f) => f.step));
-  const labels: string[] = ["Base Parameters"];
 
   if (agreementType === "NDA") {
     labels.push("Confidentiality Terms", "Restrictions & IP");
@@ -493,10 +495,11 @@ export function getStepLabels(agreementType: string): string[] {
     labels.push("Partnership Terms", "Governance & Exit");
   } else {
     for (let i = 2; i <= maxStep; i++) {
-      labels.push(`Phase ${i}`);
+      labels.push(`Details ${i - 1}`);
     }
   }
 
+  labels.push("Review & Confirm");
   return labels;
 }
 

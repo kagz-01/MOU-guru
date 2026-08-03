@@ -149,16 +149,335 @@ interface MouAnalysisInput {
   binding_metadata?: Record<string, boolean>;
   mou_id?: string;
   party_id?: string;
+  agreement_type?: string;
+  party_names?: string[];
+  start_date?: string;
+  end_date?: string;
+  business_objective?: string;
+  confidentiality?: boolean;
+  confidentiality_duration?: string;
+  dispute_resolution?: string;
+  non_compete?: boolean;
+  non_solicitation?: boolean;
+  sla_metrics?: string;
+  payment_terms?: string;
+  equity_split?: string;
+  capital_contributions?: string;
+  governance_structure?: string;
+  profit_sharing?: string;
+  decision_making?: string;
+  delivery_terms?: string;
+  quality_standards?: string;
+  volume_commitments?: string;
 }
+
+// Required fields per agreement type
+const REQUIRED_FIELDS_BY_TYPE: Record<string, string[]> = {
+  NDA: ["description", "governing_law", "confidentiality_duration"],
+  "Service Agreement": [
+    "description",
+    "governing_law",
+    "payment_terms",
+    "sla_metrics",
+  ],
+  "Joint Venture": [
+    "description",
+    "governing_law",
+    "equity_split",
+    "capital_contributions",
+  ],
+  "Supply Agreement": [
+    "description",
+    "governing_law",
+    "delivery_terms",
+    "quality_standards",
+  ],
+  "Partnership Agreement": [
+    "description",
+    "governing_law",
+    "profit_sharing",
+    "decision_making",
+  ],
+  Other: ["description", "governing_law"],
+};
+
+// Recommended clauses by agreement type
+const RECOMMENDED_CLAUSES: Record<string, string[]> = {
+  NDA: ["confidentiality_duration", "non_compete", "ip_terms"],
+  "Service Agreement": ["renewal_terms", "sla_metrics", "payment_terms"],
+  "Joint Venture": [
+    "governance_structure",
+    "ip_terms",
+    "renewal_terms",
+  ],
+  "Supply Agreement": ["volume_commitments", "quality_standards"],
+  "Partnership Agreement": ["renewal_terms", "dispute_resolution"],
+  Other: ["termination_clause"],
+};
 
 export function buildLocalComplianceAnalysis(data: MouAnalysisInput) {
   const flaggedRisks: FlaggedRisk[] = [];
   const suggestions: Record<string, string> = {};
   let score = 10;
 
-  const checkBindingWords = (text: string | undefined, fieldName: string) => {
-    if (!text) return;
-    const words = [
+  // Helper: add a risk
+  const addRisk = (
+    field: string,
+    severity: "LOW" | "MEDIUM" | "HIGH",
+    message: string,
+    option: string,
+  ) => {
+    flaggedRisks.push({ field, severity, message, option });
+    if (severity === "HIGH") score += 20;
+    else if (severity === "MEDIUM") score += 10;
+    else score += 5;
+  };
+
+  // Helper: check if text exists
+  const has = (v: string | undefined) => Boolean(v && v.trim().length > 0);
+
+  // ====================================================================
+  // 1. MISSING FIELDS BY AGREEMENT TYPE
+  // ====================================================================
+  const requiredFields =
+    REQUIRED_FIELDS_BY_TYPE[data.agreement_type || "Other"] ||
+    REQUIRED_FIELDS_BY_TYPE.Other;
+  for (const field of requiredFields) {
+    const value = (data as Record<string, unknown>)[field];
+    if (!value || (typeof value === "string" && !value.trim())) {
+      addRisk(
+        field,
+        "HIGH",
+        `Required field for ${
+          data.agreement_type || "this agreement type"
+        } is missing.`,
+        `Add a ${field.replace(/_/g, " ")} clause to complete the agreement.`,
+      );
+    }
+  }
+
+  // ====================================================================
+  // 2. RECOMMENDED CLAUSES (not required but good practice)
+  // ====================================================================
+  const recommended = RECOMMENDED_CLAUSES[data.agreement_type || "Other"] || [];
+  for (const field of recommended) {
+    const value = (data as Record<string, unknown>)[field];
+    if (!value || (typeof value === "string" && !value.trim())) {
+      addRisk(
+        field,
+        "LOW",
+        `Consider adding ${
+          field.replace(/_/g, " ")
+        } for a more complete agreement.`,
+        `Add a ${field.replace(/_/g, " ")} clause.`,
+      );
+    }
+  }
+
+  // ====================================================================
+  // 3. DATE LOGIC VALIDATION
+  // ====================================================================
+  if (data.start_date && data.end_date) {
+    const start = new Date(data.start_date);
+    const end = new Date(data.end_date);
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    if (start < now) {
+      addRisk(
+        "start_date",
+        "MEDIUM",
+        "Start date is in the past. Ensure this is intentional.",
+        "Update the start date to today or a future date.",
+      );
+    }
+
+    if (end <= start) {
+      addRisk(
+        "end_date",
+        "HIGH",
+        "End date must be after the start date.",
+        "Set the end date to a date after the start date.",
+      );
+    }
+
+    const durationDays = (end.getTime() - start.getTime()) /
+      (1000 * 60 * 60 * 24);
+    if (durationDays < 30) {
+      addRisk(
+        "end_date",
+        "LOW",
+        `Agreement duration is only ${
+          Math.round(durationDays)
+        } days. Consider if this is sufficient.`,
+        "Extend the agreement duration if a longer term is needed.",
+      );
+    }
+    if (durationDays > 365 * 5) {
+      addRisk(
+        "end_date",
+        "LOW",
+        `Agreement duration is ${
+          Math.round(durationDays / 365)
+        } years. Consider adding renewal terms.`,
+        "Add renewal terms to define how the agreement can be extended.",
+      );
+    }
+  } else if (!data.start_date) {
+    addRisk(
+      "start_date",
+      "HIGH",
+      "Start date is required.",
+      "Set a start date.",
+    );
+  } else if (!data.end_date) {
+    addRisk("end_date", "HIGH", "End date is required.", "Set an end date.");
+  }
+
+  // ====================================================================
+  // 4. MISSING STANDARD CLAUSES
+  // ====================================================================
+  if (!data.dispute_resolution) {
+    addRisk(
+      "dispute_resolution",
+      "HIGH",
+      "No dispute resolution mechanism defined. Disputes may end up in court.",
+      "Add a dispute resolution clause (e.g., mediation, arbitration, or litigation).",
+    );
+  }
+
+  if (!has(data.termination_clause)) {
+    addRisk(
+      "termination_clause",
+      "HIGH",
+      "No termination clause defined. Parties have no clear exit path.",
+      "Add a termination clause defining notice periods and exit conditions.",
+    );
+  }
+
+  if (!has(data.governing_law)) {
+    addRisk(
+      "governing_law",
+      "HIGH",
+      "No governing law or jurisdiction defined.",
+      "Define the governing law and jurisdiction (e.g., Laws of Kenya).",
+    );
+  } else if (!data.binding_metadata?.governing_law) {
+    addRisk(
+      "governing_law",
+      "MEDIUM",
+      "Governing law is defined but not flagged as binding. It should usually be binding.",
+      "Toggle 'Governing Law' to BINDING.",
+    );
+  }
+
+  // ====================================================================
+  // 5. KENYA-SPECIFIC LEGAL CHECKS
+  // ====================================================================
+  const governingLaw = (data.governing_law || "").toLowerCase();
+  const isKenyaLaw = governingLaw.includes("kenya") ||
+    governingLaw.includes("nairobi") ||
+    governingLaw.includes("companies act") ||
+    governingLaw.includes("data protection");
+
+  if (isKenyaLaw || !data.governing_law) {
+    // Check for Data Protection Act compliance (if handling personal data)
+    const allText = [
+      data.description,
+      data.ip_terms,
+      data.termination_clause,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    const handlesPersonalData = allText.includes("personal data") ||
+      allText.includes("personally identifiable") ||
+      allText.includes("pii") ||
+      allText.includes("customer data") ||
+      allText.includes("user data") ||
+      allText.includes("employee data");
+
+    if (handlesPersonalData) {
+      addRisk(
+        "description",
+        "MEDIUM",
+        "Agreement mentions personal data. Kenya's Data Protection Act (2019) requires specific clauses for data processing, storage, and transfer.",
+        "Add a data protection clause addressing consent, purpose limitation, data subject rights, and cross-border transfer restrictions.",
+      );
+    }
+
+    // Check for Stamp Duty Act compliance
+    if (
+      data.agreement_type === "Partnership Agreement" ||
+      data.agreement_type === "Joint Venture"
+    ) {
+      addRisk(
+        "governing_law",
+        "LOW",
+        "Partnership/Joint Venture agreements may attract stamp duty under the Stamp Duty Act. Verify stamp duty requirements.",
+        "Consult with a legal advisor regarding stamp duty obligations.",
+      );
+    }
+  }
+
+  // ====================================================================
+  // 6. PARTY BALANCE CHECK
+  // ====================================================================
+  if (data.party_names && data.party_names.length >= 2) {
+    const validParties = data.party_names.filter((p) => p && p.trim());
+    if (validParties.length < 2) {
+      addRisk(
+        "party_names",
+        "HIGH",
+        "At least two parties are required for an MOU.",
+        "Add at least two party names.",
+      );
+    }
+
+    // Check for one-sided binding (all binding on one side)
+    const bindingFields = Object.entries(data.binding_metadata || {})
+      .filter(([, v]) => v === true)
+      .map(([k]) => k);
+
+    if (bindingFields.length > 0 && validParties.length === 2) {
+      // Simple heuristic: if all binding fields are on "description" or "ip_terms"
+      // and there's no "payment" or "delivery" binding, it may be one-sided
+      const hasPaymentBinding = bindingFields.some(
+        (f) =>
+          f.includes("payment") || f.includes("delivery") || f.includes("sla"),
+      );
+      if (!hasPaymentBinding && bindingFields.length >= 2) {
+        addRisk(
+          "binding_metadata",
+          "LOW",
+          "Binding obligations appear one-sided. Consider ensuring both parties have binding commitments.",
+          "Review binding fields to ensure balanced obligations.",
+        );
+      }
+    }
+  }
+
+  // ====================================================================
+  // 7. CONFLICTING TERMS CHECK
+  // ====================================================================
+  const allFields = [
+    "description",
+    "ip_terms",
+    "renewal_terms",
+    "termination_clause",
+  ];
+
+  for (const field of allFields) {
+    const text = (data as Record<string, unknown>)[field] as
+      | string
+      | undefined;
+    if (!text) continue;
+
+    const isBinding = data.binding_metadata?.[field] === true;
+
+    // Check for binding words in non-binding sections
+    const bindingWords = [
       "shall",
       "must",
       "agree to",
@@ -169,27 +488,24 @@ export function buildLocalComplianceAnalysis(data: MouAnalysisInput) {
       "payment",
       "exclusivity",
     ];
-    const found = words.filter((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
-    const isBinding = data.binding_metadata?.[fieldName] === true;
+    const foundBinding = bindingWords.filter((w) =>
+      new RegExp(`\\b${w}\\b`, "i").test(text)
+    );
 
-    if (found.length > 0 && !isBinding) {
-      score += found.length * 10;
-      flaggedRisks.push({
-        field: fieldName,
-        severity: found.length > 2 ? "HIGH" : "MEDIUM",
-        message: `Section contains contract-like verbs: ${
-          found.map((w) => `"${w}"`).join(", ")
+    if (foundBinding.length > 0 && !isBinding) {
+      addRisk(
+        field,
+        foundBinding.length > 2 ? "HIGH" : "MEDIUM",
+        `Section contains contract-like verbs: ${
+          foundBinding.map((w) => `"${w}"`).join(", ")
         }. This may unintentionally make this non-binding section legally enforceable.`,
-        option:
-          `Mark this section as BINDING, or rewrite using intent-based words like "intend to" or "plan to" instead of "${
-            found[0]
-          }".`,
-      });
+        `Mark this section as BINDING, or rewrite using intent-based words like "intend to" instead of "${
+          foundBinding[0]
+        }".`,
+      );
     }
-  };
 
-  const checkVagueness = (text: string | undefined, fieldName: string) => {
-    if (!text) return;
+    // Check for vague language
     const vagueWords = [
       "as soon as possible",
       "promptly",
@@ -198,93 +514,165 @@ export function buildLocalComplianceAnalysis(data: MouAnalysisInput) {
       "to be determined",
       "tbd",
     ];
-    const found = vagueWords.filter((w) =>
+    const foundVague = vagueWords.filter((w) =>
       new RegExp(`\\b${w}\\b`, "i").test(text)
     );
-    if (found.length > 0) {
-      score += found.length * 5;
-      flaggedRisks.push({
-        field: fieldName,
-        severity: "LOW",
-        message: `Section contains vague language: ${
-          found.map((w) => `"${w}"`).join(", ")
-        }. This can lead to disputes.`,
-        option:
-          "Replace vague terms with specific metrics, dates, or defined processes.",
-      });
-    }
-  };
 
-  const checkUnilateral = (text: string | undefined, fieldName: string) => {
-    if (!text) return;
+    if (foundVague.length > 0) {
+      addRisk(
+        field,
+        "LOW",
+        `Section contains vague language: ${
+          foundVague.map((w) => `"${w}"`).join(", ")
+        }. This can lead to disputes.`,
+        "Replace vague terms with specific metrics, dates, or defined processes.",
+      );
+    }
+
+    // Check for unilateral language
     const unilateralWords = [
       "reserves the right",
       "sole discretion",
       "unilaterally",
     ];
-    const found = unilateralWords.filter((w) =>
+    const foundUnilateral = unilateralWords.filter((w) =>
       new RegExp(`\\b${w}\\b`, "i").test(text)
     );
-    if (found.length > 0) {
-      score += 15;
-      flaggedRisks.push({
-        field: fieldName,
-        severity: "MEDIUM",
-        message: `Section contains unilateral language: ${
-          found.map((w) => `"${w}"`).join(", ")
+
+    if (foundUnilateral.length > 0) {
+      addRisk(
+        field,
+        "MEDIUM",
+        `Section contains unilateral language: ${
+          foundUnilateral.map((w) => `"${w}"`).join(", ")
         }.`,
-        option:
-          "Ensure unilateral rights are balanced or explicitly agreed upon.",
-      });
+        "Ensure unilateral rights are balanced or explicitly agreed upon.",
+      );
     }
-  };
 
-  checkBindingWords(data.description, "description");
-  checkBindingWords(data.ip_terms, "ip_terms");
-  checkBindingWords(data.renewal_terms, "renewal_terms");
-  checkBindingWords(data.termination_clause, "termination_clause");
-  checkVagueness(data.description, "description");
-  checkVagueness(data.ip_terms, "ip_terms");
-  checkVagueness(data.renewal_terms, "renewal_terms");
-  checkVagueness(data.termination_clause, "termination_clause");
-  checkUnilateral(data.description, "description");
-  checkUnilateral(data.ip_terms, "ip_terms");
-  checkUnilateral(data.renewal_terms, "renewal_terms");
-  checkUnilateral(data.termination_clause, "termination_clause");
-
-  if (data.governing_law && !data.binding_metadata?.governing_law) {
-    score += 15;
-    flaggedRisks.push({
-      field: "governing_law",
-      severity: "MEDIUM",
-      message:
-        "Governing law is defined but not flagged as binding. Governing law sections should usually be binding.",
-      option: "Toggle 'Governing Law' to BINDING in the parameters.",
-    });
-  } else if (!data.governing_law) {
-    score += 20;
-    flaggedRisks.push({
-      field: "governing_law",
-      severity: "HIGH",
-      message: "No governing law or jurisdiction is defined.",
-      option:
-        "Define the governing law and jurisdiction to resolve potential disputes.",
-    });
+    // Check for contradiction: text says "non-binding" but has binding words
+    const saysNonBinding =
+      /\b(non[- ]?binding|not binding|no legal effect|no enforceable)\b/i.test(
+        text,
+      );
+    if (saysNonBinding && foundBinding.length > 0) {
+      addRisk(
+        field,
+        "HIGH",
+        `Section explicitly says "non-binding" but contains binding language: ${
+          foundBinding.map((w) => `"${w}"`).join(", ")
+        }. This is a contradiction.`,
+        "Either remove the binding words or remove the non-binding disclaimer.",
+      );
+    }
   }
 
-  if (!data.termination_clause) {
-    score += 20;
-    flaggedRisks.push({
-      field: "termination_clause",
-      severity: "HIGH",
-      message: "No termination clause is defined.",
-      option:
-        "Add a termination clause to define how parties can exit the agreement.",
-    });
+  // ====================================================================
+  // 8. TYPE-SPECIFIC CHECKS
+  // ====================================================================
+  if (data.agreement_type === "NDA") {
+    if (!data.confidentiality_duration) {
+      addRisk(
+        "confidentiality_duration",
+        "MEDIUM",
+        "NDA without a confidentiality duration. Indefinite NDAs may be unenforceable.",
+        "Set a confidentiality duration (e.g., 2-5 years).",
+      );
+    }
   }
 
+  if (data.agreement_type === "Service Agreement") {
+    if (!data.sla_metrics) {
+      addRisk(
+        "sla_metrics",
+        "MEDIUM",
+        "SLA agreement without defined service level metrics.",
+        "Define measurable service level targets (uptime, response time, etc.).",
+      );
+    }
+    if (!data.payment_terms) {
+      addRisk(
+        "payment_terms",
+        "MEDIUM",
+        "Service agreement without payment terms.",
+        "Define payment terms (Net 30, monthly retainer, etc.).",
+      );
+    }
+  }
+
+  if (data.agreement_type === "Joint Venture") {
+    if (!data.equity_split) {
+      addRisk(
+        "equity_split",
+        "MEDIUM",
+        "Joint venture without equity split defined.",
+        "Define how ownership is divided between parties.",
+      );
+    }
+    if (!data.governance_structure) {
+      addRisk(
+        "governance_structure",
+        "LOW",
+        "Joint venture without governance structure.",
+        "Define how decisions will be made (committee, majority vote, etc.).",
+      );
+    }
+  }
+
+  if (data.agreement_type === "Supply Agreement") {
+    if (!data.delivery_terms) {
+      addRisk(
+        "delivery_terms",
+        "MEDIUM",
+        "Supply agreement without delivery terms.",
+        "Define delivery terms (FOB, CIF, DAP, etc.).",
+      );
+    }
+    if (!data.quality_standards) {
+      addRisk(
+        "quality_standards",
+        "LOW",
+        "Supply agreement without quality standards.",
+        "Define quality requirements and inspection procedures.",
+      );
+    }
+  }
+
+  if (data.agreement_type === "Partnership Agreement") {
+    if (!data.profit_sharing) {
+      addRisk(
+        "profit_sharing",
+        "MEDIUM",
+        "Partnership without profit sharing terms.",
+        "Define how profits and losses are distributed.",
+      );
+    }
+    if (!data.decision_making) {
+      addRisk(
+        "decision_making",
+        "LOW",
+        "Partnership without decision-making process.",
+        "Define how decisions are made (unanimous, majority, managing partner).",
+      );
+    }
+  }
+
+  // ====================================================================
+  // 9. CONFIDENTIALITY CHECK
+  // ====================================================================
+  if (data.confidentiality && !data.confidentiality_duration) {
+    addRisk(
+      "confidentiality_duration",
+      "LOW",
+      "Confidentiality is enabled but no duration is set.",
+      "Set a confidentiality duration to define how long obligations last.",
+    );
+  }
+
+  // Cap the score
   score = Math.min(score, 100);
 
+  // Generate suggestions
   suggestions.description =
     data.description && !data.binding_metadata?.description
       ? "Consider adding: 'The parties agree that this section represents a statement of mutual intent and is non-binding.'"
@@ -296,6 +684,12 @@ export function buildLocalComplianceAnalysis(data: MouAnalysisInput) {
     data.governing_law && !data.binding_metadata?.governing_law
       ? "Toggle to BINDING so that dispute resolution terms are legally enforceable."
       : "Specify a governing law or jurisdiction so the protocol can be enforced consistently.";
+  suggestions.termination_clause = has(data.termination_clause)
+    ? "Termination clause looks good. Ensure it specifies notice periods and exit conditions."
+    : "Add a termination clause to define how parties can exit the agreement.";
+  suggestions.dispute_resolution = has(data.dispute_resolution)
+    ? "Dispute resolution is defined. Consider specifying the arbitration body or mediation process."
+    : "Add a dispute resolution clause (mediation, arbitration, or litigation).";
 
   return { riskScore: score, flaggedRisks, suggestions };
 }

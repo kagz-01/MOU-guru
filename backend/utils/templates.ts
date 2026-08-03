@@ -12,6 +12,7 @@ export type MouFormData = {
   governing_law: string;
   confidentiality: boolean;
   confidentiality_level?: string;
+  confidentiality_duration?: string;
   ip_terms: string;
   renewal_terms: string;
   termination_clause: string;
@@ -20,6 +21,19 @@ export type MouFormData = {
   content_html?: string;
   source_template_id?: string;
   category?: string;
+  dispute_resolution?: string;
+  non_compete?: boolean;
+  non_solicitation?: boolean;
+  sla_metrics?: string;
+  payment_terms?: string;
+  equity_split?: string;
+  capital_contributions?: string;
+  governance_structure?: string;
+  profit_sharing?: string;
+  decision_making?: string;
+  delivery_terms?: string;
+  quality_standards?: string;
+  volume_commitments?: string;
 };
 
 export interface MouTemplate {

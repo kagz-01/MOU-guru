@@ -55,14 +55,6 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   const [riskScore, setRiskScore] = useState<number | null>(null);
   const [flaggedRisks, setFlaggedRisks] = useState<FlaggedRisk[]>([]);
   const [suggestions, setSuggestions] = useState<Record<string, string>>({});
-  const [isExtracting, setIsExtracting] = useState(false);
-  const [extractionSummary, setExtractionSummary] = useState<string | null>(
-    null,
-  );
-  const [_extractionIsLikely, setExtractionIsLikely] = useState<boolean | null>(
-    null,
-  );
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Dynamic features state
   const [userContext, setUserContext] = useState<UserContext | null>(null);
@@ -85,9 +77,14 @@ export default function MouWizard({ initialData }: MouWizardProps) {
 
   // Compute dynamic steps based on agreement type
   const agreementType = data.agreement_type || "Other";
-  const totalSteps = getTotalSteps(agreementType);
+  const dynamicTotalSteps = getTotalSteps(agreementType);
+  const totalSteps = 2 + dynamicTotalSteps;
   const stepLabels = getStepLabels(agreementType);
-  const dynamicFields = getFieldsForStep(agreementType, step);
+
+  // Get dynamic fields for current step (offset by 2 since steps 1-2 are fixed)
+  const dynamicFields = step > 2
+    ? getFieldsForStep(agreementType, step - 2)
+    : [];
 
   // Fetch user context on mount
   useEffect(() => {
@@ -101,6 +98,41 @@ export default function MouWizard({ initialData }: MouWizardProps) {
     }
   }, [data.agreement_type]);
 
+  // Auto-run audit when fields change (debounced 2s)
+  const auditTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (step < 2) return; // Don't auto-run on type selection step
+    if (auditTimeoutRef.current) clearTimeout(auditTimeoutRef.current);
+    auditTimeoutRef.current = setTimeout(() => {
+      handleAiAudit();
+    }, 2000);
+    return () => {
+      if (auditTimeoutRef.current) clearTimeout(auditTimeoutRef.current);
+    };
+  }, [
+    data.description,
+    data.ip_terms,
+    data.renewal_terms,
+    data.termination_clause,
+    data.governing_law,
+    data.binding_metadata,
+    data.start_date,
+    data.end_date,
+    data.agreement_type,
+    data.dispute_resolution,
+    data.confidentiality_duration,
+    data.payment_terms,
+    data.sla_metrics,
+    data.equity_split,
+    data.capital_contributions,
+    data.governance_structure,
+    data.profit_sharing,
+    data.decision_making,
+    data.delivery_terms,
+    data.quality_standards,
+    data.volume_commitments,
+  ]);
+
   const fetchUserContext = async () => {
     try {
       const res = await fetch("/api/mou/context");
@@ -108,7 +140,6 @@ export default function MouWizard({ initialData }: MouWizardProps) {
         const d = await res.json();
         if (d.success && d.context) {
           setUserContext(d.context);
-          // Auto-fill reference number if empty
           if (!data.reference_no && d.context.suggestedRef) {
             setData((prev) => ({
               ...prev,
@@ -129,7 +160,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       setHistoryPrompt(
         `You've created ${stats.count} ${type}${
           stats.count > 1 ? "s" : ""
-        } before. Would you like to reuse a similar structure?`,
+        } before. Reuse a similar structure?`,
       );
     }
   };
@@ -144,9 +175,6 @@ export default function MouWizard({ initialData }: MouWizardProps) {
           field,
           value,
           agreement_type: data.agreement_type,
-          tenant_id: userContext?.previousMous[0]?.mou_id
-            ? undefined
-            : undefined,
         }),
       });
       if (res.ok) {
@@ -200,7 +228,6 @@ export default function MouWizard({ initialData }: MouWizardProps) {
 
     setData((prev) => ({ ...prev, [name]: value }));
 
-    // Debounced field suggestions
     if (suggestionTimeoutRef.current) {
       clearTimeout(suggestionTimeoutRef.current);
     }
@@ -210,7 +237,6 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       }, 800);
     }
 
-    // Debounced compliance hints
     if (complianceTimeoutRef.current) {
       clearTimeout(complianceTimeoutRef.current);
     }
@@ -232,38 +258,51 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   };
 
   const nextStep = () => {
+    setError(null);
+    setFieldSuggestions([]);
+    setComplianceHints([]);
+
+    // Step 1: Agreement Type must be selected
     if (step === 1) {
+      if (!data.agreement_type) {
+        setError("Please select an agreement type to continue.");
+        return;
+      }
+      setStep(2);
+      return;
+    }
+
+    // Step 2: Core Details validation
+    if (step === 2) {
       if (
         !data.reference_no || !data.title || !data.start_date ||
-        !data.end_date ||
-        !data.agreement_type || !data.business_objective ||
+        !data.end_date || !data.business_objective ||
         !data.party_names || data.party_names.length < 2 ||
         data.party_names.slice(0, 2).some((p) => !p || !String(p).trim())
       ) {
-        setError("Please fill out all required fields in this step.");
+        setError("Please fill out all required fields.");
         return;
       }
       if (new Date(data.end_date) <= new Date(data.start_date)) {
         setError("End Date must be after Start Date.");
         return;
       }
-      // Auto-apply default binding from agreement type
-      const config = AGREEMENT_TYPE_CONFIGS[data.agreement_type];
-      if (config) {
-        setData((prev) => ({
-          ...prev,
-          binding_metadata: {
-            ...prev.binding_metadata,
-            ...config.defaultBinding,
-          },
-          confidentiality: prev.confidentiality ||
-            config.defaultConfidentiality,
-        }));
+      setStep(3);
+      return;
+    }
+
+    // Dynamic steps: validate required fields
+    if (step > 2 && step < totalSteps) {
+      const requiredFields = dynamicFields.filter((f) => f.required);
+      for (const field of requiredFields) {
+        const value = (data as Record<string, unknown>)[field.name];
+        if (!value || (typeof value === "string" && !value.trim())) {
+          setError(`"${field.label}" is required.`);
+          return;
+        }
       }
     }
-    setError(null);
-    setFieldSuggestions([]);
-    setComplianceHints([]);
+
     setStep((prev) => Math.min(prev + 1, totalSteps));
   };
 
@@ -313,89 +352,6 @@ export default function MouWizard({ initialData }: MouWizardProps) {
     }
   };
 
-  const handleFileUpload = async (e: Event) => {
-    const target = e.target as HTMLInputElement;
-    if (!target.files || target.files.length === 0) return;
-
-    const file = target.files[0];
-    const formData = new FormData();
-    formData.append("file", file);
-
-    setIsExtracting(true);
-    setError(null);
-    setExtractionSummary(null);
-
-    try {
-      const response = await fetch("/api/mou/extract", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to extract data from document.");
-      }
-
-      const result = await response.json();
-      setExtractionIsLikely(Boolean(result?.isLikelyMou));
-      const structuredSummaryParts = [
-        result.reviewMessage || "Document reviewed.",
-        result.parser ? `Parser: ${result.parser}` : null,
-        result.party_names?.length
-          ? `Parties: ${result.party_names.join(", ")}`
-          : null,
-        result.effective_date
-          ? `Effective date: ${result.effective_date}`
-          : null,
-        result.obligation_hints?.length
-          ? `Obligations: ${result.obligation_hints.join("; ")}`
-          : null,
-        `Confidence: ${(result.confidence * 100).toFixed(0)}%`,
-      ].filter(Boolean);
-
-      setData((prev) => ({
-        ...prev,
-        reference_no: result.reference_no || prev.reference_no,
-        title: result.title || prev.title,
-        description: result.description || prev.description,
-        start_date: result.start_date || prev.start_date,
-        end_date: result.end_date || prev.end_date,
-        governing_law: result.governing_law || prev.governing_law,
-        termination_clause: result.termination_clause ||
-          prev.termination_clause,
-        ip_terms: result.ip_terms || prev.ip_terms,
-        renewal_terms: result.renewal_terms || prev.renewal_terms,
-        binding_metadata: {
-          ...prev.binding_metadata,
-          ...(result.binding_metadata || {}),
-        },
-      }));
-
-      setExtractionSummary(structuredSummaryParts.join(" • "));
-
-      if (result && result.isLikelyMou === false) {
-        setExtractionSummary(result.reviewMessage || extractionSummary);
-      }
-
-      if (!result.isLikelyMou) {
-        setError(
-          result.reviewMessage ||
-            "Please verify this document is an MOU before continuing.",
-        );
-      } else if (result.confidence < 0.6) {
-        setError(
-          "The extracted structure looks weak. Please review the draft carefully before continuing.",
-        );
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to extract document",
-      );
-    } finally {
-      setIsExtracting(false);
-      target.value = "";
-    }
-  };
-
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     if (step !== totalSteps) return;
@@ -413,9 +369,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
     try {
       const response = await fetch("/api/mou/create", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
@@ -432,7 +386,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       }, 1500);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to create protocol",
+        err instanceof Error ? err.message : "Failed to create agreement",
       );
       setIsSubmitting(false);
     }
@@ -444,6 +398,12 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       (data as Record<string, unknown>)[fieldConfig.name] as string || "";
     const isActive = activeSuggestionField === fieldConfig.name;
 
+    // Get inline warnings for this field
+    const fieldWarnings = flaggedRisks.filter((r) =>
+      r.field === fieldConfig.name
+    );
+    const topWarning = fieldWarnings[0];
+
     return (
       <div class="space-y-2 group relative" key={fieldConfig.name}>
         <div class="flex justify-between items-center mb-1">
@@ -451,21 +411,37 @@ export default function MouWizard({ initialData }: MouWizardProps) {
             {fieldConfig.label}
             {fieldConfig.required && " *"}
           </label>
-          {fieldConfig.bindingField && (
-            <button
-              type="button"
-              onClick={() => handleBindingToggle(fieldConfig.bindingField!)}
-              class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
-                data.binding_metadata[fieldConfig.bindingField!]
-                  ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-                  : "bg-foreground/5 text-muted-foreground border-border/10 hover:border-border/20"
-              }`}
-            >
-              {data.binding_metadata[fieldConfig.bindingField!]
-                ? "🔒 BINDING"
-                : "📄 NON-BINDING"}
-            </button>
-          )}
+          <div class="flex items-center gap-2">
+            {topWarning && (
+              <span
+                class={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                  topWarning.severity === "HIGH"
+                    ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                    : topWarning.severity === "MEDIUM"
+                    ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                    : "bg-primary/10 text-primary border border-primary/20"
+                }`}
+              >
+                {fieldWarnings.length}{" "}
+                {fieldWarnings.length === 1 ? "issue" : "issues"}
+              </span>
+            )}
+            {fieldConfig.bindingField && (
+              <button
+                type="button"
+                onClick={() => handleBindingToggle(fieldConfig.bindingField!)}
+                class={`text-[10px] font-bold px-3 py-1 rounded-full border transition-all ${
+                  data.binding_metadata[fieldConfig.bindingField!]
+                    ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
+                    : "bg-foreground/5 text-muted-foreground border-border/10 hover:border-border/20"
+                }`}
+              >
+                {data.binding_metadata[fieldConfig.bindingField!]
+                  ? "🔒 BINDING"
+                  : "📄 NON-BINDING"}
+              </button>
+            )}
+          </div>
         </div>
 
         {fieldConfig.type === "textarea"
@@ -483,7 +459,6 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                     : "border-border/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
                 }`}
               />
-              {/* Floating suggestion button */}
               {fieldSuggestions.filter((s) => s.field === fieldConfig.name)
                     .length >
                   0 && (
@@ -548,56 +523,102 @@ export default function MouWizard({ initialData }: MouWizardProps) {
             />
           )}
 
-        {/* Compliance hints */}
         {isActive && complianceHints.length > 0 && (
           <div class="mt-2 p-3 bg-primary/5 border border-primary/10 rounded-xl text-xs text-muted-foreground space-y-1 animate-fade-in">
             {complianceHints.map((hint, i) => <p key={i}>💡 {hint}</p>)}
+          </div>
+        )}
+
+        {/* Inline field warnings */}
+        {fieldWarnings.length > 0 && (
+          <div class="mt-2 space-y-1 animate-fade-in">
+            {fieldWarnings.map((warning, i) => (
+              <div
+                key={i}
+                class={`p-2 rounded-lg text-[11px] flex items-start gap-2 ${
+                  warning.severity === "HIGH"
+                    ? "bg-rose-500/5 border border-rose-500/10 text-rose-400"
+                    : warning.severity === "MEDIUM"
+                    ? "bg-amber-500/5 border border-amber-500/10 text-amber-400"
+                    : "bg-primary/5 border border-primary/10 text-primary"
+                }`}
+              >
+                <span class="shrink-0 mt-0.5">
+                  {warning.severity === "HIGH"
+                    ? "⚠️"
+                    : warning.severity === "MEDIUM"
+                    ? "⚡"
+                    : "💡"}
+                </span>
+                <span>{warning.message}</span>
+              </div>
+            ))}
           </div>
         )}
       </div>
     );
   };
 
-  return (
-    <div class="relative">
-      {/* Success Toast Overlay */}
-      {isSubmitted && (
-        <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
-          <div class="backdrop-blur-xl p-10 rounded-[2.5rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center max-w-sm space-y-4">
-            <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto">
-              <svg
-                class="w-8 h-8 text-emerald-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-            </div>
-            <h3 class="text-2xl font-serif font-black text-foreground">
-              Agreement Compiled
-            </h3>
-            <p class="text-sm text-muted-foreground">
-              Your protocol has been anchored. Redirecting to your agreement...
-            </p>
-            <div class="w-full bg-border/20 rounded-full h-1 overflow-hidden">
-              <div
-                class="h-full bg-emerald-500 rounded-full animate-pulse"
-                style="width: 100%"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+  // Step 1: Agreement Type Selection
+  const renderTypeSelection = () => (
+    <div class="space-y-8 animate-fade-in">
+      <div class="text-center space-y-2">
+        <h3 class="text-lg font-serif font-bold text-foreground">
+          What type of agreement are you creating?
+        </h3>
+        <p class="text-sm text-muted-foreground">
+          Select the agreement type to configure the appropriate fields and
+          legal terms.
+        </p>
+      </div>
 
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {Object.values(AGREEMENT_TYPE_CONFIGS).map((config) => (
+          <button
+            type="button"
+            key={config.id}
+            onClick={() => {
+              setData((prev) => ({ ...prev, agreement_type: config.id }));
+            }}
+            class={`p-6 rounded-2xl border-2 text-left transition-all ${
+              data.agreement_type === config.id
+                ? "border-primary bg-primary/10 shadow-lg shadow-primary/10"
+                : "border-border/20 bg-background/40 hover:border-primary/30 hover:bg-primary/5"
+            }`}
+          >
+            <div class="flex items-start gap-4">
+              <span class="text-3xl">{config.icon}</span>
+              <div class="flex-1">
+                <h4 class="font-bold text-foreground">{config.label}</h4>
+                <p class="text-xs text-muted-foreground mt-1">
+                  {config.description}
+                </p>
+                <div class="mt-3 flex items-center gap-2">
+                  {config.defaultConfidentiality && (
+                    <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                      Confidential
+                    </span>
+                  )}
+                  {config.defaultBinding.description && (
+                    <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                      Binding
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  // Step 2: Core Details
+  const renderCoreDetails = () => (
+    <div class="space-y-8 animate-fade-in">
       {/* History Prompt Banner */}
       {historyPrompt && (
-        <div class="mb-6 p-4 bg-primary/5 border border-primary/20 rounded-2xl flex items-center justify-between animate-fade-in">
+        <div class="p-4 bg-primary/5 border border-primary/20 rounded-2xl flex items-center justify-between animate-fade-in">
           <div class="flex items-center gap-3">
             <span class="text-xl">📋</span>
             <p class="text-sm text-foreground">{historyPrompt}</p>
@@ -628,6 +649,424 @@ export default function MouWizard({ initialData }: MouWizardProps) {
         </div>
       )}
 
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2 group">
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+            Reference Number *
+          </label>
+          <input
+            type="text"
+            name="reference_no"
+            value={data.reference_no}
+            onChange={handleChange}
+            placeholder={userContext?.suggestedRef || "e.g. MOU-2026-001"}
+            class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner"
+          />
+        </div>
+        <div class="space-y-2 group">
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+            Agreement Title *
+          </label>
+          <input
+            type="text"
+            name="title"
+            value={data.title}
+            onChange={handleChange}
+            placeholder="e.g. Partnership Agreement with TechCorp"
+            class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
+          />
+        </div>
+      </div>
+
+      <div class="space-y-2 group">
+        <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+          Business Objective *
+        </label>
+        <input
+          type="text"
+          name="business_objective"
+          value={data.business_objective}
+          onChange={handleChange}
+          placeholder="e.g. Formalize renewable energy collaboration"
+          class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
+        />
+      </div>
+
+      <div class="space-y-2 group">
+        <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4 mb-3">
+          Parties *
+        </label>
+        <div class="space-y-3">
+          {(data.party_names || ["", ""]).map((p, idx) => (
+            <div class="flex items-center gap-3 relative" key={idx}>
+              <div class="flex-1 relative">
+                <input
+                  type="text"
+                  value={p || ""}
+                  onChange={(e) => {
+                    const current = data.party_names || ["", ""];
+                    const next = [...current];
+                    next[idx] = (e.target as HTMLInputElement).value;
+                    setData((prev) => ({ ...prev, party_names: next }));
+                  }}
+                  onFocus={() => {
+                    setPartySuggestionsIdx(idx);
+                    setShowPartySuggestions(true);
+                  }}
+                  onBlur={() =>
+                    setTimeout(() =>
+                      setShowPartySuggestions(false), 200)}
+                  placeholder={`Party ${idx + 1} name`}
+                  class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
+                />
+                {showPartySuggestions &&
+                    partySuggestionsIdx === idx &&
+                    userContext?.uniquePartyNames.length
+                  ? (
+                    <div class="absolute top-full left-0 right-0 mt-1 bg-background border border-border/20 rounded-xl shadow-xl z-30 max-h-40 overflow-y-auto">
+                      {userContext.uniquePartyNames
+                        .filter((name) =>
+                          !data.party_names?.includes(name) &&
+                          name.toLowerCase().includes((p || "").toLowerCase())
+                        )
+                        .slice(0, 5)
+                        .map((name) => (
+                          <button
+                            type="button"
+                            key={name}
+                            onMouseDown={() => {
+                              const current = data.party_names || ["", ""];
+                              const next = [...current];
+                              next[idx] = name;
+                              setData((prev) => ({
+                                ...prev,
+                                party_names: next,
+                              }));
+                              setShowPartySuggestions(false);
+                            }}
+                            class="w-full text-left px-4 py-2 text-sm text-foreground hover:bg-primary/10 transition-colors"
+                          >
+                            {name}
+                          </button>
+                        ))}
+                    </div>
+                  )
+                  : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const current = data.party_names || [];
+                  if (current.length <= 1) {
+                    setData((prev) => ({ ...prev, party_names: [""] }));
+                    return;
+                  }
+                  const next = [...current];
+                  next.splice(idx, 1);
+                  setData((prev) => ({ ...prev, party_names: next }));
+                }}
+                class="px-4 py-2 text-sm rounded-full border hover:bg-rose-500/5"
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              const current = data.party_names || [];
+              setData((prev) => ({ ...prev, party_names: [...current, ""] }));
+            }}
+            class="mt-2 px-4 py-2 rounded-full bg-background/10 hover:bg-background/20"
+          >
+            + Add another party
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2 group">
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+            Start Date *
+          </label>
+          <input
+            type="date"
+            name="start_date"
+            value={data.start_date}
+            onChange={handleChange}
+            class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark] ${
+              flaggedRisks.some((r) => r.field === "start_date")
+                ? "border-amber-500/30 focus:border-amber-500/50"
+                : "border-border/30 focus:border-primary/50 focus:ring-1 focus:ring-primary/30"
+            }`}
+          />
+          {flaggedRisks
+            .filter((r) => r.field === "start_date")
+            .map((r, i) => (
+              <div
+                key={i}
+                class={`mt-1 p-2 rounded-lg text-[11px] flex items-start gap-2 ${
+                  r.severity === "HIGH"
+                    ? "bg-rose-500/5 border border-rose-500/10 text-rose-400"
+                    : "bg-amber-500/5 border border-amber-500/10 text-amber-400"
+                }`}
+              >
+                <span class="shrink-0">⚠️</span>
+                <span>{r.message}</span>
+              </div>
+            ))}
+        </div>
+        <div class="space-y-2 group">
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
+            End Date *
+          </label>
+          <input
+            type="date"
+            name="end_date"
+            value={data.end_date}
+            onChange={handleChange}
+            class={`w-full px-6 py-4 bg-background/40 border rounded-full focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark] ${
+              flaggedRisks.some((r) => r.field === "end_date")
+                ? "border-amber-500/30 focus:border-amber-500/50"
+                : "border-border/30 focus:border-primary/50 focus:ring-1 focus:ring-primary/30"
+            }`}
+          />
+          {flaggedRisks
+            .filter((r) => r.field === "end_date")
+            .map((r, i) => (
+              <div
+                key={i}
+                class={`mt-1 p-2 rounded-lg text-[11px] flex items-start gap-2 ${
+                  r.severity === "HIGH"
+                    ? "bg-rose-500/5 border border-rose-500/10 text-rose-400"
+                    : "bg-amber-500/5 border border-amber-500/10 text-amber-400"
+                }`}
+              >
+                <span class="shrink-0">⚠️</span>
+                <span>{r.message}</span>
+              </div>
+            ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // Review Step: Summary of all fields
+  const renderReview = () => {
+    const config = AGREEMENT_TYPE_CONFIGS[data.agreement_type];
+    const allFields = config?.fields || [];
+
+    const highRisks = flaggedRisks.filter((r) => r.severity === "HIGH");
+    const mediumRisks = flaggedRisks.filter((r) => r.severity === "MEDIUM");
+    const lowRisks = flaggedRisks.filter((r) => r.severity === "LOW");
+
+    return (
+      <div class="space-y-8 animate-fade-in">
+        <div class="text-center space-y-2">
+          <h3 class="text-lg font-serif font-bold text-foreground">
+            Review Your Agreement
+          </h3>
+          <p class="text-sm text-muted-foreground">
+            Verify all details before compiling your agreement.
+          </p>
+        </div>
+
+        {/* Compliance Summary */}
+        {flaggedRisks.length > 0 && (
+          <div class="p-4 bg-foreground/20 rounded-xl border border-border/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Compliance Summary
+              </h4>
+              <span class="text-xs font-bold text-foreground">
+                Risk Score: {riskScore}%
+              </span>
+            </div>
+            <div class="flex gap-4">
+              {highRisks.length > 0 && (
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-rose-500" />
+                  <span class="text-xs text-rose-400">
+                    {highRisks.length} Critical
+                  </span>
+                </div>
+              )}
+              {mediumRisks.length > 0 && (
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-500" />
+                  <span class="text-xs text-amber-400">
+                    {mediumRisks.length} Warning
+                  </span>
+                </div>
+              )}
+              {lowRisks.length > 0 && (
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-primary" />
+                  <span class="text-xs text-primary">
+                    {lowRisks.length} Info
+                  </span>
+                </div>
+              )}
+            </div>
+            {highRisks.length > 0 && (
+              <div class="p-3 bg-rose-500/5 border border-rose-500/10 rounded-lg">
+                <p class="text-xs text-rose-400 font-medium">
+                  ⚠️ {highRisks.length}{" "}
+                  critical issues should be resolved before proceeding.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Agreement Summary */}
+        <div class="space-y-4">
+          <div class="p-4 bg-foreground/20 rounded-xl border border-border/10">
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Type
+                </span>
+                <p class="text-foreground font-medium mt-1">
+                  {config?.icon} {config?.label || data.agreement_type}
+                </p>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Reference
+                </span>
+                <p class="text-foreground font-mono text-xs mt-1">
+                  {data.reference_no}
+                </p>
+              </div>
+              <div class="col-span-2">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Title
+                </span>
+                <p class="text-foreground font-serif mt-1">{data.title}</p>
+              </div>
+              <div class="col-span-2">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Parties
+                </span>
+                <p class="text-foreground mt-1">
+                  {(data.party_names || []).filter(Boolean).join(" & ")}
+                </p>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Duration
+                </span>
+                <p class="text-foreground font-mono text-xs mt-1">
+                  {data.start_date} → {data.end_date}
+                </p>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Objective
+                </span>
+                <p class="text-foreground text-xs mt-1">
+                  {data.business_objective}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Dynamic Fields Summary */}
+          {allFields.length > 0 && (
+            <div class="p-4 bg-foreground/20 rounded-xl border border-border/10">
+              <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
+                Agreement Terms
+              </h4>
+              <div class="space-y-3">
+                {allFields.map((field) => {
+                  const value = (data as Record<string, unknown>)[field.name];
+                  if (!value || (typeof value === "string" && !value.trim())) {
+                    return null;
+                  }
+                  return (
+                    <div
+                      key={field.name}
+                      class="flex justify-between items-start gap-4"
+                    >
+                      <span class="text-xs text-muted-foreground shrink-0">
+                        {field.label}
+                      </span>
+                      <span class="text-xs text-foreground text-right">
+                        {typeof value === "boolean"
+                          ? value ? "Yes" : "No"
+                          : String(value).length > 100
+                          ? `${String(value).slice(0, 100)}...`
+                          : String(value)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Binding Status */}
+          <div class="p-4 bg-foreground/20 rounded-xl border border-border/10">
+            <h4 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
+              Binding Status
+            </h4>
+            <div class="flex flex-wrap gap-2">
+              {Object.entries(data.binding_metadata).map(([field, isBound]) => {
+                if (!isBound) return null;
+                return (
+                  <span
+                    key={field}
+                    class="text-[10px] font-bold px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                  >
+                    🔒 {field.replace(/_/g, " ")}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div class="relative">
+      {/* Success Toast Overlay */}
+      {isSubmitted && (
+        <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
+          <div class="backdrop-blur-xl p-10 rounded-[2.5rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center max-w-sm space-y-4">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto">
+              <svg
+                class="w-8 h-8 text-emerald-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+            <h3 class="text-2xl font-serif font-black text-foreground">
+              Agreement Compiled
+            </h3>
+            <p class="text-sm text-muted-foreground">
+              Your agreement has been anchored. Redirecting...
+            </p>
+            <div class="w-full bg-border/20 rounded-full h-1 overflow-hidden">
+              <div
+                class="h-full bg-emerald-500 rounded-full animate-pulse"
+                style="width: 100%"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start relative z-10 text-foreground">
         {/* Wizard Form Container */}
         <div class="lg:col-span-2 backdrop-blur-xl rounded-[2rem] border border-border/40 overflow-hidden flex flex-col shadow-2xl transition-all">
@@ -643,20 +1082,21 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                   Initialize Agreement
                 </h2>
                 <p class="text-xs font-bold uppercase tracking-widest text-primary">
-                  Phase {step} // {totalSteps}:{" "}
-                  {stepLabels[step - 1] || `Phase ${step}`}
+                  {stepLabels[step - 1] || `Step ${step}`} ({step}/{totalSteps})
                 </p>
               </div>
-              <div class="flex items-center gap-2 font-mono text-sm text-muted-foreground/70">
-                {Array.from({ length: totalSteps }, (_, i) => (
+              <div class="flex items-center gap-2 font-mono text-xs text-muted-foreground/70">
+                {stepLabels.map((label, i) => (
                   <span
                     key={i}
-                    class={`w-2 h-2 rounded-full ${
+                    class={`px-2 py-1 rounded-full transition-colors ${
                       step >= i + 1
-                        ? "bg-primary shadow-[0_0_8px_var(--primary)]"
-                        : "bg-background/10"
+                        ? "bg-primary/20 text-primary border border-primary/30"
+                        : "bg-background/10 text-muted-foreground/50 border border-border/10"
                     }`}
-                  />
+                  >
+                    {label}
+                  </span>
                 ))}
               </div>
             </div>
@@ -673,281 +1113,9 @@ export default function MouWizard({ initialData }: MouWizardProps) {
             )}
 
             <div class="min-h-[400px]">
-              {/* Step 1: Core Details (always the same) */}
-              {step === 1 && (
-                <div class="space-y-8 animate-fade-in">
-                  {/* AI Document Upload */}
-                  <div class="relative overflow-hidden rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors p-6 group cursor-pointer">
-                    <div class="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <div class="flex items-center gap-5 relative z-10">
-                      <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shadow-inner shadow-primary/20">
-                        <svg
-                          class="w-6 h-6 text-primary"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M13 10V3L4 14h7v7l9-11h-7z"
-                          />
-                        </svg>
-                      </div>
-                      <div>
-                        <h4 class="font-bold text-foreground">
-                          AI Auto-Extraction Engine
-                        </h4>
-                        <p class="text-xs text-muted-foreground mt-1">
-                          Upload any document format to auto-populate
-                          parameters.
-                        </p>
-                      </div>
-                    </div>
-                    <input
-                      type="file"
-                      accept="*/*"
-                      ref={(el) => {
-                        fileInputRef.current = el;
-                      }}
-                      onChange={handleFileUpload}
-                      disabled={isExtracting}
-                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait z-20"
-                    />
-                    {isExtracting && (
-                      <div class="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-30">
-                        <div class="flex items-center gap-3 text-primary font-bold uppercase tracking-widest text-xs">
-                          <svg
-                            class="w-4 h-4 animate-spin"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                          >
-                            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-                          </svg>
-                          Parsing Obligations...
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {extractionSummary && (
-                    <div class="rounded-xl border border-primary/20 bg-primary/10 p-4 text-sm text-foreground">
-                      <p class="font-semibold text-primary">
-                        Extraction review
-                      </p>
-                      <p class="mt-2 text-sm text-muted-foreground">
-                        {extractionSummary}
-                      </p>
-                    </div>
-                  )}
-
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-2 group">
-                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                        Agreement Reference *
-                      </label>
-                      <input
-                        type="text"
-                        name="reference_no"
-                        value={data.reference_no}
-                        onChange={handleChange}
-                        placeholder={userContext?.suggestedRef ||
-                          "e.g. MOU-2026-001"}
-                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner"
-                      />
-                    </div>
-                    <div class="space-y-2 group">
-                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                        Strategic Designation *
-                      </label>
-                      <input
-                        type="text"
-                        name="title"
-                        value={data.title}
-                        onChange={handleChange}
-                        placeholder="Partnership with..."
-                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-                    <div class="space-y-2 group">
-                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                        Agreement Type *
-                      </label>
-                      <select
-                        name="agreement_type"
-                        value={data.agreement_type}
-                        onChange={handleChange}
-                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
-                      >
-                        <option value="">Select agreement type</option>
-                        {Object.values(AGREEMENT_TYPE_CONFIGS).map((config) => (
-                          <option key={config.id} value={config.id}>
-                            {config.icon} {config.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div class="space-y-2 group">
-                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                        Business Objective *
-                      </label>
-                      <input
-                        type="text"
-                        name="business_objective"
-                        value={data.business_objective}
-                        onChange={handleChange}
-                        placeholder="e.g. Formalize renewable energy collaboration"
-                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="mt-6">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4 mb-3">
-                      Parties *
-                    </label>
-                    <div class="space-y-3">
-                      {(data.party_names || ["", ""]).map((p, idx) => (
-                        <div class="flex items-center gap-3 relative" key={idx}>
-                          <div class="flex-1 relative">
-                            <input
-                              type="text"
-                              value={p || ""}
-                              onChange={(e) => {
-                                const current = data.party_names || ["", ""];
-                                const next = [...current];
-                                next[idx] =
-                                  (e.target as HTMLInputElement).value;
-                                setData((prev) => ({
-                                  ...prev,
-                                  party_names: next,
-                                }));
-                              }}
-                              onFocus={() => {
-                                setPartySuggestionsIdx(idx);
-                                setShowPartySuggestions(true);
-                              }}
-                              onBlur={() =>
-                                setTimeout(() =>
-                                  setShowPartySuggestions(false), 200)}
-                              placeholder={`Party ${idx + 1} name`}
-                              class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-base shadow-inner"
-                            />
-                            {/* Party name suggestions from history */}
-                            {showPartySuggestions &&
-                                partySuggestionsIdx === idx &&
-                                userContext?.uniquePartyNames.length
-                              ? (
-                                <div class="absolute top-full left-0 right-0 mt-1 bg-background border border-border/20 rounded-xl shadow-xl z-30 max-h-40 overflow-y-auto">
-                                  {userContext.uniquePartyNames
-                                    .filter((name) =>
-                                      !data.party_names?.includes(name) &&
-                                      name.toLowerCase().includes(
-                                        (p || "").toLowerCase(),
-                                      )
-                                    )
-                                    .slice(0, 5)
-                                    .map((name) => (
-                                      <button
-                                        type="button"
-                                        key={name}
-                                        onMouseDown={() => {
-                                          const current = data.party_names ||
-                                            ["", ""];
-                                          const next = [...current];
-                                          next[idx] = name;
-                                          setData((prev) => ({
-                                            ...prev,
-                                            party_names: next,
-                                          }));
-                                          setShowPartySuggestions(false);
-                                        }}
-                                        class="w-full text-left px-4 py-2 text-sm text-foreground hover:bg-primary/10 transition-colors"
-                                      >
-                                        {name}
-                                      </button>
-                                    ))}
-                                </div>
-                              )
-                              : null}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const current = data.party_names || [];
-                              if (current.length <= 1) {
-                                setData((prev) => ({
-                                  ...prev,
-                                  party_names: [""],
-                                }));
-                                return;
-                              }
-                              const next = [...current];
-                              next.splice(idx, 1);
-                              setData((prev) => ({
-                                ...prev,
-                                party_names: next,
-                              }));
-                            }}
-                            class="px-4 py-2 text-sm rounded-full border hover:bg-rose-500/5"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const current = data.party_names || [];
-                          setData((prev) => ({
-                            ...prev,
-                            party_names: [...current, ""],
-                          }));
-                        }}
-                        class="mt-2 px-4 py-2 rounded-full bg-background/10 hover:bg-background/20"
-                      >
-                        + Add another party
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-2 group">
-                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                        Initiation Vector *
-                      </label>
-                      <input
-                        type="date"
-                        name="start_date"
-                        value={data.start_date}
-                        onChange={handleChange}
-                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark]"
-                      />
-                    </div>
-                    <div class="space-y-2 group">
-                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4">
-                        Termination Vector *
-                      </label>
-                      <input
-                        type="date"
-                        name="end_date"
-                        value={data.end_date}
-                        onChange={handleChange}
-                        class="w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-mono text-sm shadow-inner [color-scheme:dark]"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Dynamic Steps (2+): Render fields from agreement type config */}
-              {step > 1 && (
+              {step === 1 && renderTypeSelection()}
+              {step === 2 && renderCoreDetails()}
+              {step > 2 && step < totalSteps && (
                 <div class="space-y-8 animate-fade-in">
                   {dynamicFields.map((fieldConfig) =>
                     renderDynamicField(fieldConfig)
@@ -959,6 +1127,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                   )}
                 </div>
               )}
+              {step === totalSteps && renderReview()}
             </div>
 
             {/* Navigation Controls */}
@@ -971,7 +1140,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                   step === 1 ? "opacity-0 pointer-events-none" : ""
                 }`}
               >
-                ← Retreat
+                ← Back
               </button>
 
               {step < totalSteps
@@ -981,7 +1150,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                     onClick={nextStep}
                     class="bg-background/10 hover:bg-background/20 text-foreground font-bold py-2.5 px-8 rounded-full transition-colors"
                   >
-                    Proceed Phase {step + 1} →
+                    {step === 1 ? "Select & Continue →" : "Continue →"}
                   </button>
                 )
                 : (
@@ -1002,7 +1171,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                           >
                             <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
                           </svg>
-                          Executing...
+                          Compiling...
                         </>
                       )
                       : (
@@ -1062,7 +1231,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                         >
                           <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
                         </svg>
-                        Analyzing Syntax...
+                        Analyzing...
                       </>
                     )
                     : (
@@ -1200,7 +1369,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                   disabled={isAnalyzing}
                   class="w-full bg-transparent hover:bg-background/5 border border-border/10 text-muted-foreground hover:text-foreground font-bold py-3 rounded-xl transition-colors text-xs flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  {isAnalyzing ? "Re-Evaluating..." : "Refresh Audit Metrics"}
+                  {isAnalyzing ? "Re-Evaluating..." : "Refresh Audit"}
                 </button>
               </div>
             )}
