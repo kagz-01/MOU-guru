@@ -500,6 +500,222 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
 <p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
         },
       },
+      {
+        id: "agri-insurance",
+        title: "Crop Insurance Agreement",
+        description:
+          "Insurance coverage for crop loss due to weather, pests, or disease.",
+        icon: "🛡️",
+        data: {
+          title: "Crop Insurance Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the provision of crop insurance coverage to the Farmer by the Insurer, including coverage terms, premium payments, claims procedures, and exclusions.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "The Insurer may terminate for non-payment of premium with 30 days' written notice. The Farmer may cancel with 60 days' notice before the policy renewal date.",
+          dispute_resolution:
+            "Disputes shall be resolved through the Insurance Regulatory Authority (IRA) complaint mechanism, then arbitration under the Arbitration Act, 1995.",
+          ip_terms:
+            "No intellectual property is involved. Each party retains pre-existing IP.",
+          renewal_terms:
+            "This Agreement renews annually unless either party provides 60 days' written notice before the renewal date.",
+          payment_terms:
+            "Premium payable in full before policy commencement or in 2 installments",
+          sla_metrics:
+            "Claims assessment: within 14 days of filing. Payment: within 30 days of approved claim. Policy documents: within 7 days of payment.",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            renewal_terms: true,
+          },
+          content_html: `<h2>Crop Insurance Agreement</h2>
+<p>This Agreement governs crop insurance coverage between the Insurer and the Farmer.</p>
+
+<h3>1. Definitions</h3>
+<ul>
+  <li>"<strong>Crop</strong>" means the agricultural produce described in Annex A.</li>
+  <li>"<strong>Coverage Period</strong>" means the period specified in the MOU header.</li>
+  <li>"<strong>Sum Insured</strong>" means the maximum payout for total loss.</li>
+</ul>
+
+<h3>2. Coverage</h3>
+<p>2.1. The Insurer covers loss of the Crop due to: drought, flood, hailstorm, pest infestation, disease, and fire (natural causes).</p>
+<p>2.2. Coverage details are specified in <strong>Annex A</strong>, including crop type, acreage, and sum insured.</p>
+
+<h3>3. Premium</h3>
+<p>3.1. Premium: KES _____ or _____% of sum insured, as specified in Annex B.</p>
+<p>3.2. Payment options: in full before commencement, or in 2 installments (60% at signing, 40% at mid-season).</p>
+<p>3.3. Late payment attracts a 10% penalty and may void coverage.</p>
+
+<h3>4. Exclusions</h3>
+<p>This policy does not cover:</p>
+<ul>
+  <li>Loss due to farmer negligence or intentional acts;</li>
+  <li>Loss from war, nuclear events, or government action;</li>
+  <li>Loss from use of unapproved chemicals or farming methods;</li>
+  <li>Pre-existing conditions or diseases;</li>
+  <li>Loss of market value (only physical loss covered).</li>
+</ul>
+
+<h3>5. Claims</h3>
+<p>5.1. The Farmer must notify the Insurer within <strong>72 hours</strong> of discovering loss.</p>
+<p>5.2. Claims must be supported by: photographic evidence, local administrator's confirmation, and any other documentation specified in Annex C.</p>
+<p>5.3. The Insurer shall assess the claim within <strong>14 days</strong>.</p>
+<p>5.4. Approved claims are paid within <strong>30 days</strong> of assessment completion.</p>
+
+<h3>6. Duties of the Farmer</h3>
+<p>6.1. The Farmer shall use good agricultural practices as specified in Annex D.</p>
+<p>6.2. The Farmer shall maintain records of planting, inputs, and harvest.</p>
+<p>6.3. The Farmer shall allow inspection of the Crop during the Coverage Period.</p>
+
+<h3>7. Subrogation</h3>
+<p>Upon payout, the Insurer is subrogated to the Farmer's rights against third parties responsible for the loss.</p>
+
+<h3>8. Compliance</h3>
+<p>This Agreement is subject to the <strong>Insurance Act (Cap 487)</strong> and <strong>IRA</strong> regulations.</p>
+
+<h3>9. Confidentiality</h3>
+<p>Both parties shall keep confidential the terms of this Agreement and personal information disclosed.</p>
+
+<h3>10. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>11. Governing Law and Dispute Resolution</h3>
+<p>Governed by the <strong>Laws of Kenya</strong>. Disputes resolved through the <strong>IRA</strong> complaint mechanism, then arbitration under the <strong>Arbitration Act, 1995</strong>.</p>
+
+<h3>12. Termination</h3>
+<p>12.1. Insurer: 30 days' notice for non-payment.</p>
+<p>12.2. Farmer: 60 days' notice before renewal date.</p>
+<p>12.3. Pro-rata refund of premium upon early termination by the Farmer.</p>
+
+<h3>13. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>14. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>15. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>16. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "agri-cooperative",
+        title: "Cooperative Society Agreement",
+        description:
+          "Formation and governance of agricultural cooperative societies.",
+        icon: "🌾",
+        data: {
+          title: "Agricultural Cooperative Society Agreement",
+          agreement_type: "Partnership Agreement",
+          description:
+            "This Agreement establishes the formation, governance, and operational rules for an Agricultural Cooperative Society, including membership, capital contributions, profit sharing, and dispute resolution.",
+          governing_law: "Cooperative Societies Act (Cap 490), Laws of Kenya",
+          termination_clause:
+            "A member may withdraw with 60 days' written notice. The Society may be dissolved by resolution of 75% of members, subject to registrar approval.",
+          dispute_resolution:
+            "Disputes shall first be resolved through the Society's internal dispute committee. If unresolved, disputes proceed to the County Cooperative Officer, then arbitration.",
+          ip_terms:
+            "No intellectual property is involved. Each member retains ownership of personal assets contributed.",
+          equity_split: "Proportional to shareholding",
+          capital_contributions:
+            "Each member subscribes to a minimum of _____ shares at KES _____ per share as specified in Annex A.",
+          governance_structure: "Elected Management Committee",
+          profit_sharing:
+            "Surplus is distributed as dividends proportional to shareholding, after retaining _____% as reserves.",
+          decision_making: "Majority Vote",
+          confidentiality: false,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            equity_split: true,
+            capital_contributions: true,
+            profit_sharing: true,
+          },
+          content_html: `<h2>Agricultural Cooperative Society Agreement</h2>
+<p>This Agreement establishes the Agricultural Cooperative Society identified in the MOU header (the "<strong>Society</strong>").</p>
+
+<h3>1. Objectives</h3>
+<p>The Society is established to:</p>
+<ul>
+  <li>Promote the economic interests of members through collective marketing;</li>
+  <li>Provide access to inputs, credit, and technical services;</li>
+  <li>Process and add value to agricultural produce;</li>
+  <li>Negotiate better prices through bulk purchasing and selling.</li>
+</ul>
+
+<h3>2. Membership</h3>
+<p>2.1. Membership is open to persons engaged in agriculture within the defined area.</p>
+<p>2.2. Each member subscribes to a minimum of _____ shares as specified in Annex A.</p>
+<p>2.3. Membership is approved by the Management Committee.</p>
+<p>2.4. A member may be expelled for misconduct by 75% vote of the General Meeting.</p>
+
+<h3>3. Capital</h3>
+<p>3.1. Share capital: minimum KES _____ per member as specified in Annex A.</p>
+<p>3.2. The Society may raise additional funds through member deposits, loans, or grants.</p>
+<p>3.3. Shares are non-transferable without Management Committee approval.</p>
+
+<h3>4. Governance</h3>
+<p>4.1. The Society is governed by a Management Committee elected at the Annual General Meeting.</p>
+<p>4.2. Officers: Chairperson, Vice-Chairperson, Secretary, Treasurer, and ___ ordinary members.</p>
+<p>4.3. Officers serve 2-year terms, maximum 2 consecutive terms.</p>
+<p>4.4. Quorum for General Meetings: _____ members or 50%, whichever is greater.</p>
+
+<h3>5. Operations</h3>
+<p>5.1. The Society may engage in: collective marketing, input supply, credit provision, and processing.</p>
+<p>5.2. All transactions shall be at arm's length and on commercial terms.</p>
+<p>5.3. The Society shall maintain proper books of account as required by the <strong>Cooperative Societies Act</strong>.</p>
+
+<h3>6. Surplus Distribution</h3>
+<p>6.1. Surplus is calculated annually after:</p>
+<ul>
+  <li>Payment of all expenses;</li>
+  <li>Provision for depreciation;</li>
+  <li>Allocation to reserves (minimum _____%);</li>
+  <li>Payment of interest on share capital (maximum _____%).</li>
+</ul>
+<p>6.2. Remaining surplus is distributed as dividends proportional to shareholding.</p>
+
+<h3>7. Loans</h3>
+<p>7.1. Members may borrow from Society funds at _____% interest.</p>
+<p>7.2. Maximum loan: _____% of accumulated shares and deposits.</p>
+<p>7.3. Loans must be repaid within _____ months.</p>
+
+<h3>8. Compliance</h3>
+<p>This Society shall comply with the <strong>Cooperative Societies Act (Cap 490)</strong>, <strong>Cooperative Societies Rules</strong>, and all applicable regulations. Registration with the County Cooperative Officer is required.</p>
+
+<h3>9. Confidentiality</h3>
+<p>Member information and Society financial data are confidential.</p>
+
+<h3>10. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>11. Governing Law and Dispute Resolution</h3>
+<p>Governed by the <strong>Cooperative Societies Act</strong> and <strong>Laws of Kenya</strong>. Disputes resolved through the Society's committee, then the County Cooperative Officer, then arbitration.</p>
+
+<h3>12. Exit and Dissolution</h3>
+<p>12.1. A member may withdraw with <strong>60 days' written notice</strong>. Shares refunded within 90 days.</p>
+<p>12.2. The Society may be dissolved by 75% resolution, subject to registrar approval.</p>
+<p>12.3. Upon dissolution, assets are distributed after settling liabilities, in proportion to shareholding.</p>
+
+<h3>13. Amendments</h3>
+<p>Amendments require 75% vote at a General Meeting with 14 days' notice, subject to cooperative registrar approval.</p>
+
+<h3>14. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>15. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
     ],
   },
 
@@ -860,6 +1076,187 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
 
 <h3>10. Severability</h3>
 <p>If any provision is held invalid, the remaining provisions continue in full force.</p>`,
+        },
+      },
+      {
+        id: "chama-investment-policy",
+        title: "Investment Policy",
+        description:
+          "Defines investment strategy, risk appetite, and portfolio allocation rules.",
+        icon: "📈",
+        data: {
+          title: "Chama Investment Policy Statement",
+          agreement_type: "Partnership Agreement",
+          description:
+            "This Policy Statement defines the investment objectives, risk tolerance, asset allocation, and governance framework for the Chama's investment activities.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "This Policy may be amended by 75% vote of the General Meeting. A member may exit the investment pool with 90 days' written notice.",
+          dispute_resolution:
+            "Investment disputes shall be resolved through the Investment Committee, then the General Meeting, then arbitration under the Arbitration Act, 1995.",
+          ip_terms:
+            "No intellectual property is involved. Investment returns are distributed per the profit-sharing formula.",
+          equity_split: "Proportional to capital contributed",
+          profit_sharing:
+            "Returns distributed quarterly: 60% dividends, 40% reinvestment reserves.",
+          decision_making:
+            "Investment Committee with General Meeting oversight",
+          confidentiality: false,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            equity_split: true,
+            profit_sharing: true,
+          },
+          content_html: `<h2>Chama Investment Policy Statement</h2>
+<p>This Policy governs all investment activities of the Chama identified in the MOU header.</p>
+
+<h3>1. Investment Objectives</h3>
+<ul>
+  <li>Grow members' capital at _____% annual return;</li>
+  <li>Preserve capital (maximum _____% drawdown);</li>
+  <li>Generate regular income through dividends;</li>
+  <li>Diversify across asset classes to minimize risk.</li>
+</ul>
+
+<h3>2. Risk Appetite</h3>
+<p>2.1. Risk profile: <strong>Conservative / Moderate / Aggressive</strong> (select one).</p>
+<p>2.2. Maximum allocation to high-risk assets: _____%.</p>
+<p>2.3. Minimum cash reserve: _____% of total portfolio.</p>
+
+<h3>3. Asset Allocation</h3>
+<table>
+  <tr><th>Asset Class</th><th>Min %</th><th>Max %</th></tr>
+  <tr><td>Government Securities</td><td>20%</td><td>50%</td></tr>
+  <tr><td>Fixed Deposits</td><td>10%</td><td>30%</td></tr>
+  <tr><td>Real Estate</td><td>10%</td><td>30%</td></tr>
+  <tr><td>Equities (NSE)</td><td>5%</td><td>25%</td></tr>
+  <tr><td>Money Market Funds</td><td>10%</td><td>40%</td></tr>
+  <tr><td>Alternative (SACCOs, Chama funds)</td><td>0%</td><td>15%</td></tr>
+</table>
+
+<h3>4. Investment Committee</h3>
+<p>4.1. Composed of _____ members elected at the AGM.</p>
+<p>4.2. Responsibilities: research opportunities, execute investments, report to General Meeting.</p>
+<p>4.3. Individual investment limit: KES _____ (above requires General Meeting approval).</p>
+
+<h3>5. Due Diligence</h3>
+<p>5.1. All investments require written proposal to the Investment Committee.</p>
+<p>5.2. Due diligence checklist: CMA registration, financial statements, track record, counterparty risk.</p>
+<p>5.3. No investment in unregulated schemes or pyramid structures.</p>
+
+<h3>6. Returns Distribution</h3>
+<p>6.1. Quarterly distribution: 60% as dividends, 40% to reinvestment reserves.</p>
+<p>6.2. Dividends paid within 30 days of quarter-end.</p>
+<p>6.3. Tax deducted at source per KRA requirements.</p>
+
+<h3>7. Compliance</h3>
+<p>All investments shall comply with the <strong>Capital Markets Act (Cap 485A)</strong>, <strong>CMA Regulations</strong>, and applicable tax laws. Investments in regulated products must be through licensed intermediaries.</p>
+
+<h3>8. Reporting</h3>
+<p>The Investment Committee shall provide quarterly reports to members, including portfolio value, returns, and any changes to holdings.</p>
+
+<h3>9. Amendments</h3>
+<p>Policy amendments require 75% vote of the General Meeting with 14 days' notice.</p>
+
+<h3>10. Governing Law</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through the Investment Committee, then General Meeting, then arbitration.</p>
+
+<h3>11. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>`,
+        },
+      },
+      {
+        id: "chama-succession",
+        title: "Succession Plan",
+        description: "Handles member exit, death, and leadership transition.",
+        icon: "🔄",
+        data: {
+          title: "Chama Succession and Transition Plan",
+          agreement_type: "Partnership Agreement",
+          description:
+            "This Plan defines procedures for member exit, death, incapacity, and leadership transition within the Chama, ensuring continuity and fair distribution of interests.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "A member's interest lapses upon death or permanent incapacity. The Chama continues unless dissolved by 75% vote.",
+          dispute_resolution:
+            "Succession disputes shall be resolved through the Leadership Committee, then the General Meeting, then arbitration.",
+          ip_terms:
+            "No intellectual property is involved. Personal assets and contributions are handled per this Plan.",
+          equity_split: "Per succession schedule",
+          profit_sharing:
+            "Estate receives member's accumulated contributions and proportional share of undistributed profits.",
+          decision_making: "Leadership Committee",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            equity_split: true,
+            profit_sharing: true,
+          },
+          content_html: `<h2>Chama Succession and Transition Plan</h2>
+<p>This Plan ensures continuity of the Chama in the event of member exit, death, incapacity, or leadership change.</p>
+
+<h3>1. Voluntary Exit</h3>
+<p>1.1. A member may exit with <strong>90 days' written notice</strong>.</p>
+<p>1.2. Upon exit, the member receives:</p>
+<ul>
+  <li>Full accumulated contributions;</li>
+  <li>Proportional share of undistributed profits;</li>
+  <li>Minus any outstanding loans or liabilities.</li>
+</ul>
+<p>1.3. The Chama has the right of first refusal for any co-invested assets.</p>
+
+<h3>2. Death or Incapacity</h3>
+<p>2.1. The member's estate is entitled to:</p>
+<ul>
+  <li>Full accumulated contributions;</li>
+  <li>Proportional share of profits up to date of death/incapacity;</li>
+  <li>Payment within 90 days.</li>
+</ul>
+<p>2.2. The Chama may take out a group life insurance policy to fund succession payments.</p>
+<p>2.3. The estate has no right to demand membership but may nominate a successor.</p>
+
+<h3>3. Nomination of Successor</h3>
+<p>3.1. A member may nominate a successor in writing at any time.</p>
+<p>3.2. The successor must be approved by 75% vote of the General Meeting.</p>
+<p>3.3. If no nomination, the estate receives the financial settlement but not membership.</p>
+
+<h3>4. Leadership Transition</h3>
+<p>4.1. Officers serve 2-year terms, maximum 2 consecutive terms.</p>
+<p>4.2. Elections held at the AGM with 14 days' notice.</p>
+<p>4.3. If an officer exits mid-term, an acting officer is elected within 30 days.</p>
+<p>4.4. Handover: outgoing officer must complete handover within 30 days, including all records, keys, and access credentials.</p>
+
+<h3>5. Emergency Leadership</h3>
+<p>5.1. If the Chairperson is incapacitated, the Vice-Chairperson acts.</p>
+<p>5.2. If both are incapacitated, the Secretary convenes an emergency meeting within 14 days.</p>
+
+<h3>6. Disqualification</h3>
+<p>A member may be disqualified by 75% vote for:</p>
+<ul>
+  <li>Non-payment of contributions for _____ months;</li>
+  <li>Fraud or misappropriation;</li>
+  <li>Conviction of a criminal offense;</li>
+  <li>Breach of the Chama constitution.</li>
+</ul>
+<p>A disqualified member's interest is settled per Section 2 (financial settlement only).</p>
+
+<h3>7. Compliance</h3>
+<p>Succession rights are subject to the <strong>Succession Act (Cap 160)</strong> and <strong>Law of Succession Act</strong>. Estate claims must be processed through probate or small claims court as applicable.</p>
+
+<h3>8. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through the Leadership Committee, then General Meeting, then arbitration.</p>
+
+<h3>9. Amendments</h3>
+<p>This Plan may be amended by 75% vote of the General Meeting with 14 days' notice.</p>
+
+<h3>10. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>`,
         },
       },
     ],
@@ -1293,6 +1690,204 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
 <p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
         },
       },
+      {
+        id: "sme-freelance",
+        title: "Freelance Contract",
+        description:
+          "Engagement terms for independent contractors and freelancers.",
+        icon: "💻",
+        data: {
+          title: "Freelance Services Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the engagement of the Freelancer by the Client for the provision of services as described in Annex A, including deliverables, timelines, payment, and IP ownership.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate with 14 days' written notice. The Client pays for work completed up to termination date. IP for completed work transfers upon payment.",
+          dispute_resolution:
+            "Disputes shall first be resolved through negotiation, then mediation, then arbitration under the Arbitration Act, 1995.",
+          ip_terms:
+            "IP for completed deliverables transfers to Client upon full payment. Freelancer retains portfolio rights for non-confidential work.",
+          payment_terms: "Monthly in arrears within 14 days of invoice",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            payment_terms: true,
+          },
+          content_html: `<h2>Freelance Services Agreement</h2>
+<p>This Agreement governs the engagement of the Freelancer by the Client identified in the MOU header.</p>
+
+<h3>1. Services</h3>
+<p>1.1. The Freelancer shall provide the services described in <strong>Annex A</strong>.</p>
+<p>1.2. Deliverables, timelines, and acceptance criteria are specified in Annex A.</p>
+<p>1.3. The Freelancer shall perform services professionally and in accordance with industry standards.</p>
+
+<h3>2. Engagement Terms</h3>
+<p>2.1. Engagement type: <strong>Fixed Price / Time & Materials / Retainer</strong> (select one).</p>
+<p>2.2. The Freelancer is an independent contractor, not an employee.</p>
+<p>2.3. The Freelancer is responsible for their own taxes, insurance, and equipment.</p>
+
+<h3>3. Payment</h3>
+<p>3.1. Rate: KES _____ per hour/day/project as specified in Annex A.</p>
+<p>3.2. Invoicing: Monthly in arrears with supporting time logs.</p>
+<p>3.3. Payment: Within <strong>14 days</strong> of invoice.</p>
+<p>3.4. Late payment attracts _____% monthly interest.</p>
+<p>3.5. Expenses: Pre-approved expenses reimbursed at cost with receipts.</p>
+
+<h3>4. Intellectual Property</h3>
+<p>4.1. IP for completed deliverables transfers to Client upon full payment.</p>
+<p>4.2. Freelancer retains a non-exclusive, non-transferable license to use the work for portfolio purposes (excluding confidential information).</p>
+<p>4.3. Pre-existing IP remains with the creating party.</p>
+
+<h3>5. Confidentiality</h3>
+<p>5.1. The Freelancer shall not disclose Client's confidential information during or after the engagement.</p>
+<p>5.2. Confidential information includes: business plans, client data, trade secrets, and any information marked as confidential.</p>
+<p>5.3. Survival: 2 years post-termination.</p>
+
+<h3>6. Non-Solicitation</h3>
+<p>During the engagement and for 12 months after, the Freelancer shall not solicit the Client's employees or clients.</p>
+
+<h3>7. Work Product</h3>
+<p>7.1. All work product created under this Agreement is considered work-made-for-hire.</p>
+<p>7.2. The Freelancer shall deliver all source files and documentation upon completion.</p>
+
+<h3>8. Compliance</h3>
+<p>This Agreement is subject to the <strong>Employment Act (2007)</strong> (for contract provisions), <strong>Copyright Act (Cap 130)</strong>, and <strong>Laws of Kenya</strong>.</p>
+
+<h3>9. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>10. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through negotiation, then mediation, then arbitration.</p>
+
+<h3>11. Termination</h3>
+<p>11.1. Either party: <strong>14 days' written notice</strong>.</p>
+<p>11.2. Client pays for work completed up to termination date.</p>
+<p>11.3. IP for completed work transfers upon payment.</p>
+<p>11.4. Immediate termination for material breach with 7 days' notice.</p>
+
+<h3>12. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>13. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>14. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>15. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "sme-joint-marketing",
+        title: "Joint Marketing Agreement",
+        description:
+          "Co-marketing, co-branding, and shared promotional campaigns.",
+        icon: "📣",
+        data: {
+          title: "Joint Marketing Agreement",
+          agreement_type: "Partnership Agreement",
+          description:
+            "This Agreement governs the co-marketing and co-branding activities between the Parties, including campaign responsibilities, cost sharing, brand usage, and performance metrics.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate with 30 days' written notice. Pending campaigns are completed or wound down. No penalty for early termination.",
+          dispute_resolution:
+            "Disputes shall first be resolved through negotiation, then mediation, then arbitration under the Arbitration Act, 1995.",
+          ip_terms:
+            "Each party retains ownership of their brand and IP. Usage rights are granted solely for campaign purposes and terminate upon campaign end.",
+          equity_split: "Per cost-sharing formula",
+          profit_sharing:
+            "Revenue from joint campaigns shared 50/50 after deducting direct costs.",
+          decision_making: "Joint Steering Committee",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            equity_split: true,
+            profit_sharing: true,
+          },
+          content_html: `<h2>Joint Marketing Agreement</h2>
+<p>This Agreement governs the co-marketing activities between the Parties identified in the MOU header.</p>
+
+<h3>1. Campaign Scope</h3>
+<p>1.1. Campaign details are described in <strong>Annex A</strong>, including objectives, channels, and timeline.</p>
+<p>1.2. Each party shall assign a campaign manager as primary contact.</p>
+<p>1.3. Campaign duration: _____ months from commencement date.</p>
+
+<h3>2. Responsibilities</h3>
+<p><strong>Party A:</strong></p>
+<ul>
+  <li>Content creation and design;</li>
+  <li>Social media management;</li>
+  <li>Email marketing execution.</li>
+</ul>
+<p><strong>Party B:</strong></p>
+<ul>
+  <li>Media buying and placement;</li>
+  <li>Influencer outreach;</li>
+  <li>Event coordination.</li>
+</ul>
+
+<h3>3. Costs</h3>
+<p>3.1. Total campaign budget: KES _____ as specified in Annex B.</p>
+<p>3.2. Cost sharing: _____% Party A, _____% Party B.</p>
+<p>3.3. Expenses require pre-approval above KES _____.</p>
+<p>3.4. Invoicing: Monthly with supporting receipts.</p>
+
+<h3>4. Brand Usage</h3>
+<p>4.1. Each party grants the other a non-exclusive, revocable license to use their brand for campaign purposes.</p>
+<p>4.2. Brand guidelines are provided in Annex C.</p>
+<p>4.3. Brand usage rights terminate upon campaign end.</p>
+<p>4.4. No modification of brand assets without written approval.</p>
+
+<h3>5. Revenue</h3>
+<p>5.1. Revenue from joint campaigns shared <strong>50/50</strong> after deducting direct costs.</p>
+<p>5.2. Reporting: Monthly within 14 days of month-end.</p>
+<p>5.3. Payment: Within 30 days of report.</p>
+
+<h3>6. Performance</h3>
+<p>6.1. KPIs are specified in Annex D.</p>
+<p>6.2. Monthly performance review meetings.</p>
+<p>6.3. Campaign may be paused if KPIs are not met for 2 consecutive months.</p>
+
+<h3>7. Compliance</h3>
+<p>This Agreement is subject to the <strong>Consumer Protection Act (2012)</strong>, <strong>Kenya Information and Communications Act</strong>, and <strong>Laws of Kenya</strong>. All marketing must comply with advertising standards.</p>
+
+<h3>8. Confidentiality</h3>
+<p>Campaign strategies, budgets, and customer data are confidential. Survival: 12 months post-termination.</p>
+
+<h3>9. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>10. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through negotiation, then mediation, then arbitration.</p>
+
+<h3>11. Termination</h3>
+<p>11.1. Either party: <strong>30 days' written notice</strong>.</p>
+<p>11.2. Pending campaigns are completed or wound down.</p>
+<p>11.3. No penalty for early termination.</p>
+<p>11.4. Brand usage rights terminate immediately upon campaign end.</p>
+
+<h3>12. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>13. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>14. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>15. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
     ],
   },
 
@@ -1692,6 +2287,207 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
 
 <h3>18. Notices</h3>
 <p>All notices shall be in writing through official channels.</p>`,
+        },
+      },
+      {
+        id: "govt-procurement",
+        title: "Public Procurement MOU",
+        description:
+          "Framework for government procurement and supplier registration.",
+        icon: "🏛️",
+        data: {
+          title: "Public Procurement Memorandum of Understanding",
+          agreement_type: "Service Agreement",
+          description:
+            "This MOU establishes the framework for procurement of goods and services by a Public Entity from a registered Supplier, including registration, tendering, delivery, and payment terms.",
+          governing_law: "Public Procurement and Asset Disposal Act, 2015",
+          termination_clause:
+            "This MOU may be terminated by 60 days' written notice. Existing purchase orders survive termination until fulfilled.",
+          dispute_resolution:
+            "Disputes shall be resolved through the Public Procurement Regulatory Authority (PPRA) complaint mechanism, then arbitration under the Arbitration Act, 1995.",
+          ip_terms:
+            "No intellectual property is involved. Each party retains pre-existing IP.",
+          payment_terms: "Within 30 days of delivery and acceptance",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            payment_terms: true,
+          },
+          content_html: `<h2>Public Procurement Memorandum of Understanding</h2>
+<p>This MOU establishes the framework for procurement between the Public Entity and Supplier identified in the MOU header.</p>
+
+<h3>1. Supplier Registration</h3>
+<p>1.1. The Supplier must be registered with the <strong>Public Procurement Information Portal (PPIP)</strong>.</p>
+<p>1.2. Registration requirements: business registration, tax compliance certificate (KRA), NSSF, NHIF, and relevant licenses.</p>
+<p>1.3. Registration is valid for 1 year and renewable.</p>
+
+<h3>2. Procurement Process</h3>
+<p>2.1. Procurement follows the <strong>Public Procurement and Asset Disposal Act, 2015</strong> and Regulations.</p>
+<p>2.2. Procurement methods: open tender, restricted tender, request for proposals, direct procurement (as permitted by law).</p>
+<p>2.3. All bids must be submitted through the PPIP or as specified in the tender documents.</p>
+
+<h3>3. Goods and Services</h3>
+<p>3.1. Specifications are detailed in individual purchase orders or contract documents.</p>
+<p>3.2. Goods must meet Kenya Bureau of Standards (KEBS) or specified standards.</p>
+<p>3.3. Delivery: as specified in individual purchase orders, not exceeding 30 days unless agreed.</p>
+
+<h3>4. Inspection and Acceptance</h3>
+<p>4.1. The Public Entity inspects delivered goods within 7 working days.</p>
+<p>4.2. Acceptance is conditional on passing quality inspection.</p>
+<p>4.3. Rejected goods must be replaced within 14 days at Supplier's cost.</p>
+
+<h3>5. Payment</h3>
+<p>5.1. Payment: Within <strong>30 days</strong> of delivery acceptance.</p>
+<p>5.2. Invoicing: Supplier submits invoice with delivery note and acceptance certificate.</p>
+<p>5.3. Payment via electronic funds transfer to Supplier's registered bank account.</p>
+
+<h3>6. Performance Security</h3>
+<p>6.1. For contracts above KES _____, the Supplier provides a performance bond of _____%.</p>
+<p>6.2. Bond validity: 12 months beyond contract completion.</p>
+
+<h3>7. Compliance</h3>
+<p>This MOU is subject to the <strong>Public Procurement and Asset Disposal Act, 2015</strong>, <strong>PPRA Regulations</strong>, <strong>Anti-Corruption and Economic Crimes Act, 2003</strong>, and <strong>Leadership and Integrity Act, 2012</strong>. All public officers must declare any conflicts of interest.</p>
+
+<h3>8. Anti-Corruption</h3>
+<p>8.1. The Supplier shall not offer gifts, hospitality, or inducements to Public Entity officers.</p>
+<p>8.2. Any breach constitutes grounds for immediate termination and debarment.</p>
+<p>8.3. Both parties shall comply with the <strong>Ethics and Anti-Corruption Commission</strong> guidelines.</p>
+
+<h3>9. Confidentiality</h3>
+<p>Bid information and pricing are confidential until contract award. Post-award information is subject to public disclosure as required by law.</p>
+
+<h3>10. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control, subject to notification within 7 days.</p>
+
+<h3>11. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through PPRA complaint mechanism, then arbitration.</p>
+
+<h3>12. Termination</h3>
+<p>12.1. Either party: <strong>60 days' written notice</strong>.</p>
+<p>12.2. Existing purchase orders survive termination until fulfilled.</p>
+<p>12.3. Termination for cause: 14 days' notice for material breach.</p>
+
+<h3>13. Amendments</h3>
+<p>Written agreement required, subject to PPRA approval for material changes.</p>
+
+<h3>14. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>15. Notices</h3>
+<p>In writing through official channels to addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "govt-county-dev",
+        title: "County Development Partnership",
+        description:
+          "Framework for county government development project partnerships.",
+        icon: "🏗️",
+        data: {
+          title: "County Development Partnership Memorandum of Understanding",
+          agreement_type: "Partnership Agreement",
+          description:
+            "This MOU establishes the partnership framework for implementation of development projects within a County Government jurisdiction, including roles, funding, implementation, monitoring, and reporting.",
+          governing_law: "County Governments Act, 2012; Laws of Kenya",
+          termination_clause:
+            "This MOU may be terminated by 90 days' written notice. Existing obligations survive termination until fulfilled.",
+          dispute_resolution:
+            "Disputes shall first be resolved through the Intergovernmental Relations Technical Committee, then arbitration under the Intergovernmental Relations Act, 2012.",
+          ip_terms:
+            "No intellectual property is involved. Project outputs are jointly owned.",
+          equity_split: "Per funding formula in Annex A",
+          capital_contributions:
+            "County Government: _____% of project cost; Partner: _____% of project cost as specified in Annex A.",
+          governance_structure: "Joint Project Steering Committee",
+          decision_making: "Joint Steering Committee with consensus",
+          confidentiality: false,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            equity_split: true,
+            capital_contributions: true,
+          },
+          content_html:
+            `<h2>County Development Partnership Memorandum of Understanding</h2>
+<p>This MOU establishes the partnership framework between the County Government and the Partner identified in the MOU header.</p>
+
+<h3>1. Project Scope</h3>
+<p>1.1. Project description: as detailed in <strong>Annex A</strong>.</p>
+<p>1.2. Project location: within the County Government jurisdiction.</p>
+<p>1.3. Project duration: _____ months from commencement date.</p>
+<p>1.4. Expected outcomes: as specified in Annex A.</p>
+
+<h3>2. Roles and Responsibilities</h3>
+<p><strong>County Government:</strong></p>
+<ul>
+  <li>Provide land and permits as required;</li>
+  <li>Facilitate community engagement;</li>
+  <li>Ensure compliance with county planning regulations;</li>
+  <li>Provide matching funding as per Annex A.</li>
+</ul>
+<p><strong>Partner:</strong></p>
+<ul>
+  <li>Provide technical expertise;</li>
+  <li>Manage project implementation;</li>
+  <li>Provide funding as per Annex A;</li>
+  <li>Submit progress reports.</li>
+</ul>
+
+<h3>3. Funding</h3>
+<p>3.1. Total project cost: KES _____ as specified in Annex A.</p>
+<p>3.2. Funding formula: _____% County, _____% Partner.</p>
+<p>3.3. Funds are disbursed in tranches linked to milestones.</p>
+<p>3.4. All expenditures must comply with the <strong>Public Finance Management Act, 2012</strong> (County) and partner's funding policies.</p>
+
+<h3>4. Governance</h3>
+<p>4.1. A Joint Steering Committee (JSC) oversees the project.</p>
+<p>4.2. JSC composition: _____ County representatives, _____ Partner representatives.</p>
+<p>4.3. JSC meets monthly or as needed.</p>
+<p>4.4. Decisions by consensus; if deadlocked, escalated to the County Secretary and Partner CEO.</p>
+
+<h3>5. Implementation</h3>
+<p>5.1. The Partner appoints a Project Manager as the primary point of contact.</p>
+<p>5.2. The County appoints a Liaison Officer.</p>
+<p>5.3. Procurement follows the <strong>Public Procurement and Asset Disposal Act, 2015</strong>.</p>
+
+<h3>6. Monitoring and Evaluation</h3>
+<p>6.1. Monthly progress reports by the Partner.</p>
+<p>6.2. Quarterly review meetings.</p>
+<p>6.3. Independent evaluation at project completion.</p>
+<p>6.4. Impact assessment per Annex B indicators.</p>
+
+<h3>7. Compliance</h3>
+<p>This MOU is subject to the <strong>County Governments Act, 2012</strong>, <strong>Public Finance Management Act, 2012</strong>, <strong>Public Procurement and Asset Disposal Act, 2015</strong>, and <strong>Laws of Kenya</strong>.</p>
+
+<h3>8. Accountability</h3>
+<p>8.1. Both parties are accountable to their respective stakeholders and the public.</p>
+<p>8.2. Annual reports submitted to the County Assembly and Partner's board.</p>
+<p>8.3. The Controller of Budget and Auditor-General have oversight access.</p>
+
+<h3>9. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control, subject to notification within 7 days.</p>
+
+<h3>10. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through the Intergovernmental Relations Technical Committee, then arbitration.</p>
+
+<h3>11. Termination</h3>
+<p>11.1. Either party: <strong>90 days' written notice</strong>.</p>
+<p>11.2. Existing obligations survive termination until fulfilled.</p>
+<p>11.3. Assets acquired are disposed per Annex C.</p>
+
+<h3>12. Amendments</h3>
+<p>Written agreement required, subject to County Assembly approval for material changes.</p>
+
+<h3>13. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>14. Notices</h3>
+<p>In writing through official channels to addresses in the MOU header.</p>`,
         },
       },
     ],
@@ -2126,6 +2922,201 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
 
 <h3>17. Notices</h3>
 <p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "edu-exchange",
+        title: "Student Exchange Agreement",
+        description:
+          "Framework for student and faculty exchange between institutions.",
+        icon: "🎓",
+        data: {
+          title: "Student Exchange Memorandum of Understanding",
+          agreement_type: "Partnership Agreement",
+          description:
+            "This MOU establishes the framework for student and faculty exchange between the Institutions identified in the MOU header, including eligibility, academic credit, costs, and conduct requirements.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "This MOU may be terminated by 90 days' written notice. Students already on exchange complete their term.",
+          dispute_resolution:
+            "Disputes shall be resolved through the academic offices of both institutions, then the Commission for University Education (CUE) if applicable.",
+          ip_terms:
+            "Intellectual property created by exchange students belongs to the creating institution unless otherwise agreed.",
+          confidentiality: false,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+          },
+          content_html: `<h2>Student Exchange Memorandum of Understanding</h2>
+<p>This MOU establishes the student exchange framework between the Institutions identified in the MOU header.</p>
+
+<h3>1. Purpose</h3>
+<p>1.1. To enable students and faculty to study or teach at the partner institution for a defined period.</p>
+<p>1.2. To promote academic collaboration, cultural exchange, and institutional capacity building.</p>
+
+<h3>2. Eligibility</h3>
+<p>2.1. Students must have completed at least _____ semesters at their home institution.</p>
+<p>2.2. Minimum GPA: _____ on a _____ scale.</p>
+<p>2.3. Language proficiency: as required by the host institution (English or other).</p>
+<p>2.4. Selection: competitive application process at the home institution.</p>
+
+<h3>3. Exchange Period</h3>
+<p>3.1. Duration: _____ semester(s) or _____ academic year(s).</p>
+<p>3.2. Commencement: as specified in individual student agreements.</p>
+<p>3.3. Maximum _____ students per institution per year.</p>
+
+<h3>4. Academic Credit</h3>
+<p>4.1. Credits earned at the host institution are recognized by the home institution.</p>
+<p>4.2. The home institution determines which credits count toward degree requirements.</p>
+<p>4.3. Transcript: the host institution provides an official transcript to the home institution.</p>
+
+<h3>5. Costs</h3>
+<p>5.1. Tuition: students pay tuition to their home institution.</p>
+<p>5.2. Living expenses: students are responsible for their own living costs.</p>
+<p>5.3. Insurance: students must have health and travel insurance for the exchange period.</p>
+<p>5.4. Travel: students bear their own travel costs.</p>
+
+<h3>6. Conduct</h3>
+<p>6.1. Exchange students must comply with the host institution's rules and regulations.</p>
+<p>6.2. Disciplinary issues: the host institution may terminate the exchange with notice to the home institution.</p>
+<p>6.3. Academic integrity: subject to both institutions' policies.</p>
+
+<h3>7. Faculty Exchange</h3>
+<p>7.1. Faculty may exchange for teaching or research for up to _____ months.</p>
+<p>7.2. Salary: faculty continue to receive salary from their home institution.</p>
+<p>7.3. The host institution provides accommodation support where possible.</p>
+
+<h3>8. Compliance</h3>
+<p>This MOU is subject to the <strong>Commission for University Education Act, 2012</strong>, <strong>Education Act (Cap 211)</strong>, and <strong>Laws of Kenya</strong>. Exchange programs must comply with CUE standards.</p>
+
+<h3>9. Insurance and Liability</h3>
+<p>9.1. The home institution is not liable for injuries or losses at the host institution.</p>
+<p>9.2. Students must sign a separate liability waiver.</p>
+
+<h3>10. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>11. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through academic offices, then CUE if applicable.</p>
+
+<h3>12. Termination</h3>
+<p>12.1. Either party: <strong>90 days' written notice</strong>.</p>
+<p>12.2. Students already on exchange complete their term.</p>
+<p>12.3. No penalty for termination.</p>
+
+<h3>13. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>14. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>15. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "edu-curriculum",
+        title: "Curriculum Development MOU",
+        description:
+          "Joint curriculum design and program development between institutions.",
+        icon: "📚",
+        data: {
+          title: "Curriculum Development Memorandum of Understanding",
+          agreement_type: "Partnership Agreement",
+          description:
+            "This MOU establishes the framework for joint curriculum development between the Institutions identified in the MOU header, including program design, accreditation, implementation, and review.",
+          governing_law: "Commission for University Education Act, 2012",
+          termination_clause:
+            "This MOU may be terminated by 90 days' written notice. Programs already approved continue until the next review cycle.",
+          dispute_resolution:
+            "Disputes shall be resolved through the academic offices of both institutions, then the Commission for University Education (CUE).",
+          ip_terms:
+            "Joint intellectual property created is jointly owned. Each institution retains rights to pre-existing IP.",
+          decision_making: "Joint Academic Committee",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            decision_making: true,
+          },
+          content_html:
+            `<h2>Curriculum Development Memorandum of Understanding</h2>
+<p>This MOU establishes the joint curriculum development framework between the Institutions identified in the MOU header.</p>
+
+<h3>1. Purpose</h3>
+<p>1.1. To jointly design, develop, and accredit academic programs.</p>
+<p>1.2. To leverage complementary expertise and resources.</p>
+<p>1.3. To produce graduates with dual-institution recognition where applicable.</p>
+
+<h3>2. Programs</h3>
+<p>2.1. Programs to be developed: as detailed in <strong>Annex A</strong>.</p>
+<p>2.2. Level: undergraduate / postgraduate / diploma / certificate (select one).</p>
+<p>2.3. Mode: full-time / part-time / online / blended (select one).</p>
+<p>2.4. Duration: as per program specifications in Annex A.</p>
+
+<h3>3. Joint Academic Committee</h3>
+<p>3.1. Composed of _____ representatives from each institution.</p>
+<p>3.2. Responsibilities: curriculum design, accreditation coordination, quality assurance.</p>
+<p>3.3. Meets quarterly or as needed.</p>
+<p>3.4. Chairperson rotates annually between institutions.</p>
+
+<h3>4. Curriculum Design</h3>
+<p>4.1. Learning outcomes aligned with both institutions' standards and CUE requirements.</p>
+<p>4.2. Course content incorporates industry and regional needs.</p>
+<p>4.3. Teaching methods: as agreed by the Joint Academic Committee.</p>
+<p>4.4. Assessment: standardized rubrics approved by both institutions.</p>
+
+<h3>5. Accreditation</h3>
+<p>5.1. Both institutions are responsible for obtaining accreditation from their respective regulators.</p>
+<p>5.2. CUE accreditation: led by the degree-granting institution.</p>
+<p>5.3. Costs: each institution bears its own accreditation costs.</p>
+
+<h3>6. Implementation</h3>
+<p>6.1. Joint appointment of faculty where shared teaching is required.</p>
+<p>6.2. Students registered at one institution but may attend classes at both.</p>
+<p>6.3. Joint diplomas or dual degrees where legally permissible.</p>
+
+<h3>7. Costs</h3>
+<p>7.1. Development costs: shared equally unless otherwise agreed.</p>
+<p>7.2. Accreditation costs: borne by each institution for its own programs.</p>
+<p>7.3. Marketing costs: shared equally for joint programs.</p>
+
+<h3>8. Compliance</h3>
+<p>This MOU is subject to the <strong>Commission for University Education Act, 2012</strong>, <strong>Education Act (Cap 211)</strong>, <strong>TVET Act, 2013</strong> (if applicable), and <strong>Laws of Kenya</strong>. All programs must meet CUE or TVET Authority standards.</p>
+
+<h3>9. Quality Assurance</h3>
+<p>9.1. Joint quality reviews annually.</p>
+<p>9.2. Student feedback collected each semester.</p>
+<p>9.3. External examiner: as required by CUE standards.</p>
+
+<h3>10. Intellectual Property</h3>
+<p>10.1. Joint IP: jointly owned, with equal rights for use and publication.</p>
+<p>10.2. Pre-existing IP: retained by the creating institution.</p>
+<p>10.3. Commercialization: by mutual agreement.</p>
+
+<h3>11. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>12. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through academic offices, then CUE.</p>
+
+<h3>13. Termination</h3>
+<p>13.1. Either party: <strong>90 days' written notice</strong>.</p>
+<p>13.2. Programs already approved continue until the next review cycle.</p>
+<p>13.3. Joint IP: parties negotiate in good faith on continued use.</p>
+
+<h3>14. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>15. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>16. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
         },
       },
     ],
@@ -2564,6 +3555,201 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
 <p>All notices shall be in writing and sent to the addresses in the MOU header.</p>`,
         },
       },
+      {
+        id: "re-tenancy",
+        title: "Tenancy Agreement",
+        description: "Standard residential and commercial tenancy terms.",
+        icon: "🏠",
+        data: {
+          title: "Tenancy Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the rental of the Property identified in the MOU header by the Tenant from the Landlord, including rent, deposit, maintenance, and termination terms.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Tenant may terminate with 1 month's written notice. Landlord may terminate with 3 months' notice or for breach. Security deposit refunded within 30 days less deductions.",
+          dispute_resolution:
+            "Disputes shall first be resolved through the Rent Restriction Tribunal, then arbitration under the Arbitration Act, 1995.",
+          ip_terms:
+            "No intellectual property is involved. Each party retains pre-existing IP.",
+          payment_terms: "Monthly in advance by the 5th of each month",
+          confidentiality: false,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            payment_terms: true,
+          },
+          content_html: `<h2>Tenancy Agreement</h2>
+<p>This Agreement governs the rental of the Property identified in the MOU header.</p>
+
+<h3>1. Parties</h3>
+<p><strong>Landlord:</strong> as identified in the MOU header.</p>
+<p><strong>Tenant:</strong> as identified in the MOU header.</p>
+<p><strong>Property:</strong> as described in Annex A (address, unit number, size).</p>
+
+<h3>2. Term</h3>
+<p>2.1. Commencement: as per MOU header.</p>
+<p>2.2. Duration: _____ months / years.</p>
+<p>2.3. Renewal: by mutual agreement, with 2 months' written notice.</p>
+
+<h3>3. Rent</h3>
+<p>3.1. Monthly rent: KES _____.</p>
+<p>3.2. Payment: in advance by the <strong>5th</strong> of each month.</p>
+<p>3.3. Payment method: bank transfer / M-Pesa / cheque.</p>
+<p>3.4. Rent review: annually or as agreed, with 3 months' notice.</p>
+
+<h3>4. Security Deposit</h4>
+<p>4.1. Deposit: KES _____ (equivalent to _____ months' rent).</p>
+<p>4.2. Refunded within <strong>30 days</strong> of termination, less deductions for damage or unpaid rent.</p>
+<p>4.3. The Landlord may deduct for: unpaid rent, damage beyond fair wear and tear, cleaning costs.</p>
+
+<h3>5. Use of Property</h3>
+<p>5.1. The Property shall be used for: <strong>Residential / Commercial</strong> purposes only.</p>
+<p>5.2. No subletting without written consent.</p>
+<p>5.3. No structural alterations without written consent.</p>
+<p>5.4. The Tenant shall comply with all building and safety regulations.</p>
+
+<h3>6. Maintenance</h3>
+<p>6.1. <strong>Landlord:</strong> structural repairs, major systems (plumbing, electrical, roofing).</p>
+<p>6.2. <strong>Tenant:</strong> day-to-day maintenance, minor repairs, keeping the Property clean.</p>
+<p>6.3. Report: Tenant reports repairs needed within 48 hours.</p>
+
+<h3>7. Utilities</h3>
+<p>7.1. Tenant pays: electricity, water, internet, garbage collection.</p>
+<p>7.2. Landlord pays: rates, insurance (unless otherwise agreed).</p>
+<p>7.3. Separate meters: as per Annex B.</p>
+
+<h3>8. Access</h3>
+<p>8.1. Landlord may access with <strong>24 hours' notice</strong> for inspections, repairs, or viewings.</p>
+<p>8.2. Emergency access: without notice for urgent repairs.</p>
+
+<h3>9. Compliance</h3>
+<p>This Agreement is subject to the <strong>Rent Restriction Act (Cap 265)</strong>, <strong>Landlord and Tenant (Shops, Hotels and Catering Establishments) Act (Cap 301)</strong>, and <strong>Laws of Kenya</strong>.</p>
+
+<h3>10. Insurance</h3>
+<p>10.1. Landlord insures the building structure.</p>
+<p>10.2. Tenant insures personal belongings.</p>
+
+<h3>11. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>12. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through the Rent Restriction Tribunal, then arbitration.</p>
+
+<h3>13. Termination</h3>
+<p>13.1. Tenant: <strong>1 month's written notice</strong>.</p>
+<p>13.2. Landlord: <strong>3 months' notice</strong> or for breach (7 days' notice to cure).</p>
+<p>13.3. Deposit refunded within 30 days.</p>
+
+<h3>14. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>15. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>16. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>17. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "re-land-sale",
+        title: "Land Sale Agreement",
+        description: "Memorandum for sale and transfer of land/property.",
+        icon: "📜",
+        data: {
+          title: "Land Sale Memorandum of Understanding",
+          agreement_type: "Service Agreement",
+          description:
+            "This MOU establishes the terms for the sale and transfer of the Property identified in the MOU header from the Vendor to the Purchaser, including price, due diligence, and completion.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "This MOU may be terminated by mutual agreement. The deposit is refundable if title defects are discovered during due diligence.",
+          dispute_resolution:
+            "Disputes shall first be resolved through negotiation, then arbitration under the Arbitration Act, 1995.",
+          ip_terms:
+            "No intellectual property is involved. The land and improvements transfer with the Property.",
+          payment_terms: "Deposit on signing; balance on completion",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            payment_terms: true,
+          },
+          content_html: `<h2>Land Sale Memorandum of Understanding</h2>
+<p>This MOU establishes the framework for the sale of the Property identified in the MOU header.</p>
+
+<h3>1. Property</h3>
+<p>1.1. Property: as described in Annex A (title deed number, size, location, encumbrances).</p>
+<p>1.2. Title: <strong>Freehold / Leasehold</strong> (specify remaining lease term if leasehold).</p>
+<p>1.3. Encumbrances: as stated in Annex B (charges, caveats, restrictions).</p>
+
+<h3>2. Purchase Price</h3>
+<p>2.1. Price: KES _____ as specified in Annex C.</p>
+<p>2.2. Deposit: _____% (KES _____) payable on signing this MOU.</p>
+<p>2.3. Balance: payable on completion.</p>
+<p>2.4. Payment: bank transfer to Vendor's designated account.</p>
+
+<h3>3. Due Diligence</h3>
+<p>3.1. Purchaser shall conduct due diligence within _____ days.</p>
+<p>3.2. Vendor shall provide: title deed, survey plan, rates clearance, land rent clearance, consent to transfer (if required).</p>
+<p>3.3. If title defects are discovered, the deposit is refundable.</p>
+
+<h3>4. Consent</h3>
+<p>4.1. Land Control Board consent (if applicable): required for agricultural land.</p>
+<p>4.2. Stamp Duty: _____% (urban) or _____% (rural), payable by Purchaser.</p>
+<p>4.3. Registration: Purchaser bears registration costs.</p>
+
+<h3>5. Completion</h3>
+<p>5.1. Completion period: _____ days from signing.</p>
+<p>5.2. On completion: Vendor delivers title, keys, and vacant possession.</p>
+<p>5.3. Purchaser pays balance and takes transfer.</p>
+
+<h3>6. Representations</h3>
+<p>6.1. Vendor represents: has good and marketable title; no undisclosed encumbrances; no pending litigation.</p>
+<p>6.2. Purchaser represents: has inspected the Property; funds are available.</p>
+
+<h3>7. Compliance</h3>
+<p>This Agreement is subject to the <strong>Land Registration Act, 2012</strong>, <strong>Land Control Act (Cap 302)</strong>, <strong>Stamp Duty Act (Cap 480)</strong>, and <strong>Laws of Kenya</strong>.</p>
+
+<h3>8. Tax</h3>
+<p>8.1. Capital Gains Tax: Vendor pays.</p>
+<p>8.2. Stamp Duty: Purchaser pays.</p>
+<p>8.3. Land Rent and Rates: Vendor pays up to completion date.</p>
+
+<h3>9. Confidentiality</h3>
+<p>Transaction terms are confidential until completion.</p>
+
+<h3>10. Force Majeure</h3>
+<p>Neither party shall be liable for non-performance due to events beyond reasonable control.</p>
+
+<h3>11. Governing Law and Dispute Resolution</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through negotiation, then arbitration.</p>
+
+<h3>12. Termination</h3>
+<p>12.1. By mutual agreement.</p>
+<p>12.2. Deposit refundable if title defects are discovered.</p>
+<p>12.3. Either party may terminate if completion is delayed by more than _____ days.</p>
+
+<h3>13. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>14. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>15. Severability</h3>
+<p>Invalid provisions do not affect remaining terms.</p>
+
+<h3>16. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
     ],
   },
 
@@ -2980,6 +4166,196 @@ export const MOU_TEMPLATE_CATEGORIES: TemplateCategory[] = [
 <p>Written agreement required.</p>
 
 <h3>13. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "emp-internship",
+        title: "Internship Agreement",
+        description: "Terms for student and graduate internships.",
+        icon: "📝",
+        data: {
+          title: "Internship Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the internship of the Intern by the Organization, including duration, supervision, stipend, learning objectives, and confidentiality.",
+          governing_law: "Laws of Kenya",
+          termination_clause:
+            "Either party may terminate with 7 days' written notice. Intern receives stipend for time worked.",
+          dispute_resolution:
+            "Disputes shall first be resolved through the supervisor, then HR, then mediation.",
+          ip_terms:
+            "Work product belongs to the Organization. Intern retains rights to pre-existing IP and learning outcomes.",
+          payment_terms: "Monthly stipend within 7 days of month-end",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            payment_terms: true,
+          },
+          content_html: `<h2>Internship Agreement</h2>
+<p>This Agreement governs the internship of the Intern at the Organization identified in the MOU header.</p>
+
+<h3>1. Internship Details</h3>
+<p>1.1. Department: as specified in Annex A.</p>
+<p>1.2. Duration: _____ months from commencement date.</p>
+<p>1.3. Hours: _____ hours per week (full-time / part-time).</p>
+<p>1.4. Learning objectives: as specified in Annex A.</p>
+
+<h3>2. Supervision</h3>
+<p>2.1. The Organization assigns a Supervisor as the primary mentor.</p>
+<p>2.2. Regular check-ins: weekly / biweekly (select one).</p>
+<p>2.3. Progress review: mid-term and end-of-internship.</p>
+<p>2.4. Internship report: Intern submits a report at the end of the internship.</p>
+
+<h3>3. Stipend</h3>
+<p>3.1. Stipend: KES _____ per month.</p>
+<p>3.2. Payment: monthly within 7 days of month-end.</p>
+<p>3.3. Transport allowance: KES _____ (if applicable).</p>
+<p>3.4. This is not a salary; the Intern is not an employee.</p>
+
+<h3>4. Learning and Development</h3>
+<p>4.1. The Organization provides: mentorship, training, and hands-on experience.</p>
+<p>4.2. The Intern commits to: active participation, professional conduct, and achieving learning objectives.</p>
+<p>4.3. Certificate: the Organization provides an internship certificate upon satisfactory completion.</p>
+
+<h3>5. Intellectual Property</h3>
+<p>5.1. Work product created during the internship belongs to the Organization.</p>
+<p>5.2. The Intern retains rights to pre-existing IP and personal learning outcomes.</p>
+<p>5.3. The Intern may include non-confidential work in their portfolio.</p>
+
+<h3>6. Confidentiality</h3>
+<p>6.1. The Intern shall not disclose confidential information during or after the internship.</p>
+<p>6.2. Confidential information includes: business data, client information, trade secrets.</p>
+<p>6.3. Survival: 12 months post-internship.</p>
+
+<h3>7. Compliance</h3>
+<p>This Agreement is subject to the <strong>Employment Act, 2007</strong> (for intern provisions), <strong>Workplace Health and Safety Act</strong>, and <strong>Laws of Kenya</strong>. Interns are entitled to a safe working environment.</p>
+
+<h3>8. Health and Safety</h3>
+<p>8.1. The Organization provides a safe working environment.</p>
+<p>8.2. The Intern complies with all health and safety policies.</p>
+<p>8.3. Insurance: the Organization covers work-related injuries.</p>
+
+<h3>9. Termination</h3>
+<p>9.1. Either party: <strong>7 days' written notice</strong>.</p>
+<p>9.2. Intern receives stipend for time worked.</p>
+<p>9.3. Immediate termination for misconduct.</p>
+
+<h3>10. Governing Law</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through supervisor, then HR, then mediation.</p>
+
+<h3>11. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>12. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>13. Notices</h3>
+<p>In writing to addresses in the MOU header.</p>`,
+        },
+      },
+      {
+        id: "emp-remote",
+        title: "Remote Work Agreement",
+        description: "Terms for permanent remote and hybrid work arrangements.",
+        icon: "🏠",
+        data: {
+          title: "Remote Work Agreement",
+          agreement_type: "Service Agreement",
+          description:
+            "This Agreement governs the remote work arrangement between the Employer and Employee, including work location, equipment, availability, and performance management.",
+          governing_law: "Employment Act, 2007; Laws of Kenya",
+          termination_clause:
+            "Either party may revert to office work with 30 days' written notice. Agreement terminates with the employment contract.",
+          dispute_resolution:
+            "Disputes shall first be resolved through the Employer's grievance procedure, then the Employment and Labour Relations Court.",
+          ip_terms:
+            "Work product belongs to the Employer. Employee retains rights to pre-existing IP.",
+          payment_terms: "Monthly salary on the last working day of each month",
+          confidentiality: true,
+          binding_metadata: {
+            ...defaultBinding,
+            description: true,
+            governing_law: true,
+            termination_clause: true,
+            payment_terms: true,
+          },
+          content_html: `<h2>Remote Work Agreement</h2>
+<p>This Agreement governs the remote work arrangement between the Employer and Employee identified in the MOU header.</p>
+
+<h3>1. Work Arrangement</h3>
+<p>1.1. Arrangement: <strong>Full Remote / Hybrid</strong> (specify days in-office if hybrid).</p>
+<p>1.2. Primary work location: as specified in Annex A (address).</p>
+<p>1.3. This Agreement supplements the employment contract.</p>
+
+<h3>2. Working Hours</h3>
+<p>2.1. Core hours: _____ to _____ (e.g., 10:00 AM to 3:00 PM).</p>
+<p>2.2. Flexible hours: _____ to _____ (total _____ hours per day).</p>
+<p>2.3. Availability: responsive during core hours via Slack, email, and phone.</p>
+<p>2.4. Time tracking: as per company policy.</p>
+
+<h3>3. Equipment</h3>
+<p>3.1. Employer provides: laptop, monitor, keyboard, mouse (as specified in Annex B).</p>
+<p>3.2. Employee provides: internet connection, ergonomic workspace.</p>
+<p>3.3. Internet: Employer reimburses up to KES _____ per month.</p>
+<p>3.4. Equipment returned upon termination or return to office.</p>
+
+<h3>4. Workspace</h3>
+<p>4.1. Employee maintains a dedicated, ergonomic workspace.</p>
+<p>4.2. Workspace must comply with health and safety standards.</p>
+<p>4.3. Employer may request photos or virtual tour of workspace.</p>
+<p>4.4. Co-working space: Employer reimburses up to KES _____ per month (if approved).</p>
+
+<h3>5. Communication</h3>
+<p>5.1. Daily stand-up: 9:00 AM (or as agreed).</p>
+<p>5.2. Team meetings: as scheduled (video on by default).</p>
+<p>5.3. Tools: Slack, Zoom, Google Workspace (or company tools).</p>
+<p>5.4. Response time: within 30 minutes during core hours.</p>
+
+<h3>6. Performance</h3>
+<p>6.1. KPIs: as specified in Annex C.</p>
+<p>6.2. Reviews: monthly check-ins, quarterly performance reviews.</p>
+<p>6.3. Output-based evaluation: results over hours logged.</p>
+
+<h3>7. Compliance</h3>
+<p>This Agreement is subject to the <strong>Employment Act, 2007</strong>, <strong>Workplace Health and Safety Act</strong>, <strong>Kenya Information and Communications Act</strong>, and <strong>Laws of Kenya</strong>. The Employer must provide a safe working environment, including remote.</p>
+
+<h3>8. Data Security</h3>
+<p>8.1. Employee shall use secure internet (VPN required for sensitive data).</p>
+<p>8.2. Company devices: no unauthorized software or personal use beyond reasonable.</p>
+<p>8.3. Data: no storage on personal devices without IT approval.</p>
+<p>8.4. Home network: WPA2/WPA3 encryption, strong password.</p>
+
+<h3>9. Health and Safety</h3>
+<p>9.1. Employee takes regular breaks and maintains ergonomic posture.</p>
+<p>9.2. Employer provides ergonomic assessment if requested.</p>
+<p>9.3. Work-related injuries: covered by employer's insurance.</p>
+
+<h3>10. Tax</h3>
+<p>10.1. Home office expenses: subject to KRA rules on deductible expenses.</p>
+<p>10.2. Employer provides tax certificates for allowances.</p>
+
+<h3>11. Confidentiality</h3>
+<p>Remote work does not reduce confidentiality obligations. Employee must ensure: screen privacy, no public Wi-Fi for sensitive work, secure document storage.</p>
+
+<h3>12. Termination</h3>
+<p>12.1. Revert to office: <strong>30 days' written notice</strong>.</p>
+<p>12.2. Agreement terminates with the employment contract.</p>
+<p>12.3. Equipment returned within 7 days of termination.</p>
+
+<h3>13. Governing Law</h3>
+<p>Subject to <strong>Laws of Kenya</strong>. Disputes resolved through grievance procedure, then Employment and Labour Relations Court.</p>
+
+<h3>14. Entire Agreement</h3>
+<p>This Agreement constitutes the understanding between the Parties.</p>
+
+<h3>15. Amendments</h3>
+<p>Written agreement required.</p>
+
+<h3>16. Notices</h3>
 <p>In writing to addresses in the MOU header.</p>`,
         },
       },
