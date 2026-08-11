@@ -26,9 +26,12 @@ const THEMES = [
         xmlns="http://www.w3.org/2000/svg"
         class="w-4 h-4"
         viewBox="0 0 24 24"
-        fill="currentColor"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
       >
-        <path d="M12 2a10 10 0 0 0 0 20 7 7 0 0 1 0-20z" />
+        <path d="M12 2v20a10 10 0 1 1 0-20z" fill="currentColor" />
+        <circle cx="12" cy="12" r="10" />
       </svg>
     ),
   },
@@ -105,7 +108,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={cycleTheme}
       title={`Theme: ${current.label} — click to switch`}
-      class="relative group flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/60 hover:border-primary/60 hover:bg-primary/8 transition-all duration-300 text-foreground hover:text-primary"
+      class="relative group flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/80 bg-background/80 shadow-sm hover:border-primary/60 hover:bg-primary/5 transition-all duration-300 text-foreground hover:text-primary"
     >
       <span key={current.id} class="animate-[fadeIn_0.2s_ease]">
         {current.icon}
