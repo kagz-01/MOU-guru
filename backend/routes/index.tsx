@@ -52,12 +52,18 @@ export default function Home(_props: PageProps) {
                     run themselves.
                   </span>
                 </h1>
-                <p class="type-lead text-muted-foreground max-w-lg">
-                  Deadlines missed in cluttered inboxes. Approvals buried in
-                  chat logs. Signed PDFs lost on local drives. MOU-Guru turns
-                  static, forgotten contracts into automated, self-enforcing
-                  operational protocols.
-                </p>
+                <div class="space-y-4 text-[13px] text-muted-foreground/90 leading-relaxed italic border-l border-primary/20 pl-5 max-w-lg">
+                  <p>
+                    <span class="text-foreground font-bold not-italic">
+                      Deadlines missed in cluttered inboxes.
+                    </span>{" "}
+                    Approvals buried in chat logs. Signed PDFs lost on local drives.
+                  </p>
+                  <p class="text-foreground font-black not-italic text-sm">
+                    MOU-Guru turns static, forgotten contracts into automated,
+                    self-enforcing operational protocols.
+                  </p>
+                </div>
               </div>
 
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
