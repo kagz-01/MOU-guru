@@ -109,215 +109,195 @@ export default function About(_props: PageProps) {
           SECTION 3 · THE THREE PILLARS
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-24 border-t border-border/10">
+        <section class="py-20 border-t border-border/10">
           <ScrollReveal animation="slide-up">
-            <div class="mb-16">
+            <div class="mb-12">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
                 What we stand on
               </p>
               <h2 class="type-display font-serif font-black text-foreground">
                 Three non-negotiables.
               </h2>
-              <p class="type-body mt-5 text-muted-foreground max-w-3xl">
+              <p class="type-body mt-4 text-muted-foreground max-w-3xl">
                 These aren't marketing pillars. They're the actual constraints
                 we've imposed on every feature we build.
               </p>
             </div>
           </ScrollReveal>
 
-          {/* Pillar 01: Protocol */}
-          <ScrollReveal animation="slide-right">
-            <div class="grid lg:grid-cols-2 gap-12 items-center py-16 border-t border-border/10">
-              {/* Visual */}
-              <div class="relative h-[360px] rounded-[2.5rem] bg-background/40 backdrop-blur-3xl border border-primary/20 shadow-2xl overflow-hidden flex items-center justify-center group/card hover:border-primary/45 transition-all duration-300">
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--primary),0.08),transparent_65%)]" />
-                {/* Spinning hash rings */}
-                <div class="relative w-56 h-56 flex items-center justify-center">
-                  <div class="absolute inset-0 border border-primary/20 rounded-full border-dashed animate-[spin_20s_linear_infinite]" />
-                  <div class="absolute inset-4 border border-primary/15 rounded-full animate-[spin_14s_linear_infinite_reverse]" />
-                  <div class="absolute inset-10 border border-primary/30 rounded-full border-dotted animate-[spin_8s_linear_infinite]" />
-                  <div class="w-20 h-20 bg-primary/15 rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(var(--primary),0.4)] border border-primary/30 transition-transform duration-500 group-hover/card:scale-105">
-                    <span class="text-xl font-black text-primary font-mono">
-                      0x
-                    </span>
-                  </div>
-                </div>
-                <div class="absolute bottom-6 left-6 right-6">
-                  <p class="text-[9px] font-mono text-primary/40 truncate">
-                    0x8f2a1b9c4d3e...c9b4a1 · Polygon Amoy
-                  </p>
-                </div>
-              </div>
-
-              {/* Copy */}
+          <div class="grid lg:grid-cols-3 gap-8">
+            {/* Pillar 01: Protocol */}
+            <ScrollReveal animation="slide-up" delay={0}>
               <div class="space-y-6">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl border border-primary/30 bg-primary/10 flex items-center justify-center">
-                    <span class="text-primary text-xs font-black">01</span>
+                {/* Visual */}
+                <div class="relative h-[220px] rounded-3xl bg-background/40 backdrop-blur-3xl border border-primary/20 shadow-lg overflow-hidden flex items-center justify-center group/card hover:border-primary/45 transition-all duration-300">
+                  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--primary),0.08),transparent_65%)]" />
+                  {/* Spinning hash rings */}
+                  <div class="relative w-40 h-40 flex items-center justify-center">
+                    <div class="absolute inset-0 border border-primary/20 rounded-full border-dashed animate-[spin_20s_linear_infinite]" />
+                    <div class="absolute inset-3 border border-primary/15 rounded-full animate-[spin_14s_linear_infinite_reverse]" />
+                    <div class="absolute inset-8 border border-primary/30 rounded-full border-dotted animate-[spin_8s_linear_infinite]" />
+                    <div class="w-14 h-14 bg-primary/15 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(var(--primary),0.4)] border border-primary/30 transition-transform duration-500 group-hover/card:scale-105">
+                      <span class="text-sm font-black text-primary font-mono">
+                        0x
+                      </span>
+                    </div>
                   </div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-primary font-bold">
-                    Protocol
-                  </p>
+                  <div class="absolute bottom-4 left-4 right-4 text-center">
+                    <p class="text-[8px] font-mono text-primary/40 truncate">
+                      0x8f2a1b9c4d3e...c9b4a1
+                    </p>
+                  </div>
                 </div>
-                <h3 class="type-h2 font-serif font-black text-foreground">
-                  An agreement that can be broken silently isn't an agreement.
-                </h3>
-                <p class="type-body text-muted-foreground">
-                  Every executed MOU on our platform is cryptographically
-                  anchored. Once both parties execute, the record is sealed.
-                  Nobody gets to quietly rewrite history. The hash exists. The
-                  timestamp exists. The proof exists.
-                </p>
-                <p class="type-body text-muted-foreground border-l-2 border-primary/40 pl-4 italic">
-                  "If you can't prove it happened, it didn't happen. We make
-                  sure you can always prove it."
-                </p>
-              </div>
-            </div>
-          </ScrollReveal>
 
-          {/* Pillar 02: Precision */}
-          <ScrollReveal animation="slide-left">
-            <div class="grid lg:grid-cols-2 gap-12 items-center py-16 border-t border-border/10">
-              {/* Copy (left on this one) */}
-              <div class="space-y-6 order-2 lg:order-1">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl border border-accent/30 bg-accent/10 flex items-center justify-center">
-                    <span class="text-accent text-xs font-black">02</span>
+                {/* Copy */}
+                <div class="space-y-4">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg border border-primary/30 bg-primary/10 flex items-center justify-center">
+                      <span class="text-primary text-[10px] font-black">01</span>
+                    </div>
+                    <p class="text-[10px] uppercase tracking-[0.3em] text-primary font-bold">
+                      Protocol
+                    </p>
                   </div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-accent font-bold">
-                    Precision
-                  </p>
-                </div>
-                <h3 class="type-h2 font-serif font-black text-foreground">
-                  Vague language is where accountability goes to die.
-                </h3>
-                <p class="type-body text-muted-foreground">
-                  "Reasonable timeframe." "Best efforts." "As soon as possible."
-                  Every one of those phrases is a dispute waiting to happen. Our
-                  semantic engine doesn't just store clauses — it parses them
-                  into structured obligations: who owes what, to whom, by when,
-                  and what happens if they don't.
-                </p>
-                <p class="type-body text-muted-foreground border-l-2 border-accent/40 pl-4 italic">
-                  "Ambiguity is not a feature. We treat it as a bug — and we fix
-                  it."
-                </p>
-              </div>
-
-              {/* Visual */}
-              <div class="relative h-[360px] rounded-[2.5rem] bg-background/40 backdrop-blur-3xl border border-accent/20 shadow-2xl overflow-hidden flex items-center justify-center order-1 lg:order-2 group/card hover:border-accent/45 transition-all duration-300">
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--accent),0.08),transparent_65%)]" />
-                <div class="relative w-56 h-56 flex items-center justify-center">
-                  <div class="absolute inset-0 border-2 border-accent/20 rounded-full" />
-                  <div
-                    class="absolute inset-0 border border-accent/30 rounded-full animate-ping"
-                    style={{ animationDuration: "3s" }}
-                  />
-                  <div class="absolute w-full h-px bg-accent/20 top-1/2" />
-                  <div class="absolute h-full w-px bg-accent/20 left-1/2" />
-                  <div class="w-20 h-20 bg-accent/15 rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(var(--accent),0.4)] border border-accent/30 z-10 transition-transform duration-500 group-hover/card:scale-105">
-                    <span class="text-xl font-black text-accent">99%</span>
-                  </div>
-                </div>
-                <div class="absolute bottom-6 left-6 right-6">
-                  <p class="text-[9px] uppercase tracking-widest text-accent/40">
-                    Clause parsed · Obligations extracted · Deadline set
+                  <h3 class="text-lg font-serif font-black text-foreground">
+                    An agreement that can be broken silently isn't an agreement.
+                  </h3>
+                  <p class="text-xs text-muted-foreground leading-relaxed">
+                    Every executed MOU on our platform is cryptographically
+                    anchored. Once both parties execute, the record is sealed.
+                    Nobody gets to quietly rewrite history.
                   </p>
                 </div>
               </div>
-            </div>
-          </ScrollReveal>
+            </ScrollReveal>
 
-          {/* Pillar 03: Partnership */}
-          <ScrollReveal animation="slide-right">
-            <div class="grid lg:grid-cols-2 gap-12 items-center py-16 border-t border-border/10">
-              {/* Visual */}
-              <div class="relative h-[360px] rounded-[2.5rem] bg-background/40 backdrop-blur-3xl border border-emerald-500/20 shadow-2xl overflow-hidden flex items-center justify-center group/card hover:border-emerald-500/35 transition-all duration-300">
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.08),transparent_65%)]" />
-                <div class="relative w-56 h-56">
-                  <div class="absolute top-4 left-1/2 -translate-x-1/2 w-14 h-14 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] group-hover/card:border-emerald-500">
-                    <span class="text-lg">🏛️</span>
-                  </div>
-                  <div class="absolute bottom-12 left-4 w-14 h-14 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] [animation-delay:0.6s] group-hover/card:border-emerald-500">
-                    <span class="text-lg">🤝</span>
-                  </div>
-                  <div class="absolute bottom-12 right-4 w-14 h-14 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] [animation-delay:1.2s] group-hover/card:border-emerald-500">
-                    <span class="text-lg">🏢</span>
-                  </div>
-                  <svg
-                    class="absolute inset-0 w-full h-full text-emerald-500/25"
-                    viewBox="0 0 224 224"
-                  >
-                    <line
-                      x1="112"
-                      y1="46"
-                      x2="46"
-                      y2="170"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-dasharray="4 3"
-                      class="animate-pulse"
-                    />
-                    <line
-                      x1="112"
-                      y1="46"
-                      x2="178"
-                      y2="170"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-dasharray="4 3"
-                      class="animate-pulse"
-                      style={{ animationDelay: "0.5s" }}
-                    />
-                    <line
-                      x1="46"
-                      y1="170"
-                      x2="178"
-                      y2="170"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-dasharray="4 3"
-                      class="animate-pulse"
-                      style={{ animationDelay: "1s" }}
-                    />
-                  </svg>
-                </div>
-                <div class="absolute bottom-6 left-6 right-6">
-                  <p class="text-[9px] uppercase tracking-widest text-emerald-500/40">
-                    All parties · One workspace · Zero ambiguity
-                  </p>
-                </div>
-              </div>
-
-              {/* Copy */}
+            {/* Pillar 02: Precision */}
+            <ScrollReveal animation="slide-up" delay={100}>
               <div class="space-y-6">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center">
-                    <span class="text-emerald-500 text-xs font-black">03</span>
+                {/* Visual */}
+                <div class="relative h-[220px] rounded-3xl bg-background/40 backdrop-blur-3xl border border-accent/20 shadow-lg overflow-hidden flex items-center justify-center group/card hover:border-accent/45 transition-all duration-300">
+                  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--accent),0.08),transparent_65%)]" />
+                  <div class="relative w-40 h-40 flex items-center justify-center">
+                    <div class="absolute inset-0 border-2 border-accent/20 rounded-full" />
+                    <div
+                      class="absolute inset-0 border border-accent/30 rounded-full animate-ping"
+                      style={{ animationDuration: "3s" }}
+                    />
+                    <div class="absolute w-full h-px bg-accent/20 top-1/2" />
+                    <div class="absolute h-full w-px bg-accent/20 left-1/2" />
+                    <div class="w-14 h-14 bg-accent/15 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(var(--accent),0.4)] border border-accent/30 z-10 transition-transform duration-500 group-hover/card:scale-105">
+                      <span class="text-sm font-black text-accent">99%</span>
+                    </div>
                   </div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-emerald-500 font-bold">
-                    Partnership
+                  <div class="absolute bottom-4 left-4 right-4 text-center">
+                    <p class="text-[8px] uppercase tracking-widest text-accent/40">
+                      Obligations extracted
+                    </p>
+                  </div>
+                </div>
+
+                {/* Copy */}
+                <div class="space-y-4">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg border border-accent/30 bg-accent/10 flex items-center justify-center">
+                      <span class="text-accent text-[10px] font-black">02</span>
+                    </div>
+                    <p class="text-[10px] uppercase tracking-[0.3em] text-accent font-bold">
+                      Precision
+                    </p>
+                  </div>
+                  <h3 class="text-lg font-serif font-black text-foreground">
+                    Vague language is where accountability goes to die.
+                  </h3>
+                  <p class="text-xs text-muted-foreground leading-relaxed">
+                    "Reasonable timeframe." "Best efforts." Every one of those phrases is a dispute waiting to happen. Our semantic engine parses them into structured obligations.
                   </p>
                 </div>
-                <h3 class="type-h2 font-serif font-black text-foreground">
-                  Trust isn't given. It's architected.
-                </h3>
-                <p class="type-body text-muted-foreground">
-                  Real partnerships require real visibility. Every party on
-                  MOU-Guru gets a live view of the same shared truth — not a
-                  curated version someone emailed them last Thursday.
-                  Negotiations happen in the agreement. Payments release on
-                  conditions, not on trust. Nobody has to guess where things
-                  stand.
-                </p>
-                <p class="type-body text-muted-foreground border-l-2 border-emerald-500/40 pl-4 italic">
-                  "Transparency doesn't slow deals down. It's the thing that
-                  makes them actually close."
-                </p>
               </div>
-            </div>
-          </ScrollReveal>
+            </ScrollReveal>
+
+            {/* Pillar 03: Partnership */}
+            <ScrollReveal animation="slide-up" delay={200}>
+              <div class="space-y-6">
+                {/* Visual */}
+                <div class="relative h-[220px] rounded-3xl bg-background/40 backdrop-blur-3xl border border-emerald-500/20 shadow-lg overflow-hidden flex items-center justify-center group/card hover:border-emerald-500/35 transition-all duration-300">
+                  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.08),transparent_65%)]" />
+                  <div class="relative w-40 h-40">
+                    <div class="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-10 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] group-hover/card:border-emerald-500">
+                      <span class="text-sm">🏛️</span>
+                    </div>
+                    <div class="absolute bottom-8 left-2 w-10 h-10 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] [animation-delay:0.6s] group-hover/card:border-emerald-500">
+                      <span class="text-sm">🤝</span>
+                    </div>
+                    <div class="absolute bottom-8 right-2 w-10 h-10 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] [animation-delay:1.2s] group-hover/card:border-emerald-500">
+                      <span class="text-sm">🏢</span>
+                    </div>
+                    <svg
+                      class="absolute inset-0 w-full h-full text-emerald-500/25"
+                      viewBox="0 0 160 160"
+                    >
+                      <line
+                        x1="80"
+                        y1="32"
+                        x2="32"
+                        y2="120"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-dasharray="4 3"
+                        class="animate-pulse"
+                      />
+                      <line
+                        x1="80"
+                        y1="32"
+                        x2="128"
+                        y2="120"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-dasharray="4 3"
+                        class="animate-pulse"
+                        style={{ animationDelay: "0.5s" }}
+                      />
+                      <line
+                        x1="32"
+                        y1="120"
+                        x2="128"
+                        y2="120"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-dasharray="4 3"
+                        class="animate-pulse"
+                        style={{ animationDelay: "1s" }}
+                      />
+                    </svg>
+                  </div>
+                  <div class="absolute bottom-4 left-4 right-4 text-center">
+                    <p class="text-[8px] uppercase tracking-widest text-emerald-500/40">
+                      One shared workspace
+                    </p>
+                  </div>
+                </div>
+
+                {/* Copy */}
+                <div class="space-y-4">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center">
+                      <span class="text-emerald-500 text-[10px] font-black">03</span>
+                    </div>
+                    <p class="text-[10px] uppercase tracking-[0.3em] text-emerald-500 font-bold">
+                      Partnership
+                    </p>
+                  </div>
+                  <h3 class="text-lg font-serif font-black text-foreground">
+                    Trust isn't given. It's architected.
+                  </h3>
+                  <p class="text-xs text-muted-foreground leading-relaxed">
+                    Every party gets a live view of the same shared truth. Negotiations happen in the agreement. Payments release on conditions, not on trust.
+                  </p>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
         </section>
 
         {
