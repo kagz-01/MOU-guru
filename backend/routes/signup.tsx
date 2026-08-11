@@ -101,7 +101,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
             }
           />
           <SSOButton
-            href="/api/auth/microsoft"
+            comingSoon
             label={copy.microsoftButton}
             icon={
               <svg class="w-5 h-5 shrink-0" viewBox="0 0 23 23">
@@ -109,6 +109,15 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 <rect x="12" y="1" width="10" height="10" fill="#7fba00" />
                 <rect x="1" y="12" width="10" height="10" fill="#00a4ef" />
                 <rect x="12" y="12" width="10" height="10" fill="#ffb900" />
+              </svg>
+            }
+          />
+          <SSOButton
+            comingSoon
+            label="Continue with Apple"
+            icon={
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 814 1000" fill="currentColor">
+                <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105.6-57.8-155.5-127.4C46 790.7 0 663 0 541.8c0-207.3 132.7-317.5 269.7-317.5 70.8 0 126.5 46.4 165.9 46.4 37.5 0 100.7-50 181.5-50 29.2 0 114.3 2.6 176.7 76.7zm-130-180c36.5-43.1 62.7-103.3 62.7-163.5 0-8.4-.6-16.8-2-24.5-58.8 2.3-128.7 39.5-170.8 89.2-33.8 38.1-64.1 98.3-64.1 159.3 0 9 1.3 18 2 20.7 3.9.6 10.3 1.3 16.8 1.3 52.9 0 117.9-35.2 155.4-82.5z" />
               </svg>
             }
           />
@@ -144,7 +153,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 id="first_name"
                 name="first_name"
                 required
-                placeholder="Jane"
+                placeholder="Aisha"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
               />
             </div>
@@ -160,7 +169,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 id="last_name"
                 name="last_name"
                 required
-                placeholder="Doe"
+                placeholder="Kamau"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
               />
             </div>
@@ -179,7 +188,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
               id="org_name"
               name="org_name"
               required
-              placeholder="Ministry of Education"
+              placeholder="TechVentures Ltd"
               class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
             />
           </div>
@@ -252,7 +261,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 id="email"
                 name="email"
                 required
-                placeholder="you@org.com"
+                placeholder="a.kamau@techventures.co.ke"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
               />
             </div>
@@ -268,7 +277,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 id="phone"
                 name="phone"
                 required
-                placeholder="+254 700 000 000"
+                placeholder="+254 722 123 456"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
               />
             </div>
