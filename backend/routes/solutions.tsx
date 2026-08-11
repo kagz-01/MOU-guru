@@ -1,6 +1,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
+import { Mail, Clock, Search, FolderOpen, Zap, Lock, Radio, Globe, ClipboardList } from "lucide-preact";
 import SolutionsCarousel from "../islands/SolutionsCarousel.tsx";
 import TiltCard from "../islands/TiltCard.tsx";
 
@@ -49,40 +50,37 @@ export default function Solutions(_props: PageProps) {
                     label: "It gets lost",
                     body:
                       "The signed PDF lives in someone's downloads. The follow-up email was never sent. Nothing is tracked.",
-                    accent: "border-rose-500/25 bg-rose-500/[0.02]",
-                    color: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+                    title: "Fragmented Comms",
+                    desc: "Negotiations happen over email threads, WhatsApp, and Zoom calls.",
+                    icon: <Mail class="w-5 h-5 text-rose-400" />,
+                    color: "border-rose-500/20 bg-rose-500/5 text-rose-400",
                   },
                   {
-                    icon: "⏳",
-                    label: "It stalls",
-                    body:
-                      "Approvals sit in inboxes. Negotiations happen on WhatsApp. The deadline passes without anyone noticing.",
-                    accent: "border-amber-500/25 bg-amber-500/[0.02]",
-                    color: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+                    title: "Deadlines Missed",
+                    desc: "Dates are buried in 40-page PDFs. Nobody gets alerted when they approach.",
+                    icon: <Clock class="w-5 h-5 text-amber-400" />,
+                    color: "border-amber-500/20 bg-amber-500/5 text-amber-400",
                   },
                   {
-                    icon: "🔍",
-                    label: "It becomes unprovable",
-                    body:
-                      "When something goes wrong, there's no record of who agreed to what, or when. Disputes follow.",
-                    accent: "border-orange-500/25 bg-orange-500/[0.02]",
-                    color:
-                      "text-orange-400 bg-orange-500/10 border-orange-500/20",
+                    title: "Audit Nightmares",
+                    desc: "When disputes happen, assembling the timeline takes weeks.",
+                    icon: <Search class="w-5 h-5 text-orange-400" />,
+                    color: "border-orange-500/20 bg-orange-500/5 text-orange-400",
                   },
                 ].map((item) => (
-                  <TiltCard key={item.label} class="rounded-2xl h-full">
+                  <TiltCard key={item.title} class="rounded-2xl h-full">
                     <div
-                      class={`h-full rounded-2xl border p-5 flex items-start gap-4 ${item.accent}`}
+                      class={`h-full rounded-2xl border p-5 flex items-start gap-4 ${item.color}`}
                     >
-                      <span class="text-2xl shrink-0">{item.icon}</span>
+                      <span class="shrink-0">{item.icon}</span>
                       <div class="space-y-1">
                         <span
                           class={`text-[9px] uppercase tracking-widest font-black px-2 py-0.5 rounded-md border ${item.color}`}
                         >
-                          {item.label}
+                          {item.title}
                         </span>
                         <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-1">
-                          {item.body}
+                          {item.desc}
                         </p>
                       </div>
                     </div>
@@ -168,12 +166,6 @@ export default function Solutions(_props: PageProps) {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {[
                 {
-                  icon: "🗂️",
-                  title: "One source of truth",
-                  body:
-                    "Every version, comment, and approval lives in one place. No more hunting through inboxes or shared drives.",
-                  accent: "hover:border-primary/30",
-                },
                 {
                   icon: "⚡",
                   title: "Deals that close faster",

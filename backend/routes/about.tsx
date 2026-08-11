@@ -1,6 +1,7 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
+import { Landmark, Handshake, Building2, Ban, MessageSquare, CheckCircle, Radio } from "lucide-preact";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -207,13 +208,13 @@ export default function About(_props: PageProps) {
                   <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.08),transparent_65%)]" />
                   <div class="relative w-40 h-40">
                     <div class="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-10 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] group-hover/card:border-emerald-500">
-                      <span class="text-sm">🏛️</span>
+                      <Landmark class="w-5 h-5 text-emerald-400" />
                     </div>
                     <div class="absolute bottom-8 left-2 w-10 h-10 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] [animation-delay:0.6s] group-hover/card:border-emerald-500">
-                      <span class="text-sm">🤝</span>
+                      <Handshake class="w-5 h-5 text-emerald-400" />
                     </div>
                     <div class="absolute bottom-8 right-2 w-10 h-10 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] [animation-delay:1.2s] group-hover/card:border-emerald-500">
-                      <span class="text-sm">🏢</span>
+                      <Building2 class="w-5 h-5 text-emerald-400" />
                     </div>
                     <svg
                       class="absolute inset-0 w-full h-full text-emerald-500/25"
@@ -318,25 +319,25 @@ export default function About(_props: PageProps) {
                     label: "No PDFs",
                     sub:
                       "Structured agreements only — always searchable, always versioned.",
-                    icon: "🚫",
+                    icon: <Ban class="w-6 h-6 text-emerald-400" />,
                   },
                   {
                     label: "No chat deals",
                     sub:
                       "Negotiations happen inside the clause they belong to.",
-                    icon: "💬",
+                    icon: <MessageSquare class="w-6 h-6 text-blue-400" />,
                   },
                   {
                     label: "No lost approvals",
                     sub:
                       "Every sign-off is tracked to a person, a time, and an action.",
-                    icon: "✅",
+                    icon: <CheckCircle class="w-6 h-6 text-amber-400" />,
                   },
                   {
                     label: "No disputed timelines",
                     sub:
                       "Deadlines are system-enforced. The record is immutable.",
-                    icon: "📡",
+                    icon: <Radio class="w-6 h-6 text-purple-400" />,
                   },
                 ].map((item) => (
                   <div

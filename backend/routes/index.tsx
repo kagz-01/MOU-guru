@@ -2,6 +2,7 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
 import SystemShowcase from "../islands/SystemShowcase.tsx";
+import { PenTool, MessageSquare, Folder, Lock, FileText, Landmark, Building2, Handshake, File, Key, Radio, Mail } from "lucide-preact";
 import HeroCanvas from "../islands/HeroCanvas.tsx";
 
 export const handler: Handlers = {
@@ -156,13 +157,14 @@ export default function Home(_props: PageProps) {
                       title: "Quarterly Audit Sync",
                       status: "Triggered",
                       icon: "📡",
+                      icon: <Radio class="w-3 h-3 text-primary" />,
                       color: "text-primary border-primary/20 bg-primary/5",
                       sub: "API verified 4 minutes ago",
                     },
                     {
                       title: "Compliance Review Signature",
                       status: "Pending",
-                      icon: "✍️",
+                      icon: <PenTool class="w-3 h-3 text-amber-500" />,
                       color:
                         "text-amber-500 border-amber-500/20 bg-amber-500/5",
                       sub: "Escalating in 2 days",
@@ -247,7 +249,7 @@ export default function Home(_props: PageProps) {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 {
-                  icon: "📨",
+                  icon: <Mail class="w-5 h-5 text-rose-400" />,
                   title: "Follow-ups by email",
                   body:
                     "Unstructured updates are sent via email threads. They are ignored or buried, and milestones are missed.",
@@ -257,7 +259,7 @@ export default function Home(_props: PageProps) {
                   tagColor: "text-rose-400 bg-rose-500/10 border-rose-500/20",
                 },
                 {
-                  icon: "💬",
+                  icon: <MessageSquare class="w-5 h-5 text-orange-400" />,
                   title: "Negotiations in chat",
                   body:
                     "Key contract terms are agreed verbally in chats. Nothing is linked to the legal document. Disputes follow.",
@@ -268,7 +270,7 @@ export default function Home(_props: PageProps) {
                     "text-amber-400 bg-amber-500/10 border-amber-500/20",
                 },
                 {
-                  icon: "📁",
+                  icon: <Folder class="w-5 h-5 text-blue-400" />,
                   title: "PDF archives",
                   body:
                     "Signed versions sit on static servers. Hard to locate, search, or audit when something breaks.",
@@ -279,7 +281,7 @@ export default function Home(_props: PageProps) {
                     "text-orange-400 bg-orange-500/10 border-orange-500/20",
                 },
                 {
-                  icon: "🔒",
+                  icon: <Lock class="w-5 h-5 text-purple-400" />,
                   title: "Blind execution",
                   body:
                     "No historical audit trails exist. Organizations have no centralized proof of who approved what.",
@@ -384,35 +386,31 @@ export default function Home(_props: PageProps) {
                 {[
                   {
                     step: "01",
-                    title: "Draft",
-                    desc:
-                      "Assemble structured agreement fields and clauses. Everything is versioned, fully indexable, and search-ready.",
-                    icon: "📝",
+                    title: "Drafting",
+                    icon: <FileText class="w-5 h-5 text-muted-foreground" />,
+                    desc: "Collaborative editing with version control.",
                     color: "text-primary border-primary/20 bg-primary/5",
                   },
                   {
                     step: "02",
-                    title: "Negotiate",
-                    desc:
-                      "Co-author with counterparties. Keep audit trails of clause amendments and comments linked directly to text.",
-                    icon: "💬",
+                    title: "Negotiation",
+                    icon: <MessageSquare class="w-5 h-5 text-muted-foreground" />,
+                    desc: "Inline comments and clause-level threads.",
                     color: "text-accent border-accent/20 bg-accent/5",
                   },
                   {
                     step: "03",
-                    title: "Execute",
-                    desc:
-                      "Secure signatures. Seal hashes. Generate cryptographic proofs of consensus anchored immutably.",
-                    icon: "✍️",
+                    title: "Execution",
+                    icon: <PenTool class="w-5 h-5 text-muted-foreground" />,
+                    desc: "Cryptographic signatures and sealing.",
                     color:
                       "text-emerald-500 border-emerald-500/20 bg-emerald-500/5",
                   },
                   {
                     step: "04",
-                    title: "Monitor",
-                    desc:
-                      "Automate reminders, track milestones, and trigger alerts. Watch the compliance logs write themselves.",
-                    icon: "📡",
+                    title: "Operations",
+                    icon: <Radio class="w-5 h-5 text-muted-foreground" />,
+                    desc: "Live tracking of obligations and payments.",
                     color: "text-amber-500 border-amber-500/20 bg-amber-500/5",
                   },
                 ].map((phase, i) => (
@@ -480,22 +478,22 @@ export default function Home(_props: PageProps) {
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
                   {
-                    title: "Public Sector",
+                    title: "Government Agencies",
                     desc:
-                      "Inter-agency mandates, vendor SLAs, and compliance benchmarks tracked under public trust.",
-                    icon: "🏛️",
+                      "For inter-departmental data sharing and compliance protocols.",
+                    icon: <Landmark class="w-5 h-5 text-emerald-400" />,
                   },
                   {
-                    title: "Enterprise",
+                    title: "Enterprise Ecosystems",
                     desc:
-                      "B2B relationships, critical supplies, and high-frequency partner terms managed systematically.",
-                    icon: "🏢",
+                      "For managing complex supply chains and vendor SLAs.",
+                    icon: <Building2 class="w-5 h-5 text-blue-400" />,
                   },
                   {
                     title: "Joint Ventures",
                     desc:
-                      "Shared risks, multi-party commitments, and milestone releases resolved collectively.",
-                    icon: "🤝",
+                      "For high-stakes partnerships requiring absolute transparency.",
+                    icon: <Handshake class="w-5 h-5 text-purple-400" />,
                   },
                 ].map((seg) => (
                   <div
@@ -554,26 +552,26 @@ export default function Home(_props: PageProps) {
                 {[
                   {
                     n: "24+",
-                    label: "Active Agreements",
-                    icon: "📄",
+                    label: "Smart Contracts",
+                    icon: <File class="w-5 h-5 text-emerald-400" />,
                     color: "text-primary",
                   },
                   {
                     n: "18",
-                    label: "Linked Counterparties",
-                    icon: "🤝",
+                    label: "Neutral Territory",
+                    icon: <Handshake class="w-5 h-5 text-blue-400" />,
                     color: "text-emerald-400",
                   },
                   {
                     n: "12",
-                    label: "Cryptographic Proofs",
-                    icon: "🔐",
+                    label: "Cryptographic Proof",
+                    icon: <Key class="w-5 h-5 text-amber-400" />,
                     color: "text-teal-400",
                   },
                   {
                     n: "100%",
-                    label: "System Audited",
-                    icon: "📡",
+                    label: "Always On",
+                    icon: <Radio class="w-5 h-5 text-purple-400" />,
                     color: "text-amber-400",
                   },
                 ].map((stat) => (

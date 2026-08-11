@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { Search, MessageSquare, CreditCard, Bell, Lock } from "lucide-preact";
 
 // --- System UI Mocks for the Main Window ---
 
@@ -312,7 +313,7 @@ function PartnerAlertsUI() {
 
 // --- Capability Card (used in the scrolling marquee) ---
 function CapabilityCard({ tab, isActive, onClick }: {
-  tab: { icon: string; colorClass: string; title: string; description: string };
+  tab: { icon: any; colorClass: string; title: string; description: string };
   isActive: boolean;
   onClick: () => void;
 }) {
@@ -372,39 +373,44 @@ export default function SystemShowcase() {
 
   const featureTabs = [
     {
-      icon: "🔍",
-      colorClass: "bg-primary",
+      id: "search",
+      icon: <Search class="w-5 h-5" />,
+      colorClass: "text-emerald-400 bg-emerald-400/10 border-emerald-400/20",
       title: "Semantic Search Engine",
       description:
         "Search across your entire portfolio using plain language. The engine finds key clauses, deadlines, and risks instantly.",
     },
     {
-      icon: "💬",
-      colorClass: "bg-accent",
+      id: "negotiate",
+      icon: <MessageSquare class="w-5 h-5" />,
+      colorClass: "text-blue-400 bg-blue-400/10 border-blue-400/20",
       title: "Hybrid Negotiation",
       description:
         "Discuss terms in one place and keep every comment attached to the exact clause it belongs to.",
     },
     {
-      icon: "💳",
-      colorClass: "bg-emerald-500",
+      id: "payments",
+      icon: <CreditCard class="w-5 h-5" />,
+      colorClass: "text-amber-400 bg-amber-400/10 border-amber-400/20",
       title: "Smart Escrow & Wallet",
       description:
         "Hold funds securely and release payments only when the agreement conditions have been met.",
     },
     {
-      icon: "🔔",
-      colorClass: "bg-violet-500",
+      id: "alerts",
+      icon: <Bell class="w-5 h-5" />,
+      colorClass: "text-purple-400 bg-purple-400/10 border-purple-400/20",
       title: "Partner Alerts",
       description:
         "Send trusted reminders and approval notices directly to each party's dashboard.",
     },
     {
-      icon: "🔐",
-      colorClass: "bg-primary",
+      id: "audit",
+      icon: <Lock class="w-5 h-5" />,
+      colorClass: "text-teal-400 bg-teal-400/10 border-teal-400/20",
       title: "Immutable Audit Trail",
       description:
-        "Every edit and signature is recorded with proof so your execution history is easy to trust.",
+        "Every edit and signature is recorded with proof. So your execution history is easy to trust.",
     },
   ];
 
