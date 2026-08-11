@@ -13,7 +13,6 @@ export default function About(_props: PageProps) {
     <PublicLayout>
       <div class="bg-background text-foreground space-y-0 selection:bg-primary/20">
         {
-        {
           /* ─────────────────────────────────────────────────────────────
           SECTION 1 & 2 · HERO & MANIFESTO
         ──────────────────────────────────────────────────────────────── */
@@ -37,10 +36,10 @@ export default function About(_props: PageProps) {
               </div>
 
               {/* Right: The Story */}
-              <div class="type-body space-y-8 text-muted-foreground lg:pt-16">
-                <div class="space-y-6">
+              <div class="space-y-8 lg:pt-6">
+                <div class="space-y-5 text-[13px] text-muted-foreground/90 leading-relaxed italic border-l border-primary/20 pl-6">
                   <p>
-                    <span class="text-foreground font-black text-xl">
+                    <span class="text-foreground font-bold not-italic">
                       Somewhere in Africa right now,
                     </span>{" "}
                     a government team is chasing a supplier through WhatsApp about
@@ -55,7 +54,7 @@ export default function About(_props: PageProps) {
                     cost more than the deal was worth.
                   </p>
                   <p>
-                    <span class="text-foreground font-bold">
+                    <span class="text-foreground font-bold not-italic">
                       This is not a technology problem.
                     </span>{" "}
                     It's an operational problem. Agreements are treated as events
@@ -66,11 +65,11 @@ export default function About(_props: PageProps) {
                   </p>
                 </div>
 
-                <div class="space-y-6 pt-6 border-t border-border/10">
+                <div class="space-y-4 pt-4 text-[13px] text-muted-foreground leading-relaxed pl-6">
                   <p class="font-bold text-foreground">
                     Nobody built the infrastructure for that. So we did.
                   </p>
-                  <p class="text-foreground font-black text-lg">
+                  <p class="text-foreground font-black text-sm">
                     MOU-Guru is not a document tool. It's not an e-signature
                     platform. It's not a workflow app with contract features
                     bolted on.
