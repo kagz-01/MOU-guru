@@ -8,31 +8,21 @@ type PublicLayoutProps = {
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
   return (
-    <div class="relative flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-background overflow-hidden">
-      {/* --- FULL-BLEED AMBIENT BACKGROUNDS --- */}
-      {/* Edge-to-edge subtle grid */}
-      <div class="fixed inset-0 z-0 opacity-[0.02] bg-[linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] bg-[size:64px_64px] pointer-events-none" />
-      
-      {/* Left Edge Ambient Glow */}
-      <div class="fixed top-[15%] -left-[15%] w-[40%] max-w-[800px] aspect-square rounded-full bg-primary/10 blur-[140px] pointer-events-none mix-blend-screen opacity-60 z-0" />
-      
-      {/* Right Edge Ambient Glow */}
-      <div class="fixed bottom-[20%] -right-[10%] w-[35%] max-w-[700px] aspect-square rounded-full bg-emerald-500/10 blur-[130px] pointer-events-none mix-blend-screen opacity-50 z-0" />
-
+    <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-background">
       {/* Header */}
-      <div class="relative z-50 sticky top-0 bg-background/70 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
+      <div class="sticky top-0 z-50 bg-background/70 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
         <PublicHeader />
       </div>
 
-      <main class="relative z-10 flex-1 overflow-x-hidden">
-        <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16">
+      <main class="flex-1 overflow-x-hidden">
+        <div class="w-full px-4 sm:px-8 md:px-12">
           {children}
         </div>
       </main>
 
       {/* Clean Minimal Footer */}
-      <footer class="bg-background border-t border-border/40 pt-16 pb-8 px-8 md:px-12 lg:px-16">
-        <div class="w-full max-w-[1600px] mx-auto">
+      <footer class="bg-background border-t border-border/40 pt-16 pb-8 px-4 sm:px-8 md:px-12">
+        <div class="w-full">
           {/* Top Row: Logo + Nav Columns */}
           <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-12 md:gap-24 mb-16">
             {/* Brand Block — logo only, no name text */}
