@@ -54,10 +54,8 @@ export default function Contact({ data }: PageProps<ContactData>) {
                   </span>
                   Team available · Response within 24h
                 </div>
-                <h1 class="type-hero font-serif font-black text-foreground">
-                  Let's talk<br />
-                  about your<br />
-                  <span class="text-primary">next agreement.</span>
+                <h1 class="type-hero font-serif font-black text-foreground max-w-4xl leading-[1.1]">
+                  Let's talk about your <span class="text-primary">next agreement.</span>
                 </h1>
               </div>
               <div class="space-y-4 lg:pb-4">

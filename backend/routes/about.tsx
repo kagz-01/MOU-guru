@@ -27,14 +27,8 @@ export default function About(_props: PageProps) {
                 </span>
                 Our story
               </div>
-              <h1 class="type-hero font-serif font-black text-foreground">
-                We got tired of<br />
-                <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">
-                  watching
-                </span>
-                <br />
-                good agreements<br />
-                fail badly.
+              <h1 class="type-hero font-serif font-black text-foreground max-w-4xl leading-[1.1]">
+                We got tired of <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">watching</span> good agreements fail badly.
               </h1>
             </div>
           </ScrollReveal>
@@ -60,7 +54,7 @@ export default function About(_props: PageProps) {
               </div>
 
               {/* Middle: The story Part 1 */}
-              <div class="type-lead space-y-8 text-muted-foreground">
+              <div class="type-body space-y-6 text-muted-foreground">
                 <p>
                   <span class="text-foreground font-black text-2xl">
                     Somewhere in Africa right now,
@@ -89,7 +83,7 @@ export default function About(_props: PageProps) {
               </div>
 
               {/* Right: The story Part 2 */}
-              <div class="type-lead space-y-8 text-muted-foreground">
+              <div class="type-body space-y-6 text-muted-foreground">
                 <div class="hidden xl:block w-12 h-12 mb-4" /> {/* Spacer to align with text on left */}
                 <p class="font-bold text-foreground">
                   Nobody built the infrastructure for that. So we did.
@@ -390,10 +384,10 @@ export default function About(_props: PageProps) {
                     <p class="text-2xl mb-3 transition-transform group-hover:scale-105">
                       {item.icon}
                     </p>
-                    <h3 class="type-h3 font-serif font-black text-foreground mb-1">
+                    <h3 class="text-sm font-serif font-black text-foreground mb-1">
                       {item.label}
                     </h3>
-                    <p class="text-xs text-muted-foreground leading-relaxed">
+                    <p class="text-[11px] text-muted-foreground leading-relaxed">
                       {item.sub}
                     </p>
                   </div>

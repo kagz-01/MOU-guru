@@ -31,12 +31,8 @@ export default function Solutions(_props: PageProps) {
                   </span>
                   Solutions
                 </div>
-                <h1 class="type-hero font-serif font-black text-foreground">
-                  Every agreement<br />
-                  breaks the same<br />
-                  <span class="bg-gradient-to-r from-primary to-emerald-400 bg-clip-text text-transparent">
-                    three ways.
-                  </span>
+                <h1 class="type-hero font-serif font-black text-foreground max-w-4xl leading-[1.1]">
+                  Every agreement breaks the same <span class="bg-gradient-to-r from-primary to-emerald-400 bg-clip-text text-transparent">three ways.</span>
                 </h1>
                 <p class="type-lead text-muted-foreground max-w-lg">
                   It gets lost. It stalls. It becomes impossible to prove.
@@ -216,15 +212,15 @@ export default function Solutions(_props: PageProps) {
               ].map((card) => (
                 <TiltCard key={card.title} class="rounded-2xl h-full group">
                   <div
-                    class={`h-full rounded-2xl border border-border/20 bg-background/40 backdrop-blur-sm p-7 transition-all duration-300 ${card.accent}`}
+                    class={`h-full rounded-2xl border border-border/20 bg-background/40 backdrop-blur-sm p-5 transition-all duration-300 ${card.accent}`}
                   >
                     <p class="text-3xl mb-4 transition-transform duration-300 group-hover:scale-110">
                       {card.icon}
                     </p>
-                    <h3 class="type-h3 font-serif font-black text-foreground mb-2 group-hover:text-primary transition-colors">
+                    <h3 class="text-sm font-serif font-black text-foreground mb-2 group-hover:text-primary transition-colors">
                       {card.title}
                     </h3>
-                    <p class="text-xs text-muted-foreground leading-relaxed">
+                    <p class="text-[11px] text-muted-foreground leading-relaxed">
                       {card.body}
                     </p>
                   </div>
