@@ -47,7 +47,7 @@ export default function About(_props: PageProps) {
         }
         <section class="py-16 border-t border-border/10">
           <ScrollReveal animation="fade-in">
-            <div class="grid lg:grid-cols-[1fr_2fr] gap-16 items-start">
+            <div class="grid lg:grid-cols-[1fr_1.5fr] xl:grid-cols-[1fr_1.5fr_1.5fr] gap-12 xl:gap-20 items-start">
               {/* Left: Sticky label */}
               <div class="lg:sticky lg:top-32 space-y-4">
                 <div class="w-12 h-12 rounded-xl border border-border/30 bg-background/60 flex items-center justify-center text-2xl shadow-inner">
@@ -59,8 +59,8 @@ export default function About(_props: PageProps) {
                 <div class="w-8 h-px bg-primary" />
               </div>
 
-              {/* Right: The story */}
-              <div class="type-lead space-y-8 text-muted-foreground max-w-4xl">
+              {/* Middle: The story Part 1 */}
+              <div class="type-lead space-y-8 text-muted-foreground">
                 <p>
                   <span class="text-foreground font-black text-2xl">
                     Somewhere in Africa right now,
@@ -86,6 +86,11 @@ export default function About(_props: PageProps) {
                   and consequences that continue to operate long after the ink
                   is dry.
                 </p>
+              </div>
+
+              {/* Right: The story Part 2 */}
+              <div class="type-lead space-y-8 text-muted-foreground">
+                <div class="hidden xl:block w-12 h-12 mb-4" /> {/* Spacer to align with text on left */}
                 <p class="font-bold text-foreground">
                   Nobody built the infrastructure for that. So we did.
                 </p>
