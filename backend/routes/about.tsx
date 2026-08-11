@@ -17,7 +17,7 @@ export default function About(_props: PageProps) {
           SECTION 1 & 2 · HERO & MANIFESTO
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="pt-32 pb-24">
+        <section class="pt-24 pb-16">
           <ScrollReveal animation="slide-up">
             <div class="grid lg:grid-cols-[1fr_1.2fr] gap-16 lg:gap-24 items-start">
               {/* Left: Hero Statement (Sticky) */}
@@ -91,7 +91,7 @@ export default function About(_props: PageProps) {
           SECTION 3 · THE THREE PILLARS
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-20 border-t border-border/10">
+        <section class="py-16">
           <ScrollReveal animation="slide-up">
             <div class="mb-12">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
@@ -287,7 +287,7 @@ export default function About(_props: PageProps) {
           SECTION 4 · THE BUILD STATEMENT
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-20 border-t border-border/10">
+        <section class="py-16">
           <ScrollReveal animation="slide-up">
             <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-16 items-center">
               <div class="space-y-6">
@@ -364,7 +364,7 @@ export default function About(_props: PageProps) {
           SECTION 5 · THE CLOSE
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-24 border-t border-border/10 text-center space-y-8 bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.02)_0%,transparent_70%)] rounded-[2.5rem]">
+        <section class="py-16 mt-8 text-center space-y-8 bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.02)_0%,transparent_70%)] rounded-[2.5rem]">
           <ScrollReveal animation="slide-up">
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
               If you've read this far
