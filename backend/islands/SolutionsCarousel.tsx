@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { Package, Handshake, Lock } from "lucide-preact";
 
 const SOLUTIONS = [
   {
@@ -17,7 +18,7 @@ const SOLUTIONS = [
     ],
     accent: "emerald",
     accentColor: "rgb(16,185,129)",
-    icon: "📦",
+    icon: <Package class="w-6 h-6" />,
     steps: [
       { label: "Supplier confirmed", pct: 24 },
       { label: "Order scheduled", pct: 62 },
@@ -40,7 +41,7 @@ const SOLUTIONS = [
     ],
     accent: "blue",
     accentColor: "rgb(59,130,246)",
-    icon: "🤝",
+    icon: <Handshake class="w-6 h-6" />,
     steps: [
       { label: "Draft shared", pct: 30 },
       { label: "Parties reviewing", pct: 65 },
@@ -63,7 +64,7 @@ const SOLUTIONS = [
     ],
     accent: "amber",
     accentColor: "rgb(245,158,11)",
-    icon: "🔐",
+    icon: <Lock class="w-6 h-6" />,
     steps: [
       { label: "Draft reviewed", pct: 33 },
       { label: "Sign-offs collected", pct: 66 },

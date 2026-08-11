@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { PenTool, ClipboardList, FileText } from "lucide-preact";
 
 interface WorkQueueItem {
   item_type: "signature" | "obligation" | "draft";
@@ -17,20 +18,20 @@ interface DashboardWorkQueueProps {
   items: WorkQueueItem[];
 }
 
-const TYPE_CONFIG: Record<string, { icon: string; color: string; bg: string }> =
+const TYPE_CONFIG: Record<string, { icon: any; color: string; bg: string }> =
   {
     signature: {
-      icon: "✍️",
+      icon: <PenTool class="w-4 h-4" />,
       color: "text-blue-500",
       bg: "bg-blue-500/10",
     },
     obligation: {
-      icon: "📋",
+      icon: <ClipboardList class="w-4 h-4" />,
       color: "text-amber-500",
       bg: "bg-amber-500/10",
     },
     draft: {
-      icon: "📝",
+      icon: <FileText class="w-4 h-4" />,
       color: "text-muted-foreground",
       bg: "bg-border/20",
     },

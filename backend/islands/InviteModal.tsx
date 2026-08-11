@@ -1,4 +1,5 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { Smartphone, MessageSquare, Mail, Bell, Link } from "lucide-preact";
 
 interface Party {
   party_id: number;
@@ -228,7 +229,7 @@ export default function InviteModal(
                   {[
                     {
                       id: "whatsapp",
-                      icon: "📱",
+                      icon: <Smartphone class="w-5 h-5" />,
                       title: "WhatsApp",
                       desc: "Instant via Meta",
                       color: "text-emerald-500",
@@ -236,7 +237,7 @@ export default function InviteModal(
                     },
                     {
                       id: "sms",
-                      icon: "💬",
+                      icon: <MessageSquare class="w-5 h-5" />,
                       title: "SMS",
                       desc: "Plain text fallback",
                       color: "text-sky-500",
@@ -244,7 +245,7 @@ export default function InviteModal(
                     },
                     {
                       id: "email",
-                      icon: "✉️",
+                      icon: <Mail class="w-5 h-5" />,
                       title: "Email",
                       desc: "Formal invitation",
                       color: "text-indigo-500",
@@ -252,7 +253,7 @@ export default function InviteModal(
                     },
                     {
                       id: "in_app",
-                      icon: "🔔",
+                      icon: <Bell class="w-5 h-5" />,
                       title: "In-App",
                       desc: "Platform notification",
                       color: "text-primary",
@@ -260,7 +261,7 @@ export default function InviteModal(
                     },
                     {
                       id: "copy_link",
-                      icon: "🔗",
+                      icon: <Link class="w-5 h-5" />,
                       title: "Copy Link",
                       desc: "Share manually",
                       color: "text-amber-500",

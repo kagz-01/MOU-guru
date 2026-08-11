@@ -1,11 +1,16 @@
 // islands/CommandPalette.tsx — Global ⌘K Command Palette
 import { useEffect, useRef, useState } from "preact/hooks";
+import {
+  LayoutDashboard, FileText, Handshake, BarChart2, Bell,
+  ClipboardList, Search, Brain, Plus, CreditCard, Users,
+  Shield, Link, LogOut
+} from "lucide-preact";
 
 interface Command {
   id: string;
   label: string;
   description?: string;
-  icon: string;
+  icon: any;
   href?: string;
   group: string;
   shortcut?: string;
@@ -16,7 +21,7 @@ const STATIC_COMMANDS: Command[] = [
   {
     id: "dashboard",
     label: "Go to Dashboard",
-    icon: "🏠",
+    icon: <LayoutDashboard class="w-4 h-4" />,
     href: "/dashboard",
     group: "Navigate",
     shortcut: "D",
@@ -24,49 +29,49 @@ const STATIC_COMMANDS: Command[] = [
   {
     id: "mou-list",
     label: "View All Agreements",
-    icon: "📄",
+    icon: <FileText class="w-4 h-4" />,
     href: "/mou",
     group: "Navigate",
   },
   {
     id: "partners",
     label: "Partner Directory",
-    icon: "🤝",
+    icon: <Handshake class="w-4 h-4" />,
     href: "/parties",
     group: "Navigate",
   },
   {
     id: "analytics",
     label: "Analytics",
-    icon: "📊",
+    icon: <BarChart2 class="w-4 h-4" />,
     href: "/analytics",
     group: "Navigate",
   },
   {
     id: "reminders",
     label: "Global Reminders",
-    icon: "🔔",
+    icon: <Bell class="w-4 h-4" />,
     href: "/reminders",
     group: "Navigate",
   },
   {
     id: "reports",
     label: "Reports",
-    icon: "📋",
+    icon: <ClipboardList class="w-4 h-4" />,
     href: "/reports",
     group: "Navigate",
   },
   {
     id: "search",
     label: "Semantic Search",
-    icon: "🔍",
+    icon: <Search class="w-4 h-4" />,
     href: "/search",
     group: "Navigate",
   },
   {
     id: "synthesis",
     label: "AI Insights",
-    icon: "🧠",
+    icon: <Brain class="w-4 h-4" />,
     href: "/synthesis",
     group: "Navigate",
   },
@@ -74,7 +79,7 @@ const STATIC_COMMANDS: Command[] = [
   {
     id: "new-mou",
     label: "Create New Agreement",
-    icon: "➕",
+    icon: <Plus class="w-4 h-4" />,
     href: "/mou/new",
     group: "Actions",
     shortcut: "N",
@@ -83,35 +88,35 @@ const STATIC_COMMANDS: Command[] = [
   {
     id: "billing",
     label: "Billing & Plans",
-    icon: "💳",
+    icon: <CreditCard class="w-4 h-4" />,
     href: "/settings/billing",
     group: "Settings",
   },
   {
     id: "team",
     label: "Team & Access",
-    icon: "👥",
+    icon: <Users class="w-4 h-4" />,
     href: "/settings/team",
     group: "Settings",
   },
   {
     id: "notifications",
     label: "Notification Settings",
-    icon: "🔔",
+    icon: <Bell class="w-4 h-4" />,
     href: "/settings/notifications",
     group: "Settings",
   },
   {
     id: "compliance",
     label: "Compliance",
-    icon: "🛡",
+    icon: <Shield class="w-4 h-4" />,
     href: "/settings/compliance",
     group: "Settings",
   },
   {
     id: "integrations",
     label: "Integrations",
-    icon: "🔗",
+    icon: <Link class="w-4 h-4" />,
     href: "/settings/integrations",
     group: "Settings",
   },
@@ -119,7 +124,7 @@ const STATIC_COMMANDS: Command[] = [
   {
     id: "logout",
     label: "Sign Out",
-    icon: "🚪",
+    icon: <LogOut class="w-4 h-4" />,
     href: "/logout",
     group: "Account",
   },

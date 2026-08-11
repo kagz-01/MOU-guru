@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { MessageSquare, AlignLeft, HelpCircle, BarChart2 } from "lucide-preact";
 
 type ClauseMetric = {
   clause_reference: string;
@@ -78,13 +79,13 @@ export default function ChatMetricsDashboard(
       {/* ── KPI Cards ─────────────────────────────────────── */}
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         {[
-          { label: "Messages", value: metrics.total_messages, icon: "💬" },
-          { label: "Threads", value: metrics.total_threads, icon: "🧵" },
-          { label: "Unresolved", value: metrics.unresolved_count, icon: "❓" },
+          { label: "Messages", value: metrics.total_messages, icon: <MessageSquare class="w-5 h-5 text-primary" /> },
+          { label: "Threads", value: metrics.total_threads, icon: <AlignLeft class="w-5 h-5 text-emerald-400" /> },
+          { label: "Unresolved", value: metrics.unresolved_count, icon: <HelpCircle class="w-5 h-5 text-amber-400" /> },
           {
             label: "Avg Depth",
             value: `${metrics.average_thread_depth.toFixed(1)}`,
-            icon: "📊",
+            icon: <BarChart2 class="w-5 h-5 text-blue-400" />,
           },
         ].map((kpi) => (
           <div

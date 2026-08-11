@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { Bot } from "lucide-preact";
 import {
   emptyTemplateData,
   MOU_TEMPLATE_CATEGORIES,
@@ -157,7 +158,7 @@ export default function TemplateGallery(
         id: `ai-${Date.now()}`,
         title: String(generated.title || "AI Draft"),
         description: String(generated.description || "AI generated MOU draft."),
-        icon: "🤖",
+        icon: "ai-bot",
         data: {
           title: String(generated.title || "AI Draft"),
           description: String(
@@ -475,7 +476,7 @@ export default function TemplateGallery(
                     >
                       <div class="flex items-start justify-between mb-5">
                         <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20 border border-primary/20">
-                          {template.icon}
+                          {template.icon === "ai-bot" ? <Bot class="w-5 h-5 text-primary" /> : template.icon}
                         </div>
                         <span class="text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-foreground/5 text-muted-foreground shrink-0 ml-2">
                           Standard
@@ -537,7 +538,7 @@ export default function TemplateGallery(
                         >
                           <div class="flex items-start justify-between mb-5">
                             <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20 border border-primary/20">
-                              {template.icon}
+                              {template.icon === "ai-bot" ? <Bot class="w-5 h-5 text-primary" /> : template.icon}
                             </div>
                             <span class="text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0 ml-2">
                               Public

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { Clock, ClipboardList, Calendar } from "lucide-preact";
 
 interface Obligation {
   obligation_id: string;
@@ -140,16 +141,16 @@ export default function RemindersManager(
 
   if (!isOpen) return null;
 
-  const TABS: { id: TabId; label: string; icon: string }[] = [
-    { id: "set", label: "Set Reminder", icon: "⏰" },
+  const TABS: { id: TabId; label: string; icon: any }[] = [
+    { id: "set", label: "Set Reminder", icon: <Clock class="w-4 h-4" /> },
     {
       id: "existing",
       label: `Active (${
         reminders.filter((r) => r.status === "Scheduled").length
       })`,
-      icon: "📋",
+      icon: <ClipboardList class="w-4 h-4" />,
     },
-    { id: "calendar", label: "Export", icon: "📅" },
+    { id: "calendar", label: "Export", icon: <Calendar class="w-4 h-4" /> },
   ];
 
   return (
@@ -162,7 +163,7 @@ export default function RemindersManager(
         <div class="flex items-center justify-between p-6 border-b border-border/10 bg-foreground/20 shrink-0">
           <div>
             <h2 class="text-xl font-serif font-bold text-foreground flex items-center gap-2">
-              <span>🗓️</span> Reminders & Scheduling
+              <Calendar class="w-5 h-5 text-primary" /> Reminders & Scheduling
             </h2>
             <p class="text-xs text-muted-foreground mt-1">
               Set alerts, track obligations, export to your calendar.
