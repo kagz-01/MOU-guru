@@ -13,49 +13,31 @@ export default function About(_props: PageProps) {
     <PublicLayout>
       <div class="bg-background text-foreground space-y-0 selection:bg-primary/20">
         {
-          /* ─────────────────────────────────────────────────────────────
-          SECTION 1 · THE ORIGIN STATEMENT
-        ──────────────────────────────────────────────────────────────── */
-        }
-        <section class="pt-24 pb-16">
-          <ScrollReveal animation="slide-up">
-            <div class="max-w-5xl space-y-6">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/5 text-primary text-[10px] font-bold uppercase tracking-[0.22em] w-fit shadow-[0_0_15px_rgba(var(--primary),0.05)]">
-                <span class="relative flex h-1.5 w-1.5">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                  <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
-                </span>
-                Our story
-              </div>
-              <h1 class="type-hero font-serif font-black text-foreground max-w-3xl leading-[1.15]">
-                We got tired of <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">watching</span><br />
-                good agreements fail badly.
-              </h1>
-            </div>
-          </ScrollReveal>
-        </section>
-
         {
           /* ─────────────────────────────────────────────────────────────
-          SECTION 2 · THE RAW MANIFESTO
+          SECTION 1 & 2 · HERO & MANIFESTO
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-16 border-t border-border/10">
-          <ScrollReveal animation="fade-in">
-            <div class="grid lg:grid-cols-[1fr_2fr] gap-12 lg:gap-24 items-start">
-              {/* Left: Sticky label */}
-              <div class="lg:sticky lg:top-32 space-y-4">
-                <div class="w-12 h-12 rounded-xl border border-border/30 bg-background/60 flex items-center justify-center text-2xl shadow-inner">
-                  ✍️
+        <section class="pt-32 pb-24">
+          <ScrollReveal animation="slide-up">
+            <div class="grid lg:grid-cols-[1fr_1.2fr] gap-16 lg:gap-24 items-start">
+              {/* Left: Hero Statement (Sticky) */}
+              <div class="lg:sticky lg:top-32 space-y-8">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/5 text-primary text-[10px] font-bold uppercase tracking-[0.22em] w-fit shadow-[0_0_15px_rgba(var(--primary),0.05)]">
+                  <span class="relative flex h-1.5 w-1.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
+                  </span>
+                  Our story
                 </div>
-                <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground font-black">
-                  The honest version
-                </p>
-                <div class="w-8 h-px bg-primary" />
+                <h1 class="type-hero font-serif font-black text-foreground leading-[1.15]">
+                  We got tired of <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">watching</span><br />
+                  good agreements fail badly.
+                </h1>
               </div>
 
-              {/* Right: The story (Single column, max-width constrained) */}
-              <div class="type-body space-y-8 text-muted-foreground max-w-2xl">
+              {/* Right: The Story */}
+              <div class="type-body space-y-8 text-muted-foreground lg:pt-16">
                 <div class="space-y-6">
                   <p>
                     <span class="text-foreground font-black text-xl">
