@@ -27,8 +27,9 @@ export default function About(_props: PageProps) {
                 </span>
                 Our story
               </div>
-              <h1 class="type-hero font-serif font-black text-foreground max-w-4xl leading-[1.1]">
-                We got tired of <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">watching</span> good agreements fail badly.
+              <h1 class="type-hero font-serif font-black text-foreground max-w-3xl leading-[1.15]">
+                We got tired of <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">watching</span><br />
+                good agreements fail badly.
               </h1>
             </div>
           </ScrollReveal>
@@ -41,7 +42,7 @@ export default function About(_props: PageProps) {
         }
         <section class="py-16 border-t border-border/10">
           <ScrollReveal animation="fade-in">
-            <div class="grid lg:grid-cols-[1fr_1.5fr] xl:grid-cols-[1fr_1.5fr_1.5fr] gap-12 xl:gap-20 items-start">
+            <div class="grid lg:grid-cols-[1fr_2fr] gap-12 lg:gap-24 items-start">
               {/* Left: Sticky label */}
               <div class="lg:sticky lg:top-32 space-y-4">
                 <div class="w-12 h-12 rounded-xl border border-border/30 bg-background/60 flex items-center justify-center text-2xl shadow-inner">
@@ -53,52 +54,52 @@ export default function About(_props: PageProps) {
                 <div class="w-8 h-px bg-primary" />
               </div>
 
-              {/* Middle: The story Part 1 */}
-              <div class="type-body space-y-6 text-muted-foreground">
-                <p>
-                  <span class="text-foreground font-black text-2xl">
-                    Somewhere in Africa right now,
-                  </span>{" "}
-                  a government team is chasing a supplier through WhatsApp about
-                  a milestone that passed three weeks ago. The signed MOU exists
-                  — it's in someone's email, probably with three version numbers
-                  and no clear final copy.
-                </p>
-                <p>
-                  Somewhere else, a consortium of four organizations just signed
-                  a $2M joint venture agreement. Within two months, nobody will
-                  agree on what the agreement actually said. The dispute will
-                  cost more than the deal was worth.
-                </p>
-                <p>
-                  <span class="text-foreground font-bold">
-                    This is not a technology problem.
-                  </span>{" "}
-                  It's an operational problem. Agreements are treated as events
-                  — something you do once, sign, and file away. But they're not
-                  events. They're living commitments with deadlines, conditions,
-                  and consequences that continue to operate long after the ink
-                  is dry.
-                </p>
-              </div>
+              {/* Right: The story (Single column, max-width constrained) */}
+              <div class="type-body space-y-8 text-muted-foreground max-w-2xl">
+                <div class="space-y-6">
+                  <p>
+                    <span class="text-foreground font-black text-xl">
+                      Somewhere in Africa right now,
+                    </span>{" "}
+                    a government team is chasing a supplier through WhatsApp about
+                    a milestone that passed three weeks ago. The signed MOU exists
+                    — it's in someone's email, probably with three version numbers
+                    and no clear final copy.
+                  </p>
+                  <p>
+                    Somewhere else, a consortium of four organizations just signed
+                    a $2M joint venture agreement. Within two months, nobody will
+                    agree on what the agreement actually said. The dispute will
+                    cost more than the deal was worth.
+                  </p>
+                  <p>
+                    <span class="text-foreground font-bold">
+                      This is not a technology problem.
+                    </span>{" "}
+                    It's an operational problem. Agreements are treated as events
+                    — something you do once, sign, and file away. But they're not
+                    events. They're living commitments with deadlines, conditions,
+                    and consequences that continue to operate long after the ink
+                    is dry.
+                  </p>
+                </div>
 
-              {/* Right: The story Part 2 */}
-              <div class="type-body space-y-6 text-muted-foreground">
-                <div class="hidden xl:block w-12 h-12 mb-4" /> {/* Spacer to align with text on left */}
-                <p class="font-bold text-foreground">
-                  Nobody built the infrastructure for that. So we did.
-                </p>
-                <p class="text-foreground font-black text-xl">
-                  MOU-Guru is not a document tool. It's not an e-signature
-                  platform. It's not a workflow app with contract features
-                  bolted on.
-                </p>
-                <p>
-                  It's an operational layer for institutional agreements — built
-                  from the ground up to make every commitment trackable, every
-                  approval provable, and every obligation impossible to quietly
-                  ignore.
-                </p>
+                <div class="space-y-6 pt-6 border-t border-border/10">
+                  <p class="font-bold text-foreground">
+                    Nobody built the infrastructure for that. So we did.
+                  </p>
+                  <p class="text-foreground font-black text-lg">
+                    MOU-Guru is not a document tool. It's not an e-signature
+                    platform. It's not a workflow app with contract features
+                    bolted on.
+                  </p>
+                  <p>
+                    It's an operational layer for institutional agreements — built
+                    from the ground up to make every commitment trackable, every
+                    approval provable, and every obligation impossible to quietly
+                    ignore.
+                  </p>
+                </div>
               </div>
             </div>
           </ScrollReveal>
