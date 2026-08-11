@@ -285,7 +285,7 @@ export default function Home(_props: PageProps) {
               ].map((p) => (
                 <div
                   key={p.title}
-                  class={`rounded-2xl border border-border/20 bg-background/40 backdrop-blur-sm p-6 relative overflow-hidden group hover:scale-[1.02] hover:-translate-y-1 transition-all duration-300 ${p.hoverAccent}`}
+                  class={`rounded-[1.75rem] border border-border/20 bg-background/40 backdrop-blur-sm p-5 relative overflow-hidden group hover:scale-[1.02] hover:-translate-y-1 transition-all duration-300 ${p.hoverAccent}`}
                 >
                   <div class="flex items-center justify-between mb-4">
                     <span
@@ -297,10 +297,10 @@ export default function Home(_props: PageProps) {
                       {p.icon}
                     </p>
                   </div>
-                  <h3 class="type-h3 font-serif font-black text-foreground mb-2 group-hover:text-primary transition-colors">
+                  <h3 class="text-sm font-serif font-black text-foreground mb-2 group-hover:text-primary transition-colors">
                     {p.title}
                   </h3>
-                  <p class="text-sm text-muted-foreground leading-relaxed">
+                  <p class="text-[11px] text-muted-foreground leading-relaxed">
                     {p.body}
                   </p>
                 </div>
@@ -422,10 +422,10 @@ export default function Home(_props: PageProps) {
                     <p class="text-3xl mb-4 transition-transform duration-300 group-hover:-translate-y-1">
                       {phase.icon}
                     </p>
-                    <h3 class="type-h3 font-serif font-black text-foreground mb-3">
+                    <h3 class="text-sm font-serif font-black text-foreground mb-2">
                       {phase.title}
                     </h3>
-                    <p class="text-sm text-muted-foreground leading-relaxed">
+                    <p class="text-[11px] text-muted-foreground leading-relaxed">
                       {phase.desc}
                     </p>
                     {i < 3 && (
@@ -494,15 +494,15 @@ export default function Home(_props: PageProps) {
                 ].map((seg) => (
                   <div
                     key={seg.title}
-                    class="rounded-2xl border border-border/30 bg-background/40 backdrop-blur-sm p-6 hover:border-primary/30 hover:bg-white/[0.01] hover:-translate-y-1 transition-all duration-300 group"
+                    class="rounded-[1.75rem] border border-border/30 bg-background/40 backdrop-blur-sm p-5 hover:border-primary/30 hover:bg-white/[0.01] hover:-translate-y-1 transition-all duration-300 group"
                   >
                     <p class="text-3xl mb-4 transition-transform group-hover:scale-105">
                       {seg.icon}
                     </p>
-                    <h3 class="type-h3 font-serif font-black text-foreground mb-2">
+                    <h3 class="text-sm font-serif font-black text-foreground mb-2">
                       {seg.title}
                     </h3>
-                    <p class="text-sm text-muted-foreground leading-relaxed">
+                    <p class="text-[11px] text-muted-foreground leading-relaxed">
                       {seg.desc}
                     </p>
                   </div>
@@ -576,7 +576,7 @@ export default function Home(_props: PageProps) {
                     class="rounded-2xl border border-border/30 bg-background/40 backdrop-blur-sm p-5 hover:border-primary/20 hover:-translate-y-1 transition-all duration-300"
                   >
                     <p class="text-2xl mb-2">{stat.icon}</p>
-                    <p class={`text-3xl font-black font-mono ${stat.color}`}>
+                    <p class={`text-2xl font-black font-mono ${stat.color}`}>
                       {stat.n}
                     </p>
                     <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1 font-bold">
