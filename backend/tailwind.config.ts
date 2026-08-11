@@ -11,8 +11,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["'Inter'", "sans-serif"],
-        serif: ["'EB Garamond'", "serif"],
+        sans: ["'Plus Jakarta Sans'", "sans-serif"],
+        serif: ["'Playfair Display'", "serif"],
       },
       colors: {
         primary: {

@@ -64,14 +64,14 @@ export default function Home(_props: PageProps) {
                 <a
                   href="/login"
                   id="hero-cta-primary"
-                  class="btn rounded-xl px-9 py-4 text-sm font-bold shadow-[0_0_40px_rgba(var(--primary),0.3)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 text-center"
+                  class="btn text-sm font-bold shadow-[0_0_40px_rgba(var(--primary),0.3)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 text-center"
                 >
                   Open the workspace
                 </a>
                 <a
                   href="/solutions"
                   id="hero-cta-secondary"
-                  class="btn-outline bg-background/50 backdrop-blur-xl border-border/20 rounded-xl px-9 py-4 text-sm font-bold hover:bg-background/80 hover:border-primary/30 transition-all duration-300 text-center flex items-center justify-center gap-2 group/btn"
+                  class="btn-outline bg-background/50 backdrop-blur-xl border-border/20 text-sm font-bold hover:bg-background/80 hover:border-primary/30 transition-all duration-300 text-center flex items-center justify-center gap-2 group/btn"
                 >
                   See it in action
                   <span class="transition-transform duration-200 group-hover/btn:translate-x-1">
@@ -300,7 +300,7 @@ export default function Home(_props: PageProps) {
                   <h3 class="type-h3 font-serif font-black text-foreground mb-2 group-hover:text-primary transition-colors">
                     {p.title}
                   </h3>
-                  <p class="text-xs text-muted-foreground leading-relaxed">
+                  <p class="text-sm text-muted-foreground leading-relaxed">
                     {p.body}
                   </p>
                 </div>
@@ -425,7 +425,7 @@ export default function Home(_props: PageProps) {
                     <h3 class="type-h3 font-serif font-black text-foreground mb-3">
                       {phase.title}
                     </h3>
-                    <p class="text-xs text-muted-foreground leading-relaxed">
+                    <p class="text-sm text-muted-foreground leading-relaxed">
                       {phase.desc}
                     </p>
                     {i < 3 && (
@@ -502,7 +502,7 @@ export default function Home(_props: PageProps) {
                     <h3 class="type-h3 font-serif font-black text-foreground mb-2">
                       {seg.title}
                     </h3>
-                    <p class="text-xs text-muted-foreground leading-relaxed">
+                    <p class="text-sm text-muted-foreground leading-relaxed">
                       {seg.desc}
                     </p>
                   </div>
