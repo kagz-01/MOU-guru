@@ -28,6 +28,50 @@ type RemoteTemplateWindow = Window & {
 export default function TemplateGallery(
   { onSelectTemplate }: TemplateGalleryProps,
 ) {
+  // Remove leading prompt-like paragraphs/headings from AI-generated HTML
+  function filterTopPromptParagraphs(html: string | undefined | null) {
+    if (!html) return html ?? "";
+    try {
+      const div = document.createElement("div");
+      div.innerHTML = String(html);
+
+      function looksLikePrompt(el: Element) {
+        const text = (el.textContent || "").trim();
+        if (!text) return true;
+        const lower = text.toLowerCase();
+        if (
+          lower.startsWith("auto-generated") || lower.startsWith("generated") ||
+          lower.includes("please review") || lower.includes("auto generated") ||
+          lower.startsWith("this is an auto-generated") ||
+          lower.startsWith("generated mou") ||
+          lower.startsWith("auto-generated mou")
+        ) return true;
+        if (text.length < 40 && /^[A-Z\s0-9\-\[\]]+$/.test(text)) return true;
+        if (/^\[?generated|auto[- ]generated|draft\]?[:\-]?/i.test(text)) {
+          return true;
+        }
+        return false;
+      }
+
+      // Remove leading nodes while they match the prompt heuristics
+      while (div.firstElementChild) {
+        const el = div.firstElementChild;
+        const tag = (el.tagName || "").toLowerCase();
+        if (
+          ["p", "h1", "h2", "h3", "div", "header"].includes(tag) &&
+          looksLikePrompt(el)
+        ) {
+          div.removeChild(el);
+          continue;
+        }
+        break;
+      }
+
+      return div.innerHTML;
+    } catch (e) {
+      return html ?? "";
+    }
+  }
   const [activeCategory, setActiveCategory] = useState(
     MOU_TEMPLATE_CATEGORIES[0].id,
   );
@@ -309,8 +353,8 @@ export default function TemplateGallery(
             Browse your system to import an existing MOU or agreement.
           </p>
           <p class="text-xs text-muted-foreground relative z-10 mb-2 w-full text-left">
-            Use searchable PDF or DOCX. Scanned PDFs need OCR, and old .doc
-            files should be converted to .docx first.
+            Use searchable PDF, DOCX, or legacy .doc files. Scanned PDFs need
+            OCR.
           </p>
           <p class="text-xs text-primary relative z-10 mb-4 w-full text-left">
             <a
@@ -476,7 +520,9 @@ export default function TemplateGallery(
                     >
                       <div class="flex items-start justify-between mb-5">
                         <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20 border border-primary/20">
-                          {template.icon === "ai-bot" ? <Bot class="w-5 h-5 text-primary" /> : template.icon}
+                          {template.icon === "ai-bot"
+                            ? <Bot class="w-5 h-5 text-primary" />
+                            : template.icon}
                         </div>
                         <span class="text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-foreground/5 text-muted-foreground shrink-0 ml-2">
                           Standard
@@ -538,7 +584,9 @@ export default function TemplateGallery(
                         >
                           <div class="flex items-start justify-between mb-5">
                             <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-inner shadow-primary/20 border border-primary/20">
-                              {template.icon === "ai-bot" ? <Bot class="w-5 h-5 text-primary" /> : template.icon}
+                              {template.icon === "ai-bot"
+                                ? <Bot class="w-5 h-5 text-primary" />
+                                : template.icon}
                             </div>
                             <span class="text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0 ml-2">
                               Public
@@ -744,9 +792,11 @@ export default function TemplateGallery(
               class="max-h-[60vh] overflow-y-auto mb-4 prose text-sm"
               // deno-lint-ignore react-no-danger
               dangerouslySetInnerHTML={{
-                __html: currentPreview?.content_html ||
-                  pending.template?.data.content_html ||
-                  "<p>No preview available</p>",
+                __html: filterTopPromptParagraphs(
+                  currentPreview?.content_html ||
+                    pending.template?.data.content_html ||
+                    "<p>No preview available</p>",
+                ),
               }}
             />
             <div class="space-y-3">

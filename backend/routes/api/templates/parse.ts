@@ -220,12 +220,31 @@ function normalizeAiResponse(
     }
     return lines.join("\n").trim();
   }
-
   const titleSanitized = stripInstructionFragments(title)
     .split(/\r?\n/)[0]
     .trim()
     .slice(0, 200);
-  const description = stripInstructionFragments(descriptionRaw);
+
+  // aggressively post-process description: strip common auto-gen phrases,
+  // drop short heading-like leading lines, and truncate to a reasonable length.
+  let description = stripInstructionFragments(descriptionRaw || "");
+  // remove common auto-generated boilerplate
+  description = description.replace(
+    /^\s*(auto[- ]generated[:\-]?|generated[:\-]?|this is an auto-generated[:\-]?|please review and edit[:\-]?)/i,
+    "",
+  );
+  // split into lines and drop leading heading-like lines (short, all-caps or markers)
+  const dlines = description.split(/\r?\n/).map((l) => l.trim()).filter(
+    Boolean,
+  );
+  while (
+    dlines.length &&
+    (dlines[0].length < 60 && /^[A-Z0-9\s\[\]()-]{1,40}$/.test(dlines[0]))
+  ) {
+    dlines.shift();
+  }
+  description = dlines.join("\n\n").trim().slice(0, 600);
+
   const contentHtmlSanitized = stripInstructionFragments(contentHtml);
   if (!title || !contentHtml) return null;
 
