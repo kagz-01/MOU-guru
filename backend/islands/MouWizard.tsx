@@ -81,9 +81,11 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   const totalSteps = 2 + dynamicTotalSteps;
   const stepLabels = getStepLabels(agreementType);
 
-  // Get dynamic fields for current step (offset by 2 since steps 1-2 are fixed)
+  // Get dynamic fields for current step (map overall step -> field.step)
+  // Steps: 1=Agreement Type, 2=Core Details, dynamic fields start at step 3
+  // Fields in configs use step numbers like 2,3 so map overall step to field.step = step - 1
   const dynamicFields = step > 2
-    ? getFieldsForStep(agreementType, step - 2)
+    ? getFieldsForStep(agreementType, step - 1)
     : [];
 
   // Fetch user context on mount
