@@ -274,19 +274,53 @@ export default function MouWizard({ initialData }: MouWizardProps) {
 
     // Step 2: Core Details validation
     if (step === 2) {
-      if (
-        !data.reference_no || !data.title || !data.start_date ||
-        !data.end_date || !data.business_objective ||
-        !data.party_names || data.party_names.length < 2 ||
-        data.party_names.slice(0, 2).some((p) => !p || !String(p).trim())
-      ) {
-        setError("Please fill out all required fields.");
+      // Provide clearer, field-level validation so users can see exactly
+      // which fields are missing or invalid.
+      const missing: string[] = [];
+
+      if (!data.reference_no || !String(data.reference_no).trim()) {
+        missing.push("Reference number");
+      }
+      if (!data.title || !String(data.title).trim()) {
+        missing.push("Agreement title");
+      }
+      if (!data.business_objective || !String(data.business_objective).trim()) {
+        missing.push("Business objective");
+      }
+
+      const parties = Array.isArray(data.party_names) ? data.party_names : [];
+      const validParties = parties.filter((p) => p && String(p).trim());
+      if (validParties.length < 2) {
+        missing.push("At least two parties");
+      }
+
+      // Validate dates (ensure present and parsable)
+      let start: Date | null = null;
+      let end: Date | null = null;
+      if (!data.start_date) {
+        missing.push("Start date");
+      } else {
+        start = new Date(String(data.start_date));
+        if (isNaN(start.getTime())) missing.push("Start date (invalid)");
+      }
+      if (!data.end_date) {
+        missing.push("End date");
+      } else {
+        end = new Date(String(data.end_date));
+        if (isNaN(end.getTime())) missing.push("End date (invalid)");
+      }
+
+      if (missing.length > 0) {
+        setError(`Please fix these fields: ${missing.join(", ")}`);
         return;
       }
-      if (new Date(data.end_date) <= new Date(data.start_date)) {
+
+      // Ensure end is after start
+      if (start && end && end.getTime() <= start.getTime()) {
         setError("End Date must be after Start Date.");
         return;
       }
+
       setStep(3);
       return;
     }
