@@ -53,6 +53,45 @@ async function parseDocx(buffer: ArrayBuffer): Promise<string> {
   }
 }
 
+async function parseDoc(buffer: ArrayBuffer): Promise<string> {
+  try {
+    // word-extractor expects a file path, so write to a temp file first
+    const WordExtractorModule = await import("npm:word-extractor@1.0.4");
+    const WordExtractor = WordExtractorModule &&
+      (WordExtractorModule.default || WordExtractorModule);
+    const tmpPath = await Deno.makeTempFile({
+      prefix: "upload-",
+      suffix: ".doc",
+    });
+    await Deno.writeFile(tmpPath, new Uint8Array(buffer));
+
+    const extractor = new WordExtractor();
+    // extractor.extract returns a promise resolving to an object with getBody()
+    const extracted = await extractor.extract(tmpPath);
+    let body = "";
+    try {
+      body = typeof extracted.getBody === "function"
+        ? extracted.getBody()
+        : String((extracted as any).body || "");
+    } catch (_e) {
+      body = String((extracted as any).body || "");
+    }
+
+    try {
+      await Deno.remove(tmpPath);
+    } catch (_) {
+      // ignore cleanup errors
+    }
+
+    return body || "";
+  } catch (err) {
+    console.error("[Template Parse] DOC parsing failed:", err);
+    throw new Error(
+      "Failed to parse DOC file. Please upload a valid .doc document.",
+    );
+  }
+}
+
 function sanitizeHtml(html: string): string {
   let sanitized = html || "";
   sanitized = sanitized.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
@@ -238,6 +277,57 @@ function heuristicExtract(text: string): MouFormData {
   const description = (sections["PURPOSE"] || sections["BODY"] || [])
     .slice(0, 6).join("\n\n");
 
+  // attempt to infer agreement type from keywords
+  let inferredType = "";
+  const upText = text.toUpperCase();
+  if (/CONFIDENTIAL|NON-DISCLOSURE|NDA/.test(upText)) inferredType = "NDA";
+  else if (/SERVICE LEVEL|SERVICE AGREEMENT|SLA|SERVICE/.test(upText)) {
+    inferredType = "Service Agreement";
+  } else if (
+    /JOINT VENTURE|EQUITY|CAPITAL CONTRIBUTION|EQUITY SPLIT/.test(
+      upText,
+    )
+  ) {
+    inferredType = "Joint Venture";
+  } else if (/SUPPLY|DELIVER|DELIVERY|VOLUME COMMITMENT/.test(upText)) {
+    inferredType = "Supply Agreement";
+  } else if (/PARTNERSHIP|PARTNER|PARTNERS/.test(upText)) {
+    inferredType = "Partnership Agreement";
+  }
+
+  // try to extract party names from the PARTIES section or common patterns
+  const partiesSection = (sections["PARTIES"] || []).join(" \n");
+  const partyNames: string[] = ["", ""];
+  const partyRegex = /Party\s*(?:A|1)\s*[:\-]\s*(.+)/i;
+  const partyRegexB = /Party\s*(?:B|2)\s*[:\-]\s*(.+)/i;
+  const betweenRegex = /BETWEEN\s+(.+)\s+AND\s+(.+)/i;
+  let m = partiesSection.match(partyRegex);
+  if (m && m[1]) partyNames[0] = m[1].trim();
+  m = partiesSection.match(partyRegexB);
+  if (m && m[1]) partyNames[1] = m[1].trim();
+  if ((!partyNames[0] || !partyNames[1]) && betweenRegex.test(text)) {
+    const mb = text.match(betweenRegex);
+    if (mb && mb[1] && mb[2]) {
+      partyNames[0] = mb[1].trim();
+      partyNames[1] = mb[2].trim();
+    }
+  }
+
+  // fallback: look for lines like "Party A: Name" within the whole text
+  if (!partyNames[0] || !partyNames[1]) {
+    const allParties = [] as string[];
+    for (const l of lines) {
+      const mA = l.match(/Party\s*(?:A|1)\s*[:\-]\s*(.+)/i);
+      const mB = l.match(/Party\s*(?:B|2)\s*[:\-]\s*(.+)/i);
+      if (mA && mA[1]) allParties.push(mA[1].trim());
+      if (mB && mB[1]) allParties.push(mB[1].trim());
+    }
+    if (allParties.length >= 2) {
+      partyNames[0] = partyNames[0] || allParties[0];
+      partyNames[1] = partyNames[1] || allParties[1];
+    }
+  }
+
   const content_html_parts: string[] = [];
   for (const k of Object.keys(sections)) {
     content_html_parts.push(`<h3>${k}</h3>`);
@@ -252,8 +342,10 @@ function heuristicExtract(text: string): MouFormData {
     agreement_type: "",
     business_objective: "",
     party_names: ["", ""],
+    party_names: partyNames,
     description: description.substring(0, 2000),
     governing_law: "Laws of Kenya",
+    agreement_type: inferredType,
     confidentiality: /CONFIDENTIAL|NON-DISCLOSURE|NDA/i.test(text),
     ip_terms: "",
     renewal_terms: "",
@@ -330,9 +422,7 @@ export const handler: Handlers = {
       } else if (fileName.endsWith(".docx")) {
         content = await parseDocx(buffer);
       } else if (fileName.endsWith(".doc")) {
-        throw new Error(
-          "DOC files are not supported by the parser. Please convert to .docx or upload a searchable PDF.",
-        );
+        content = await parseDoc(buffer);
       } else if (fileName.endsWith(".txt") || fileName.endsWith(".md")) {
         content = new TextDecoder().decode(buffer);
       } else {
