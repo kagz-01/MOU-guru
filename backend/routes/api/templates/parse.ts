@@ -313,10 +313,15 @@ function heuristicExtract(text: string): MouFormData {
   for (const line of lines) {
     const up = line.toUpperCase();
     if (
-      /^(PARTIES|PURPOSE|TERMS|TERMS AND CONDITIONS|TERMS & CONDITIONS|MILESTONES|DELIVERABLES|PAYMENT|SCOPE|GOVERNING LAW|CONFIDENTIALITY)$/
-        .test(up)
+      /^(PARTIES|PURPOSE|TERMS|TERMS AND CONDITIONS|TERMS & CONDITIONS|MILESTONES|DELIVERABLES|PAYMENT|SCOPE|GOVERNING LAW|CONFIDENTIALITY)$/.test(
+        up,
+      )
     ) {
-      description = description.replace(/^[\s\r\n]*template\s*for[:\-\s]?[^
+      current = up;
+      sections[current] = [];
+      continue;
+    }
+    sections[current].push(line);
   }
 
   const description = (sections["PURPOSE"] || sections["BODY"] || [])
