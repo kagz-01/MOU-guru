@@ -221,7 +221,10 @@ function normalizeAiResponse(
     return lines.join("\n").trim();
   }
 
-  const titleSanitized = stripInstructionFragments(title);
+  const titleSanitized = stripInstructionFragments(title)
+    .split(/\r?\n/)[0]
+    .trim()
+    .slice(0, 200);
   const description = stripInstructionFragments(descriptionRaw);
   const contentHtmlSanitized = stripInstructionFragments(contentHtml);
   if (!title || !contentHtml) return null;
