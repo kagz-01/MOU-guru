@@ -745,3 +745,215 @@ CREATE TABLE IF NOT EXISTS tenant_settings (
 );
 CREATE INDEX IF NOT EXISTS idx_tenant_settings_tenant ON tenant_settings (tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tenant_settings_category ON tenant_settings (tenant_id, category);
+-- ---------------------------------------------------------------------------
+-- Appended migration SQL (010-018)
+-- These are included to ensure a single, consolidated schema file
+-- ---------------------------------------------------------------------------
+
+-- Migration 010: enhance comments, reactions, metrics, presence, attachments
+-- (See database/migrations/010_enhance_comments.sql)
+
+-- Change author_party_id from INTEGER to UUID (safe no-op if already UUID)
+ALTER TABLE IF EXISTS mou_comments
+  ALTER COLUMN author_party_id TYPE UUID USING NULL;
+
+-- Add enhanced fields
+ALTER TABLE IF EXISTS mou_comments
+  ADD COLUMN IF NOT EXISTS recipient_party_ids UUID[],
+  ADD COLUMN IF NOT EXISTS clause_anchor TEXT,
+  ADD COLUMN IF NOT EXISTS is_edited BOOLEAN DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS edited_at TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS read_by UUID[] DEFAULT ARRAY[]::UUID[],
+  ADD COLUMN IF NOT EXISTS mentioned_user_ids UUID[] DEFAULT ARRAY[]::UUID[],
+  ADD COLUMN IF NOT EXISTS mentioned_party_ids UUID[] DEFAULT ARRAY[]::UUID[];
+
+CREATE INDEX IF NOT EXISTS idx_mou_comments_mou_created
+  ON mou_comments (mou_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_mou_comments_parent
+  ON mou_comments (parent_comment_id)
+  WHERE parent_comment_id IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_mou_comments_recipients
+  ON mou_comments USING GIN (recipient_party_ids)
+  WHERE recipient_party_ids IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_mou_comments_status
+  ON mou_comments (mou_id, status)
+  WHERE is_deleted = FALSE;
+
+CREATE INDEX IF NOT EXISTS idx_mou_comments_text_search
+  ON mou_comments USING GIN (to_tsvector('english', comment_text))
+  WHERE is_deleted = FALSE;
+
+CREATE TABLE IF NOT EXISTS comment_reactions (
+  reaction_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  comment_id UUID NOT NULL REFERENCES mou_comments(comment_id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  emoji VARCHAR(32) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(comment_id, user_id, emoji)
+);
+CREATE INDEX IF NOT EXISTS idx_comment_reactions_comment ON comment_reactions (comment_id);
+CREATE INDEX IF NOT EXISTS idx_comment_reactions_user ON comment_reactions (user_id);
+
+CREATE TABLE IF NOT EXISTS mou_comments_metrics (
+  mou_id UUID PRIMARY KEY REFERENCES mous(mou_id) ON DELETE CASCADE,
+  total_messages INTEGER NOT NULL DEFAULT 0,
+  total_threads INTEGER NOT NULL DEFAULT 0,
+  unresolved_count INTEGER NOT NULL DEFAULT 0,
+  last_message_at TIMESTAMP,
+  last_message_by UUID,
+  most_active_clause VARCHAR(100),
+  party_response_times JSONB DEFAULT '{}'::jsonb,
+  average_thread_depth DECIMAL(4,2) DEFAULT 0.0,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_mou_comments_metrics_last_msg
+  ON mou_comments_metrics (last_message_at DESC);
+
+CREATE TABLE IF NOT EXISTS user_comment_metrics (
+  user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  messages_sent INTEGER NOT NULL DEFAULT 0,
+  messages_received INTEGER NOT NULL DEFAULT 0,
+  unresolved_questions_count INTEGER NOT NULL DEFAULT 0,
+  avg_response_time_seconds INTEGER DEFAULT 0,
+  engagement_score DECIMAL(5,2) DEFAULT 0.0,
+  last_active_at TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, tenant_id)
+);
+CREATE INDEX IF NOT EXISTS idx_user_comment_metrics_engagement
+  ON user_comment_metrics (engagement_score DESC);
+
+CREATE TABLE IF NOT EXISTS comment_attachments (
+  comment_id UUID NOT NULL REFERENCES mou_comments(comment_id) ON DELETE CASCADE,
+  attachment_id UUID NOT NULL REFERENCES attachments(attachment_id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (comment_id, attachment_id)
+);
+CREATE INDEX IF NOT EXISTS idx_comment_attachments_comment
+  ON comment_attachments (comment_id);
+
+CREATE TABLE IF NOT EXISTS mou_presence (
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  is_typing BOOLEAN DEFAULT FALSE,
+  typing_at TIMESTAMP,
+  PRIMARY KEY (mou_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_mou_presence_mou
+  ON mou_presence (mou_id, last_seen_at DESC);
+
+CREATE OR REPLACE FUNCTION update_mou_comments_metrics()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO mou_comments_metrics (mou_id, total_messages, last_message_at, last_message_by, unresolved_count)
+  VALUES (NEW.mou_id, 1, NEW.created_at, NEW.user_id, 1)
+  ON CONFLICT (mou_id) DO UPDATE SET
+    total_messages = mou_comments_metrics.total_messages + 1,
+    last_message_at = NEW.created_at,
+    last_message_by = NEW.user_id,
+    unresolved_count = CASE
+      WHEN NEW.status = 'open' THEN mou_comments_metrics.unresolved_count + 1
+      ELSE mou_comments_metrics.unresolved_count
+    END,
+    updated_at = CURRENT_TIMESTAMP;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trigger_mou_comments_metrics ON mou_comments;
+CREATE TRIGGER trigger_mou_comments_metrics
+  AFTER INSERT ON mou_comments
+  FOR EACH ROW
+  WHEN (NEW.is_deleted = FALSE)
+  EXECUTE FUNCTION update_mou_comments_metrics();
+
+-- Migration 011: tenant preferred language
+ALTER TABLE IF EXISTS tenants
+  ADD COLUMN IF NOT EXISTS preferred_language VARCHAR(8) DEFAULT 'en';
+CREATE INDEX IF NOT EXISTS idx_tenants_preferred_language
+  ON tenants (preferred_language);
+
+-- Migration 012: user preferred language
+ALTER TABLE IF EXISTS app_users
+  ADD COLUMN IF NOT EXISTS preferred_language VARCHAR(8) DEFAULT NULL;
+CREATE INDEX IF NOT EXISTS idx_app_users_preferred_language
+  ON app_users (preferred_language);
+
+-- Migration 013: tenant_settings
+CREATE TABLE IF NOT EXISTS tenant_settings (
+  setting_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) ON DELETE CASCADE,
+  category VARCHAR(100) NOT NULL,
+  key VARCHAR(100) NOT NULL,
+  value JSONB DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (tenant_id, category, key)
+);
+CREATE INDEX IF NOT EXISTS idx_tenant_settings_tenant_category ON tenant_settings (tenant_id, category);
+
+-- Migration 014: password reset tokens
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  token VARCHAR(255) UNIQUE NOT NULL,
+  user_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  expires_at TIMESTAMP NOT NULL,
+  used BOOLEAN DEFAULT false,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user_id ON password_reset_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expires_at ON password_reset_tokens(expires_at);
+
+-- Migration 015: templates (already present in schema, idempotent)
+CREATE TABLE IF NOT EXISTS templates (
+  template_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  description TEXT,
+  category TEXT,
+  icon TEXT,
+  content_html TEXT,
+  data JSONB,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS templates_category_idx ON templates(category);
+
+-- Migration 016: template_uploads (already present)
+CREATE TABLE IF NOT EXISTS template_uploads (
+  upload_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  tenant_id UUID REFERENCES tenants(tenant_id) ON DELETE SET NULL,
+  file_name TEXT NOT NULL,
+  storage_url TEXT NOT NULL,
+  mime_type TEXT,
+  file_size BIGINT NOT NULL,
+  parsed_text TEXT,
+  normalized_json JSONB,
+  ai_used BOOLEAN NOT NULL DEFAULT false,
+  ai_error TEXT,
+  source_template_id UUID REFERENCES templates(template_id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_template_uploads_owner_id ON template_uploads (owner_id);
+CREATE INDEX IF NOT EXISTS idx_template_uploads_tenant_id ON template_uploads (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_template_uploads_source_template_id ON template_uploads (source_template_id);
+
+-- Migration 017: add agreement_type to mous
+ALTER TABLE IF EXISTS mous
+  ADD COLUMN IF NOT EXISTS agreement_type VARCHAR(100);
+
+-- Migration 018: add auth_provider/provider_id to app_users
+ALTER TABLE IF EXISTS app_users
+  ADD COLUMN IF NOT EXISTS auth_provider VARCHAR(50) DEFAULT 'email';
+ALTER TABLE IF EXISTS app_users
+  ADD COLUMN IF NOT EXISTS provider_id VARCHAR(255);
+
+-- End of appended migrations
+
