@@ -230,7 +230,7 @@ function normalizeAiResponse(
   let description = stripInstructionFragments(descriptionRaw || "");
   // remove common auto-generated boilerplate
   description = description.replace(
-    /^\s*(auto[- ]generated[:\-]?|generated[:\-]?|this is an auto-generated[:\-]?|please review and edit[:\-]?)/i,
+    /^\s*(auto[- ]generated[:\-]?|generated[:\-]?|this is an auto-generated[:\-]?|please review and edit[:\-]?|template for[:\-]?|auto[- ]generated template for[:\-]?)/i,
     "",
   );
   // split into lines and drop leading heading-like lines (short, all-caps or markers)
