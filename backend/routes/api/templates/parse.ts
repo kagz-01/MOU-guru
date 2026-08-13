@@ -412,8 +412,14 @@ export const handler: Handlers = {
       const token = tokenMatch ? tokenMatch[1] : null;
 
       if (!token) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
+      // remove a leading 'template for: <title>' line entirely by line-splitting
+      {
+        const _lines = description.split(/\r?\n/);
+        if (_lines.length && /^\s*template\s*for[:\-\s]?/i.test(_lines[0])) {
+          _lines.shift();
+          description = _lines.join('\n');
+        }
+      }
           headers: { "Content-Type": "application/json" },
         });
       }
