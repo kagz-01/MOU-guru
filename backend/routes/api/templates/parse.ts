@@ -197,6 +197,33 @@ function normalizeAiResponse(
     safeString(obj.content_html) || heuristic.content_html || "",
   );
   const title = safeString(obj.title) || heuristic.title;
+  const descriptionRaw = safeString(obj.description) || heuristic.description;
+
+  // Sanitize AI fields to remove any instruction/prompt fragments that may
+  // have been echoed by the model (e.g., "Normalize the following..." or
+  // markers like "EXTRACTED TEXT:").
+  function stripInstructionFragments(s: string) {
+    if (!s) return s;
+    // remove common instruction prefixes
+    s = s.replace(/^\s*(Normalize the following[\s\S]*?:)/i, "");
+    s = s.replace(/^\s*EXTRACTED TEXT:\s*/i, "");
+    s = s.replace(/^\s*User request:\s*/i, "");
+    s = s.replace(/^\s*Return only valid JSON[.:]?\s*/i, "");
+    s = s.replace(/^\s*Generated:\s*/i, "");
+    // trim long leading instruction-looking lines
+    const lines = s.split(/\r?\n/).map((l) => l.trim());
+    while (
+      lines.length &&
+      /^(normalize|extract|return only|instructions?|prompt)\b/i.test(lines[0])
+    ) {
+      lines.shift();
+    }
+    return lines.join("\n").trim();
+  }
+
+  const titleSanitized = stripInstructionFragments(title);
+  const description = stripInstructionFragments(descriptionRaw);
+  const contentHtmlSanitized = stripInstructionFragments(contentHtml);
   if (!title || !contentHtml) return null;
 
   const bindingMetadata =
@@ -236,7 +263,7 @@ function normalizeAiResponse(
     party_names: Array.isArray(obj.party_names)
       ? (obj.party_names as string[])
       : heuristic.party_names,
-    description: safeString(obj.description) || heuristic.description,
+    description,
     governing_law: safeString(obj.governing_law) || heuristic.governing_law,
     confidentiality: safeBoolean(
       obj.confidentiality,
@@ -248,7 +275,7 @@ function normalizeAiResponse(
     owning_department_id: Number(obj.owning_department_id) ||
       heuristic.owning_department_id,
     binding_metadata: bindingMetadata,
-    content_html: contentHtml,
+    content_html: contentHtmlSanitized,
     source_template_id: safeString(obj.source_template_id) || undefined,
   };
 }

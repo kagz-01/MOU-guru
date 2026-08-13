@@ -1,4 +1,5 @@
 import { getTemplateById } from "../../database/models/template.ts";
+import { askGeminiJSON } from "../engine/llm.ts";
 
 type GenerateOptions = {
   tone?: string;
@@ -145,6 +146,17 @@ export async function generateTemplate(
 
   if (provider === "openai") {
     return await callOpenAI(fullPrompt);
+  }
+
+  if (provider === "ollama") {
+    // Use the engine LLM helper which will prefer Gemini, then Ollama.
+    const fallback = {
+      title: `Generated: ${prompt.slice(0, 40)}`,
+      description: `Auto-generated template for: ${prompt.slice(0, 80)}`,
+      category: "Generated",
+      content_html: `<h2>Generated MOU</h2><p>${prompt.slice(0, 200)}</p>`,
+    };
+    return await askGeminiJSON(fullPrompt, fallback);
   }
 
   // Mock generator: produce a friendly template without echoing the full
