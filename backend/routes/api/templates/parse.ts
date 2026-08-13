@@ -227,9 +227,14 @@ function normalizeAiResponse(
     /^\s*(?:auto[- ]generated[:\-]?|generated[:\-]?|this is an auto-generated[:\-]?|please review and edit[:\-]?)/i,
     "",
   );
-  // remove a leading 'template for: <title>' line entirely
-  description = description.replace(/^[\s\r\n]*template\s*for[:\-\s]?[^
-\n]*/i, "");
+  // remove a leading 'template for: <title>' line entirely by line-splitting
+  {
+    const _lines = description.split(/\r?\n/);
+    if (_lines.length && /^\s*template\s*for[:\-\s]?/i.test(_lines[0])) {
+      _lines.shift();
+      description = _lines.join('\n');
+    }
+  }
 
   const dlines = description.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   while (
