@@ -147,9 +147,26 @@ export async function generateTemplate(
     return await callOpenAI(fullPrompt);
   }
 
-  // Mock generator: simple templating
+  // Mock generator: produce a friendly template without echoing the full
+  // instruction prompt. If the prompt includes an "EXTRACTED TEXT:" marker,
+  // use only the extracted text portion to seed the template body.
+  const promptCore = ((): string => {
+    const marker = "EXTRACTED TEXT:";
+    if (prompt.includes(marker)) {
+      const parts = prompt.split(marker);
+      return parts[parts.length - 1].trim().slice(0, 1000);
+    }
+    // also handle "User request:" marker
+    const userMarker = "User request:";
+    if (prompt.includes(userMarker)) {
+      const parts = prompt.split(userMarker);
+      return parts[parts.length - 1].trim().slice(0, 1000);
+    }
+    return prompt.slice(0, 1000);
+  })();
+
   const html = `
-    <h2>${prompt}</h2>
+    <h2>Generated MOU</h2>
     <p>This is an auto-generated MOU template. Please review and edit.</p>
     <section>
       <h3>Parties</h3>
@@ -157,7 +174,7 @@ export async function generateTemplate(
     </section>
     <section>
       <h3>Purpose</h3>
-      <p>${prompt}</p>
+      <p>${promptCore}</p>
     </section>
     <section>
       <h3>Terms</h3>
@@ -169,8 +186,8 @@ export async function generateTemplate(
   `;
 
   return {
-    title: `Generated: ${prompt.slice(0, 40)}`,
-    description: `Auto-generated template for: ${prompt.slice(0, 80)}`,
+    title: `Generated: ${promptCore.slice(0, 40)}`,
+    description: `Auto-generated template for: ${promptCore.slice(0, 80)}`,
     category: "Generated",
     content_html: html,
   };
