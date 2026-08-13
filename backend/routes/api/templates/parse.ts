@@ -199,18 +199,13 @@ function normalizeAiResponse(
   const title = safeString(obj.title) || heuristic.title;
   const descriptionRaw = safeString(obj.description) || heuristic.description;
 
-  // Sanitize AI fields to remove any instruction/prompt fragments that may
-  // have been echoed by the model (e.g., "Normalize the following..." or
-  // markers like "EXTRACTED TEXT:").
   function stripInstructionFragments(s: string) {
     if (!s) return s;
-    // remove common instruction prefixes
     s = s.replace(/^\s*(Normalize the following[\s\S]*?:)/i, "");
     s = s.replace(/^\s*EXTRACTED TEXT:\s*/i, "");
     s = s.replace(/^\s*User request:\s*/i, "");
     s = s.replace(/^\s*Return only valid JSON[.:]?\s*/i, "");
     s = s.replace(/^\s*Generated:\s*/i, "");
-    // trim long leading instruction-looking lines
     const lines = s.split(/\r?\n/).map((l) => l.trim());
     while (
       lines.length &&
@@ -220,24 +215,23 @@ function normalizeAiResponse(
     }
     return lines.join("\n").trim();
   }
+
   const titleSanitized = stripInstructionFragments(title)
     .split(/\r?\n/)[0]
     .trim()
     .slice(0, 200);
 
-  // aggressively post-process description: strip common auto-gen phrases,
-  // drop short heading-like leading lines, and truncate to a reasonable length.
   let description = stripInstructionFragments(descriptionRaw || "");
-  // remove common auto-generated boilerplate and leading 'template for' markers
+  // remove common auto-generated boilerplate
   description = description.replace(
-    /^\s*(auto[- ]generated[:\-]?|generated[:\-]?|this is an auto-generated[:\-]?|please review and edit[:\-]?)/i,
+    /^\s*(?:auto[- ]generated[:\-]?|generated[:\-]?|this is an auto-generated[:\-]?|please review and edit[:\-]?)/i,
     "",
   );
-  description = description.replace(/^(?:template\s*for[:\-\s]?)/i, "");
-  // split into lines and drop leading heading-like lines (short, all-caps or markers)
-  const dlines = description.split(/\r?\n/).map((l) => l.trim()).filter(
-    Boolean,
-  );
+  // remove a leading 'template for: <title>' line entirely
+  description = description.replace(/^[\s\r\n]*template\s*for[:\-\s]?[^
+\n]*/i, "");
+
+  const dlines = description.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   while (
     dlines.length &&
     (dlines[0].length < 60 && /^[A-Z0-9\s\[\]()-]{1,40}$/.test(dlines[0]))
@@ -247,7 +241,7 @@ function normalizeAiResponse(
   description = dlines.join("\n\n").trim().slice(0, 600);
 
   const contentHtmlSanitized = stripInstructionFragments(contentHtml);
-  if (!title || !contentHtml) return null;
+  if (!titleSanitized || !contentHtmlSanitized) return null;
 
   const bindingMetadata =
     typeof obj.binding_metadata === "object" && obj.binding_metadata !== null
@@ -317,11 +311,7 @@ function heuristicExtract(text: string): MouFormData {
       /^(PARTIES|PURPOSE|TERMS|TERMS AND CONDITIONS|TERMS & CONDITIONS|MILESTONES|DELIVERABLES|PAYMENT|SCOPE|GOVERNING LAW|CONFIDENTIALITY)$/
         .test(up)
     ) {
-      current = up;
-      sections[current] = [];
-      continue;
-    }
-    sections[current].push(line);
+      description = description.replace(/^[\s\r\n]*template\s*for[:\-\s]?[^
   }
 
   const description = (sections["PURPOSE"] || sections["BODY"] || [])
