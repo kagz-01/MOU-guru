@@ -254,7 +254,7 @@ function normalizeAiResponse(
 
   return {
     reference_no: safeString(obj.reference_no),
-    title,
+    title: titleSanitized,
     start_date: safeString(obj.start_date),
     end_date: safeString(obj.end_date),
     agreement_type: safeString(obj.agreement_type) || heuristic.agreement_type,
