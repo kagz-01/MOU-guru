@@ -93,32 +93,31 @@ async function applySqlFile(filePath: string) {
 }
 
 export async function runMigrationsAndSeed() {
-  if (Deno.env.get("MOCK_DB") === "true") {
-    console.log(
-      "⚠️ MOCK_DB=true; skipping migration execution and seed scripts.",
-    );
-    return {
-      appliedFiles: [] as string[],
-      seeded: true,
-    };
-  }
-
+  // Run the single consolidated schema file
   const schemaPath = "./database/schema/schema.sql";
-  const filesToApply: string[] = [schemaPath];
+  console.log(`📋 Running consolidated schema: ${schemaPath}`);
+  await applySqlFile(schemaPath);
 
-  for (const filePath of filesToApply) {
-    try {
-      await applySqlFile(filePath);
-    } catch (error) {
-      console.error(`❌ Failed while applying ${filePath}:`, error);
-      throw error;
-    }
-  }
-
+  // Seed the database with default data
   await seedDatabase();
 
   return {
-    appliedFiles: filesToApply,
+    appliedFiles: [schemaPath],
     seeded: true,
   };
+}
+
+export async function runSchemaOnly() {
+  const schemaPath = "./database/schema/schema.sql";
+  console.log(`📋 Running consolidated schema: ${schemaPath}`);
+  await applySqlFile(schemaPath);
+  return {
+    appliedFiles: [schemaPath],
+    seeded: false,
+  };
+}
+
+// Run directly if called as a script
+if (import.meta.main) {
+  runMigrationsAndSeed().then(() => Deno.exit(0)).catch(() => Deno.exit(1));
 }
