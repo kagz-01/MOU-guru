@@ -283,9 +283,9 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 inputmode="numeric"
                 pattern="^(\+254|0)[1-9]\d{8}$"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
-                oninput="this.value=this.value.replace(/\D/g,'')"
+                oninput="this.value=this.value.replace(/\D/g,'').replace(/^(0)/, '+254')"
                 onfocus="this.value=(!this.value||this.value==='+254'?'+254':this.value.replace(/\D/g,''))"
-                onblur="if(!this.value.replace(/\D/g,'').length)this.value=''"
+                onblur="this.value=(!this.value||this.value==='+254'?'+254':this.value)"
                 required
                 placeholder="+254"
               />
