@@ -215,11 +215,19 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
                   Country
                 </label>
                 <input
-                  type="text"
-                  id="country"
+                  type="hidden"
+                  id="country_hidden"
                   name="country"
+                  value="KE"
                   class="block w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full text-foreground font-bold focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all shadow-inner"
-                  placeholder="Kenya"
+                />
+                <input
+                  type="text"
+                  id="country_display"
+                  name="country_display"
+                  readonly
+                  class="block w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full text-foreground font-bold focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all shadow-inner cursor-default"
+                  value="Kenya"
                 />
               </div>
             </div>
@@ -235,8 +243,11 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
                 type="tel"
                 id="phone"
                 name="phone"
-                class="block w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full text-foreground font-bold focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all shadow-inner"
-                placeholder="+254 700 000 000"
+                inputmode="numeric"
+                pattern="^(\+254|0)[1-9]\d{8}$"
+                class="block w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full text-foreground font-bold focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all shadow-inner onfocus=this.value=(!this.value||this.value==='+254'?'+254':this.value.replace(/\D/g,''))"
+                placeholder="+254"
+                required
               />
             </div>
 
