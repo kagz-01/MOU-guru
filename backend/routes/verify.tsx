@@ -56,12 +56,14 @@ export const handler: Handlers<VerifyData> = {
           "0x0000000000000000000000000000000000000000";
 
       let chainHash = "";
+      let reverifyLabel = "Verify on-chain";
       if (!simulationMode && mou?.blockchain_tx_hash) {
         try {
           const { verifyMouOnChain } = await import(
             "../../services/blockchain.ts"
           );
           chainHash = await verifyMouOnChain(mou.mou_id);
+          reverifyLabel = "Re-verify on-chain";
         } catch {
           // Verification failed — treat as not anchored
         }
@@ -80,12 +82,15 @@ export const handler: Handlers<VerifyData> = {
           ? `https://amoy.polygonscan.com/tx/${mou.blockchain_tx_hash}`
           : null,
         message: simulationMode
-          ? "Running in simulation mode — on-chain data is simulated."
+          ? "Running in simulation mode — on-chain data is simulated. " +
+            `Click "${reverifyLabel}" below to verify on completion of MouRegistry deployment.`
           : isHashMatched
           ? "Verified: Integrity cryptographically proven on Polygon blockchain."
           : mou?.blockchain_tx_hash
-          ? "Anchored on-chain, but hash mismatch detected."
-          : "Not yet anchored on-chain.",
+          ? "Anchored on-chain, but hash mismatch detected. " +
+            `(Use "${reverifyLabel}" to re-verify after content fix.)`
+          : "Not yet anchored on-chain. " +
+            `(Use "${reverifyLabel}" to verify once anchored.)`,
       };
 
       return ctx.render({ mou, verification, error: null });
