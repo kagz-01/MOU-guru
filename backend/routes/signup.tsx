@@ -116,7 +116,11 @@ export default function Signup({ data }: PageProps<SignupData>) {
             comingSoon
             label="Continue with Apple"
             icon={
-              <svg class="w-5 h-5 shrink-0" viewBox="0 0 814 1000" fill="currentColor">
+              <svg
+                class="w-5 h-5 shrink-0"
+                viewBox="0 0 814 1000"
+                fill="currentColor"
+              >
                 <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105.6-57.8-155.5-127.4C46 790.7 0 663 0 541.8c0-207.3 132.7-317.5 269.7-317.5 70.8 0 126.5 46.4 165.9 46.4 37.5 0 100.7-50 181.5-50 29.2 0 114.3 2.6 176.7 76.7zm-130-180c36.5-43.1 62.7-103.3 62.7-163.5 0-8.4-.6-16.8-2-24.5-58.8 2.3-128.7 39.5-170.8 89.2-33.8 38.1-64.1 98.3-64.1 159.3 0 9 1.3 18 2 20.7 3.9.6 10.3 1.3 16.8 1.3 52.9 0 117.9-35.2 155.4-82.5z" />
               </svg>
             }
@@ -276,9 +280,14 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 type="tel"
                 id="phone"
                 name="phone"
-                required
-                placeholder="+254 722 123 456"
+                inputmode="numeric"
+                pattern="^(\+254|0)[1-9]\d{8}$"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
+                oninput="this.value=this.value.replace(/\D/g,'')"
+                onfocus="this.value=(!this.value||this.value==='+254'?'+254':this.value.replace(/\D/g,''))"
+                onblur="if(!this.value.replace(/\D/g,'').length)this.value=''"
+                required
+                placeholder="+254"
               />
             </div>
           </div>
