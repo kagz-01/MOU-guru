@@ -245,7 +245,9 @@ export default function CompleteProfile({ data }: PageProps<ProfileData>) {
                 name="phone"
                 inputmode="numeric"
                 pattern="^(\+254|0)[1-9]\d{8}$"
-                class="block w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full text-foreground font-bold focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all shadow-inner onfocus=this.value=(!this.value||this.value==='+254'?'+254':this.value.replace(/\D/g,''))"
+                class="block w-full px-6 py-4 bg-background/40 border border-border/30 rounded-full text-foreground font-bold focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 transition-all shadow-inner"
+                oninput="this.value=this.value.replace(/\\D/g,'').replace(/^(\+254)?/, '+254')"
+                onfocus="this.value=(!this.value||this.value==='+254'?'+254':this.value.replace(/\\D/g,''))"
                 placeholder="+254"
                 required
               />
