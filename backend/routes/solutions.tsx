@@ -1,7 +1,17 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
-import { Mail, Clock, Search, FolderOpen, Zap, Lock, Radio, Globe, ClipboardList } from "lucide-preact";
+import {
+  ClipboardList,
+  Clock,
+  FolderOpen,
+  Globe,
+  Lock,
+  Mail,
+  Radio,
+  Search,
+  Zap,
+} from "lucide-preact";
 import SolutionsCarousel from "../islands/SolutionsCarousel.tsx";
 import TiltCard from "../islands/TiltCard.tsx";
 
@@ -13,7 +23,7 @@ export const handler: Handlers = {
 
 export default function Solutions(_props: PageProps) {
   return (
-    <PublicLayout>
+    <PublicLayout showFooter={false}>
       <div class="bg-background text-foreground space-y-0 selection:bg-primary/20">
         {
           /* ─────────────────────────────────────────────────────────────
@@ -25,15 +35,11 @@ export default function Solutions(_props: PageProps) {
           <ScrollReveal animation="slide-up">
             <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
               <div class="space-y-6">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/5 text-primary text-[10px] font-bold uppercase tracking-[0.22em] w-fit shadow-[0_0_15px_rgba(var(--primary),0.05)]">
-                  <span class="relative flex h-1.5 w-1.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
-                  </span>
-                  Solutions
-                </div>
                 <h1 class="type-hero font-serif font-black text-foreground max-w-4xl leading-[1.1]">
-                  Every agreement breaks the same <span class="bg-gradient-to-r from-primary to-emerald-400 bg-clip-text text-transparent">three ways.</span>
+                  Every agreement breaks the same{" "}
+                  <span class="bg-gradient-to-r from-primary to-emerald-400 bg-clip-text text-transparent">
+                    three ways.
+                  </span>
                 </h1>
                 <p class="type-lead text-muted-foreground max-w-lg">
                   It gets lost. It stalls. It becomes impossible to prove.
@@ -51,21 +57,25 @@ export default function Solutions(_props: PageProps) {
                     body:
                       "The signed PDF lives in someone's downloads. The follow-up email was never sent. Nothing is tracked.",
                     title: "Fragmented Comms",
-                    desc: "Negotiations happen over email threads, WhatsApp, and Zoom calls.",
+                    desc:
+                      "Negotiations happen over email threads, WhatsApp, and Zoom calls.",
                     icon: <Mail class="w-5 h-5 text-rose-400" />,
                     color: "border-rose-500/20 bg-rose-500/5 text-rose-400",
                   },
                   {
                     title: "Deadlines Missed",
-                    desc: "Dates are buried in 40-page PDFs. Nobody gets alerted when they approach.",
+                    desc:
+                      "Dates are buried in 40-page PDFs. Nobody gets alerted when they approach.",
                     icon: <Clock class="w-5 h-5 text-amber-400" />,
                     color: "border-amber-500/20 bg-amber-500/5 text-amber-400",
                   },
                   {
                     title: "Audit Nightmares",
-                    desc: "When disputes happen, assembling the timeline takes weeks.",
+                    desc:
+                      "When disputes happen, assembling the timeline takes weeks.",
                     icon: <Search class="w-5 h-5 text-orange-400" />,
-                    color: "border-orange-500/20 bg-orange-500/5 text-orange-400",
+                    color:
+                      "border-orange-500/20 bg-orange-500/5 text-orange-400",
                   },
                 ].map((item) => (
                   <TiltCard key={item.title} class="rounded-2xl h-full">
@@ -96,32 +106,14 @@ export default function Solutions(_props: PageProps) {
           SECTION 2 · THE PROOF BRIDGE
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-8">
-          <ScrollReveal animation="fade-in">
-            <div class="flex items-center gap-6">
-              <div class="flex-1 h-px bg-gradient-to-r from-transparent to-border/30" />
-              <div class="shrink-0 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5">
-                <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">
-                  Choose your scenario & watch it resolve
-                </p>
-              </div>
-              <div class="flex-1 h-px bg-gradient-to-l from-transparent to-border/30" />
-            </div>
-          </ScrollReveal>
-        </section>
-
         {
           /* ─────────────────────────────────────────────────────────────
           SECTION 3 · THE INTERACTIVE SHOWCASE
-          Real interactive sandbox.
         ──────────────────────────────────────────────────────────────── */
         }
         <section class="py-12 border-b border-border/10">
           <ScrollReveal animation="slide-up">
             <div class="mb-10">
-              <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground font-bold mb-3">
-                Platform use cases
-              </p>
               <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                 <h2 class="type-display font-serif font-black text-foreground">
                   Pick your workflow.<br />See it resolve.
@@ -148,9 +140,6 @@ export default function Solutions(_props: PageProps) {
         <section class="py-24 border-b border-border/10">
           <ScrollReveal animation="slide-up">
             <div class="text-center mb-16">
-              <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
-                The Outcome
-              </p>
               <h2 class="type-display font-serif font-black text-foreground">
                 What you walk away with.
               </h2>
@@ -165,7 +154,6 @@ export default function Solutions(_props: PageProps) {
           <ScrollReveal animation="fade-in" delay={80}>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {[
-                {
                 {
                   icon: "⚡",
                   title: "Deals that close faster",
@@ -229,10 +217,7 @@ export default function Solutions(_props: PageProps) {
         }
         <section class="py-24 text-center space-y-8 bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.02)_0%,transparent_70%)] rounded-[2.5rem]">
           <ScrollReveal animation="slide-up">
-            <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-              Your Move
-            </p>
-            <h2 class="type-display font-serif font-black text-foreground mt-4">
+            <h2 class="type-display font-serif font-black text-foreground">
               Stop letting protocols<br />expire in silence.
             </h2>
             <p class="type-body text-muted-foreground max-w-3xl mx-auto mt-6">

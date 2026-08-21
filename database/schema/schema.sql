@@ -274,6 +274,31 @@ CREATE TABLE IF NOT EXISTS mou_presence (
 );
 CREATE INDEX IF NOT EXISTS idx_mou_presence_mou ON mou_presence (mou_id, last_seen_at DESC);
 
+-- obligations table - Phase 3: Autonomous Obligation & Milestone Tracking
+CREATE TABLE IF NOT EXISTS obligations (
+  obligation_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  responsible_party_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  obligation_type VARCHAR(50),
+  due_date TIMESTAMP NOT NULL,
+  due_date_type VARCHAR(20) CHECK (due_date_type IN ('fixed', 'relative', 'recurring')),
+  recurring_pattern VARCHAR(20) CHECK (recurring_pattern IN ('monthly', 'quarterly', 'annually')),
+  status VARCHAR(20) NOT NULL CHECK (status IN ('Pending', 'In Progress', 'Completed', 'Overdue', 'Waived')),
+  completion_date TIMESTAMP,
+  completion_notes TEXT,
+  extracted_by_ai BOOLEAN DEFAULT false,
+  ai_confidence_score DECIMAL(3,2) CHECK (ai_confidence_score >= 0 AND ai_confidence_score <= 1),
+  reminder_days_before INT DEFAULT 7,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_obligations_mou_id ON obligations (mou_id);
+CREATE INDEX IF NOT EXISTS idx_obligations_responsible_party_id ON obligations (responsible_party_id);
+CREATE INDEX IF NOT EXISTS idx_obligations_status ON obligations (status);
+CREATE INDEX IF NOT EXISTS idx_obligations_due_date ON obligations (due_date);
+
 -- Helper function: Update MOU metrics on new comment
 CREATE OR REPLACE FUNCTION update_mou_comments_metrics()
 RETURNS TRIGGER AS $$
@@ -336,6 +361,7 @@ CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expires_at ON password_rese
 
 CREATE TABLE IF NOT EXISTS templates (
   template_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id UUID REFERENCES app_users(user_id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   description TEXT,
   category TEXT,
@@ -346,6 +372,7 @@ CREATE TABLE IF NOT EXISTS templates (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
+ALTER TABLE IF NOT EXISTS templates ADD COLUMN IF NOT EXISTS owner_id UUID REFERENCES app_users(user_id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS templates_category_idx ON templates(category);
 
 -- ============================================================================
