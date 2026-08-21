@@ -95,12 +95,53 @@ export const handler: Handlers = {
     const CONTENT_W = PAGE_W - MARGIN * 2;
 
     // Draw a diagonal watermark across a page
+    const getWatermarkConfig = (
+      mou: ReturnType<
+        typeof import("../../../../../database/models/mou.ts").getAccessibleMOUById
+      >,
+    ): {
+      label: string;
+      color: typeof EMERALD;
+      opacity: number;
+    } => {
+      const isSealed = mou.status === "Active" && !!mou.pqc_hash;
+      const isDraft = mou.status === "Draft";
+      const isExpired = mou.status === "Expired" || mou.status === "Terminated";
+
+      let label = "DRAFT — NOT EXECUTED";
+      let color = rgb(0.6, 0.6, 0.6);
+      let opacity = 0.07;
+
+      if (isSealed) {
+        label = `SEALED COPY — ${mou.reference_no ?? "—"}`;
+        color = EMERALD;
+        opacity = 0.05;
+      } else if (isDraft) {
+        label = `DRAFT — ${mou.reference_no ?? "—"}`;
+        color = rgb(0.6, 0.6, 0.6);
+        opacity = 0.07;
+      } else if (isExpired) {
+        label = `EXPIRED — ${mou.reference_no ?? "—"}`;
+        color = rgb(0.8, 0.2, 0.2);
+        opacity = 0.1;
+      }
+
+      // Append execution timestamp for sealed docs
+      if (isSealed && mou.created_at) {
+        const execDate = new Date(mou.created_at).toLocaleDateString("en-KE", {
+          dateStyle: "short",
+        });
+        label += `\nExecuted: ${execDate}`;
+      }
+
+      return { label, color, opacity };
+    };
+
+    const { label, color, opacity } = getWatermarkConfig(mou);
+
     const drawWatermark = (
       p: ReturnType<typeof pdfDoc.addPage>,
-      isSealed: boolean,
     ) => {
-      const label = isSealed ? "SEALED COPY" : "DRAFT — NOT EXECUTED";
-      const color = isSealed ? rgb(0.047, 0.616, 0.467) : rgb(0.6, 0.6, 0.6);
       // Draw the watermark text rotated 45° across the center of the page
       p.drawText(label, {
         x: 80,
@@ -108,14 +149,14 @@ export const handler: Handlers = {
         size: 48,
         font: fontBold,
         color,
-        opacity: 0.07,
+        opacity,
         rotate: degrees(45),
       });
     };
 
     const addPage = () => {
       const page = pdfDoc.addPage([PAGE_W, PAGE_H]);
-      drawWatermark(page, mou.status === "Active");
+      drawWatermark(page);
       return { page, y: PAGE_H - MARGIN };
     };
 
