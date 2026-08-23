@@ -22,15 +22,11 @@ export default function PublicLayout(
       </div>
 
       <main class="flex-1 overflow-x-hidden">
-        {fullWidth
-          ? (
-            { children }
-          )
-          : (
-            <div class="w-full px-4 sm:px-8 md:px-12">
-              {children}
-            </div>
-          )}
+        {fullWidth ? children : (
+          <div class="w-full px-4 sm:px-8 md:px-12">
+            {children}
+          </div>
+        )}
       </main>
 
       {/* Clean Minimal Footer */}
