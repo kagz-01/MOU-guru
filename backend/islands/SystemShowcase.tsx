@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Search, MessageSquare, CreditCard, Bell, Lock } from "lucide-preact";
+import { Bell, CreditCard, Lock, MessageSquare, Search } from "lucide-preact";
 
 // --- System UI Mocks for the Main Window ---
 
@@ -321,7 +321,7 @@ function CapabilityCard({ tab, isActive, onClick }: {
     <button
       type="button"
       onClick={onClick}
-      class={`shrink-0 w-[260px] p-5 text-left rounded-[1.75rem] border transition-all duration-500 relative overflow-hidden ${
+      class={`shrink-0 w-[min(280px,40vw)] p-5 text-left rounded-[1.75rem] border transition-all duration-500 relative overflow-hidden ${
         isActive
           ? "border-primary/60 bg-background/80 backdrop-blur-xl shadow-[0_0_40px_-8px_rgba(var(--primary),0.45)] scale-[1.03]"
           : "border-border/20 bg-background/40 hover:border-primary/30 hover:bg-background/60"
@@ -429,7 +429,15 @@ export default function SystemShowcase() {
       const primaryGroup = track?.querySelector("[data-loop='primary']") as
         | HTMLElement
         | null;
-      if (primaryGroup) setTrackWidth(primaryGroup.offsetWidth);
+      if (primaryGroup) {
+        const width = primaryGroup.offsetWidth;
+        setTrackWidth(width);
+        // Start with primary group centered — push duplicates off-screen
+        const containerWidth = track?.parentElement?.offsetWidth || 0;
+        const initialOffset = Math.max(0, (width - containerWidth) / 3);
+        offsetRef.current = initialOffset;
+        track.style.transform = `translateX(${-initialOffset}px)`;
+      }
     };
     measure();
     globalThis.addEventListener("resize", measure);
@@ -442,7 +450,7 @@ export default function SystemShowcase() {
     if (!track || trackWidth === 0) return;
 
     const animate = () => {
-      const speed = isHovered ? 0.15 : 0.7;
+      const speed = isHovered ? 0.3 : 1.2;
       offsetRef.current = (offsetRef.current + speed) % trackWidth;
       track.style.transform = `translateX(${-offsetRef.current}px)`;
       rafRef.current = requestAnimationFrame(animate);
