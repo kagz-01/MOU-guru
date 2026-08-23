@@ -1,6 +1,7 @@
 // components/PublicLayout.tsx
 import { ComponentChildren } from "preact";
 import PublicHeader from "../islands/PublicHeader.tsx";
+import AmbientBackground from "./AmbientBackground.tsx";
 
 type PublicLayoutProps = {
   children: ComponentChildren;
@@ -8,7 +9,9 @@ type PublicLayoutProps = {
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
   return (
-    <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-background">
+    <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-background relative">
+      {/* Layer 0: Ambient background orbs */}
+      <AmbientBackground />
       {/* Header */}
       <div class="sticky top-0 z-50 bg-background/70 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
         <PublicHeader />

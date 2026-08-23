@@ -1,8 +1,22 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
+import ParallaxSection from "../islands/ParallaxSection.tsx";
 import SystemShowcase from "../islands/SystemShowcase.tsx";
-import { PenTool, MessageSquare, Folder, Lock, FileText, Landmark, Building2, Handshake, File, Key, Radio, Mail } from "lucide-preact";
+import {
+  Building2,
+  File,
+  FileText,
+  Folder,
+  Handshake,
+  Key,
+  Landmark,
+  Lock,
+  Mail,
+  MessageSquare,
+  PenTool,
+  Radio,
+} from "lucide-preact";
 import HeroCanvas from "../islands/HeroCanvas.tsx";
 
 export const handler: Handlers = {
@@ -27,6 +41,12 @@ export default function Home(_props: PageProps) {
           <div class="absolute inset-0 bg-background/60">
             <HeroCanvas />
           </div>
+          {/* Ambient gradient orbs */}
+          <div class="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/5 blur-[100px] animate-pulse-soft pointer-events-none" />
+          <div
+            class="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-emerald-500/5 blur-[80px] animate-pulse-soft pointer-events-none"
+            style={{ animationDelay: "-2s" }}
+          />
           {/* Ambient grid lines */}
           <div class="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
 
@@ -58,7 +78,8 @@ export default function Home(_props: PageProps) {
                     <span class="text-foreground font-bold not-italic">
                       Deadlines missed in cluttered inboxes.
                     </span>{" "}
-                    Approvals buried in chat logs. Signed PDFs lost on local drives.
+                    Approvals buried in chat logs. Signed PDFs lost on local
+                    drives.
                   </p>
                   <p class="text-foreground font-black not-italic text-sm">
                     MOU-Guru turns static, forgotten contracts into automated,
@@ -88,28 +109,33 @@ export default function Home(_props: PageProps) {
               </div>
 
               {/* Stats */}
-              <div class="flex items-center gap-8 pt-4 border-t border-border/10 w-fit">
-                {[
-                  { n: "24+", label: "Active MOUs", color: "text-primary" },
-                  {
-                    n: "18",
-                    label: "Parties Linked",
-                    color: "text-emerald-400",
-                  },
-                  { n: "100%", label: "Auditable", color: "text-teal-400" },
-                ].map((s) => (
-                  <div key={s.label} class="space-y-1">
-                    <p
-                      class={`text-2xl font-black font-mono tracking-tight ${s.color}`}
-                    >
-                      {s.n}
-                    </p>
-                    <p class="text-[9px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
-                      {s.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <ParallaxSection
+                speed={0.1}
+                class="pt-4 border-t border-border/10 w-fit"
+              >
+                <div class="flex items-center gap-8">
+                  {[
+                    { n: "24+", label: "Active MOUs", color: "text-primary" },
+                    {
+                      n: "18",
+                      label: "Parties Linked",
+                      color: "text-emerald-400",
+                    },
+                    { n: "100%", label: "Auditable", color: "text-teal-400" },
+                  ].map((s) => (
+                    <div key={s.label} class="space-y-1">
+                      <p
+                        class={`text-2xl font-black font-mono tracking-tight ${s.color}`}
+                      >
+                        {s.n}
+                      </p>
+                      <p class="text-[9px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
+                        {s.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </ParallaxSection>
             </ScrollReveal>
 
             {/* Right Interactive Mock Widget Column */}
@@ -117,8 +143,9 @@ export default function Home(_props: PageProps) {
               animation="slide-left"
               class="hidden lg:flex justify-end relative"
             >
-              <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-black/60 backdrop-blur-2xl p-6 shadow-[0_0_60px_rgba(0,0,0,0.8)] space-y-6 relative overflow-hidden group hover:border-primary/30 transition-all duration-500">
+              <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-black/60 backdrop-blur-2xl p-6 shadow-elevated space-y-6 relative overflow-hidden group hover:border-primary/30 transition-all duration-500">
                 <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
+                <div class="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/10 blur-[60px] animate-pulse-soft pointer-events-none" />
 
                 {/* Simulated status bar */}
                 <div class="flex items-center justify-between">
@@ -156,7 +183,6 @@ export default function Home(_props: PageProps) {
                     {
                       title: "Quarterly Audit Sync",
                       status: "Triggered",
-                      icon: "📡",
                       icon: <Radio class="w-3 h-3 text-primary" />,
                       color: "text-primary border-primary/20 bg-primary/5",
                       sub: "API verified 4 minutes ago",
@@ -293,7 +319,7 @@ export default function Home(_props: PageProps) {
               ].map((p) => (
                 <div
                   key={p.title}
-                  class={`rounded-[1.75rem] border border-border/20 bg-background/40 backdrop-blur-sm p-5 relative overflow-hidden group hover:scale-[1.02] hover:-translate-y-1 transition-all duration-300 ${p.hoverAccent}`}
+                  class={`card-theme p-5 relative overflow-hidden group hover:scale-[1.02] transition-all duration-300 ${p.hoverAccent}`}
                 >
                   <div class="flex items-center justify-between mb-4">
                     <span
@@ -394,7 +420,9 @@ export default function Home(_props: PageProps) {
                   {
                     step: "02",
                     title: "Negotiation",
-                    icon: <MessageSquare class="w-5 h-5 text-muted-foreground" />,
+                    icon: (
+                      <MessageSquare class="w-5 h-5 text-muted-foreground" />
+                    ),
                     desc: "Inline comments and clause-level threads.",
                     color: "text-accent border-accent/20 bg-accent/5",
                   },
@@ -485,8 +513,7 @@ export default function Home(_props: PageProps) {
                   },
                   {
                     title: "Enterprise Ecosystems",
-                    desc:
-                      "For managing complex supply chains and vendor SLAs.",
+                    desc: "For managing complex supply chains and vendor SLAs.",
                     icon: <Building2 class="w-5 h-5 text-blue-400" />,
                   },
                   {
@@ -498,7 +525,7 @@ export default function Home(_props: PageProps) {
                 ].map((seg) => (
                   <div
                     key={seg.title}
-                    class="rounded-[1.75rem] border border-border/30 bg-background/40 backdrop-blur-sm p-5 hover:border-primary/30 hover:bg-white/[0.01] hover:-translate-y-1 transition-all duration-300 group"
+                    class="card-theme p-5 hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 group"
                   >
                     <p class="text-3xl mb-4 transition-transform group-hover:scale-105">
                       {seg.icon}
@@ -577,7 +604,7 @@ export default function Home(_props: PageProps) {
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    class="rounded-2xl border border-border/30 bg-background/40 backdrop-blur-sm p-5 hover:border-primary/20 hover:-translate-y-1 transition-all duration-300"
+                    class="card-theme p-5 hover:border-primary/20 hover:-translate-y-1 transition-all duration-300"
                   >
                     <p class="text-2xl mb-2">{stat.icon}</p>
                     <p class={`text-2xl font-black font-mono ${stat.color}`}>
