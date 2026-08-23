@@ -3,12 +3,28 @@ import {
   logAIGeneration,
   searchSimilarClauses,
 } from "../services/ai_telemetry.ts";
+import { CircuitBreaker } from "../utils/circuit_breaker.ts";
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 // Override model via env for easy testing/downgrade. Default to gemini-1.5-pro.
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-1.5-pro";
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
 const OLLAMA_MODEL = Deno.env.get("OLLAMA_MODEL") || "llama3";
 const MAX_RETRIES = 2;
+
+// Circuit breakers for each LLM provider to prevent cascading failures
+const geminiCb = new CircuitBreaker({
+  failureThreshold: 3,
+  successThreshold: 2,
+  resetTimeout: 60000, // 1 minute before retrying after open
+  timeout: 8000, // fail the call after 8s
+});
+
+const ollamaCb = new CircuitBreaker({
+  failureThreshold: 3,
+  successThreshold: 2,
+  resetTimeout: 60000,
+  timeout: 5000,
+});
 
 /**
  * Validates LLM configuration at startup.
@@ -38,7 +54,7 @@ async function askOllamaJSON<T>(
   if (!OLLAMA_URL) {
     return fallbackResponse;
   }
-  try {
+  return await ollamaCb.execute<T>(async () => {
     const url = `${OLLAMA_URL.replace(/\/+$/, "")}/api/generate`;
     const resp = await fetchWithTimeout(url, {
       method: "POST",
@@ -50,10 +66,12 @@ async function askOllamaJSON<T>(
         format: "json",
       }),
     }, 5000);
+
     if (!resp.ok) {
       console.warn(`[Engine LLM] Ollama API returned status ${resp.status}`);
-      return fallbackResponse;
+      throw new Error(`Ollama returned ${resp.status}`);
     }
+
     const json = await resp.json();
     const raw = json.response || json[0]?.response || "";
     const clean = String(raw).replace(/```json/g, "").replace(/```/g, "")
@@ -65,12 +83,12 @@ async function askOllamaJSON<T>(
         "[Engine LLM] Ollama returned non-JSON or unparsable output, falling back",
         e,
       );
-      return fallbackResponse;
+      throw new Error("Ollama non-JSON response");
     }
-  } catch (e) {
-    console.warn("[Engine LLM] Ollama call failed, using fallback", e);
+  }, () => {
+    console.warn("[Engine LLM] Ollama circuit breaker open — using fallback response");
     return fallbackResponse;
-  }
+  });
 }
 
 /**
@@ -120,76 +138,79 @@ export async function askGeminiJSON<T>(
   const apiUrl =
     `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
 
-  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      const response = await fetchWithTimeout(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: enhancedPrompt }] }],
-          generationConfig: {
-            temperature: 0.1, // Keep deterministic for agent tasks
-          },
-        }),
-      }, 8000);
+  return await geminiCb.execute<T>(async () => {
+    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        const response = await fetchWithTimeout(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: enhancedPrompt }] }],
+            generationConfig: {
+              temperature: 0.1, // Keep deterministic for agent tasks
+            },
+          }),
+        }, 8000);
 
-      if (!response.ok) {
-        const errText = await response.text();
-        // Don't retry on auth errors or model-not-found — log and fall back immediately
-        if (response.status === 400 || response.status === 404) {
+        if (!response.ok) {
+          const errText = await response.text();
+          // Don't retry on auth errors or model-not-found — log and fall back immediately
+          if (response.status === 400 || response.status === 404) {
+            console.warn(
+              `[Engine LLM] Gemini returned ${response.status}. Checking Ollama fallback. Message: ${
+                errText.slice(0, 200)
+              }`,
+            );
+            // Switch to Ollama fallback by throwing
+            throw new Error(`Gemini ${response.status}`);
+          }
           console.warn(
-            `[Engine LLM] Gemini returned ${response.status}. Checking Ollama fallback. Message: ${
-              errText.slice(0, 200)
-            }`,
+            `[Engine LLM] Gemini API error (attempt ${attempt}/${MAX_RETRIES}) status=${response.status}`,
           );
-          // Try Ollama if available
-          return await askOllamaJSON(prompt, fallbackResponse);
+          if (attempt < MAX_RETRIES) {
+            await new Promise((r) => setTimeout(r, 1000 * attempt)); // exponential backoff
+            continue;
+          }
+          throw new Error(`Gemini API error after ${MAX_RETRIES} attempts: ${errText.slice(0, 200)}`);
         }
+
+        const data = await response.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (!rawText) {
+          console.warn(
+            "[Engine LLM] Empty response from Gemini. Trying Ollama fallback.",
+          );
+          throw new Error("Empty Gemini response");
+        }
+
+        // Strip any markdown fencing if the model ignored instructions
+        const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "")
+          .trim();
+
+        if (options?.logTelemetry && options?.mouId) {
+          // Run asynchronously so it doesn't block the response
+          logAIGeneration(options.mouId, enhancedPrompt, cleanText).catch(
+            console.error,
+          );
+        }
+
+        return JSON.parse(cleanText) as T;
+      } catch (error) {
         console.warn(
-          `[Engine LLM] Gemini API error (attempt ${attempt}/${MAX_RETRIES}) status=${response.status}`,
+          `[Engine LLM] Network/parse error (attempt ${attempt}/${MAX_RETRIES}):`,
+          error instanceof Error ? error.message : error,
         );
         if (attempt < MAX_RETRIES) {
-          await new Promise((r) => setTimeout(r, 1000 * attempt)); // exponential backoff
+          await new Promise((r) => setTimeout(r, 1000 * attempt));
           continue;
         }
-        return fallbackResponse;
-      }
-
-      const data = await response.json();
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!rawText) {
-        console.warn(
-          "[Engine LLM] Empty response from Gemini. Trying Ollama fallback.",
-        );
-        return await askOllamaJSON(prompt, fallbackResponse);
-      }
-
-      // Strip any markdown fencing if the model ignored instructions
-      const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "")
-        .trim();
-
-      if (options?.logTelemetry && options?.mouId) {
-        // Run asynchronously so it doesn't block the response
-        logAIGeneration(options.mouId, enhancedPrompt, cleanText).catch(
-          console.error,
-        );
-      }
-
-      return JSON.parse(cleanText) as T;
-    } catch (error) {
-      console.warn(
-        `[Engine LLM] Network/parse error (attempt ${attempt}/${MAX_RETRIES}):`,
-        error instanceof Error ? error.message : error,
-      );
-      if (attempt < MAX_RETRIES) {
-        await new Promise((r) => setTimeout(r, 1000 * attempt));
+        throw error; // re-throw after all retries exhausted - circuit breaker will track this failure
       }
     }
-  }
-
-  console.warn(
-    "[Engine LLM] All retries exhausted. Falling back to Ollama or default response.",
-  );
-  return await askOllamaJSON(prompt, fallbackResponse);
+    throw new Error("Unreachable"); // TypeScript satisfaction
+  }, () => {
+    console.warn("[Engine LLM] Gemini circuit breaker open — falling back to Ollama or default");
+    return askOllamaJSON(prompt, fallbackResponse);
+  });
 }
