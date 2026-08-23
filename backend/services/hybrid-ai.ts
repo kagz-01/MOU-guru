@@ -246,6 +246,11 @@ export type AiAnalysisResult = {
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
 const OLLAMA_MODEL = Deno.env.get("OLLAMA_MODEL") || "llama3";
+const OLLAMA_FALLBACK_MODELS_str = Deno.env.get("OLLAMA_FALLBACK_MODELS") || "";
+const OLLAMA_FALLBACK_MODELS = OLLAMA_FALLBACK_MODELS_str
+  .split(",")
+  .map((m) => m.trim())
+  .filter((m) => m.length > 0);
 
 export async function analyzeMOU(
   mou: Pick<
@@ -265,20 +270,28 @@ export async function analyzeMOU(
     return local;
   }
 
-  if (OLLAMA_URL) {
+  const ollamaModels: string[] = [OLLAMA_MODEL, ...OLLAMA_FALLBACK_MODELS];
+  let current: AiAnalysisResult = local;
+
+  for (const model of ollamaModels) {
+    if (!OLLAMA_URL) break;
     try {
-      return await analyzeWithOllama(mou, local);
+      current = await analyzeWithOllama(mou, current, model);
+      if (current.provider !== "local" || current.riskScore < 78) {
+        return current;
+      }
     } catch (error) {
       console.error(
-        "Ollama analysis failed, falling back to local parser:",
+        `Ollama model ${model} failed, trying next model:`,
         error,
       );
+      continue;
     }
   }
 
   if (GEMINI_API_KEY) {
     try {
-      return await analyzeWithGemini(mou, local);
+      return await analyzeWithGemini(mou, current);
     } catch (error) {
       console.error(
         "Gemini analysis failed, falling back to local parser:",
@@ -287,7 +300,7 @@ export async function analyzeMOU(
     }
   }
 
-  return local;
+  return current;
 }
 
 export function analyzeLocally(
@@ -388,6 +401,7 @@ async function analyzeWithOllama(
     | "binding_metadata"
   >,
   local: AiAnalysisResult,
+  model: string,
 ): Promise<AiAnalysisResult> {
   const prompt = `Return only JSON.
 
@@ -409,7 +423,7 @@ ${JSON.stringify(local)}
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: OLLAMA_MODEL,
+      model,
       prompt,
       stream: false,
       format: "json",
