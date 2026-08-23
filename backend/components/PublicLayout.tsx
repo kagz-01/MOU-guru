@@ -6,10 +6,11 @@ import AmbientBackground from "./AmbientBackground.tsx";
 type PublicLayoutProps = {
   children: ComponentChildren;
   showFooter?: boolean;
+  fullWidth?: boolean;
 };
 
 export default function PublicLayout(
-  { children, showFooter = true }: PublicLayoutProps,
+  { children, showFooter = true, fullWidth = false }: PublicLayoutProps,
 ) {
   return (
     <div class="flex flex-col min-h-screen selection:bg-primary selection:text-primary-foreground font-sans bg-background relative">
@@ -21,9 +22,15 @@ export default function PublicLayout(
       </div>
 
       <main class="flex-1 overflow-x-hidden">
-        <div class="w-full px-4 sm:px-8 md:px-12">
-          {children}
-        </div>
+        {fullWidth
+          ? (
+            { children }
+          )
+          : (
+            <div class="w-full px-4 sm:px-8 md:px-12">
+              {children}
+            </div>
+          )}
       </main>
 
       {/* Clean Minimal Footer */}

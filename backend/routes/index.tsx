@@ -27,7 +27,7 @@ export const handler: Handlers = {
 
 export default function Home(_props: PageProps) {
   return (
-    <PublicLayout>
+    <PublicLayout fullWidth>
       <div class="bg-background text-foreground space-y-0 selection:bg-primary/20">
         {
           /* ─────────────────────────────────────────────────────────────
