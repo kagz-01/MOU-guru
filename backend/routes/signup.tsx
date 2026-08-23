@@ -179,26 +179,24 @@ export default function Signup({ data }: PageProps<SignupData>) {
             </div>
           </div>
 
-          {/* Organization */}
-          <div class="space-y-2">
-            <label
-              for="org_name"
-              class="block text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground"
-            >
-              {copy.companyNameLabel}
-            </label>
-            <input
-              type="text"
-              id="org_name"
-              name="org_name"
-              required
-              placeholder="TechVentures Ltd"
-              class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
-            />
-          </div>
-
-          {/* Sector + Country */}
+          {/* Organization + Sector */}
           <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label
+                for="org_name"
+                class="block text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground"
+              >
+                {copy.companyNameLabel}
+              </label>
+              <input
+                type="text"
+                id="org_name"
+                name="org_name"
+                required
+                placeholder="TechVentures Ltd"
+                class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
+              />
+            </div>
             <div class="space-y-2">
               <label
                 for="sector"
@@ -237,59 +235,38 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 </div>
               </div>
             </div>
-            <div class="space-y-2">
-              <label
-                for="country"
-                class="block text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground"
-              >
-                {copy.countryLabel}
-              </label>
-              <CountryPhoneIsland
-                countryInputId="country"
-                phoneInputId="phone"
-              />
-            </div>
           </div>
 
-          {/* Email + Phone */}
-          <div class="grid grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <label
-                for="email"
-                class="block text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground"
-              >
-                {copy.workEmailLabel}
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                required
-                placeholder="a.kamau@techventures.co.ke"
-                class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
-              />
-            </div>
-            <div class="space-y-2">
-              <label
-                for="phone"
-                class="block text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground"
-              >
-                {copy.phoneLabel}
-              </label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                inputmode="numeric"
-                pattern="^(\+254|0)[1-9]\d{8}$"
-                class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
-                oninput="this.value=this.value.replace(/\D/g,'').replace(/^(0)/, '+254')"
-                onfocus="this.value=(!this.value||this.value==='+254'?'+254':this.value.replace(/\D/g,''))"
-                onblur="this.value=(!this.value||this.value==='+254'?'+254':this.value)"
-                required
-                placeholder="+254"
-              />
-            </div>
+          {/* Country + Phone */}
+          <div class="space-y-2">
+            <label
+              for="country"
+              class="block text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground"
+            >
+              {copy.countryLabel}
+            </label>
+            <CountryPhoneIsland
+              countryInputId="country"
+              phoneInputId="phone"
+            />
+          </div>
+
+          {/* Email */}
+          <div class="space-y-2">
+            <label
+              for="email"
+              class="block text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground"
+            >
+              {copy.workEmailLabel}
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="a.kamau@techventures.co.ke"
+              class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
+            />
           </div>
 
           {/* Passwords */}
