@@ -44,7 +44,7 @@ export default function Home(_props: PageProps) {
           {/* Ambient gradient orbs */}
           <div class="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/5 blur-[100px] animate-pulse-soft pointer-events-none" />
           <div
-            class="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-emerald-500/5 blur-[80px] animate-pulse-soft pointer-events-none"
+            class="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-emerald-accent/5 blur-[80px] animate-pulse-soft pointer-events-none"
             style={{ animationDelay: "-2s" }}
           />
           {/* Ambient grid lines */}
@@ -69,7 +69,7 @@ export default function Home(_props: PageProps) {
                 </div>
                 <h1 class="type-hero font-serif font-black text-foreground">
                   Every MOU you sign<br />
-                  <span class="bg-gradient-to-r from-primary via-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                  <span class="bg-gradient-to-r from-primary via-emerald-accent to-teal-accent bg-clip-text text-transparent">
                     should enforce itself.
                   </span>
                 </h1>
@@ -121,9 +121,13 @@ export default function Home(_props: PageProps) {
                     {
                       n: "18",
                       label: "Parties Linked",
-                      color: "text-emerald-400",
+                      color: "text-emerald-accent",
                     },
-                    { n: "100%", label: "Auditable", color: "text-teal-400" },
+                    {
+                      n: "100%",
+                      label: "Auditable",
+                      color: "text-teal-accent",
+                    },
                   ].map((s) => (
                     <div key={s.label} class="space-y-1">
                       <p
@@ -153,10 +157,10 @@ export default function Home(_props: PageProps) {
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="relative flex h-2 w-2">
-                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-accent opacity-75" />
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-accent" />
                     </span>
-                    <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-accent font-bold">
                       Active Agreement
                     </span>
                   </div>
@@ -192,9 +196,9 @@ export default function Home(_props: PageProps) {
                     {
                       title: "Compliance Review Signature",
                       status: "Pending",
-                      icon: <PenTool class="w-3 h-3 text-amber-500" />,
+                      icon: <PenTool class="w-3 h-3 text-amber-accent" />,
                       color:
-                        "text-amber-500 border-amber-500/20 bg-amber-500/5",
+                        "text-amber-accent border-amber-accent/20 bg-amber-accent/5",
                       sub: "Escalating in 2 days",
                     },
                   ].map((ob) => (
@@ -230,7 +234,7 @@ export default function Home(_props: PageProps) {
                     <p class="text-[8px] uppercase tracking-widest text-muted-foreground font-black">
                       Audit score
                     </p>
-                    <p class="text-lg font-black text-emerald-400 font-mono">
+                    <p class="text-lg font-black text-emerald-accent font-mono">
                       100%
                     </p>
                   </div>
@@ -277,46 +281,48 @@ export default function Home(_props: PageProps) {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 {
-                  icon: <Mail class="w-5 h-5 text-rose-400" />,
+                  icon: <Mail class="w-5 h-5 text-rose-accent" />,
                   title: "Follow-ups by email",
                   body:
                     "Unstructured updates are sent via email threads. They are ignored or buried, and milestones are missed.",
                   hoverAccent:
-                    "group-hover:border-rose-500/30 group-hover:bg-rose-500/[0.02]",
+                    "group-hover:border-rose-accent/30 group-hover:bg-rose-accent/[0.02]",
                   tag: "Pain #1",
-                  tagColor: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+                  tagColor:
+                    "text-rose-accent bg-rose-accent/10 border-rose-accent/20",
                 },
                 {
-                  icon: <MessageSquare class="w-5 h-5 text-orange-400" />,
+                  icon: <MessageSquare class="w-5 h-5 text-orange-accent" />,
                   title: "Negotiations in chat",
                   body:
                     "Key contract terms are agreed verbally in chats. Nothing is linked to the legal document. Disputes follow.",
                   hoverAccent:
-                    "group-hover:border-amber-500/30 group-hover:bg-amber-500/[0.02]",
+                    "group-hover:border-amber-accent/30 group-hover:bg-amber-accent/[0.02]",
                   tag: "Pain #2",
                   tagColor:
-                    "text-amber-400 bg-amber-500/10 border-amber-500/20",
+                    "text-amber-accent bg-amber-accent/10 border-amber-accent/20",
                 },
                 {
-                  icon: <Folder class="w-5 h-5 text-blue-400" />,
+                  icon: <Folder class="w-5 h-5 text-blue-accent" />,
                   title: "PDF archives",
                   body:
                     "Signed versions sit on static servers. Hard to locate, search, or audit when something breaks.",
                   hoverAccent:
-                    "group-hover:border-orange-500/30 group-hover:bg-orange-500/[0.02]",
+                    "group-hover:border-orange-accent/30 group-hover:bg-orange-accent/[0.02]",
                   tag: "Pain #3",
                   tagColor:
-                    "text-orange-400 bg-orange-500/10 border-orange-500/20",
+                    "text-orange-accent bg-orange-accent/10 border-orange-accent/20",
                 },
                 {
-                  icon: <Lock class="w-5 h-5 text-purple-400" />,
+                  icon: <Lock class="w-5 h-5 text-purple-accent" />,
                   title: "Blind execution",
                   body:
                     "No historical audit trails exist. Organizations have no centralized proof of who approved what.",
                   hoverAccent:
-                    "group-hover:border-red-500/30 group-hover:bg-red-500/[0.02]",
+                    "group-hover:border-red-accent/30 group-hover:bg-red-accent/[0.02]",
                   tag: "Pain #4",
-                  tagColor: "text-red-400 bg-red-500/10 border-red-500/20",
+                  tagColor:
+                    "text-red-accent bg-red-accent/10 border-red-accent/20",
                 },
               ].map((p) => (
                 <div
@@ -434,14 +440,15 @@ export default function Home(_props: PageProps) {
                     icon: <PenTool class="w-5 h-5 text-muted-foreground" />,
                     desc: "Cryptographic signatures and sealing.",
                     color:
-                      "text-emerald-500 border-emerald-500/20 bg-emerald-500/5",
+                      "text-emerald-accent border-emerald-accent/20 bg-emerald-accent/5",
                   },
                   {
                     step: "04",
                     title: "Operations",
                     icon: <Radio class="w-5 h-5 text-muted-foreground" />,
                     desc: "Live tracking of obligations and payments.",
-                    color: "text-amber-500 border-amber-500/20 bg-amber-500/5",
+                    color:
+                      "text-amber-accent border-amber-accent/20 bg-amber-accent/5",
                   },
                 ].map((phase, i) => (
                   <div
@@ -511,18 +518,18 @@ export default function Home(_props: PageProps) {
                     title: "Government Agencies",
                     desc:
                       "For inter-departmental data sharing and compliance protocols.",
-                    icon: <Landmark class="w-5 h-5 text-emerald-400" />,
+                    icon: <Landmark class="w-5 h-5 text-emerald-accent" />,
                   },
                   {
                     title: "Enterprise Ecosystems",
                     desc: "For managing complex supply chains and vendor SLAs.",
-                    icon: <Building2 class="w-5 h-5 text-blue-400" />,
+                    icon: <Building2 class="w-5 h-5 text-blue-accent" />,
                   },
                   {
                     title: "Joint Ventures",
                     desc:
                       "For high-stakes partnerships requiring absolute transparency.",
-                    icon: <Handshake class="w-5 h-5 text-purple-400" />,
+                    icon: <Handshake class="w-5 h-5 text-purple-accent" />,
                   },
                 ].map((seg) => (
                   <div
@@ -582,26 +589,26 @@ export default function Home(_props: PageProps) {
                   {
                     n: "24+",
                     label: "Smart Contracts",
-                    icon: <File class="w-5 h-5 text-emerald-400" />,
+                    icon: <File class="w-5 h-5 text-emerald-accent" />,
                     color: "text-primary",
                   },
                   {
                     n: "18",
                     label: "Neutral Territory",
-                    icon: <Handshake class="w-5 h-5 text-blue-400" />,
-                    color: "text-emerald-400",
+                    icon: <Handshake class="w-5 h-5 text-blue-accent" />,
+                    color: "text-emerald-accent",
                   },
                   {
                     n: "12",
                     label: "Cryptographic Proof",
-                    icon: <Key class="w-5 h-5 text-amber-400" />,
-                    color: "text-teal-400",
+                    icon: <Key class="w-5 h-5 text-amber-accent" />,
+                    color: "text-teal-accent",
                   },
                   {
                     n: "100%",
                     label: "Always On",
-                    icon: <Radio class="w-5 h-5 text-purple-400" />,
-                    color: "text-amber-400",
+                    icon: <Radio class="w-5 h-5 text-purple-accent" />,
+                    color: "text-amber-accent",
                   },
                 ].map((stat) => (
                   <div
