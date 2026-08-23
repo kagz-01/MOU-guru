@@ -252,6 +252,20 @@ const OLLAMA_FALLBACK_MODELS = OLLAMA_FALLBACK_MODELS_str
   .map((m) => m.trim())
   .filter((m) => m.length > 0);
 
+function fetchWithTimeout(
+  input: RequestInfo,
+  init: RequestInit,
+  ms: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  try {
+    return fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 export async function analyzeMOU(
   mou: Pick<
     MOU,
@@ -419,7 +433,7 @@ Local baseline:
 ${JSON.stringify(local)}
 `;
 
-  const response = await fetch(`${OLLAMA_URL}/api/generate`, {
+  const response = await fetchWithTimeout(`${OLLAMA_URL}/api/generate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -428,7 +442,7 @@ ${JSON.stringify(local)}
       stream: false,
       format: "json",
     }),
-  });
+  }, 8000);
 
   if (!response.ok) throw new Error(`Ollama returned ${response.status}`);
 
@@ -486,7 +500,7 @@ Local baseline:
 ${JSON.stringify(local)}
 `;
 
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
     {
       method: "POST",
@@ -496,6 +510,7 @@ ${JSON.stringify(local)}
         generationConfig: { responseMimeType: "application/json" },
       }),
     },
+    8000,
   );
 
   if (!response.ok) throw new Error(`Gemini returned ${response.status}`);

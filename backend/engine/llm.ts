@@ -40,7 +40,7 @@ async function askOllamaJSON<T>(
   }
   try {
     const url = `${OLLAMA_URL.replace(/\/+$/, "")}/api/generate`;
-    const resp = await fetch(url, {
+    const resp = await fetchWithTimeout(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -49,7 +49,7 @@ async function askOllamaJSON<T>(
         stream: false,
         format: "json",
       }),
-    });
+    }, 5000);
     if (!resp.ok) {
       console.warn(`[Engine LLM] Ollama API returned status ${resp.status}`);
       return fallbackResponse;
@@ -78,6 +78,20 @@ async function askOllamaJSON<T>(
  * Automatically falls back to the provided fallback value on any error. If Gemini returns
  * model-not-found or 400/404, will attempt Ollama if configured.
  */
+function fetchWithTimeout(
+  input: RequestInfo,
+  init: RequestInit,
+  ms: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  try {
+    return fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 export async function askGeminiJSON<T>(
   prompt: string,
   fallbackResponse: T,
@@ -108,7 +122,7 @@ export async function askGeminiJSON<T>(
 
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
-      const response = await fetch(apiUrl, {
+      const response = await fetchWithTimeout(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -117,7 +131,7 @@ export async function askGeminiJSON<T>(
             temperature: 0.1, // Keep deterministic for agent tasks
           },
         }),
-      });
+      }, 8000);
 
       if (!response.ok) {
         const errText = await response.text();
