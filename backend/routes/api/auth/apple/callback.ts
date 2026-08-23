@@ -66,7 +66,7 @@ export const handler: Handlers = {
     const headers = new Headers();
     headers.set(
       "Set-Cookie",
-      `auth_token=${result.token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400`,
+      `auth_token=${result.token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
     );
     // Clear CSRF cookies
     headers.append("Set-Cookie", "oauth_state=; Path=/; HttpOnly; Max-Age=0");
