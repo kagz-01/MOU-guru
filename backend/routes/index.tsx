@@ -42,7 +42,7 @@ export default function Home(_props: PageProps) {
             <HeroCanvas />
           </div>
           {/* Ambient gradient orbs */}
-          <div class="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/5 blur-[100px] animate-pulse-soft pointer-events-none" />
+          <div class="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-emerald-accent/8 blur-[100px] animate-pulse-soft pointer-events-none" />
           <div
             class="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-emerald-accent/5 blur-[80px] animate-pulse-soft pointer-events-none"
             style={{ animationDelay: "-2s" }}
@@ -69,7 +69,7 @@ export default function Home(_props: PageProps) {
                 </div>
                 <h1 class="type-hero font-serif font-black text-foreground">
                   Every MOU you sign<br />
-                  <span class="bg-gradient-to-r from-primary via-emerald-accent to-teal-accent bg-clip-text text-transparent">
+                  <span class="bg-gradient-to-r from-emerald-accent via-teal-accent to-emerald-accent bg-clip-text text-transparent">
                     should enforce itself.
                   </span>
                 </h1>
