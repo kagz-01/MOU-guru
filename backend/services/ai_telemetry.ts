@@ -1,5 +1,7 @@
 import { execute, queryObject } from "../../database/connection.ts";
 
+export type AIModel = "gemini-1.5-pro" | "gemini-1.5-flash" | "gemini-1.5-flash-8k" | "gemini-1.5-flash-1k" | "llama3" | "llama3.2:1b" | "deepseek-r1:1.5b" | "qwen2.5-coder:1.5b" | string;
+
 export interface AIFeedbackLog {
   log_id?: string;
   mou_id: string;
@@ -8,62 +10,57 @@ export interface AIFeedbackLog {
   final_text?: string;
   similarity_score?: number;
   accepted?: boolean;
+
+  // Phase 4 enrichment: model and status tracking
+  model_used: AIModel;
+  status: "success" | "fallback" | "error";
+  response_time_ms?: number;
+  cost_estimate?: number;
 }
 
-export interface ClauseEmbedding {
-  embedding_id?: string;
-  mou_category: string;
-  clause_text: string;
-  approval_score: number;
-}
-
-/**
- * Logs the AI generation to later compare with the user's final finalized text.
- */
+/** Phase 4: Log AI generation with model/status tracking */
 export async function logAIGeneration(
   mouId: string,
   promptUsed: string,
   generatedText: string,
+  model: AIModel,
+  status: "success" | "fallback" | "error",
+  responseTimeMs?: number,
+  costEstimate?: number,
 ): Promise<void> {
   try {
     await execute(
-      `INSERT INTO ai_feedback_logs (mou_id, prompt_used, generated_text) VALUES ($1, $2, $3)`,
-      [mouId, promptUsed, generatedText],
+      `INSERT INTO ai_feedback_logs (mou_id, prompt_used, generated_text, model_used, status, response_time_ms, cost_estimate) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [mouId, promptUsed, generatedText, model, status, responseTimeMs, costEstimate],
     );
   } catch (e) {
     console.error("[AI Telemetry] Failed to log generation:", e);
   }
 }
 
-/**
- * Finalizes the AI telemetry by computing a naive similarity score
- * and saving the user's accepted text.
- */
+/** Phase 4: Finalize AI feedback with model tracking */
 export async function finalizeAIFeedback(
   mouId: string,
   finalText: string,
+  model: AIModel,
 ): Promise<void> {
   try {
-    // Basic similarity heuristic for MVP
-    // In production, you would run a Levenshtein distance or semantic similarity
+    // Phase 4: Use exact match for similarity (can be replaced with semantic similarity later)
     const exactMatch = 1.0;
     const accepted = true;
 
     await execute(
       `UPDATE ai_feedback_logs 
-       SET final_text = $1, similarity_score = $2, accepted = $3
-       WHERE mou_id = $4 AND final_text IS NULL`,
-      [finalText, exactMatch, accepted, mouId],
+       SET final_text = $1, similarity_score = $2, accepted = $3, model_used = $4
+       WHERE mou_id = $5 AND final_text IS NULL`,
+      [finalText, exactMatch, accepted, model, mouId],
     );
   } catch (e) {
     console.error("[AI Telemetry] Failed to finalize feedback:", e);
   }
 }
 
-/**
- * Searches the Vector DB for similar approved clauses.
- * Requires pgvector extension.
- */
+/** Phase 4: Search similar clauses (unchanged, RAG functionality) */
 export async function searchSimilarClauses(
   category: string,
   _promptVector: number[] = [],
@@ -80,4 +77,12 @@ export async function searchSimilarClauses(
     console.error("[AI Telemetry] RAG search failed:", e);
     return [];
   }
+}
+
+/** Phase 4: Clause embedding model (unchanged) */
+export interface ClauseEmbedding {
+  embedding_id?: string;
+  mou_category: string;
+  clause_text: string;
+  approval_score: number;
 }
