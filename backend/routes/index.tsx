@@ -65,25 +65,27 @@ export default function Home(_props: PageProps) {
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                     <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
                   </span>
-                  Operational Intelligence Layer
+                  Agreement Intelligence
                 </div>
                 <h1 class="type-hero font-serif font-black text-foreground">
-                  Your agreements should<br />
+                  Every MOU you sign<br />
                   <span class="bg-gradient-to-r from-primary via-emerald-400 to-teal-400 bg-clip-text text-transparent">
-                    run themselves.
+                    should enforce itself.
                   </span>
                 </h1>
-                <div class="space-y-4 text-[13px] text-muted-foreground/90 leading-relaxed italic border-l border-primary/20 pl-5 max-w-lg">
+                <div class="space-y-4 text-[13px] text-muted-foreground/90 leading-relaxed border-l border-primary/20 pl-5 max-w-lg">
                   <p>
-                    <span class="text-foreground font-bold not-italic">
-                      Deadlines missed in cluttered inboxes.
+                    <span class="text-foreground font-bold">
+                      You signed it. Then everyone forgot.
                     </span>{" "}
-                    Approvals buried in chat logs. Signed PDFs lost on local
-                    drives.
+                    Deadlines passed with no one watching. Payments stalled
+                    while nobody followed up. The agreement sat in a folder,
+                    gathering digital dust.
                   </p>
-                  <p class="text-foreground font-black not-italic text-sm">
-                    MOU-Guru turns static, forgotten contracts into automated,
-                    self-enforcing operational protocols.
+                  <p class="text-foreground font-black text-sm">
+                    MOU-Guru watches every clause, triggers every action, and
+                    proves every signature — so nothing slips through the cracks
+                    again.
                   </p>
                 </div>
               </div>

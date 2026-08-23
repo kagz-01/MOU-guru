@@ -436,7 +436,7 @@ export default function SystemShowcase() {
         const containerWidth = track?.parentElement?.offsetWidth || 0;
         const initialOffset = Math.max(0, (width - containerWidth) / 3);
         offsetRef.current = initialOffset;
-        track.style.transform = `translateX(${-initialOffset}px)`;
+        if (track) track.style.transform = `translateX(${-initialOffset}px)`;
       }
     };
     measure();
