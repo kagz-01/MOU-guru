@@ -36,7 +36,7 @@ export default function Home(_props: PageProps) {
           Combines a custom status widget mock + particle canvas.
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="relative rounded-[2.5rem] overflow-hidden border border-border/15 min-h-[650px] flex items-center mt-8 group/hero bg-black/20">
+        <section class="relative overflow-hidden min-h-[650px] flex items-center bg-black/20">
           {/* Particle background */}
           <div class="absolute inset-0 bg-background/60">
             <HeroCanvas />
@@ -53,7 +53,7 @@ export default function Home(_props: PageProps) {
           {/* Radial mask overlay for deep readability */}
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(9,9,11,0.92)_0%,rgba(9,9,11,0.5)_50%,transparent_100%)] pointer-events-none" />
 
-          <div class="relative z-10 w-full grid lg:grid-cols-[1.1fr_0.9fr] gap-12 p-8 sm:p-12 lg:p-16 items-center">
+          <div class="relative z-10 w-full grid lg:grid-cols-[1.1fr_0.9fr] gap-12 px-6 sm:px-10 lg:px-16 py-16 sm:py-20 lg:py-24 items-center">
             {/* Left Content Column */}
             <ScrollReveal
               animation="slide-up"
