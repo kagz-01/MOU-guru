@@ -190,9 +190,15 @@ export async function askGeminiJSON<T>(
 
         if (options?.logTelemetry && options?.mouId) {
           // Run asynchronously so it doesn't block the response
-          logAIGeneration(options.mouId, enhancedPrompt, cleanText).catch(
-            console.error,
-          );
+          	logAIGeneration(
+        options.mouId || "",
+        enhancedPrompt,
+        cleanText,
+        "gemini",
+        "success",
+        0,
+        undefined,
+      ).catch(console.error);
         }
 
         return JSON.parse(cleanText) as T;
@@ -213,4 +219,61 @@ export async function askGeminiJSON<T>(
     console.warn("[Engine LLM] Gemini circuit breaker open — falling back to Ollama or default");
     return askOllamaJSON(prompt, fallbackResponse);
   });
+}
+
+/**
+ * Unified LLM call helper with circuit breaker, timeout, fallback, and telemetry.
+ * Used by all agents to standardize LLM interactions.
+ * Note: Uses the existing logAIGeneration signature (3 arguments: mouId, prompt, generatedText).
+ */
+export async function callLLM<T>(
+  prompt: string,
+  fallback: T,
+  agentName: string,
+  mouId?: string,
+): Promise<T> {
+  const start = Date.now();
+
+  // If no Gemini key, immediately use Ollama fallback
+  if (!Deno.env.get("GEMINI_API_KEY")) {
+    const duration = Date.now() - start;
+    await logAIGeneration(mouId || "", prompt, JSON.stringify(fallback), "ollama", "fallback", duration);
+    console.log(`[callLLM] No Gemini key — using Ollama fallback for ${agentName}`);
+    return fallback;
+  }
+
+  // Try via circuit breaker
+  try {
+    const result = await geminiCb.execute<T>(
+      async () => {
+        const response = await askGeminiJSON<T>(prompt, fallback, {
+          logTelemetry: true,
+          mouId: mouId || undefined,
+        });
+        return response;
+      },
+      async () => {
+        // Circuit breaker is OPEN — return fallback
+        const duration = Date.now() - start;
+        await logAIGeneration(mouId || "", prompt, JSON.stringify(fallback), "gemini", "fallback", duration);
+        console.warn(`[callLLM] Gemini circuit breaker OPEN for ${agentName} — using fallback`);
+        return fallback;
+      },
+    );
+
+    const duration = Date.now() - start;
+
+    // Success — log with model=gemini and status=success
+    await logAIGeneration(mouId || "", prompt, JSON.stringify(result), "gemini", "success", duration);
+    console.log(`[callLLM] Gemini success for ${agentName} in ${duration}ms`);
+    return result;
+  } catch (error) {
+    const duration = Date.now() - start;
+
+    // All retries exhausted or circuit breaker tracked the failure
+    const modelUsed = geminiCb.state === "OPEN" ? "gemini (open)" : "gemini";
+    await logAIGeneration(mouId || "", prompt, JSON.stringify(fallback), modelUsed, "error", duration);
+    console.error(`[callLLM] Gemini failed for ${agentName} after retries/breaker:`, error);
+    return fallback;
+  }
 }
