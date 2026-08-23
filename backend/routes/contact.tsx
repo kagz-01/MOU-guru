@@ -40,7 +40,7 @@ Message: ${message}
 
 export default function Contact({ data }: PageProps<ContactData>) {
   return (
-    <PublicLayout>
+    <PublicLayout showFooter={false}>
       <div class="bg-background text-foreground">
         {/* ── SECTION 1 · HERO ── */}
         <section class="pt-20 pb-12">
@@ -55,7 +55,8 @@ export default function Contact({ data }: PageProps<ContactData>) {
                   Team available · Response within 24h
                 </div>
                 <h1 class="type-hero font-serif font-black text-foreground max-w-4xl leading-[1.1]">
-                  Let's talk about your <span class="text-primary">next agreement.</span>
+                  Let's talk about your{" "}
+                  <span class="text-primary">next agreement.</span>
                 </h1>
               </div>
               <div class="space-y-4 lg:pb-4">

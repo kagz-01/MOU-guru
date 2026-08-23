@@ -18,7 +18,7 @@ export const handler: Handlers = {
 
 export default function InitMOU(_props: PageProps) {
   return (
-    <PublicLayout>
+    <PublicLayout showFooter={false}>
       <div class="max-w-[1600px] mx-auto py-12 md:py-20 px-8">
         <div class="text-center mb-16 animate-fade-in">
           <p class="text-xs font-black uppercase tracking-widest text-primary mb-4">

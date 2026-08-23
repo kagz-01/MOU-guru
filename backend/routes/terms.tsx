@@ -99,7 +99,7 @@ const SECTIONS = [
 
 export default function Terms(_props: PageProps) {
   return (
-    <PublicLayout>
+    <PublicLayout showFooter={false}>
       <div class="bg-background text-foreground">
         {/* ── HEADER ── */}
         <section class="pt-16 pb-12 border-b border-border/20">

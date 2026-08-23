@@ -1,7 +1,15 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import PublicLayout from "../components/PublicLayout.tsx";
 import ScrollReveal from "../islands/ScrollReveal.tsx";
-import { Landmark, Handshake, Building2, Ban, MessageSquare, CheckCircle, Radio } from "lucide-preact";
+import {
+  Ban,
+  Building2,
+  CheckCircle,
+  Handshake,
+  Landmark,
+  MessageSquare,
+  Radio,
+} from "lucide-preact";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -11,7 +19,7 @@ export const handler: Handlers = {
 
 export default function About(_props: PageProps) {
   return (
-    <PublicLayout>
+    <PublicLayout showFooter={false}>
       <div class="bg-background text-foreground space-y-0 selection:bg-primary/20">
         {
           /* ─────────────────────────────────────────────────────────────
@@ -31,7 +39,11 @@ export default function About(_props: PageProps) {
                   Our story
                 </div>
                 <h1 class="type-hero font-serif font-black text-foreground leading-[1.15]">
-                  We got tired of <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">watching</span><br />
+                  We got tired of{" "}
+                  <span class="bg-gradient-to-r from-muted-foreground/60 via-muted-foreground/30 to-muted-foreground/10 bg-clip-text text-transparent">
+                    watching
+                  </span>
+                  <br />
                   good agreements fail badly.
                 </h1>
               </div>
@@ -43,26 +55,26 @@ export default function About(_props: PageProps) {
                     <span class="text-foreground font-bold not-italic">
                       Somewhere in Africa right now,
                     </span>{" "}
-                    a government team is chasing a supplier through WhatsApp about
-                    a milestone that passed three weeks ago. The signed MOU exists
-                    — it's in someone's email, probably with three version numbers
-                    and no clear final copy.
+                    a government team is chasing a supplier through WhatsApp
+                    about a milestone that passed three weeks ago. The signed
+                    MOU exists — it's in someone's email, probably with three
+                    version numbers and no clear final copy.
                   </p>
                   <p>
-                    Somewhere else, a consortium of four organizations just signed
-                    a $2M joint venture agreement. Within two months, nobody will
-                    agree on what the agreement actually said. The dispute will
-                    cost more than the deal was worth.
+                    Somewhere else, a consortium of four organizations just
+                    signed a $2M joint venture agreement. Within two months,
+                    nobody will agree on what the agreement actually said. The
+                    dispute will cost more than the deal was worth.
                   </p>
                   <p>
                     <span class="text-foreground font-bold not-italic">
                       This is not a technology problem.
                     </span>{" "}
-                    It's an operational problem. Agreements are treated as events
-                    — something you do once, sign, and file away. But they're not
-                    events. They're living commitments with deadlines, conditions,
-                    and consequences that continue to operate long after the ink
-                    is dry.
+                    It's an operational problem. Agreements are treated as
+                    events — something you do once, sign, and file away. But
+                    they're not events. They're living commitments with
+                    deadlines, conditions, and consequences that continue to
+                    operate long after the ink is dry.
                   </p>
                 </div>
 
@@ -76,10 +88,10 @@ export default function About(_props: PageProps) {
                     bolted on.
                   </p>
                   <p>
-                    It's an operational layer for institutional agreements — built
-                    from the ground up to make every commitment trackable, every
-                    approval provable, and every obligation impossible to quietly
-                    ignore.
+                    It's an operational layer for institutional agreements —
+                    built from the ground up to make every commitment trackable,
+                    every approval provable, and every obligation impossible to
+                    quietly ignore.
                   </p>
                 </div>
               </div>
@@ -137,7 +149,9 @@ export default function About(_props: PageProps) {
                 <div class="space-y-4">
                   <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg border border-primary/30 bg-primary/10 flex items-center justify-center">
-                      <span class="text-primary text-[10px] font-black">01</span>
+                      <span class="text-primary text-[10px] font-black">
+                        01
+                      </span>
                     </div>
                     <p class="text-[10px] uppercase tracking-[0.3em] text-primary font-bold">
                       Protocol
@@ -194,7 +208,9 @@ export default function About(_props: PageProps) {
                     Vague language is where accountability goes to die.
                   </h3>
                   <p class="text-xs text-muted-foreground leading-relaxed">
-                    "Reasonable timeframe." "Best efforts." Every one of those phrases is a dispute waiting to happen. Our semantic engine parses them into structured obligations.
+                    "Reasonable timeframe." "Best efforts." Every one of those
+                    phrases is a dispute waiting to happen. Our semantic engine
+                    parses them into structured obligations.
                   </p>
                 </div>
               </div>
@@ -265,7 +281,9 @@ export default function About(_props: PageProps) {
                 <div class="space-y-4">
                   <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center">
-                      <span class="text-emerald-500 text-[10px] font-black">03</span>
+                      <span class="text-emerald-500 text-[10px] font-black">
+                        03
+                      </span>
                     </div>
                     <p class="text-[10px] uppercase tracking-[0.3em] text-emerald-500 font-bold">
                       Partnership
@@ -275,7 +293,9 @@ export default function About(_props: PageProps) {
                     Trust isn't given. It's architected.
                   </h3>
                   <p class="text-xs text-muted-foreground leading-relaxed">
-                    Every party gets a live view of the same shared truth. Negotiations happen in the agreement. Payments release on conditions, not on trust.
+                    Every party gets a live view of the same shared truth.
+                    Negotiations happen in the agreement. Payments release on
+                    conditions, not on trust.
                   </p>
                 </div>
               </div>
