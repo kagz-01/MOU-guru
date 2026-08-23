@@ -184,6 +184,19 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 
 @layer components {
+  /* ── Gradient text that works on ALL themes ── */
+  .gradient-text-enforce {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--accent-emerald)),
+      hsl(var(--accent-teal)),
+      hsl(var(--accent-emerald))
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
   /* ── Buttons ── */
   .btn {
     @apply inline-flex items-center justify-center px-8 py-3.5 font-bold

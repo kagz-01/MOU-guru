@@ -69,7 +69,7 @@ export default function Home(_props: PageProps) {
                 </div>
                 <h1 class="type-hero font-serif font-black text-foreground">
                   Every MOU you sign<br />
-                  <span class="bg-gradient-to-r from-emerald-accent via-teal-accent to-emerald-accent bg-clip-text text-transparent">
+                  <span class="gradient-text-enforce">
                     should enforce itself.
                   </span>
                 </h1>
