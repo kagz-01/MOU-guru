@@ -111,13 +111,27 @@ export async function exchangeGoogleCode(
         grant_type: "authorization_code",
       }),
     });
-    if (!tokenRes.ok) return null;
+    if (!tokenRes.ok) {
+      const errorBody = await tokenRes.text();
+      console.error(
+        `[OAuth] Google token exchange failed (${tokenRes.status}):`,
+        errorBody,
+      );
+      return null;
+    }
     const tokens = await tokenRes.json();
 
     const userRes = await fetch(GOOGLE_USERINFO_URL, {
       headers: { Authorization: `Bearer ${tokens.access_token}` },
     });
-    if (!userRes.ok) return null;
+    if (!userRes.ok) {
+      const errorBody = await userRes.text();
+      console.error(
+        `[OAuth] Google userinfo fetch failed (${userRes.status}):`,
+        errorBody,
+      );
+      return null;
+    }
     const profile = await userRes.json();
 
     return {
@@ -127,7 +141,8 @@ export async function exchangeGoogleCode(
       full_name: profile.name,
       picture: profile.picture,
     };
-  } catch {
+  } catch (err) {
+    console.error("[OAuth] Google exchangeGoogleCode error:", err);
     return null;
   }
 }
@@ -334,7 +349,8 @@ export async function findOrCreateOAuthUser(
 
     const token = await createJWT(newUser);
     return { token, isNewUser: true };
-  } catch {
+  } catch (err) {
+    console.error("[OAuth] findOrCreateOAuthUser error:", err);
     return null;
   }
 }

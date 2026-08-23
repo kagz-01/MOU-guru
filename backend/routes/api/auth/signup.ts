@@ -49,7 +49,7 @@ export const handler: Handlers = {
       headers.set("Location", safeRedirect);
       headers.set(
         "Set-Cookie",
-        `auth_token=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400`,
+        `auth_token=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
       );
 
       return new Response("", { status: 303, headers });

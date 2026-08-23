@@ -18,6 +18,9 @@ export const handler: Handlers = {
     const storedState = cookies.match(/oauth_state=([^;]+)/)?.[1];
 
     if (!code || !state || state !== storedState) {
+      console.error(
+        "[GoogleCallback] CSRF state mismatch or missing code/state",
+      );
       return new Response("", {
         status: 302,
         headers: { Location: "/login?error=oauth_failed" },
@@ -26,6 +29,10 @@ export const handler: Handlers = {
 
     const profile = await exchangeGoogleCode(code, getBaseUrl(req));
     if (!profile) {
+      console.error(
+        "[GoogleCallback] exchangeGoogleCode failed for code:",
+        code?.substring(0, 10) + "...",
+      );
       return new Response("", {
         status: 302,
         headers: { Location: "/login?error=oauth_failed" },
@@ -34,6 +41,10 @@ export const handler: Handlers = {
 
     const result = await findOrCreateOAuthUser(profile);
     if (!result) {
+      console.error(
+        "[GoogleCallback] findOrCreateOAuthUser failed for email:",
+        profile.email,
+      );
       return new Response("", {
         status: 302,
         headers: { Location: "/login?error=oauth_failed" },
@@ -43,7 +54,7 @@ export const handler: Handlers = {
     const headers = new Headers();
     headers.set(
       "Set-Cookie",
-      `auth_token=${result.token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400`,
+      `auth_token=${result.token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
     );
     // Clear the CSRF state cookie
     headers.append(
