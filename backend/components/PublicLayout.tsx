@@ -23,7 +23,7 @@ export default function PublicLayout(
 
       <main class="flex-1 overflow-x-hidden">
         {fullWidth ? children : (
-          <div class="w-full px-4 sm:px-8 md:px-12">
+          <div class="w-full px-5 sm:px-10 lg:px-16">
             {children}
           </div>
         )}
