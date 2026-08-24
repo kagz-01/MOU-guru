@@ -27,7 +27,7 @@ export const handler: Handlers = {
 
 export default function Home(_props: PageProps) {
   return (
-    <PublicLayout fullWidth>
+    <PublicLayout>
       <div class="bg-background text-foreground space-y-0 selection:bg-primary/20">
         {
           /* ─────────────────────────────────────────────────────────────
@@ -36,7 +36,7 @@ export default function Home(_props: PageProps) {
           Combines a custom status widget mock + particle canvas.
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="relative overflow-hidden min-h-[650px] flex items-center bg-black/20">
+        <section class="section-fullbleed relative overflow-hidden min-h-[650px] flex items-center bg-black/20">
           {/* Particle background */}
           <div class="absolute inset-0 bg-background/60">
             <HeroCanvas />
@@ -258,7 +258,7 @@ export default function Home(_props: PageProps) {
           Sleek dark pain point grid cards with dynamic hovers.
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-16">
+        <section class="py-16 max-w-7xl mx-auto">
           <ScrollReveal animation="slide-up">
             <div class="text-center mb-16">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
@@ -369,7 +369,7 @@ export default function Home(_props: PageProps) {
           Real system showcase.
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-16">
+        <section class="py-16 max-w-7xl mx-auto">
           <ScrollReveal animation="slide-up">
             <div class="mb-12">
               <p class="text-xs uppercase tracking-[0.35em] text-primary font-bold mb-4">
@@ -395,7 +395,7 @@ export default function Home(_props: PageProps) {
           Numbered timeline cards with hover connections.
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-16">
+        <section class="py-16 max-w-7xl mx-auto">
           <ScrollReveal animation="slide-up">
             <div class="text-center mb-16">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
@@ -486,7 +486,7 @@ export default function Home(_props: PageProps) {
           SECTION 5 · WHO IT'S FOR
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-16">
+        <section class="py-16 max-w-7xl mx-auto">
           <ScrollReveal animation="slide-up">
             <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-center">
               <div class="space-y-6">
@@ -557,7 +557,7 @@ export default function Home(_props: PageProps) {
           SECTION 6 · TRUST SIGNALS
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-16">
+        <section class="py-16 max-w-7xl mx-auto">
           <ScrollReveal animation="slide-up">
             <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-16 items-center">
               <div class="space-y-6">
@@ -634,7 +634,7 @@ export default function Home(_props: PageProps) {
           SECTION 7 · THE CTA CLOSE
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-16 mt-8 text-center space-y-8 bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.03)_0%,transparent_70%)] rounded-[2.5rem]">
+        <section class="py-16 mt-8 text-center space-y-8 max-w-7xl mx-auto bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.03)_0%,transparent_70%)] rounded-[2.5rem]">
           <ScrollReveal animation="slide-up">
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
               Your move

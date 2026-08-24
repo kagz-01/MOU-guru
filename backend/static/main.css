@@ -197,6 +197,16 @@
     -webkit-text-fill-color: transparent;
     color: transparent;
   }
+
+  /* ── Full-bleed section: breaks out of padding container ── */
+  .section-fullbleed {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+  }
   /* ── Buttons ── */
   .btn {
     @apply inline-flex items-center justify-center px-8 py-3.5 font-bold
