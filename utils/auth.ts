@@ -92,6 +92,9 @@ export function validatePassword(
   if (!/[0-9]/.test(password)) {
     errors.push("Password must contain at least one number");
   }
+  if (!/[^A-Za-z0-9]/.test(password)) {
+    errors.push("Password must contain at least one special character");
+  }
   if (confirmPassword !== undefined && password !== confirmPassword) {
     errors.push("Passwords do not match");
   }

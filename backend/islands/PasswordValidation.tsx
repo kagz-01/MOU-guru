@@ -10,6 +10,7 @@ const DEFAULT_RULES: PasswordRule[] = [
   { label: "One uppercase letter", test: (pw) => /[A-Z]/.test(pw) },
   { label: "One lowercase letter", test: (pw) => /[a-z]/.test(pw) },
   { label: "One number", test: (pw) => /[0-9]/.test(pw) },
+  { label: "One special character", test: (pw) => /[^A-Za-z0-9]/.test(pw) },
 ];
 
 interface PasswordValidationProps {
