@@ -43,9 +43,9 @@ export const handler: Handlers = {
         );
       }
 
-      const { token } = await registerTenantAdmin({
+      await registerTenantAdmin({
         org_name,
-        organization_type: industry, // Map sector to organization_type/industry
+        organization_type: industry,
         industry,
         country,
         contact_phone,
@@ -54,17 +54,10 @@ export const handler: Handlers = {
         password,
       });
 
-      const headers = new Headers();
-      const safeRedirect = redirectUrl && redirectUrl.startsWith("/")
-        ? redirectUrl
-        : "/dashboard";
-      headers.set("Location", safeRedirect);
-      headers.set(
-        "Set-Cookie",
-        `auth_token=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
-      );
-
-      return new Response("", { status: 303, headers });
+      return new Response("", {
+        status: 303,
+        headers: { Location: "/login?registered=1" },
+      });
     } catch (err) {
       console.error("Signup error", err);
       return new Response(JSON.stringify({ error: String(err) }), {

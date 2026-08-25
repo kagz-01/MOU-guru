@@ -14,6 +14,7 @@ import {
 
 type LoginData = {
   error?: string;
+  registered?: boolean;
   redirect?: string;
   currentLang?: AuthLang;
 };
@@ -22,6 +23,7 @@ export const handler: Handlers<LoginData> = {
   GET(req, ctx) {
     const url = new URL(req.url);
     const redirect = url.searchParams.get("redirect") || "";
+    const registered = url.searchParams.get("registered") === "1";
     const error = url.searchParams.get("error") === "oauth_failed"
       ? "OAuth sign-in failed. Please try again."
       : "";
@@ -32,7 +34,7 @@ export const handler: Handlers<LoginData> = {
       headerLang && SUPPORTED_AUTH_LANGS.some((l) => l.code === headerLang)
         ? (headerLang as AuthLang)
         : getAuthLangFromCookie(req.headers.get("cookie"));
-    return ctx.render({ redirect, error, currentLang });
+    return ctx.render({ redirect, error, registered, currentLang });
   },
 
   async POST(req, ctx) {
@@ -68,7 +70,7 @@ export const handler: Handlers<LoginData> = {
 };
 
 export default function Login({ data }: PageProps<LoginData>) {
-  const { error, redirect, currentLang } = data;
+  const { error, registered, redirect, currentLang } = data;
   const copy = AUTH_COPY[currentLang ?? DEFAULT_AUTH_LANG];
 
   return (
@@ -105,6 +107,26 @@ export default function Login({ data }: PageProps<LoginData>) {
               />
             </svg>
             {error}
+          </div>
+        )}
+
+        {/* Registration success */}
+        {registered && (
+          <div class="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 px-4 py-3 rounded-xl text-sm font-bold">
+            <svg
+              class="w-4 h-4 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+            Account created successfully. Please sign in.
           </div>
         )}
 
