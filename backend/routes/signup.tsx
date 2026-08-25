@@ -15,6 +15,7 @@ import CountryPhoneIsland from "../islands/CountryPhoneIsland.tsx";
 
 type SignupData = {
   redirect?: string;
+  error?: string;
   currentLang?: AuthLang;
 };
 
@@ -22,6 +23,7 @@ export const handler: Handlers<SignupData> = {
   GET(req, ctx) {
     const url = new URL(req.url);
     const redirect = url.searchParams.get("redirect") || "";
+    const error = url.searchParams.get("error") || "";
     const headerLang = req.headers.get("x-user-lang") ||
       req.headers.get("x-tenant-lang") || req.headers.get("x-cookie-lang") ||
       req.headers.get("x-default-lang");
@@ -29,12 +31,12 @@ export const handler: Handlers<SignupData> = {
       headerLang && SUPPORTED_AUTH_LANGS.some((l) => l.code === headerLang)
         ? (headerLang as AuthLang)
         : getAuthLangFromCookie(req.headers.get("cookie"));
-    return ctx.render({ redirect, currentLang });
+    return ctx.render({ redirect, error, currentLang });
   },
 };
 
 export default function Signup({ data }: PageProps<SignupData>) {
-  const { redirect, currentLang } = data || {};
+  const { redirect, error, currentLang } = data || {};
   const copy = AUTH_COPY[currentLang ?? DEFAULT_AUTH_LANG];
 
   return (
@@ -74,6 +76,26 @@ export default function Signup({ data }: PageProps<SignupData>) {
             {copy.createAccountSubtitle}
           </p>
         </div>
+
+        {/* Error alert */}
+        {error && (
+          <div class="flex items-center gap-3 bg-rose-500/10 border border-rose-500/20 text-rose-500 px-4 py-3 rounded-xl text-sm font-bold">
+            <svg
+              class="w-4 h-4 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+            {error}
+          </div>
+        )}
 
         {/* SSO */}
         <div class="space-y-2.5">

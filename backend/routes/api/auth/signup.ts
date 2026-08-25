@@ -60,10 +60,14 @@ export const handler: Handlers = {
       });
     } catch (err) {
       console.error("Signup error", err);
-      return new Response(JSON.stringify({ error: String(err) }), {
-        status: err instanceof Error && err.message.includes("exists")
-          ? 409
-          : 500,
+      const isDuplicate = err instanceof Error && err.message.includes("exists");
+      const errorMsg = isDuplicate
+        ? "An account with this email already exists"
+        : "Something went wrong. Please try again.";
+      const redirect = `/signup?error=${encodeURIComponent(errorMsg)}`;
+      return new Response("", {
+        status: 303,
+        headers: { Location: redirect },
       });
     }
   },
