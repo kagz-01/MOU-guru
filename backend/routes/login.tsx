@@ -1,5 +1,6 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { authenticateUser, createJWT } from "../../utils/auth.ts";
+import { getUserByEmail } from "../../database/models/user.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
 import { SSOButton } from "../components/SSOButton.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
@@ -38,12 +39,17 @@ export const handler: Handlers<LoginData> = {
     const form = await req.formData();
     const email = form.get("email")?.toString() || "";
     const password = form.get("password")?.toString() || "";
+    const redirect = form.get("redirect")?.toString() || "";
 
     const user = await authenticateUser(email, password);
 
     if (!user) {
-      const redirect = form.get("redirect")?.toString() || "";
-      return ctx.render({ error: "Invalid email or password", redirect });
+      // Check if user exists to give a more specific error
+      const existingUser = await getUserByEmail(email);
+      const errorMsg = !existingUser
+        ? `No account found under ${email}`
+        : "Incorrect password. Please try again.";
+      return ctx.render({ error: errorMsg, redirect });
     }
 
     const token = await createJWT(user);
