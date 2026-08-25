@@ -87,7 +87,7 @@ const getPool = () => {
 
       const tlsConfig = {
         enabled: true,
-        enforce: true,
+        enforce: sslMode === "verify-full" || sslMode === "verify-ca",
         ...(caCert ? { caCertificates: [caCert] } : {}),
         verify: sslMode !== "disable" && sslMode !== "require",
       };
@@ -107,6 +107,13 @@ const getPool = () => {
       );
     } else {
       // Direct configuration
+      const directCaCert = (() => {
+        try {
+          return Deno.readTextFileSync(caCertPath);
+        } catch {
+          return null;
+        }
+      })();
       connectionPool = new Pool(
         {
           hostname: Deno.env.get("DB_HOST") || "localhost",
@@ -116,8 +123,9 @@ const getPool = () => {
           password: Deno.env.get("DB_PASSWORD") || "",
           tls: {
             enabled: true,
-            enforce: true,
-            caCertificates: [Deno.readTextFileSync(caCertPath)],
+            enforce: false,
+            ...(directCaCert ? { caCertificates: [directCaCert] } : {}),
+            verify: false,
           },
         },
         POOL_CONNECTIONS,
