@@ -26,7 +26,7 @@ const CONTRACT_ABI = _artifact.abi;
  * Submits the MOU's cryptographic hash to the Polygon Amoy testnet.
  * Provides an immutable Proof of Existence.
  *
- * @param mouId     The UUID of the MOU in CockroachDB
+ * @param mouId     The UUID of the MOU in the database
  * @param sha256Hash The hex hash of the finalized MOU payload
  * @returns The blockchain transaction hash (real or simulated)
  */

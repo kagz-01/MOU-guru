@@ -1,4 +1,4 @@
--- MOU-Guru CockroachDB Schema (PostgreSQL-compatible)
+-- MOU-Guru Database Schema (PostgreSQL / Supabase)
 -- Designed for Phase 3: Autonomous Agent Layer
 -- Single source of truth - all table definitions in one file
 -- ============================================================================

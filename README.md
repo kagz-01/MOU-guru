@@ -92,7 +92,7 @@ documentation is split into the following references:
 ## 🛠 Tech Stack
 
 - **Framework:** Deno v2.x + Fresh v1.7.3 (Edge-native, minimal overhead)
-- **Database:** CockroachDB (Distributed SQL, resilient)
+- **Database:** PostgreSQL / Supabase (Managed, resilient)
 - **Blockchain:** Polygon Amoy Testnet (Smart Contracts via Solidity, Ethers.js)
 - **AI/ML:** Gemini API (1.5 Flash for context parsing, text-embedding-004 for
   Semantic Search)
@@ -122,7 +122,7 @@ for full breakdown.
 - `/backend`: Fresh routes, AI services, Blockchain Relayer, and Cron Scheduler.
   Frontend lives in `islands/`, `routes/`, and `components/` within this
   directory.
-- `/database`: CockroachDB connection models and schemas.
+- `/database`: PostgreSQL connection models and schemas.
 - `/contracts`: Solidity smart contract for the MOU Registry.
 - `/automation`: Autonomous crons for monitoring MOU obligations.
 - `main.ts`: Application entry point.

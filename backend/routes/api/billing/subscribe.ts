@@ -55,7 +55,6 @@ export const handler: Handlers = {
       const merchantId = response.MerchantRequestID;
 
       // Save pending transaction to db
-      // Using mock DB bypass logic if necessary, but assuming Cockroach is active
       await queryObject(
         `
         INSERT INTO billing_transactions 

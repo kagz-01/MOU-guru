@@ -1,5 +1,5 @@
 // backend/services/notifications.ts
-// Unified notification dispatcher — Email (Resend), SMS (Africa's Talking), In-App (CockroachDB)
+// Unified notification dispatcher — Email (Resend), SMS (Africa's Talking), In-App (PostgreSQL)
 
 import { execute } from "../../database/connection.ts";
 import type { Obligation as _Obligation } from "../../database/models/obligation.ts";
@@ -211,7 +211,7 @@ export async function sendSMS(
   }
 }
 
-// ─── In-App notification (stored in CockroachDB) ─────────────────────────────
+// ─── In-App notification (stored in PostgreSQL) ──────────────────────────────
 
 export async function createInAppNotification(
   payload: NotificationPayload,

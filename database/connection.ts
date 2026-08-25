@@ -1,5 +1,5 @@
 // db/connection.ts
-// CockroachDB Connection Layer (PostgreSQL-compatible)
+// PostgreSQL Connection Layer (Supabase)
 import { load } from "$std/dotenv/mod.ts";
 import { Pool } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 
@@ -58,7 +58,7 @@ const getPool = () => {
   if (!connectionPool) {
     const POOL_CONNECTIONS = Number(Deno.env.get("POOL_CONNECTIONS")) || 1;
 
-    // CockroachDB connection configuration
+    // Database connection configuration
     // Supports both direct connection and connection string
     const dbConnectionString = normalizeDatabaseUrl(
       Deno.env.get("DATABASE_URL"),
@@ -71,11 +71,25 @@ const getPool = () => {
       const urlDatabase = parsedUrl.pathname.replace(/^\//, "");
       const database = Deno.env.get("DB_NAME") || urlDatabase || "defaultdb";
       const sslMode = parsedUrl.searchParams.get("sslmode") || "verify-full";
+      const needsCaCert = sslMode === "verify-full" || sslMode === "verify-ca";
+      const caCert = needsCaCert
+        ? (() => {
+          try {
+            return Deno.readTextFileSync(caCertPath);
+          } catch {
+            console.warn(
+              `[DB] CA cert not found at ${caCertPath}, falling back to sslmode=require`,
+            );
+            return null;
+          }
+        })()
+        : null;
+
       const tlsConfig = {
         enabled: true,
         enforce: true,
-        caCertificates: [Deno.readTextFileSync(caCertPath)],
-        verify: sslMode !== "disable",
+        ...(caCert ? { caCertificates: [caCert] } : {}),
+        verify: sslMode !== "disable" && sslMode !== "require",
       };
 
       connectionPool = new Pool(
@@ -84,7 +98,7 @@ const getPool = () => {
           port: Number(parsedUrl.port) || Number(Deno.env.get("DB_PORT")) ||
             5432,
           database,
-          user: parsedUrl.username || Deno.env.get("DB_USER") || "root",
+          user: parsedUrl.username || Deno.env.get("DB_USER") || "postgres",
           password: parsedUrl.password || Deno.env.get("DB_PASSWORD") || "",
           tls: tlsConfig,
         },
@@ -96,9 +110,9 @@ const getPool = () => {
       connectionPool = new Pool(
         {
           hostname: Deno.env.get("DB_HOST") || "localhost",
-          port: Number(Deno.env.get("DB_PORT")) || 26257,
-          database: Deno.env.get("DB_NAME") || "moudb",
-          user: Deno.env.get("DB_USER") || "root",
+          port: Number(Deno.env.get("DB_PORT")) || 5432,
+          database: Deno.env.get("DB_NAME") || "postgres",
+          user: Deno.env.get("DB_USER") || "postgres",
           password: Deno.env.get("DB_PASSWORD") || "",
           tls: {
             enabled: true,
