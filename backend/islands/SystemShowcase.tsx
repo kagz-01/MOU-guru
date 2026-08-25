@@ -321,7 +321,7 @@ function CapabilityCard({ tab, isActive, onClick }: {
     <button
       type="button"
       onClick={onClick}
-      class={`shrink-0 w-[min(280px,40vw)] p-5 text-left rounded-[1.75rem] border transition-all duration-500 relative overflow-hidden ${
+      class={`shrink-0 w-[min(320px,45vw)] p-5 text-left rounded-[1.75rem] border transition-all duration-500 relative overflow-hidden ${
         isActive
           ? "border-primary/60 bg-background/80 backdrop-blur-xl shadow-[0_0_40px_-8px_rgba(var(--primary),0.45)] scale-[1.03]"
           : "border-border/20 bg-background/40 hover:border-primary/30 hover:bg-background/60"
