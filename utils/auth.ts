@@ -69,6 +69,36 @@ const EFFECTIVE_JWT_SECRET = _rawSecret || crypto.randomUUID();
 const DEFAULT_LOGIN_PASSWORD = Deno.env.get("DEFAULT_LOGIN_PASSWORD") ||
   "password123";
 
+export interface PasswordValidationResult {
+  isValid: boolean;
+  errors: string[];
+}
+
+export function validatePassword(
+  password: string,
+  confirmPassword?: string,
+): PasswordValidationResult {
+  const errors: string[] = [];
+
+  if (password.length < 8) {
+    errors.push("Password must be at least 8 characters long");
+  }
+  if (!/[A-Z]/.test(password)) {
+    errors.push("Password must contain at least one uppercase letter");
+  }
+  if (!/[a-z]/.test(password)) {
+    errors.push("Password must contain at least one lowercase letter");
+  }
+  if (!/[0-9]/.test(password)) {
+    errors.push("Password must contain at least one number");
+  }
+  if (confirmPassword !== undefined && password !== confirmPassword) {
+    errors.push("Passwords do not match");
+  }
+
+  return { isValid: errors.length === 0, errors };
+}
+
 export async function hashPassword(password: string): Promise<string> {
   return await hash(password);
 }

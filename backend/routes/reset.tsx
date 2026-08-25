@@ -1,6 +1,7 @@
 import { Handlers } from "$fresh/server.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
+import PasswordValidation from "../islands/PasswordValidation.tsx";
 import {
   AUTH_COPY,
   type AuthLang,
@@ -13,7 +14,7 @@ import {
   markTokenUsed,
 } from "../../database/models/password_reset.ts";
 import { updateUser } from "../../database/models/user.ts";
-import { hashPassword } from "../../utils/auth.ts";
+import { hashPassword, validatePassword } from "../../utils/auth.ts";
 
 export const handler: Handlers = {
   GET(req, ctx) {
@@ -36,6 +37,15 @@ export const handler: Handlers = {
 
     if (!token || !password) {
       return new Response("Missing token or password", { status: 400 });
+    }
+
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
+      return ctx.render({
+        token,
+        error: passwordValidation.errors[0],
+        currentLang: DEFAULT_AUTH_LANG,
+      });
     }
 
     const record = await findValidToken(token);
@@ -163,28 +173,10 @@ export default function Reset(
                 New password
               </label>
               <PasswordInput id="password" name="password" required />
-              <p class="text-[11px] text-muted-foreground pl-1">
-                Use at least 8 characters with a mix of letters and numbers.
-              </p>
             </div>
 
-            {/* Password strength hints */}
-            <div class="rounded-xl border border-border/20 bg-background/50 p-4 space-y-2">
-              <p class="text-[9px] uppercase tracking-widest text-muted-foreground font-bold mb-3">
-                Good password tips
-              </p>
-              {[
-                "At least 8 characters long",
-                "Mix of uppercase and lowercase letters",
-                "Include at least one number or symbol",
-                "Don't reuse a previous password",
-              ].map((tip) => (
-                <div key={tip} class="flex items-center gap-2.5">
-                  <div class="w-1.5 h-1.5 rounded-full bg-primary/40 shrink-0" />
-                  <p class="text-xs text-muted-foreground">{tip}</p>
-                </div>
-              ))}
-            </div>
+            {/* Password strength indicator */}
+            <PasswordValidation showConfirm={false} />
 
             <button
               type="submit"

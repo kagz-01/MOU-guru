@@ -1,6 +1,9 @@
 // routes/api/auth/signup.ts
 import { Handlers } from "$fresh/server.ts";
-import { registerTenantAdmin } from "../../../../utils/auth.ts";
+import {
+  registerTenantAdmin,
+  validatePassword,
+} from "../../../../utils/auth.ts";
 import { SECTORS } from "../../../utils/sectors.ts";
 
 export const handler: Handlers = {
@@ -27,6 +30,15 @@ export const handler: Handlers = {
       if (!org_name || !first_name || !last_name || !email || !password) {
         return new Response(
           JSON.stringify({ error: "Missing required fields" }),
+          { status: 400 },
+        );
+      }
+
+      const confirm_password = (form.get("confirm_password") || "").toString();
+      const passwordValidation = validatePassword(password, confirm_password);
+      if (!passwordValidation.isValid) {
+        return new Response(
+          JSON.stringify({ error: passwordValidation.errors[0] }),
           { status: 400 },
         );
       }

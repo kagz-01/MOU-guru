@@ -170,10 +170,12 @@ import * as $NotificationBell from "./islands/NotificationBell.tsx";
 import * as $NotificationManager from "./islands/NotificationManager.tsx";
 import * as $ObligationTracker from "./islands/ObligationTracker.tsx";
 import * as $OrganizationManager from "./islands/OrganizationManager.tsx";
+import * as $ParallaxSection from "./islands/ParallaxSection.tsx";
 import * as $PartnerCredibility from "./islands/PartnerCredibility.tsx";
 import * as $PartnerDirectoryIsland from "./islands/PartnerDirectoryIsland.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
 import * as $PasswordInput from "./islands/PasswordInput.tsx";
+import * as $PasswordValidation from "./islands/PasswordValidation.tsx";
 import * as $PublicHeader from "./islands/PublicHeader.tsx";
 import * as $PublicMouWizard from "./islands/PublicMouWizard.tsx";
 import * as $PuterAIDemo from "./islands/PuterAIDemo.tsx";
@@ -181,6 +183,7 @@ import * as $RemindersManager from "./islands/RemindersManager.tsx";
 import * as $ReportBreachModal from "./islands/ReportBreachModal.tsx";
 import * as $ReportGeneratorIsland from "./islands/ReportGeneratorIsland.tsx";
 import * as $ScrollReveal from "./islands/ScrollReveal.tsx";
+import * as $SealStatusBadge from "./islands/SealStatusBadge.tsx";
 import * as $SemanticSearch from "./islands/SemanticSearch.tsx";
 import * as $SolutionsCarousel from "./islands/SolutionsCarousel.tsx";
 import * as $SummaryCardsIsland from "./islands/SummaryCardsIsland.tsx";
@@ -371,10 +374,12 @@ const manifest = {
     "./islands/NotificationManager.tsx": $NotificationManager,
     "./islands/ObligationTracker.tsx": $ObligationTracker,
     "./islands/OrganizationManager.tsx": $OrganizationManager,
+    "./islands/ParallaxSection.tsx": $ParallaxSection,
     "./islands/PartnerCredibility.tsx": $PartnerCredibility,
     "./islands/PartnerDirectoryIsland.tsx": $PartnerDirectoryIsland,
     "./islands/PartyManager.tsx": $PartyManager,
     "./islands/PasswordInput.tsx": $PasswordInput,
+    "./islands/PasswordValidation.tsx": $PasswordValidation,
     "./islands/PublicHeader.tsx": $PublicHeader,
     "./islands/PublicMouWizard.tsx": $PublicMouWizard,
     "./islands/PuterAIDemo.tsx": $PuterAIDemo,
@@ -382,6 +387,7 @@ const manifest = {
     "./islands/ReportBreachModal.tsx": $ReportBreachModal,
     "./islands/ReportGeneratorIsland.tsx": $ReportGeneratorIsland,
     "./islands/ScrollReveal.tsx": $ScrollReveal,
+    "./islands/SealStatusBadge.tsx": $SealStatusBadge,
     "./islands/SemanticSearch.tsx": $SemanticSearch,
     "./islands/SolutionsCarousel.tsx": $SolutionsCarousel,
     "./islands/SummaryCardsIsland.tsx": $SummaryCardsIsland,

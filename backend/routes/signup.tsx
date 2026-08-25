@@ -2,6 +2,7 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
 import { SSOButton } from "../components/SSOButton.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
+import PasswordValidation from "../islands/PasswordValidation.tsx";
 import {
   AUTH_COPY,
   type AuthLang,
@@ -294,6 +295,9 @@ export default function Signup({ data }: PageProps<SignupData>) {
               />
             </div>
           </div>
+
+          {/* Password strength indicator */}
+          <PasswordValidation />
 
           {/* Terms */}
           <div class="flex items-start gap-3 pt-1">
