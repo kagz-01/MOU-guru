@@ -176,6 +176,8 @@ CREATE TABLE IF NOT EXISTS mou_parties (
   party_id UUID NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
   role VARCHAR(50),
   approval_role VARCHAR(50) DEFAULT 'Participant',
+  approval_status VARCHAR(50) DEFAULT 'Pending',
+  signed_at TIMESTAMP,
   verification_status VARCHAR(50) DEFAULT 'unverified',
   verification_updated_at TIMESTAMP,
   review_comments TEXT,
