@@ -234,7 +234,7 @@ export const handler: Handlers = {
         await conn.queryObject({
           text:
             `UPDATE mous SET signed_state = $1, binding_metadata = $2, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $3`,
-          args: [signedState, updatedMetadata, mou.mou_id],
+          args: [JSON.stringify(signedState), JSON.stringify(updatedMetadata), mou.mou_id],
         });
         await commit(conn);
 

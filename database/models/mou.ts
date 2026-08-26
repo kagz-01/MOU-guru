@@ -1,6 +1,23 @@
 // db/models/mou.ts
 import { queryObject } from "../connection.ts";
 
+function parseMOURow(row: MOU): MOU {
+  if (row.party_names && typeof row.party_names === "string") {
+    try { row.party_names = JSON.parse(row.party_names); } catch { /* keep as-is */ }
+  }
+  if (row.binding_metadata && typeof row.binding_metadata === "string") {
+    try { row.binding_metadata = JSON.parse(row.binding_metadata); } catch { /* keep as-is */ }
+  }
+  if (row.signed_state && typeof row.signed_state === "string") {
+    try { row.signed_state = JSON.parse(row.signed_state); } catch { /* keep as-is */ }
+  }
+  return row;
+}
+
+function parseMOU(rows: MOU[]): MOU[] {
+  return rows.map(parseMOURow);
+}
+
 export type MOUPartySignature = {
   party_id: number | string;
   name: string;
@@ -63,16 +80,16 @@ export type MOU = {
 };
 
 export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
-  return await queryObject<MOU>(
+  return parseMOU(await queryObject<MOU>(
     `SELECT * FROM mous WHERE tenant_id = $1 ORDER BY created_at DESC`,
     [tenantId],
-  );
+  ));
 }
 
 export async function getAccessibleMOUsForTenant(
   tenantId: string,
 ): Promise<MOU[]> {
-  return await queryObject<MOU>(
+  return parseMOU(await queryObject<MOU>(
     `SELECT DISTINCT m.*
      FROM mous m
      LEFT JOIN mou_parties mp ON mp.mou_id = m.mou_id
@@ -81,7 +98,7 @@ export async function getAccessibleMOUsForTenant(
         OR (p.tenant_id = $1 AND p.party_id IS NOT NULL)
      ORDER BY m.created_at DESC`,
     [tenantId],
-  );
+  ));
 }
 
 export async function getMOUById(
@@ -99,7 +116,7 @@ export async function getMOUById(
   }
 
   const rows = await queryObject<MOU>(sql, params);
-  return rows[0] ?? null;
+  return parseMOURow(rows[0]) ?? null;
 }
 
 /**
@@ -113,7 +130,7 @@ export async function getMOUByIdInternal(
     `SELECT * FROM mous WHERE mou_id = $1`,
     [id],
   );
-  return rows[0] ?? null;
+  return parseMOURow(rows[0]) ?? null;
 }
 
 export async function getAccessibleMOUById(
@@ -133,7 +150,7 @@ export async function getAccessibleMOUById(
      LIMIT 1`,
     [id, tenantId],
   );
-  return rows[0] ?? null;
+  return parseMOURow(rows[0]) ?? null;
 }
 
 export async function getMOUByReferenceNo(refNo: string): Promise<MOU | null> {
@@ -141,16 +158,16 @@ export async function getMOUByReferenceNo(refNo: string): Promise<MOU | null> {
     `SELECT * FROM mous WHERE reference_no = $1`,
     [refNo],
   );
-  return rows[0] ?? null;
+  return parseMOURow(rows[0]) ?? null;
 }
 
 export async function getMOUsByDepartment(
   departmentId: string,
 ): Promise<MOU[]> {
-  return await queryObject<MOU>(
+  return parseMOU(await queryObject<MOU>(
     `SELECT * FROM mous WHERE owning_department_id = $1 ORDER BY created_at DESC`,
     [departmentId],
-  );
+  ));
 }
 
 export async function getMOUsByStatus(
@@ -164,7 +181,7 @@ export async function getMOUsByStatus(
     params.push(tenantId);
   }
   sql += ` ORDER BY created_at DESC`;
-  return await queryObject<MOU>(sql, params);
+  return parseMOU(await queryObject<MOU>(sql, params));
 }
 
 export async function createMOU(
@@ -189,7 +206,7 @@ export async function createMOU(
       mou.governing_law,
       mou.agreement_type || null,
       mou.business_objective || null,
-      mou.party_names || null,
+      mou.party_names ? JSON.stringify(mou.party_names) : null,
       mou.confidentiality_level,
       mou.ip_terms,
       mou.renewal_terms,
@@ -199,10 +216,10 @@ export async function createMOU(
       mou.created_by,
       mou.content_html || null,
       mou.source_template_id || null,
-      mou.binding_metadata || null,
+      mou.binding_metadata ? JSON.stringify(mou.binding_metadata) : null,
     ],
   );
-  return rows[0]!;
+  return parseMOURow(rows[0]!);
 }
 
 export async function updateMOU(
@@ -238,7 +255,12 @@ export async function updateMOU(
   for (const field of updateableFields) {
     if (field in updates) {
       updateFields.push(`${field} = $${paramIndex++}`);
-      params.push(updates[field]);
+      const val = updates[field];
+      if ((field === "party_names" || field === "binding_metadata") && val != null) {
+        params.push(JSON.stringify(val));
+      } else {
+        params.push(val);
+      }
     }
   }
 
@@ -251,7 +273,7 @@ export async function updateMOU(
   `;
 
   const rows = await queryObject<MOU>(sql, params);
-  return rows[0]!;
+  return parseMOURow(rows[0]!);
 }
 
 export async function finalizeMOU(
@@ -266,9 +288,9 @@ export async function finalizeMOU(
          updated_at = CURRENT_TIMESTAMP
      WHERE mou_id = $1
      RETURNING *`,
-    [mouId, pqcHash, signedState ?? null],
+    [mouId, pqcHash, signedState ? JSON.stringify(signedState) : null],
   );
-  return rows[0]!;
+  return parseMOURow(rows[0]!);
 }
 
 export async function getActiveMOUs(tenantId?: string): Promise<MOU[]> {
