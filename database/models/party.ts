@@ -100,7 +100,7 @@ export async function createParty(
 
     const result = await conn.queryObject(
       `
-      INSERT INTO parties (name, address, party_type, tenant_id) 
+      INSERT INTO parties (name, address, type, tenant_id) 
       VALUES ($1, $2, $3, $4)
       RETURNING party_id
     `,

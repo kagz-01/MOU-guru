@@ -28,8 +28,8 @@ export const handler: Handlers<
             p.party_id::text,
             p.name,
             CASE
-              WHEN p.party_type = 'individual' THEN 'Individual'
-              WHEN p.party_type = 'organization' THEN 'Organization'
+              WHEN p.type = 'individual' THEN 'Individual'
+              WHEN p.type = 'organization' THEN 'Organization'
               ELSE 'External Entity'
             END AS type,
             MAX(c.name) AS contact_name,
@@ -42,7 +42,7 @@ export const handler: Handlers<
            LEFT JOIN mous m ON mp.mou_id = m.mou_id AND m.tenant_id = $1
            LEFT JOIN contacts c ON p.party_id = c.party_id AND c.is_primary = true
            WHERE p.tenant_id = $1
-           GROUP BY p.party_id, p.name, p.party_type, p.address
+           GROUP BY p.party_id, p.name, p.type, p.address
            ORDER BY mou_count DESC`,
         [tenantId],
       )
