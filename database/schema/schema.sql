@@ -145,7 +145,20 @@ CREATE TABLE IF NOT EXISTS mous (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   is_finalized BOOLEAN DEFAULT false,
-  finalized_at TIMESTAMP
+  finalized_at TIMESTAMP,
+  binding_metadata JSONB,
+  pqc_hash TEXT,
+  blockchain_tx_hash TEXT,
+  signed_state JSONB,
+  version_no INTEGER DEFAULT 1,
+  stamp_status VARCHAR(50),
+  stamp_reference VARCHAR(255),
+  stamp_requirements TEXT,
+  jurisdiction VARCHAR(100),
+  compliance_notes TEXT,
+  content_html TEXT,
+  source_template_id UUID,
+  edit_locked BOOLEAN DEFAULT false
 );
 CREATE INDEX IF NOT EXISTS idx_mous_tenant_id ON mous (tenant_id);
 CREATE INDEX IF NOT EXISTS idx_mous_status ON mous (status);
@@ -153,6 +166,24 @@ CREATE INDEX IF NOT EXISTS idx_mous_owning_department_id ON mous (owning_departm
 CREATE INDEX IF NOT EXISTS idx_mous_created_by ON mous (created_by);
 CREATE INDEX IF NOT EXISTS idx_mous_is_finalized ON mous (is_finalized);
 CREATE INDEX IF NOT EXISTS idx_mous_reference_no ON mous (reference_no);
+
+-- ============================================================================
+-- MOU TABLE SCHEMA MIGRATIONS
+-- ============================================================================
+
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS content_html TEXT;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS source_template_id UUID;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS edit_locked BOOLEAN DEFAULT false;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS binding_metadata JSONB;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS pqc_hash TEXT;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS blockchain_tx_hash TEXT;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS signed_state JSONB;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS version_no INTEGER DEFAULT 1;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS stamp_status VARCHAR(50);
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS stamp_reference VARCHAR(255);
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS stamp_requirements TEXT;
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS jurisdiction VARCHAR(100);
+ALTER TABLE mous ADD COLUMN IF NOT EXISTS compliance_notes TEXT;
 
 -- ============================================================================
 -- PARTIES & ORGANIZATIONS
@@ -400,6 +431,36 @@ CREATE TABLE IF NOT EXISTS template_uploads (
 CREATE INDEX IF NOT EXISTS idx_template_uploads_owner_id ON template_uploads (owner_id);
 CREATE INDEX IF NOT EXISTS idx_template_uploads_tenant_id ON template_uploads (tenant_id);
 CREATE INDEX IF NOT EXISTS idx_template_uploads_source_template_id ON template_uploads (source_template_id);
+
+-- ============================================================================
+-- MOU VERSIONS & CLAUSE FLAGS
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS mou_versions (
+  version_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  content_html TEXT,
+  version_label VARCHAR(255),
+  saved_by UUID REFERENCES app_users(user_id) ON DELETE SET NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_mou_versions_mou_id ON mou_versions (mou_id);
+CREATE INDEX IF NOT EXISTS idx_mou_versions_created_at ON mou_versions (mou_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS clause_flags (
+  flag_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mou_id UUID NOT NULL REFERENCES mous(mou_id) ON DELETE CASCADE,
+  flagged_by UUID REFERENCES app_users(user_id) ON DELETE SET NULL,
+  clause_ref VARCHAR(255),
+  clause_snippet TEXT,
+  reason TEXT,
+  status VARCHAR(50) DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'withdrawn')),
+  ai_suggestion TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_clause_flags_mou_id ON clause_flags (mou_id);
+CREATE INDEX IF NOT EXISTS idx_clause_flags_status ON clause_flags (status);
 
 -- ============================================================================
 -- INITIAL DATA: Seed tenants

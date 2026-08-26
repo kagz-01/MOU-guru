@@ -15,6 +15,10 @@ type MOUExecutionParty = {
   role?: string;
   verification_status?: string;
   verification_updated_at?: string;
+  approval_role?: string;
+  approval_status?: string;
+  signed_at?: string;
+  invite_status?: string;
 };
 
 export function buildExecutionPartyOptions(
@@ -309,6 +313,42 @@ export default function MOUExecution({
         String(
           (party as unknown as { verification_status?: string })
             .verification_status || "unverified",
+        ),
+      ]),
+    ),
+  );
+  const [partyApprovalStatuses, setPartyApprovalStatuses] = useState<
+    Record<string, { approval_role: string; approval_status: string }>
+  >(
+    Object.fromEntries(
+      parties.map((
+        party,
+      ) => [
+        String(party.party_id),
+        {
+          approval_role: String(
+            (party as unknown as { approval_role?: string })
+              .approval_role || "Participant",
+          ),
+          approval_status: String(
+            (party as unknown as { approval_status?: string })
+              .approval_status || "Pending",
+          ),
+        },
+      ]),
+    ),
+  );
+  const [partyInviteStatuses, setPartyInviteStatuses] = useState<
+    Record<string, string>
+  >(
+    Object.fromEntries(
+      parties.map((
+        party,
+      ) => [
+        String(party.party_id),
+        String(
+          (party as unknown as { invite_status?: string })
+            .invite_status || "pending",
         ),
       ]),
     ),
@@ -1501,23 +1541,120 @@ export default function MOUExecution({
                     }`}
                   >
                     <div class="flex items-start justify-between gap-3">
-                      <div class="min-w-0">
+                      <div class="min-w-0 flex-1">
                         <p class="text-sm font-bold uppercase tracking-widest text-foreground truncate">
                           {party.name}
                         </p>
                         <p class="text-xs text-muted-foreground truncate mt-0.5">
                           {party.role}
                         </p>
+                        {/* Verification + Approval + Invite Badges */}
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                          {/* Verification Badge */}
+                          {(() => {
+                            const vStatus =
+                              partyVerificationStatuses[String(party.party_id)] ||
+                              "unverified";
+                            const isVerified = vStatus === "verified";
+                            return (
+                              <span
+                                class={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${
+                                  isVerified
+                                    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                    : "bg-rose-500/15 text-rose-400 border border-rose-500/30"
+                                }`}
+                                title={`Identity: ${vStatus}`}
+                              >
+                                {isVerified ? "✓" : "✗"} ID{" "}
+                                {isVerified ? "Verified" : "Unverified"}
+                              </span>
+                            );
+                          })()}
+                          {/* Approval Badge */}
+                          {(() => {
+                            const aInfo =
+                              partyApprovalStatuses[String(party.party_id)];
+                            if (!aInfo) return null;
+                            const role = aInfo.approval_role;
+                            const aStatus = aInfo.approval_status;
+                            if (role === "Participant") return null;
+                            const isApproved = aStatus === "Approved";
+                            const isRejected = aStatus === "Rejected";
+                            return (
+                              <span
+                                class={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${
+                                  isApproved
+                                    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                    : isRejected
+                                    ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                                    : "bg-amber-500/15 text-amber-400 border-amber-500/30"
+                                }`}
+                                title={`${role}: ${aStatus}`}
+                              >
+                                {isApproved ? "✓" : isRejected ? "✗" : "⏳"}{" "}
+                                {role}{" "}
+                                {isApproved
+                                  ? "Approved"
+                                  : isRejected
+                                  ? "Rejected"
+                                  : "Pending"}
+                              </span>
+                            );
+                          })()}
+                          {/* Invite Status Badge */}
+                          {(() => {
+                            const iStatus =
+                              partyInviteStatuses[String(party.party_id)] ||
+                              "pending";
+                            const isAccepted = iStatus === "accepted";
+                            const isSent = iStatus === "sent";
+                            return (
+                              <span
+                                class={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${
+                                  isAccepted
+                                    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                    : isSent
+                                    ? "bg-sky-500/15 text-sky-400 border-sky-500/30"
+                                    : "bg-muted text-muted-foreground border-border/30"
+                                }`}
+                                title={`Invite: ${iStatus}`}
+                              >
+                                📨{" "}
+                                {isAccepted
+                                  ? "Accepted"
+                                  : isSent
+                                  ? "Invite Sent"
+                                  : "Not Invited"}
+                              </span>
+                            );
+                          })()}
+                        </div>
                       </div>
-                      <span
-                        class={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
-                          isSigned
-                            ? "bg-primary/20 text-primary border border-primary/30"
-                            : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                        }`}
-                      >
-                        {isSigned ? "Signed" : "Pending"}
-                      </span>
+                      <div class="flex flex-col items-end gap-2">
+                        <span
+                          class={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
+                            isSigned
+                              ? "bg-primary/20 text-primary border border-primary/30"
+                              : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                          }`}
+                        >
+                          {isSigned ? "Signed" : "Pending"}
+                        </span>
+                        {/* Invite Button for this party */}
+                        {partyInviteStatuses[String(party.party_id)] !==
+                          "accepted" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInviteModalOpen(true);
+                            }}
+                            class="text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-lg bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
+                            title={`Invite ${party.name}`}
+                          >
+                            📨 Invite
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {requiredVars.length > 0 && (
@@ -2518,6 +2655,55 @@ export default function MOUExecution({
                         <p class="text-[11px] text-muted-foreground">
                           {party.role}
                         </p>
+                        {/* Verification + Approval Badges in finalization section */}
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                          {(() => {
+                            const vStatus =
+                              partyVerificationStatuses[String(party.party_id)] ||
+                              "unverified";
+                            const isVerified = vStatus === "verified";
+                            return (
+                              <span
+                                class={`inline-flex items-center gap-1 text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded-full ${
+                                  isVerified
+                                    ? "bg-emerald-500/15 text-emerald-400"
+                                    : "bg-rose-500/15 text-rose-400"
+                                }`}
+                              >
+                                {isVerified ? "✓" : "✗"} ID{" "}
+                                {isVerified ? "Verified" : "Unverified"}
+                              </span>
+                            );
+                          })()}
+                          {(() => {
+                            const aInfo =
+                              partyApprovalStatuses[String(party.party_id)];
+                            if (!aInfo || aInfo.approval_role === "Participant") {
+                              return null;
+                            }
+                            const isApproved = aInfo.approval_status === "Approved";
+                            const isRejected = aInfo.approval_status === "Rejected";
+                            return (
+                              <span
+                                class={`inline-flex items-center gap-1 text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded-full ${
+                                  isApproved
+                                    ? "bg-emerald-500/15 text-emerald-400"
+                                    : isRejected
+                                    ? "bg-rose-500/15 text-rose-400"
+                                    : "bg-amber-500/15 text-amber-400"
+                                }`}
+                              >
+                                {isApproved ? "✓" : isRejected ? "✗" : "⏳"}{" "}
+                                {aInfo.approval_role}{" "}
+                                {isApproved
+                                  ? "Approved"
+                                  : isRejected
+                                  ? "Rejected"
+                                  : "Pending"}
+                              </span>
+                            );
+                          })()}
+                        </div>
                       </div>
                       <span class="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full bg-amber-500 text-background">
                         Pending

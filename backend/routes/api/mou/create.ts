@@ -7,6 +7,7 @@ import { createParty } from "../../../../database/models/party.ts";
 import { addPartyToMOU } from "../../../../database/models/mou_parties.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
 import { analyzeMOU } from "../../../services/hybrid-ai.ts";
+import { getConnection } from "../../../../database/connection.ts";
 
 type CreateContext = HandlerContext;
 
@@ -161,6 +162,52 @@ export const handler: Handlers = {
         });
       } catch (auditErr) {
         console.error("Failed to write audit log for MOU creation:", auditErr);
+      }
+
+      // 7. Auto-create expiry reminder (30 days before end_date)
+      try {
+        const endDate = new Date(data.end_date);
+        const reminderDate = new Date(endDate);
+        reminderDate.setDate(reminderDate.getDate() - 30);
+        if (reminderDate > new Date()) {
+          const conn = await getConnection();
+          try {
+            // Get the creator's contact for the reminder
+            const creatorContactResult = await conn.queryObject(
+              `SELECT contact_id FROM contacts WHERE user_id = $1 LIMIT 1`,
+              [user.user_id],
+            );
+            const creatorContactId = creatorContactResult.rows?.[0]
+              ? (creatorContactResult.rows[0] as { contact_id: string })
+                .contact_id
+              : null;
+
+            if (creatorContactId) {
+              await conn.queryObject(
+                `INSERT INTO reminders (
+                  obligation_id, mou_id, recipient_contact_id, reminder_type,
+                  scheduled_for, message_template, message_body, status, retry_count
+                ) VALUES ($1, $2, $3, 'in_app', $4, $5, $6, 'Scheduled', 0)`,
+                [
+                  "00000000-0000-0000-0000-000000000000", // system-generated reminder
+                  mou.mou_id,
+                  creatorContactId,
+                  reminderDate,
+                  "MOU Expiration Warning",
+                  `The MOU "${mou.title}" (${mou.reference_no}) expires on ${data.end_date}. Please review and decide on renewal or termination.`,
+                ],
+              );
+              console.log(
+                `⏰ Auto-created expiry reminder for MOU ${mou.mou_id} scheduled for ${reminderDate.toISOString()}`,
+              );
+            }
+          } finally {
+            conn.release();
+          }
+        }
+      } catch (reminderErr) {
+        // Non-critical — don't fail MOU creation if reminder fails
+        console.error("Failed to create expiry reminder:", reminderErr);
       }
 
       return new Response(
