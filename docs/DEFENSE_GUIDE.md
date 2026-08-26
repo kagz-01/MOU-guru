@@ -1468,7 +1468,7 @@ const circuitBreaker = new CircuitBreaker({
 > "The editor uses optimistic locking with version numbers. If two users edit simultaneously, the last save wins but creates a version snapshot. The version history allows rollback. Real-time SSE updates notify users of changes."
 
 **Q: What is the scaling strategy?**
-> "The architecture is horizontally scalable — Deno Fresh can run multiple instances behind a load balancer. PostgreSQL can be scaled with read replicas. The stateless JWT auth means sessions can be shared across instances."
+> "The architecture is horizontally scalable — Deno Fresh can run multiple instances behind a load balancer. Supabase (PostgreSQL) can be scaled with read replicas. The stateless JWT auth means sessions can be shared across instances."
 
 ---
 
