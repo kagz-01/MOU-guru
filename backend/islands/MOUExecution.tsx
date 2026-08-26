@@ -71,6 +71,7 @@ type AuditLog = {
 
 type MOUExecutionProps = {
   mouId: string;
+  title: string;
   _referenceNo: string;
   initialStatus: string;
   endDate?: string;
@@ -126,6 +127,7 @@ function initialStatePaymentStatus(
 
 export default function MOUExecution({
   mouId,
+  title: mouTitle,
   _referenceNo,
   initialStatus,
   endDate,
@@ -144,7 +146,7 @@ export default function MOUExecution({
   const [_latestPayment, _setLatestPayment] = useState(
     initialStateLatestPayment(initialLatestPayment),
   );
-  const [paymentStatus, _setPaymentStatus] = useState(
+  const [paymentStatus, setPaymentStatus] = useState(
     initialStatePaymentStatus(initialPaymentStatus),
   );
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
@@ -354,25 +356,6 @@ export default function MOUExecution({
     ),
   );
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  // In-App search state
-  const [_userSearchQuery, _setUserSearchQuery] = useState("");
-  const [_userSearchResults, _setUserSearchResults] = useState<
-    Array<{
-      user_id: string;
-      full_name: string;
-      email: string;
-      initials: string;
-    }>
-  >([]);
-  const [_selectedInAppUser, _setSelectedInAppUser] = useState<
-    {
-      user_id: string;
-      full_name: string;
-      email: string;
-      initials: string;
-    } | null
-  >(null);
-  const [_isSearching, _setIsSearching] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentPhoneNumber, setPaymentPhoneNumber] = useState("");
   const [paymentAmount, setPaymentAmount] = useState(100); // 100 KES = 1 Token
@@ -399,7 +382,6 @@ export default function MOUExecution({
   const [isAmendmentModalOpen, setIsAmendmentModalOpen] = useState(false);
   const [isBreachModalOpen, setIsBreachModalOpen] = useState(false);
   const [isRemindersOpen, setIsRemindersOpen] = useState(false);
-  const [_isDiscussionOpen, setIsDiscussionOpen] = useState(false);
 
   // --- Offline / Network Detection ---
   const [isOffline, setIsOffline] = useState(
@@ -755,6 +737,16 @@ export default function MOUExecution({
         }
         if (Array.isArray(body?.mou?.signed_state?.parties)) {
           setSignedParties(body.mou.signed_state.parties);
+        }
+        if (body?.payment) {
+          setPaymentStatus({
+            isPaid: body.payment.status === "completed",
+            requiresPayment: true,
+            payment: body.payment,
+          });
+        }
+        if (body?.mou?.status) {
+          setStatus(body.mou.status);
         }
       }
     } catch (_err) {
@@ -1271,7 +1263,7 @@ export default function MOUExecution({
       {/* Quick Jump FAB */}
       <button
         type="button"
-        onClick={() => setIsDiscussionOpen(true)}
+        onClick={() => setIsChatOpen(true)}
         class="fixed bottom-24 right-8 z-50 w-14 h-14 rounded-full bg-accent text-accent-foreground shadow-2xl shadow-accent/30 flex items-center justify-center hover:scale-105 transition-all"
         title="Live Negotiation Chat"
       >
@@ -1424,7 +1416,7 @@ export default function MOUExecution({
         </div>
       )}
       {/* 1. Split Signing Interface */}
-      {status !== "Active" && status !== "Expired" && (
+      {status !== "Active" && status !== "Expired" && status !== "Terminated" && (
         <section class="backdrop-blur-xl rounded-[2rem] p-8 border border-border/40 shadow-2xl relative overflow-hidden group space-y-6 bg-background/40 backdrop-blur-xl">
           <div class="border-b border-border/10 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -1517,11 +1509,8 @@ export default function MOUExecution({
 
             <div class="grid gap-4 sm:grid-cols-2 relative z-10">
               {Array.from(partySignatureSummary.values()).map((summary) => {
-                const { party, signedClauses, latestStatus } = summary;
+                const { party, signedClauses, completionPercent, latestStatus } = summary;
                 const isSigned = latestStatus === "Signed";
-                const completionPercent = totalBindingClauses
-                  ? Math.round((signedClauses / totalBindingClauses) * 100)
-                  : 0;
 
                 // Smart Variables Logic
                 const requiredVars = (bindingMetadata?.variables as Record<
@@ -1883,13 +1872,15 @@ export default function MOUExecution({
                               </p>
                             </div>
                           )
-                          : (
+                           : (
                             <button
                               type="button"
                               onClick={() => openSigningModal(field)}
-                              class="btn text-xs px-6 py-3 border-rose-500 bg-rose-600 hover:bg-rose-700 text-white"
+                              disabled={Object.keys(partyVerificationStatuses).length > 0 && partyOptions.some(p => String(p.party_id) === String(currentUserPartyId) && partyVerificationStatuses[String(p.party_id)] !== "verified")}
+                              class={`btn text-xs px-6 py-3 ${Object.keys(partyVerificationStatuses).length > 0 && partyOptions.some(p => String(p.party_id) === String(currentUserPartyId) && partyVerificationStatuses[String(p.party_id)] !== "verified") ? "bg-gray-500 cursor-not-allowed opacity-50" : "border-rose-500 bg-rose-600 hover:bg-rose-700 text-white"}`}
+                              title={Object.keys(partyVerificationStatuses).length > 0 && partyOptions.some(p => String(p.party_id) === String(currentUserPartyId) && partyVerificationStatuses[String(p.party_id)] !== "verified") ? "Verify your identity before signing." : "Sign this clause"}
                             >
-                              Execute Consent
+                              {Object.keys(partyVerificationStatuses).length > 0 && partyOptions.some(p => String(p.party_id) === String(currentUserPartyId) && partyVerificationStatuses[String(p.party_id)] !== "verified") ? "🔒 Verify Identity First" : "Execute Consent"}
                             </button>
                           )}
                         {clauseSignatures(field).length > 0 && (
@@ -2415,7 +2406,7 @@ export default function MOUExecution({
             isOpen={inviteModalOpen}
             onClose={() => setInviteModalOpen(false)}
             mouId={mouId}
-            mouTitle={_referenceNo} // Or if there is a real title, but _referenceNo works
+            mouTitle={mouTitle}
             // @ts-ignore: mock
             parties={partyOptions as unknown[]}
           />
@@ -2599,13 +2590,17 @@ export default function MOUExecution({
             <button
               type="button"
               onClick={executeFinalSealing}
-              disabled={!readyToFinalize || paymentBlocked || isSealing}
+              disabled={!readyToFinalize || paymentBlocked || isSealing || status === "Draft" || status === "Terminated" || status === "Expired"}
               class={`btn text-sm px-10 py-5 ${
-                !readyToFinalize || paymentBlocked || isSealing
+                !readyToFinalize || paymentBlocked || isSealing || status === "Draft" || status === "Terminated" || status === "Expired"
                   ? "opacity-50 pointer-events-none cursor-not-allowed"
                   : "bg-foreground text-background border-foreground shadow-[6px_6px_0px_0px_currentColor]"
               }`}
-              title={!readyToFinalize
+              title={status === "Draft"
+                ? "Complete signing and approval before finalizing."
+                : status === "Terminated" || status === "Expired"
+                ? "This agreement is no longer active."
+                : !readyToFinalize
                 ? "Complete all binding clause signatures before finalization can proceed."
                 : paymentBlocked
                 ? "Payment is required before finalization can proceed."

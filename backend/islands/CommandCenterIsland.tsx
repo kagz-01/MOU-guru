@@ -62,12 +62,18 @@ export default function CommandCenterIsland(props: {
 
   const approveDraft = async (id: string) => {
     setApproving(id);
-    await fetch("/api/engine/action", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "approve_draft", id }),
-    });
-    setDrafts((prev) => prev.filter((d) => d.amendment_id !== id));
+    try {
+      const res = await fetch("/api/engine/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "approve_draft", id }),
+      });
+      if (res.ok) {
+        setDrafts((prev) => prev.filter((d) => d.amendment_id !== id));
+      }
+    } catch {
+      // ignore network errors
+    }
     setApproving(null);
   };
 

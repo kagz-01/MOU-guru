@@ -95,6 +95,16 @@ export const handler: Handlers = {
         );
       }
 
+      // Only allow finalization from "Pending Approval" status
+      if (mou.status !== "Pending Approval") {
+        return new Response(
+          JSON.stringify({
+            message: `Cannot finalize MOU with status "${mou.status}". MOU must be in "Pending Approval" status.`,
+          }),
+          { status: 400, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
       // Authorization: require the user to be part of the tenant or an assigned party
       const contact = user?.user_id
         ? await getContactByEmail(

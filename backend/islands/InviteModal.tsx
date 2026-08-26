@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Smartphone, MessageSquare, Mail, Bell, Link } from "lucide-preact";
+import { Bell, Link, Mail, MessageSquare, Smartphone } from "lucide-preact";
 
 interface Party {
   party_id: number;
@@ -34,7 +34,7 @@ export default function InviteModal(
 
   // Inputs
   const [recipient, setRecipient] = useState("");
-  const [message, _setMessage] = useState("");
+  const [message, setMessage] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [inAppUser, setInAppUser] = useState<Record<string, unknown> | null>(
     null,
@@ -189,7 +189,7 @@ export default function InviteModal(
                         setSelectedParty(p);
                         setStep(2);
                       }}
-                      class="flex items-center gap-4 p-4 rounded-2xl border border-border/10 bg-background/40 hover:bg-primary/5 hover:border-primary/20 transition-all text-left"
+                      class="group flex items-center gap-4 p-4 rounded-2xl border border-border/10 bg-background/40 hover:bg-primary/5 hover:border-primary/20 transition-all text-left"
                     >
                       <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
                         {p.name.charAt(0).toUpperCase()}
@@ -360,6 +360,20 @@ export default function InviteModal(
                   <h3 class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                     Preview & Send
                   </h3>
+                </div>
+
+                {/* Custom Message */}
+                <div class="space-y-2">
+                  <label class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    Custom Message (optional)
+                  </label>
+                  <textarea
+                    value={message}
+                    onInput={(e) => setMessage((e.target as HTMLTextAreaElement).value)}
+                    placeholder="Add a personal note to the invitation..."
+                    rows={3}
+                    class="w-full px-4 py-3 bg-background/40 border border-border/20 rounded-xl text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 resize-none"
+                  />
                 </div>
 
                 {/* Preview Box */}

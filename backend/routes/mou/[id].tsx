@@ -212,10 +212,6 @@ export default function MOUOperativeDossier(
     stamp,
   } = data;
 
-  const _isCritical = simulations.some((s) =>
-    s.legal_risk_level === "critical" || s.legal_risk_level === "high"
-  );
-
   // Calculate days until expiration
   const daysUntilExpiry = Math.ceil(
     (new Date(mou.end_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
@@ -272,33 +268,6 @@ export default function MOUOperativeDossier(
     existing.metadata = signature.signature_metadata ?? existing.metadata;
     partySignatureSummaries.set(partyId, existing);
   }
-
-  const _workflowCards = experience.workflowTiles.length
-    ? experience.workflowTiles
-    : [
-      {
-        title: "Review Parties",
-        subtitle: "Confirm stakeholder assignments and protocol exposure.",
-        urgency: "medium",
-        target: `/mou/${mou.mou_id}/parties`,
-        actionLabel: "Review now",
-      },
-      {
-        title: "Update Milestones",
-        subtitle: "Keep deliverables aligned with the current execution plan.",
-        urgency: "low",
-        target: `/mou/${mou.mou_id}/milestones`,
-        actionLabel: "Update timeline",
-      },
-      {
-        title: "Upload Documents",
-        subtitle:
-          "Add the latest agreements, amendments, or verification files.",
-        urgency: "low",
-        target: `/mou/${mou.mou_id}/attachments`,
-        actionLabel: "Attach evidence",
-      },
-    ];
 
   return (
     <AppLayout
@@ -514,6 +483,7 @@ export default function MOUOperativeDossier(
 
             <MOUExecution
               mouId={`${mou.mou_id}`}
+              title={mou.title}
               _referenceNo={mou.reference_no}
               initialStatus={mou.status}
               bindingMetadata={(mou.binding_metadata as
@@ -608,7 +578,7 @@ export default function MOUOperativeDossier(
                     stamp?.stamp_status === "verified"
                       ? "text-emerald-400"
                       : stamp?.stamp_status === "registered"
-                      ? "text-blue-400"
+                      ? "text-teal-accent"
                       : "text-muted-foreground"
                   }`}
                 >

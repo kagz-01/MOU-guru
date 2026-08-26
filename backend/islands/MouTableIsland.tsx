@@ -27,7 +27,8 @@ type FilterTab =
   | "Draft"
   | "Pending Approval"
   | "Expired"
-  | "Terminated";
+  | "Terminated"
+  | "Renewed";
 type SortKey = "expiry" | "updated" | "alpha";
 
 const STATUS_STYLE: Record<string, string> = {
@@ -121,6 +122,8 @@ export default function MouTableIsland(
     "Draft",
     "Pending Approval",
     "Expired",
+    "Terminated",
+    "Renewed",
   ];
 
   let visible = mous.filter((m) => {

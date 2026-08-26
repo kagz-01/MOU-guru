@@ -385,9 +385,11 @@ export default function PartyManager({ mouId }: PartyManagerProps) {
                     <p class="text-[10px] uppercase tracking-widest text-foreground mt-1">
                       Approval role: {party.approval_role ?? "Participant"}
                     </p>
-                    <p class="text-[10px] uppercase tracking-widest text-muted-foreground mt-1">
-                      Status: {party.approval_status ?? "Pending"}
-                    </p>
+                    {party.approval_role && party.approval_role !== "Participant" && (
+                      <p class="text-[10px] uppercase tracking-widest text-muted-foreground mt-1">
+                        Status: {party.approval_status ?? "Pending"}
+                      </p>
+                    )}
                     {party.review_comments
                       ? (
                         <p class="text-[10px] mt-1 text-muted-foreground max-w-lg">
