@@ -900,10 +900,10 @@ export default function MouWizard({ initialData }: MouWizardProps) {
       <div class="space-y-8 animate-fade-in">
         <div class="text-center space-y-2">
           <h3 class="text-lg font-serif font-bold text-foreground">
-            Review Your Agreement
+            Review & Create Draft
           </h3>
           <p class="text-sm text-muted-foreground">
-            Verify all details before compiling your agreement.
+            Verify all details below. This creates a draft — you'll invite and verify parties next on the execution page.
           </p>
         </div>
 
@@ -1061,6 +1061,30 @@ export default function MouWizard({ initialData }: MouWizardProps) {
               })}
             </div>
           </div>
+
+          {/* Next Steps */}
+          <div class="p-4 bg-primary/5 rounded-xl border border-primary/10 space-y-3">
+            <h4 class="text-[10px] font-bold uppercase tracking-widest text-primary">
+              What Happens Next
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              {[
+                { icon: "📝", label: "Create Draft", active: true },
+                { icon: "📨", label: "Invite Parties" },
+                { icon: "🪪", label: "Verify Identity" },
+                { icon: "✍️", label: "Sign Clauses" },
+                { icon: "🔒", label: "Finalize & Anchor" },
+              ].map((s, i) => (
+                <div key={i} class={`flex flex-col items-center gap-1 p-2 rounded-lg ${s.active ? "bg-primary/10 border border-primary/20" : "bg-foreground/10"}`}>
+                  <span class="text-lg">{s.icon}</span>
+                  <span class="text-[10px] font-bold text-center text-muted-foreground">{s.label}</span>
+                </div>
+              ))}
+            </div>
+            <p class="text-[11px] text-muted-foreground">
+              After creating this draft, you'll be taken to the execution page where you can invite parties, verify their identities, collect signatures, and finalize the agreement.
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -1088,10 +1112,10 @@ export default function MouWizard({ initialData }: MouWizardProps) {
               </svg>
             </div>
             <h3 class="text-2xl font-serif font-black text-foreground">
-              Agreement Compiled
+              Draft Created
             </h3>
             <p class="text-sm text-muted-foreground">
-              Your agreement has been anchored. Redirecting...
+              Your draft is saved. Next steps: invite parties → verify identities → approve → sign → finalize.
             </p>
             <div class="w-full bg-border/20 rounded-full h-1 overflow-hidden">
               <div
@@ -1207,11 +1231,11 @@ export default function MouWizard({ initialData }: MouWizardProps) {
                           >
                             <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
                           </svg>
-                          Compiling...
+                          Creating Draft...
                         </>
                       )
                       : (
-                        "Compile & Anchor Agreement"
+                        "Create Draft & Continue to Execution →"
                       )}
                   </button>
                 )}

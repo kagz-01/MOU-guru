@@ -477,7 +477,7 @@ export function getStepLabels(agreementType: string): string[] {
   const labels: string[] = ["Agreement Type", "Core Details"];
 
   if (!config) {
-    labels.push("Details", "Review & Confirm");
+    labels.push("Details", "Review & Create");
     return labels;
   }
 
@@ -499,7 +499,7 @@ export function getStepLabels(agreementType: string): string[] {
     }
   }
 
-  labels.push("Review & Confirm");
+  labels.push("Review & Create");
   return labels;
 }
 

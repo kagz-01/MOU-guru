@@ -431,7 +431,7 @@ A cloud platform that:
 - Payment gate (if pay-per-document)
 - Stamp gate (if e-stamp required)
 - Verification gate (all parties verified?)
-- "Compile & Anchor Agreement" button
+- "Cryptographic Finalization" button
 
 **Panel talking point:** "The execution page is the heart of the system. It combines document viewing, real-time collaboration, and the finalization pipeline into a single interface. Real-time updates use Server-Sent Events."
 

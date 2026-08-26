@@ -325,7 +325,7 @@
 - [ ] E-stamp verified (if stamp_status is "required")
 
 ### Finalization
-- [ ] Click "Compile & Anchor Agreement"
+- [ ] Click "Create Draft & Continue to Execution"
 - [ ] System generates SHA-256 hash
 - [ ] Hash is anchored on Polygon blockchain
 - [ ] MOU status changes to "Active"
