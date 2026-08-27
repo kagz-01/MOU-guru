@@ -2,6 +2,7 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../islands/AppLayout.tsx";
 import { getUserById, updateUser } from "../../../database/models/user.ts";
 import { SUPPORTED_AUTH_LANGS } from "../../utils/auth_locale.ts";
+import PasskeyManager from "../../islands/PasskeyManager.tsx";
 
 interface UserSettingsData {
   userRecord: Awaited<ReturnType<typeof getUserById>> | null;
@@ -190,6 +191,22 @@ export default function UserSettings(
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+
+          <div class="border-t border-border/30 pt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-1">
+              <h2 class="text-lg font-serif font-bold text-foreground mb-2">
+                Passkeys
+              </h2>
+              <p class="text-sm text-muted-foreground">
+                Sign in with biometrics, security keys, or device PIN — no
+                password needed.
+              </p>
+            </div>
+
+            <div class="md:col-span-2 glass-card p-6 md:p-8">
+              <PasskeyManager />
             </div>
           </div>
         </div>
