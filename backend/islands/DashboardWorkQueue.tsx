@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { PenTool, ClipboardList, FileText } from "lucide-preact";
+import { ClipboardList, FileText, PenTool } from "lucide-preact";
 
 interface WorkQueueItem {
   item_type: "signature" | "obligation" | "draft";
@@ -18,24 +18,23 @@ interface DashboardWorkQueueProps {
   items: WorkQueueItem[];
 }
 
-const TYPE_CONFIG: Record<string, { icon: any; color: string; bg: string }> =
-  {
-    signature: {
-      icon: <PenTool class="w-4 h-4" />,
-      color: "text-blue-500",
-      bg: "bg-blue-500/10",
-    },
-    obligation: {
-      icon: <ClipboardList class="w-4 h-4" />,
-      color: "text-amber-500",
-      bg: "bg-amber-500/10",
-    },
-    draft: {
-      icon: <FileText class="w-4 h-4" />,
-      color: "text-muted-foreground",
-      bg: "bg-border/20",
-    },
-  };
+const TYPE_CONFIG: Record<string, { icon: any; color: string; bg: string }> = {
+  signature: {
+    icon: <PenTool class="w-4 h-4" />,
+    color: "text-amber-accent",
+    bg: "bg-amber-accent/10",
+  },
+  obligation: {
+    icon: <ClipboardList class="w-4 h-4" />,
+    color: "text-amber-500",
+    bg: "bg-amber-500/10",
+  },
+  draft: {
+    icon: <FileText class="w-4 h-4" />,
+    color: "text-muted-foreground",
+    bg: "bg-border/20",
+  },
+};
 
 const PRIORITY_CONFIG: Record<
   string,
@@ -155,7 +154,7 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
                 item.item_type === "obligation"
                   ? "bg-green-500/10 text-green-500 hover:bg-green-500 hover:text-white"
                   : item.item_type === "signature"
-                  ? "bg-blue-500/10 text-blue-500 hover:bg-blue-500 hover:text-white"
+                  ? "bg-amber-accent/10 text-amber-accent hover:bg-amber-accent hover:text-white"
                   : "bg-border/20 text-muted-foreground hover:bg-border/40"
               } ${isCompleting ? "opacity-50 pointer-events-none" : ""}`}
               onClick={(e) => {

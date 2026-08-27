@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { Clock, ClipboardList, Calendar } from "lucide-preact";
+import { Calendar, ClipboardList, Clock } from "lucide-preact";
 
 interface Obligation {
   obligation_id: string;

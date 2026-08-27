@@ -162,7 +162,7 @@ export default function Reset(
 
         {/* The actual reset form — only shown when token exists and no error */}
         {token && !error && (
-          <form method="POST" class="space-y-5">
+          <form method="POST" class="space-y-5" autocomplete="off">
             <input type="hidden" name="token" value={token} />
 
             <div class="space-y-2">

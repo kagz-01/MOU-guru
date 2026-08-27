@@ -49,7 +49,9 @@ export async function callLLM<T>(
       duration,
       undefined,
     );
-    console.log(`[callLLM] No Gemini key — using Ollama fallback for ${agentName}`);
+    console.log(
+      `[callLLM] No Gemini key — using Ollama fallback for ${agentName}`,
+    );
     return fallback;
   }
 

@@ -196,7 +196,7 @@ export default function Login({ data }: PageProps<LoginData>) {
         </div>
 
         {/* Email/Password form */}
-        <form method="POST" class="space-y-5">
+        <form method="POST" class="space-y-5" autocomplete="off">
           {redirect && <input type="hidden" name="redirect" value={redirect} />}
 
           <div class="space-y-2">
@@ -211,6 +211,7 @@ export default function Login({ data }: PageProps<LoginData>) {
               id="email"
               name="email"
               required
+              autocomplete="off"
               placeholder="a.kamau@techventures.co.ke"
               class="block w-full px-4 py-3.5 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
             />

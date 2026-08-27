@@ -38,20 +38,20 @@
     --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
     --card-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px hsl(38 28% 84% / 0.08);
     --surface-border: 0 0% 13%;
-    --glow-color: 38 28% 84%; /* cream glow */
-    --ambient-1: 38 28% 84%; /* primary ambient orb */
-    --ambient-2: 160 40% 50%; /* teal accent orb */
-    --ambient-3: 280 30% 60%; /* purple accent orb */
+    --glow-color: 38 75% 55%; /* warm gold glow — rich night */
+    --ambient-1: 38 75% 50%; /* warm gold orb */
+    --ambient-2: 25 70% 48%; /* copper orb */
+    --ambient-3: 350 45% 45%; /* deep rose orb */
 
     /* ── Semantic Accent Colors (dark-on-dark = saturated) ── */
-    --accent-emerald: 160 40% 50%; /* #2EBF8F */
-    --accent-amber: 35 85% 55%; /* #E5A020 */
-    --accent-blue: 210 55% 55%; /* #3B82F6 */
-    --accent-purple: 270 45% 55%; /* #8B5CF6 */
-    --accent-rose: 350 65% 60%; /* #E0476A */
-    --accent-teal: 168 55% 45%; /* #1EA8A0 */
-    --accent-orange: 25 80% 55%; /* #E07030 */
-    --accent-red: 0 65% 55%; /* #D93025 */
+    --accent-emerald: 38 75% 55%; /* warm gold — dominant night color */
+    --accent-amber: 25 70% 50%; /* copper — secondary warmth */
+    --accent-blue: 35 65% 48%; /* warm bronze — night tone */
+    --accent-purple: 350 40% 48%; /* deep rose — night accent */
+    --accent-rose: 15 60% 55%; /* warm terracotta */
+    --accent-teal: 45 55% 48%; /* warm olive — earthy night */
+    --accent-orange: 20 75% 52%; /* burnt amber */
+    --accent-red: 8 60% 50%; /* warm crimson */
   }
 
   /* ─────────────────────────────────────────────
@@ -79,20 +79,20 @@
     --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
     --card-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px hsl(38 28% 84% / 0.08);
     --surface-border: 0 0% 19%;
-    --glow-color: 38 28% 84%;
-    --ambient-1: 38 28% 84%;
-    --ambient-2: 160 40% 50%;
-    --ambient-3: 280 30% 60%;
+    --glow-color: 15 55% 55%; /* warm copper glow — rich dusk */
+    --ambient-1: 15 55% 52%; /* copper orb */
+    --ambient-2: 35 60% 48%; /* warm bronze orb */
+    --ambient-3: 340 40% 45%; /* dusty rose orb */
 
     /* ── Semantic Accent Colors ── */
-    --accent-emerald: 160 40% 50%;
-    --accent-amber: 35 85% 55%;
-    --accent-blue: 210 55% 55%;
-    --accent-purple: 270 45% 55%;
-    --accent-rose: 350 65% 60%;
-    --accent-teal: 168 55% 45%;
-    --accent-orange: 25 80% 55%;
-    --accent-red: 0 65% 55%;
+    --accent-emerald: 35 60% 48%; /* warm bronze — dusk dominant */
+    --accent-amber: 15 65% 50%; /* copper — dusk warmth */
+    --accent-blue: 30 55% 48%; /* muted bronze — dusk tone */
+    --accent-purple: 340 38% 46%; /* dusty rose — dusk accent */
+    --accent-rose: 10 58% 52%; /* warm terracotta — dusk glow */
+    --accent-teal: 42 48% 45%; /* olive — earthy dusk */
+    --accent-orange: 18 68% 50%; /* burnt copper */
+    --accent-red: 5 55% 48%; /* warm crimson */
   }
 
   /* ─────────────────────────────────────────────
@@ -120,20 +120,20 @@
     --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
     --card-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.1), 0 0 0 1px hsl(0 0% 10% / 0.06);
     --surface-border: 38 15% 80%;
-    --glow-color: 0 0% 10%;
-    --ambient-1: 0 0% 10%;
-    --ambient-2: 160 30% 60%;
-    --ambient-3: 280 20% 70%;
+    --glow-color: 30 45% 38%; /* warm amber glow — golden afternoon */
+    --ambient-1: 30 45% 35%; /* amber orb */
+    --ambient-2: 155 30% 30%; /* deep forest orb */
+    --ambient-3: 345 35% 35%; /* warm burgundy orb */
 
     /* ── Semantic Accent Colors (light bg = deeper tones) ── */
-    --accent-emerald: 160 55% 30%; /* deep forest — visible on cream */
-    --accent-amber: 30 80% 35%; /* dark amber */
-    --accent-blue: 215 70% 40%; /* strong blue */
-    --accent-purple: 265 55% 38%; /* deep violet */
-    --accent-rose: 350 60% 40%; /* dark rose */
-    --accent-teal: 170 55% 28%; /* deep teal */
-    --accent-orange: 25 75% 38%; /* dark burnt orange */
-    --accent-red: 0 60% 38%; /* dark crimson */
+    --accent-emerald: 155 40% 30%; /* forest — earthy warmth */
+    --accent-amber: 30 60% 36%; /* golden amber — afternoon warmth */
+    --accent-blue: 35 50% 35%; /* warm bronze — earthy tone */
+    --accent-purple: 345 30% 35%; /* warm plum — earthy accent */
+    --accent-rose: 15 50% 40%; /* warm terracotta — blush */
+    --accent-teal: 45 38% 32%; /* sage — earthy warmth */
+    --accent-orange: 25 58% 36%; /* burnt sienna — earthy */
+    --accent-red: 8 50% 38%; /* warm crimson — earthy */
   }
 
   /* ─────────────────────────────────────────────
@@ -161,20 +161,20 @@
     --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
     --card-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.08), 0 0 0 1px hsl(0 0% 7% / 0.06);
     --surface-border: 0 0% 88%;
-    --glow-color: 0 0% 7%;
-    --ambient-1: 0 0% 7%;
-    --ambient-2: 160 25% 65%;
-    --ambient-3: 280 15% 75%;
+    --glow-color: 35 55% 38%; /* warm gold glow — crisp morning */
+    --ambient-1: 35 55% 35%; /* warm gold orb */
+    --ambient-2: 15 50% 40%; /* warm copper orb */
+    --ambient-3: 345 35% 38%; /* soft rose orb */
 
     /* ── Semantic Accent Colors (light bg = deeper tones) ── */
-    --accent-emerald: 160 55% 30%;
-    --accent-amber: 30 80% 35%;
-    --accent-blue: 215 70% 40%;
-    --accent-purple: 265 55% 38%;
-    --accent-rose: 350 60% 40%;
-    --accent-teal: 170 55% 28%;
-    --accent-orange: 25 75% 38%;
-    --accent-red: 0 60% 38%;
+    --accent-emerald: 155 45% 30%; /* crisp forest — morning freshness */
+    --accent-amber: 30 60% 35%; /* bright amber — morning sun */
+    --accent-blue: 35 55% 38%; /* warm bronze — morning clarity */
+    --accent-purple: 340 35% 38%; /* soft rose — morning accent */
+    --accent-rose: 15 52% 40%; /* fresh terracotta — morning blush */
+    --accent-teal: 42 42% 34%; /* warm olive — morning dew */
+    --accent-orange: 22 62% 40%; /* bright copper — morning warmth */
+    --accent-red: 8 52% 40%; /* fresh crimson — morning alert */
   }
 }
 

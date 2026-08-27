@@ -60,7 +60,8 @@ export const handler: Handlers = {
       });
     } catch (err) {
       console.error("Signup error", err);
-      const isDuplicate = err instanceof Error && err.message.includes("exists");
+      const isDuplicate = err instanceof Error &&
+        err.message.includes("exists");
       const errorMsg = isDuplicate
         ? "An account with this email already exists"
         : "Something went wrong. Please try again.";

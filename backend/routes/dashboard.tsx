@@ -219,17 +219,17 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 {pendingSigCount > 0 && (
                   <a
                     href="/mou?filter=pending_signature"
-                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 transition-all group"
+                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-amber-accent/10 border border-amber-accent/20 hover:bg-amber-accent/20 transition-all group"
                   >
-                    <span class="h-2 w-2 rounded-full bg-blue-500" />
-                    <span class="text-sm font-bold text-blue-500">
+                    <span class="h-2 w-2 rounded-full bg-amber-accent" />
+                    <span class="text-sm font-bold text-amber-accent">
                       {pendingSigCount} Pending
                     </span>
-                    <span class="text-[10px] text-blue-500/60 uppercase tracking-wider">
+                    <span class="text-[10px] text-amber-accent/60 uppercase tracking-wider">
                       Signatures
                     </span>
                     <svg
-                      class="w-3 h-3 text-blue-500/40 group-hover:text-blue-500 transition-colors"
+                      class="w-3 h-3 text-amber-accent/40 group-hover:text-amber-accent transition-colors"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"

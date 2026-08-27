@@ -42,38 +42,6 @@ export default function Contact({ data }: PageProps<ContactData>) {
   return (
     <PublicLayout showFooter={false}>
       <div class="bg-background text-foreground">
-        {/* ── SECTION 1 · HERO ── */}
-        <section class="pt-20 pb-12">
-          <ScrollReveal animation="slide-up">
-            <div class="grid lg:grid-cols-2 gap-12 items-end">
-              <div class="space-y-6">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-[10px] font-bold uppercase tracking-[0.22em]">
-                  <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                  Team available · Response within 24h
-                </div>
-                <h1 class="type-hero font-serif font-black text-foreground max-w-4xl leading-[1.1]">
-                  Let's talk about your{" "}
-                  <span class="text-primary">next agreement.</span>
-                </h1>
-              </div>
-              <div class="space-y-4 lg:pb-4">
-                <p class="type-lead text-muted-foreground">
-                  Whether you're managing a government procurement, a
-                  multi-party JV, or a single high-stakes MOU — if the agreement
-                  matters, we want to hear about it.
-                </p>
-                <p class="type-body text-muted-foreground">
-                  This isn't a generic support form. It goes directly to the
-                  people who actually build and deploy the platform.
-                </p>
-              </div>
-            </div>
-          </ScrollReveal>
-        </section>
-
         {/* ── SECTION 2 · REASONS ── */}
         <section class="py-10 border-t border-border/15">
           <ScrollReveal animation="fade-in">

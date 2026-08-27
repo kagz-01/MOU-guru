@@ -156,6 +156,7 @@ import * as $DisputeSimulationPanel from "./islands/DisputeSimulationPanel.tsx";
 import * as $DisputeSimulator from "./islands/DisputeSimulator.tsx";
 import * as $ExperienceRefreshIsland from "./islands/ExperienceRefreshIsland.tsx";
 import * as $HeroCanvas from "./islands/HeroCanvas.tsx";
+import * as $HeroNetworkGraphic from "./islands/HeroNetworkGraphic.tsx";
 import * as $InviteForm from "./islands/InviteForm.tsx";
 import * as $InviteModal from "./islands/InviteModal.tsx";
 import * as $LanguageToggle from "./islands/LanguageToggle.tsx";
@@ -360,6 +361,7 @@ const manifest = {
     "./islands/DisputeSimulator.tsx": $DisputeSimulator,
     "./islands/ExperienceRefreshIsland.tsx": $ExperienceRefreshIsland,
     "./islands/HeroCanvas.tsx": $HeroCanvas,
+    "./islands/HeroNetworkGraphic.tsx": $HeroNetworkGraphic,
     "./islands/InviteForm.tsx": $InviteForm,
     "./islands/InviteModal.tsx": $InviteModal,
     "./islands/LanguageToggle.tsx": $LanguageToggle,

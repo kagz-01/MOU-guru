@@ -1,5 +1,18 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Bell, CreditCard, Lock, MessageSquare, Search } from "lucide-preact";
+import type { ComponentChildren, ComponentType } from "preact";
+import {
+  Bell as _Bell,
+  CreditCard as _CreditCard,
+  Lock as _Lock,
+  MessageSquare as _MessageSquare,
+  Search as _Search,
+} from "lucide-preact";
+
+const Bell = _Bell as ComponentType<any>;
+const CreditCard = _CreditCard as ComponentType<any>;
+const Lock = _Lock as ComponentType<any>;
+const MessageSquare = _MessageSquare as ComponentType<any>;
+const Search = _Search as ComponentType<any>;
 
 // --- System UI Mocks for the Main Window ---
 
@@ -33,7 +46,7 @@ function SemanticSearchUI() {
               High Match
             </span>
             <span class="text-[10px] text-muted-foreground">
-              Logistics Agreement v2
+              County Water Supply Agreement v2
             </span>
           </div>
           <p class="text-xs leading-relaxed text-foreground/80">
@@ -50,7 +63,7 @@ function SemanticSearchUI() {
               Medium Match
             </span>
             <span class="text-[10px] text-muted-foreground">
-              Tech Infrastructure SLA
+              Infrastructure SLA — Nairobi
             </span>
           </div>
           <p class="text-xs leading-relaxed text-foreground/80">
@@ -68,9 +81,9 @@ function DiscussionUI() {
       <div class="p-4 border-b border-border/10 flex items-center justify-between backdrop-blur-md">
         <div class="flex items-center gap-2">
           <div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary">
-            J
+            A
           </div>
-          <span class="text-xs font-bold">Juliet (Legal)</span>
+          <span class="text-xs font-bold">Achieng (Legal)</span>
         </div>
         <span class="text-[9px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full uppercase tracking-wider">
           Online
@@ -88,9 +101,9 @@ function DiscussionUI() {
               🔗 Clause Reference
             </div>
             <div class="pl-2 border-l-2 border-primary mb-2 text-[10px] text-foreground/70 italic">
-              "Liability capped at $500,000 per incident."
+              "Liability capped at Ksh 65M per incident."
             </div>
-            I'm comfortable pushing this to $750k.
+            I'm comfortable pushing this to Ksh 97M.
           </div>
         </div>
       </div>
@@ -108,13 +121,13 @@ function DiscussionUI() {
 function SmartWalletUI() {
   return (
     <div class="flex flex-col gap-4 p-6 h-full animate-fade-in font-sans">
-      <div class="bg-background/60 backdrop-blur-xl border border-border/30 rounded-2xl p-4 flex items-center justify-between mb-4 shadow-sm">
+      <div class="bg-background/60 backdrop-blur-xl border border-border/30 rounded-2xl p-4 flex items-center justify-between mb-2 shadow-sm">
         <div>
           <div class="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1">
             Escrow Balance
           </div>
           <div class="text-2xl font-black text-foreground font-mono">
-            $2,500,000.00
+            Ksh 325,000,000.00
           </div>
         </div>
         <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 font-bold border border-emerald-500/30">
@@ -134,9 +147,60 @@ function SmartWalletUI() {
           </svg>
         </div>
       </div>
+
+      {/* Progress bar */}
+      <div class="bg-background/40 rounded-xl border border-border/20 p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">
+            Release Progress
+          </span>
+          <span class="text-[10px] font-mono text-emerald-500 font-bold">
+            68% released
+          </span>
+        </div>
+        <div class="h-1.5 bg-border/20 rounded-full overflow-hidden">
+          <div
+            class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full"
+            style={{ width: "68%" }}
+          />
+        </div>
+      </div>
+
       <div class="space-y-3">
         <div class="text-[10px] uppercase font-bold tracking-widest text-primary/70">
-          Pending Milestones
+          Milestones
+        </div>
+        <div class="bg-background/40 backdrop-blur-md rounded-xl border border-border/20 p-3 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                >
+                </path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold">Phase 1 Delivery</div>
+              <div class="text-[10px] text-emerald-500 font-mono">
+                Verified
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-emerald-500">
+              +Ksh 65,000,000
+            </div>
+            <div class="text-[9px] text-emerald-500/70">Released</div>
+          </div>
         </div>
         <div class="bg-background/40 backdrop-blur-md rounded-xl border border-border/20 p-3 flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -157,15 +221,15 @@ function SmartWalletUI() {
               </svg>
             </div>
             <div>
-              <div class="text-xs font-bold">Phase 1 Delivery</div>
-              <div class="text-[10px] text-muted-foreground font-mono">
-                Triggers Daraja Payout
+              <div class="text-xs font-bold">Compliance Review</div>
+              <div class="text-[10px] text-primary font-mono">
+                In Review
               </div>
             </div>
           </div>
           <div class="text-right">
-            <div class="text-xs font-bold text-emerald-500">+$500,000</div>
-            <div class="text-[9px] text-emerald-500/70">Awaiting Sign-off</div>
+            <div class="text-xs font-bold text-primary">+Ksh 97,500,000</div>
+            <div class="text-[9px] text-primary/70">Awaiting Sign-off</div>
           </div>
         </div>
         <div class="bg-background/40 backdrop-blur-md rounded-xl border border-border/20 p-3 flex items-center justify-between opacity-60">
@@ -197,9 +261,31 @@ function SmartWalletUI() {
           </div>
           <div class="text-right">
             <div class="text-xs font-bold text-muted-foreground">
-              +$2,000,000
+              +Ksh 162,500,000
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Bottom stats */}
+      <div class="pt-2 border-t border-white/5 grid grid-cols-3 gap-2">
+        <div>
+          <p class="text-[8px] uppercase tracking-widest text-muted-foreground font-black">
+            Terms Tracked
+          </p>
+          <p class="text-xs font-black text-foreground font-mono">12/12</p>
+        </div>
+        <div>
+          <p class="text-[8px] uppercase tracking-widest text-muted-foreground font-black">
+            Parties
+          </p>
+          <p class="text-xs font-black text-foreground font-mono">4</p>
+        </div>
+        <div>
+          <p class="text-[8px] uppercase tracking-widest text-muted-foreground font-black">
+            Audit
+          </p>
+          <p class="text-xs font-black text-emerald-500 font-mono">100%</p>
         </div>
       </div>
     </div>
@@ -268,13 +354,13 @@ function PartnerAlertsUI() {
       <div class="space-y-3">
         {[
           {
-            name: "Amara (CFO)",
+            name: "Wanjiku (CFO)",
             msg: "Approved Phase 1 payment",
             time: "30s ago",
             color: "emerald",
           },
           {
-            name: "David (Legal)",
+            name: "Odhiambo (Legal)",
             msg: "Reviewing clause 4.2",
             time: "5m ago",
             color: "amber",
@@ -313,7 +399,12 @@ function PartnerAlertsUI() {
 
 // --- Capability Card (used in the scrolling marquee) ---
 function CapabilityCard({ tab, isActive, onClick }: {
-  tab: { icon: any; colorClass: string; title: string; description: string };
+  tab: {
+    icon: ComponentChildren;
+    colorClass: string;
+    title: string;
+    description: string;
+  };
   isActive: boolean;
   onClick: () => void;
 }) {
@@ -376,41 +467,38 @@ export default function SystemShowcase() {
       id: "search",
       icon: <Search class="w-5 h-5" />,
       colorClass: "text-emerald-400 bg-emerald-400/10 border-emerald-400/20",
-      title: "Semantic Search Engine",
+      title: "Semantic Agreement Search",
       description:
-        "Search across your entire portfolio using plain language. The engine finds key clauses, deadlines, and risks instantly.",
+        "Find obligations, clauses and risks using natural language.",
     },
     {
       id: "negotiate",
       icon: <MessageSquare class="w-5 h-5" />,
-      colorClass: "text-blue-400 bg-blue-400/10 border-blue-400/20",
-      title: "Hybrid Negotiation",
+      colorClass: "text-amber-accent bg-amber-accent/10 border-amber-accent/20",
+      title: "Structured Negotiation",
       description:
-        "Discuss terms in one place and keep every comment attached to the exact clause it belongs to.",
+        "Keep terms, discussions and decisions connected to the agreement.",
     },
     {
       id: "payments",
       icon: <CreditCard class="w-5 h-5" />,
       colorClass: "text-amber-400 bg-amber-400/10 border-amber-400/20",
-      title: "Smart Escrow & Wallet",
-      description:
-        "Hold funds securely and release payments only when the agreement conditions have been met.",
+      title: "Smart Escrow & Settlement",
+      description: "Release value when verified conditions are satisfied.",
     },
     {
       id: "alerts",
       icon: <Bell class="w-5 h-5" />,
-      colorClass: "text-purple-400 bg-purple-400/10 border-purple-400/20",
+      colorClass: "text-teal-accent bg-teal-accent/10 border-teal-accent/20",
       title: "Partner Alerts",
-      description:
-        "Send trusted reminders and approval notices directly to each party's dashboard.",
+      description: "Notify the right party when action is required.",
     },
     {
       id: "audit",
       icon: <Lock class="w-5 h-5" />,
       colorClass: "text-teal-400 bg-teal-400/10 border-teal-400/20",
       title: "Immutable Audit Trail",
-      description:
-        "Every edit and signature is recorded with proof. So your execution history is easy to trust.",
+      description: "Maintain a verifiable record of every critical event.",
     },
   ];
 
@@ -463,9 +551,9 @@ export default function SystemShowcase() {
   }, [isHovered, trackWidth]);
 
   const titleMap: Record<number, string> = {
-    0: "Semantic Search",
+    0: "Agreement Search",
     1: "Live Negotiation",
-    2: "Escrow Dashboard",
+    2: "Live Agreement Control",
     3: "Partner Alerts",
     4: "Audit Timeline",
   };
@@ -505,13 +593,13 @@ export default function SystemShowcase() {
         {/* === Section Header === */}
         <div class="space-y-2">
           <span class="text-xs font-bold uppercase tracking-[0.25em] text-primary">
-            Core Capabilities
+            Agreement Infrastructure
           </span>
           <h2 class="text-3xl font-serif font-black text-foreground">
-            Five capabilities, one platform.
+            Five capabilities. One agreement infrastructure.
           </h2>
           <p class="text-sm text-muted-foreground max-w-2xl leading-7">
-            Click any card to preview it in the globalThis above. Cards scroll
+            Click any card to preview it in the window above. Cards scroll
             continuously — hover to slow down.
           </p>
         </div>

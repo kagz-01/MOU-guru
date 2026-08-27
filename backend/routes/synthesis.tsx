@@ -47,13 +47,13 @@ export default function SynthesisWarRoom({ state }: PageProps) {
                     icon: "⚖️",
                     label: "Risk Scan",
                     desc: "Legal exposure flags",
-                    color: "from-amber-500/10",
+                    color: "from-[hsl(var(--accent-amber))]/10",
                   },
                   {
                     icon: "🎯",
                     label: "Recommendations",
                     desc: "Prioritised action items",
-                    color: "from-emerald-500/10",
+                    color: "from-[hsl(var(--accent-emerald))]/10",
                   },
                 ].map((item) => (
                   <div

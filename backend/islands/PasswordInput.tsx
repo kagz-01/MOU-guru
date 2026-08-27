@@ -5,10 +5,11 @@ interface PasswordInputProps {
   name: string;
   placeholder?: string;
   required?: boolean;
+  autocomplete?: string;
 }
 
 export default function PasswordInput(
-  { id, name, placeholder, required }: PasswordInputProps,
+  { id, name, placeholder, required, autocomplete }: PasswordInputProps,
 ) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -19,6 +20,7 @@ export default function PasswordInput(
         id={id}
         name={name}
         required={required}
+        autocomplete={autocomplete || "off"}
         class="block w-full px-4 py-3 pr-12 bg-background border border-border rounded-xl text-foreground font-bold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
         placeholder={placeholder || "••••••••••••"}
       />

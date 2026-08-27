@@ -163,7 +163,12 @@ export default function Signup({ data }: PageProps<SignupData>) {
         </div>
 
         {/* Registration form */}
-        <form method="POST" action="/api/auth/signup" class="space-y-5">
+        <form
+          method="POST"
+          action="/api/auth/signup"
+          class="space-y-5"
+          autocomplete="off"
+        >
           {redirect && <input type="hidden" name="redirect" value={redirect} />}
 
           {/* Name row */}
@@ -180,6 +185,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 id="first_name"
                 name="first_name"
                 required
+                autocomplete="off"
                 placeholder="Aisha"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
               />
@@ -196,6 +202,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 id="last_name"
                 name="last_name"
                 required
+                autocomplete="off"
                 placeholder="Kamau"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
               />
@@ -216,6 +223,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
                 id="org_name"
                 name="org_name"
                 required
+                autocomplete="off"
                 placeholder="TechVentures Ltd"
                 class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
               />
@@ -287,6 +295,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
               id="email"
               name="email"
               required
+              autocomplete="off"
               placeholder="a.kamau@techventures.co.ke"
               class="block w-full px-4 py-3 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
             />

@@ -1,6 +1,15 @@
 import { execute, queryObject } from "../../database/connection.ts";
 
-export type AIModel = "gemini-1.5-pro" | "gemini-1.5-flash" | "gemini-1.5-flash-8k" | "gemini-1.5-flash-1k" | "llama3" | "llama3.2:1b" | "deepseek-r1:1.5b" | "qwen2.5-coder:1.5b" | string;
+export type AIModel =
+  | "gemini-1.5-pro"
+  | "gemini-1.5-flash"
+  | "gemini-1.5-flash-8k"
+  | "gemini-1.5-flash-1k"
+  | "llama3"
+  | "llama3.2:1b"
+  | "deepseek-r1:1.5b"
+  | "qwen2.5-coder:1.5b"
+  | string;
 
 export interface AIFeedbackLog {
   log_id?: string;
@@ -31,7 +40,15 @@ export async function logAIGeneration(
   try {
     await execute(
       `INSERT INTO ai_feedback_logs (mou_id, prompt_used, generated_text, model_used, status, response_time_ms, cost_estimate) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [mouId, promptUsed, generatedText, model, status, responseTimeMs, costEstimate],
+      [
+        mouId,
+        promptUsed,
+        generatedText,
+        model,
+        status,
+        responseTimeMs,
+        costEstimate,
+      ],
     );
   } catch (e) {
     console.error("[AI Telemetry] Failed to log generation:", e);

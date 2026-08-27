@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <defs>
+    <radialGradient id="gGlow" cx="50%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#fff1d6" stop-opacity="0.26" />
+      <stop offset="55%" stop-color="#e0b557" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#000" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="gStroke" x1="0" x2="1">
+      <stop offset="0%" stop-color="#ffe3b8" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#c7972f" stop-opacity="0.6" />
+    </linearGradient>
+    <filter id="glowFilter" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="coloredBlur" />
+      <feMerge>
+        <feMergeNode in="coloredBlur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <circle cx="180" cy="110" r="120" fill="url(#gGlow)" />
+
+  <g filter="url(#glowFilter)">
+    <path d="M180 18c0 0 66 20 94 44 28 24 38 52 38 100 0 64-49 124-132 160-83-36-132-96-132-160 0-48 10-76 38-100 28-24 94-44 94-44z"
+      fill="none" stroke="url(#gStroke)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.98" />
+  </g>
+
+  <g transform="translate(60,120) scale(0.92)" stroke="#f7e1b2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M40 55c10-8 22-18 40-18s30 10 40 18" opacity="0.98" />
+    <path d="M28 68c8-6 18-12 32-12s24 6 32 12" opacity="0.9" />
+    <path d="M12 40c6-8 18-20 36-20 14 0 24 6 36 20" opacity="0.8" />
+  </g>
+
+  <g stroke="rgba(210,165,60,0.32)" stroke-width="1.2">
+    <path d="M180 48c36 0 64 26 64 58 0 32-28 58-64 58s-64-26-64-58c0-32 28-58 64-58z" fill="none" />
+  </g>
+</svg>

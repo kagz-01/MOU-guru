@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { Package, Handshake, Lock } from "lucide-preact";
+import { Handshake, Lock, Package } from "lucide-preact";
 
 const SOLUTIONS = [
   {

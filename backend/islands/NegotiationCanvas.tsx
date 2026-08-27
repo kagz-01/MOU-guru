@@ -1,5 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { MessageSquare, HelpCircle, Zap, CheckCircle, Info } from "lucide-preact";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
+import {
+  CheckCircle,
+  HelpCircle,
+  Info,
+  MessageSquare,
+  Zap,
+} from "lucide-preact";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -70,10 +82,26 @@ const CLAUSE_LABELS: Record<string, string> = {
 };
 
 const MESSAGE_TYPES: { value: string; label: string; icon: any }[] = [
-  { value: "general", label: "General", icon: <MessageSquare class="w-3.5 h-3.5" /> },
-  { value: "question", label: "Question", icon: <HelpCircle class="w-3.5 h-3.5" /> },
-  { value: "action", label: "Action Required", icon: <Zap class="w-3.5 h-3.5" /> },
-  { value: "decision", label: "Decision", icon: <CheckCircle class="w-3.5 h-3.5" /> },
+  {
+    value: "general",
+    label: "General",
+    icon: <MessageSquare class="w-3.5 h-3.5" />,
+  },
+  {
+    value: "question",
+    label: "Question",
+    icon: <HelpCircle class="w-3.5 h-3.5" />,
+  },
+  {
+    value: "action",
+    label: "Action Required",
+    icon: <Zap class="w-3.5 h-3.5" />,
+  },
+  {
+    value: "decision",
+    label: "Decision",
+    icon: <CheckCircle class="w-3.5 h-3.5" />,
+  },
   { value: "info", label: "Information", icon: <Info class="w-3.5 h-3.5" /> },
 ];
 

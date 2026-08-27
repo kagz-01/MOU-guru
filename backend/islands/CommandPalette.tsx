@@ -1,9 +1,20 @@
 // islands/CommandPalette.tsx — Global ⌘K Command Palette
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
-  LayoutDashboard, FileText, Handshake, BarChart2, Bell,
-  ClipboardList, Search, Brain, Plus, CreditCard, Users,
-  Shield, Link, LogOut
+  BarChart2,
+  Bell,
+  Brain,
+  ClipboardList,
+  CreditCard,
+  FileText,
+  Handshake,
+  LayoutDashboard,
+  Link,
+  LogOut,
+  Plus,
+  Search,
+  Shield,
+  Users,
 } from "lucide-preact";
 
 interface Command {

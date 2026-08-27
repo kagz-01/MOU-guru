@@ -210,8 +210,13 @@ export const getConnection = async (): Promise<DBConnection> => {
     const msg = (error as Error).message;
     console.warn("[DB] Live connection failed, falling back to mock:", msg);
     // Reset pool on DNS/network errors so next request retries
-    if (msg.includes("lookup address") || msg.includes("ECONNRESET") || msg.includes("ETIMEDOUT")) {
-      try { await connectionPool?.end(); } catch { /* ignore */ }
+    if (
+      msg.includes("lookup address") || msg.includes("ECONNRESET") ||
+      msg.includes("ETIMEDOUT")
+    ) {
+      try {
+        await connectionPool?.end();
+      } catch { /* ignore */ }
       connectionPool = null;
     }
     return createMockConnection();

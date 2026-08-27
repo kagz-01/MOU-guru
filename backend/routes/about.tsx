@@ -221,7 +221,7 @@ export default function About(_props: PageProps) {
               <div class="space-y-6">
                 {/* Visual */}
                 <div class="relative h-[220px] rounded-3xl bg-background/40 backdrop-blur-3xl border border-emerald-500/20 shadow-lg overflow-hidden flex items-center justify-center group/card hover:border-emerald-500/35 transition-all duration-300">
-                  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.08),transparent_65%)]" />
+                  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--accent-emerald)/0.08),transparent_65%)]" />
                   <div class="relative w-40 h-40">
                     <div class="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-10 bg-emerald-500/15 rounded-full border border-emerald-500/40 flex items-center justify-center animate-[bounce_3s_ease-in-out_infinite] group-hover/card:border-emerald-500">
                       <Landmark class="w-5 h-5 text-emerald-400" />
@@ -345,7 +345,7 @@ export default function About(_props: PageProps) {
                     label: "No chat deals",
                     sub:
                       "Negotiations happen inside the clause they belong to.",
-                    icon: <MessageSquare class="w-6 h-6 text-blue-400" />,
+                    icon: <MessageSquare class="w-6 h-6 text-amber-accent" />,
                   },
                   {
                     label: "No lost approvals",
@@ -357,7 +357,7 @@ export default function About(_props: PageProps) {
                     label: "No disputed timelines",
                     sub:
                       "Deadlines are system-enforced. The record is immutable.",
-                    icon: <Radio class="w-6 h-6 text-purple-400" />,
+                    icon: <Radio class="w-6 h-6 text-teal-accent" />,
                   },
                 ].map((item) => (
                   <div

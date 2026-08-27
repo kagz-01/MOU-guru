@@ -37,7 +37,7 @@ export default function Solutions(_props: PageProps) {
               <div class="space-y-6">
                 <h1 class="type-hero font-serif font-black text-foreground max-w-4xl leading-[1.1]">
                   Every agreement breaks the same{" "}
-                  <span class="bg-gradient-to-r from-primary to-emerald-400 bg-clip-text text-transparent">
+                  <span class="bg-gradient-to-r from-primary to-[hsl(var(--accent-emerald))] bg-clip-text text-transparent">
                     three ways.
                   </span>
                 </h1>

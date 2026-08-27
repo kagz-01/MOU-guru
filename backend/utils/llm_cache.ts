@@ -56,7 +56,7 @@ export class InMemoryLLMCache<T> implements LLMCache<T> {
     const hash = new TextEncoder().encode(prompt)
       .reduce((acc, byte) => acc ^ byte, 0)
       .toString(16)
-      .padEnd(16, '0');
+      .padEnd(16, "0");
     return `${model}:${hash}`;
   }
 }

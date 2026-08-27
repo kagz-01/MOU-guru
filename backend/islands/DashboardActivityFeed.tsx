@@ -20,12 +20,12 @@ const EVENT_ICONS: Record<string, string> = {
 };
 
 const EVENT_COLORS: Record<string, string> = {
-  mou_created: "border-l-blue-500 bg-blue-500/5",
+  mou_created: "border-l-amber-accent bg-amber-accent/5",
   mou_signed: "border-l-green-500 bg-green-500/5",
   obligation_completed: "border-l-green-500 bg-green-500/5",
   obligation_overdue: "border-l-red-500 bg-red-500/5",
   reminder_sent: "border-l-amber-500 bg-amber-500/5",
-  milestone_reached: "border-l-purple-500 bg-purple-500/5",
+  milestone_reached: "border-l-teal-accent bg-teal-accent/5",
 };
 
 export default function DashboardActivityFeed() {

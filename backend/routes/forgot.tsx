@@ -181,7 +181,7 @@ export default function Forgot(
           )
           : (
             /* ── Request form ── */
-            <form method="POST" class="space-y-5">
+            <form method="POST" class="space-y-5" autocomplete="off">
               <div class="space-y-2">
                 <label
                   for="email"
@@ -194,6 +194,7 @@ export default function Forgot(
                   id="email"
                   name="email"
                   required
+                  autocomplete="off"
                   placeholder="you@organization.com"
                   class="block w-full px-4 py-3.5 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
                 />

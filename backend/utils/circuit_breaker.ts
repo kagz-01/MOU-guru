@@ -55,13 +55,18 @@ export class CircuitBreaker<T extends (...args: any[]) => any> {
     fallback: () => TResult | Promise<TResult>,
   ): Promise<TResult> {
     if (this._state === "OPEN") {
-      if (this.resetTimeoutId !== null && Date.now() - this.lastFailureTime >= this._timeout) {
+      if (
+        this.resetTimeoutId !== null &&
+        Date.now() - this.lastFailureTime >= this._timeout
+      ) {
         this._state = "HALF_OPEN";
         this.successCount = 0;
         console.log("[Circuit Breaker] Transitioning to HALF_OPEN");
         this.onHalfOpen?.();
       } else {
-        console.warn("[Circuit Breaker] Circuit OPEN — returning fallback without calling API");
+        console.warn(
+          "[Circuit Breaker] Circuit OPEN — returning fallback without calling API",
+        );
         return fallback() as unknown as TResult;
       }
     }
@@ -106,11 +111,15 @@ export class CircuitBreaker<T extends (...args: any[]) => any> {
     this.resetTimeoutId = setTimeout(() => {
       this._state = "HALF_OPEN";
       this.successCount = 0;
-      console.log("[Circuit Breaker] Transitioning from OPEN to HALF_OPEN (reset timeout)");
+      console.log(
+        "[Circuit Breaker] Transitioning from OPEN to HALF_OPEN (reset timeout)",
+      );
       this.onHalfOpen?.();
     }, this._timeout);
 
-    console.warn(`[Circuit Breaker] Circuit opened after ${this.failureCount} failures`);
+    console.warn(
+      `[Circuit Breaker] Circuit opened after ${this.failureCount} failures`,
+    );
     if (this.onOpen) this.onOpen();
   }
 
