@@ -23,6 +23,12 @@ import * as $api_auth_invite from "./routes/api/auth/invite.ts";
 import * as $api_auth_logout from "./routes/api/auth/logout.ts";
 import * as $api_auth_microsoft from "./routes/api/auth/microsoft.ts";
 import * as $api_auth_microsoft_callback from "./routes/api/auth/microsoft/callback.ts";
+import * as $api_auth_passkey_authenticate_options from "./routes/api/auth/passkey/authenticate/options.ts";
+import * as $api_auth_passkey_authenticate_verify from "./routes/api/auth/passkey/authenticate/verify.ts";
+import * as $api_auth_passkey_delete from "./routes/api/auth/passkey/delete.ts";
+import * as $api_auth_passkey_list from "./routes/api/auth/passkey/list.ts";
+import * as $api_auth_passkey_register_options from "./routes/api/auth/passkey/register/options.ts";
+import * as $api_auth_passkey_register_verify from "./routes/api/auth/passkey/register/verify.ts";
 import * as $api_auth_signup from "./routes/api/auth/signup.ts";
 import * as $api_billing_mpesa_callback from "./routes/api/billing/mpesa-callback.ts";
 import * as $api_billing_subscribe from "./routes/api/billing/subscribe.ts";
@@ -175,6 +181,8 @@ import * as $ParallaxSection from "./islands/ParallaxSection.tsx";
 import * as $PartnerCredibility from "./islands/PartnerCredibility.tsx";
 import * as $PartnerDirectoryIsland from "./islands/PartnerDirectoryIsland.tsx";
 import * as $PartyManager from "./islands/PartyManager.tsx";
+import * as $PasskeyLogin from "./islands/PasskeyLogin.tsx";
+import * as $PasskeyManager from "./islands/PasskeyManager.tsx";
 import * as $PasswordInput from "./islands/PasswordInput.tsx";
 import * as $PasswordValidation from "./islands/PasswordValidation.tsx";
 import * as $PublicHeader from "./islands/PublicHeader.tsx";
@@ -225,6 +233,16 @@ const manifest = {
     "./routes/api/auth/logout.ts": $api_auth_logout,
     "./routes/api/auth/microsoft.ts": $api_auth_microsoft,
     "./routes/api/auth/microsoft/callback.ts": $api_auth_microsoft_callback,
+    "./routes/api/auth/passkey/authenticate/options.ts":
+      $api_auth_passkey_authenticate_options,
+    "./routes/api/auth/passkey/authenticate/verify.ts":
+      $api_auth_passkey_authenticate_verify,
+    "./routes/api/auth/passkey/delete.ts": $api_auth_passkey_delete,
+    "./routes/api/auth/passkey/list.ts": $api_auth_passkey_list,
+    "./routes/api/auth/passkey/register/options.ts":
+      $api_auth_passkey_register_options,
+    "./routes/api/auth/passkey/register/verify.ts":
+      $api_auth_passkey_register_verify,
     "./routes/api/auth/signup.ts": $api_auth_signup,
     "./routes/api/billing/mpesa-callback.ts": $api_billing_mpesa_callback,
     "./routes/api/billing/subscribe.ts": $api_billing_subscribe,
@@ -380,6 +398,8 @@ const manifest = {
     "./islands/PartnerCredibility.tsx": $PartnerCredibility,
     "./islands/PartnerDirectoryIsland.tsx": $PartnerDirectoryIsland,
     "./islands/PartyManager.tsx": $PartyManager,
+    "./islands/PasskeyLogin.tsx": $PasskeyLogin,
+    "./islands/PasskeyManager.tsx": $PasskeyManager,
     "./islands/PasswordInput.tsx": $PasswordInput,
     "./islands/PasswordValidation.tsx": $PasswordValidation,
     "./islands/PublicHeader.tsx": $PublicHeader,

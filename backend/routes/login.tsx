@@ -4,6 +4,7 @@ import { getUserByEmail } from "../../database/models/user.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
 import { SSOButton } from "../components/SSOButton.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
+import PasskeyLogin from "../islands/PasskeyLogin.tsx";
 import {
   AUTH_COPY,
   type AuthLang,
@@ -191,6 +192,21 @@ export default function Login({ data }: PageProps<LoginData>) {
           <div class="relative flex justify-center">
             <span class="bg-background px-4 text-[10px] uppercase tracking-widest font-bold text-muted-foreground/60">
               {copy.orContinueWithEmail}
+            </span>
+          </div>
+        </div>
+
+        {/* Passkey Login */}
+        <PasskeyLogin />
+
+        {/* Divider */}
+        <div class="relative">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-border/40" />
+          </div>
+          <div class="relative flex justify-center">
+            <span class="bg-background px-4 text-[10px] uppercase tracking-widest font-bold text-muted-foreground/60">
+              or continue with email
             </span>
           </div>
         </div>
