@@ -147,6 +147,43 @@ function sanitizeHtml(html: string): string {
   return sanitized;
 }
 
+async function parseOdt(buffer: ArrayBuffer): Promise<string> {
+  try {
+    const zip = await import("https://esm.sh/jszip@3.10.1");
+    const zipData = await zip.load(buffer);
+    const contentXml = zipData.file("content.xml");
+    if (!contentXml) return "";
+    const xml = await contentXml.async("string");
+    return xml
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/\s+/g, " ")
+      .trim();
+  } catch (err) {
+    console.error("[Template Parse] ODT parsing failed:", err);
+    throw new Error("Failed to parse ODT file. Please upload a valid .odt document.");
+  }
+}
+
+async function parseRtf(buffer: ArrayBuffer): Promise<string> {
+  try {
+    const text = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+    return text
+      .replace(/\{\\[^{}]*\}/g, "")
+      .replace(/\\[a-z]+\d*\s?/g, "")
+      .replace(/[{}\\]/g, "")
+      .replace(/\u0000/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  } catch (err) {
+    console.error("[Template Parse] RTF parsing failed:", err);
+    throw new Error("Failed to parse RTF file. Please upload a valid .rtf document.");
+  }
+}
+
 function safeString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -312,16 +349,33 @@ function normalizeAiResponse(
 
 function heuristicExtract(text: string): MouFormData {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const title = lines[0] || `Imported: uploaded`;
 
-  // naive section splitter
+  // --- Title: look for a title-like line, not just line[0] ---
+  let title = "";
+  for (const line of lines.slice(0, 15)) {
+    const up = line.toUpperCase();
+    // skip boilerplate headers, page numbers, logos
+    if (/^(PAGE|LOGO|HEADER|FOOTER|CONFIDENTIAL|DRAFT|VERSION|\d+\/\d+)$/.test(up)) continue;
+    if (line.length < 3 || line.length > 150) continue;
+    // prefer ALL CAPS or Title Case lines that look like headings
+    if (
+      (line === up && line.split(/\s+/).length >= 2) ||
+      /^[A-Z][a-z]+(\s+[A-Z][a-z]+)+/.test(line)
+    ) {
+      title = line;
+      break;
+    }
+  }
+  if (!title) title = lines[0]?.substring(0, 100) || "";
+
+  // --- Section splitter ---
   const sections: Record<string, string[]> = {};
   let current = "BODY";
   sections[current] = [];
   for (const line of lines) {
     const up = line.toUpperCase();
     if (
-      /^(PARTIES|PURPOSE|TERMS|TERMS AND CONDITIONS|TERMS & CONDITIONS|MILESTONES|DELIVERABLES|PAYMENT|SCOPE|GOVERNING LAW|CONFIDENTIALITY)$/
+      /^(PARTIES|PURPOSE|TERMS|TERMS AND CONDITIONS|TERMS & CONDITIONS|MILESTONES|DELIVERABLES|PAYMENT|SCOPE|GOVERNING LAW|CONFIDENTIALITY|DURATION|EFFECTIVE DATE|SIGNATURE)$/
         .test(up)
     ) {
       current = up;
@@ -331,37 +385,31 @@ function heuristicExtract(text: string): MouFormData {
     sections[current].push(line);
   }
 
-  const description = (sections["PURPOSE"] || sections["BODY"] || [])
-    .slice(0, 6).join("\n\n");
+  const description = (sections["PURPOSE"] || []).slice(0, 6).join("\n\n");
 
-  // attempt to infer agreement type from keywords
+  // --- Agreement type: only match when keyword is in a heading or prominent position ---
   let inferredType = "";
-  const upText = text.toUpperCase();
-  if (/CONFIDENTIAL|NON-DISCLOSURE|NDA/.test(upText)) inferredType = "NDA";
-  else if (/SERVICE LEVEL|SERVICE AGREEMENT|SLA|SERVICE/.test(upText)) {
-    inferredType = "Service Agreement";
-  } else if (
-    /JOINT VENTURE|EQUITY|CAPITAL CONTRIBUTION|EQUITY SPLIT/.test(
-      upText,
-    )
-  ) {
-    inferredType = "Joint Venture";
-  } else if (/SUPPLY|DELIVER|DELIVERY|VOLUME COMMITMENT/.test(upText)) {
-    inferredType = "Supply Agreement";
-  } else if (/PARTNERSHIP|PARTNER|PARTNERS/.test(upText)) {
-    inferredType = "Partnership Agreement";
-  }
+  const headingLines = lines.filter((l) => l === l.toUpperCase() && l.split(/\s+/).length >= 2);
+  const headingText = headingLines.join(" ");
+  if (/CONFIDENTIAL|NON-DISCLOSURE|\bNDA\b/.test(headingText)) inferredType = "NDA";
+  else if (/SERVICE LEVEL|SERVICE AGREEMENT|\bSLA\b/.test(headingText)) inferredType = "Service Agreement";
+  else if (/JOINT VENTURE|EQUITY SPLIT/.test(headingText)) inferredType = "Joint Venture";
+  else if (/SUPPLY AGREEMENT|DELIVERY TERMS/.test(headingText)) inferredType = "Supply Agreement";
+  else if (/PARTNERSHIP AGREEMENT/.test(headingText)) inferredType = "Partnership Agreement";
 
-  // try to extract party names from the PARTIES section or common patterns
+  // --- Party names: only from structured patterns, not random text ---
   const partiesSection = (sections["PARTIES"] || []).join(" \n");
   const partyNames: string[] = ["", ""];
-  const partyRegex = /Party\s*(?:A|1)\s*[:\-]\s*(.+)/i;
-  const partyRegexB = /Party\s*(?:B|2)\s*[:\-]\s*(.+)/i;
-  const betweenRegex = /BETWEEN\s+(.+)\s+AND\s+(.+)/i;
+  const partyRegex = /^Party\s*(?:A|1)\s*[:\-]\s*(.+)/i;
+  const partyRegexB = /^Party\s*(?:B|2)\s*[:\-]\s*(.+)/i;
+  // Between regex: require capitalized words (proper nouns/org names), not random text
+  const betweenRegex = /\bBETWEEN\s+([A-Z][A-Za-z\s&,.'"]{3,80})\s+AND\s+([A-Z][A-Za-z\s&,.'"]{3,80})/;
+
   let m = partiesSection.match(partyRegex);
   if (m && m[1]) partyNames[0] = m[1].trim();
   m = partiesSection.match(partyRegexB);
   if (m && m[1]) partyNames[1] = m[1].trim();
+
   if ((!partyNames[0] || !partyNames[1]) && betweenRegex.test(text)) {
     const mb = text.match(betweenRegex);
     if (mb && mb[1] && mb[2]) {
@@ -396,20 +444,19 @@ function heuristicExtract(text: string): MouFormData {
     title: title.substring(0, 200),
     start_date: "",
     end_date: "",
-    agreement_type: "",
-    business_objective: "",
-    party_names: ["", ""],
-    party_names: partyNames,
-    description: description.substring(0, 2000),
-    governing_law: "Laws of Kenya",
     agreement_type: inferredType,
-    confidentiality: /CONFIDENTIAL|NON-DISCLOSURE|NDA/i.test(text),
+    business_objective: "",
+    party_names: partyNames.filter(Boolean).length >= 2 ? partyNames : ["", ""],
+    description: description.substring(0, 2000),
+    governing_law: "",
+    confidentiality: Boolean(sections["CONFIDENTIALITY"]) ||
+      /CONFIDENTIAL|NON-DISCLOSURE|\bNDA\b/.test(headingText),
     ip_terms: "",
     renewal_terms: "",
     termination_clause: "",
     owning_department_id: 1,
     binding_metadata: {
-      description: true,
+      description: Boolean(description),
       governing_law: false,
       ip_terms: false,
       renewal_terms: false,
@@ -480,13 +527,17 @@ export const handler: Handlers = {
         content = await parseDocx(buffer);
       } else if (fileName.endsWith(".doc")) {
         content = await parseDoc(buffer);
+      } else if (fileName.endsWith(".odt")) {
+        content = await parseOdt(buffer);
+      } else if (fileName.endsWith(".rtf")) {
+        content = await parseRtf(buffer);
       } else if (fileName.endsWith(".txt") || fileName.endsWith(".md")) {
         content = new TextDecoder().decode(buffer);
       } else {
         return new Response(
           JSON.stringify({
             error:
-              "Unsupported file format. Use PDF, DOCX, TXT, MD, or convert .doc to .docx.",
+              "Unsupported file format. Accepted: PDF, DOCX, DOC, ODT, RTF, TXT, MD.",
           }),
           { status: 400, headers: { "Content-Type": "application/json" } },
         );

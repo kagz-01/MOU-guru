@@ -299,7 +299,7 @@ export default function TemplateGallery(
           <input
             id="template-upload"
             type="file"
-            accept=".txt,.md,.pdf,.docx,.doc"
+            accept=".txt,.md,.pdf,.docx,.doc,.odt,.rtf"
             class="hidden"
             onChange={async (e) => {
               const file = (e.target as HTMLInputElement).files?.[0];

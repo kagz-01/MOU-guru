@@ -62,6 +62,41 @@ async function readExtractableText(file: File): Promise<string> {
     }
   }
 
+  // ODT: ZIP containing content.xml
+  if (name.endsWith(".odt")) {
+    try {
+      const buffer = Buffer.from(await file.arrayBuffer());
+      const zip = await unzipper.Open.buffer(buffer);
+      const contentXml = zip.files.find((entry: { path: string }) =>
+        entry.path === "content.xml"
+      );
+      if (contentXml) {
+        const xml = await contentXml.async("string");
+        return xml
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+    } catch (error) {
+      console.warn("ODT text extraction failed", error);
+    }
+  }
+
+  // RTF: strip control words
+  if (name.endsWith(".rtf")) {
+    try {
+      const raw = await file.text();
+      return raw
+        .replace(/\{\\[^{}]*\}/g, "")
+        .replace(/\\[a-z]+\d*\s?/g, "")
+        .replace(/[{}\\]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    } catch (error) {
+      console.warn("RTF text extraction failed", error);
+    }
+  }
+
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     return new TextDecoder("utf-8", { fatal: false }).decode(bytes)
@@ -188,39 +223,51 @@ export function deriveExtractionPayload(
     0.45 + signalHits.length * 0.1 + (fileLooksLikeDoc ? 0.1 : 0),
   );
 
-  const title = likelyMou
-    ? "Strategic Partnership MOU (Extracted)"
-    : "Document review required";
+  // --- Extract actual title from text instead of hardcoding ---
+  const textLines = text.split(/\n/).map((l: string) => l.trim()).filter(Boolean);
+  let extractedTitle = "";
+  for (const line of textLines.slice(0, 15)) {
+    const up = line.toUpperCase();
+    if (/^(PAGE|LOGO|HEADER|FOOTER|CONFIDENTIAL|DRAFT|VERSION|\d+\/\d+)$/.test(up)) continue;
+    if (line.length < 3 || line.length > 150) continue;
+    if (line === up && line.split(/\s+/).length >= 2) {
+      extractedTitle = line;
+      break;
+    }
+  }
+  const title = extractedTitle || (likelyMou ? "Extracted MOU" : "Document review required");
   const referenceNo = likelyMou ? `MOU-${Date.now().toString().slice(-6)}` : "";
 
   const description = likelyMou
     ? "The uploaded document appears to contain an MOU-style agreement. Review the extracted details and adjust the fields before creating the protocol."
     : DEFAULT_REVIEW;
 
-  let governingLaw = "Kenya";
+  // --- Governing law: only set if explicitly found ---
+  let governingLaw = "";
   if (normalizedText.includes("uganda")) governingLaw = "Uganda";
   else if (normalizedText.includes("tanzania")) governingLaw = "Tanzania";
   else if (normalizedText.includes("kenya")) governingLaw = "Kenya";
 
+  // --- Only populate fields when actual content sections exist ---
+  const hasTerminationSection = /\b(termination|terminate|exit\s+conditions?|notice\s+period)\b/i.test(text);
   let terminationClause = "";
-  if (normalizedText.includes("termination")) {
+  if (hasTerminationSection) {
     terminationClause =
-      "termination terms will be defined to cover exit conditions, notice periods, and wrap-up responsibilities in a mutual written agreement.";
+      "termination terms will be defined to cover exit conditions, notice periods, and wrap-up responsibilities.";
   }
 
+  const hasIpSection = /\b(intellectual\s+property|ip\s+rights?|copyright|patent|trademark)\b/i.test(text);
   let ipTerms = "";
-  if (
-    normalizedText.includes("intellectual property") ||
-    normalizedText.includes(" ip ") || normalizedText.includes("ip")
-  ) {
+  if (hasIpSection) {
     ipTerms =
-      "the parties intend to clarify ownership, licensing, and handling of intellectual property arising from the collaboration.";
+      "Ownership, licensing, and handling of intellectual property arising from the collaboration will be defined.";
   }
 
+  const hasRenewalSection = /\b(renew(al)?|extend(ed)?|continu(e|ation))\b/i.test(text);
   let renewalTerms = "";
-  if (normalizedText.includes("renew")) {
+  if (hasRenewalSection) {
     renewalTerms =
-      "the parties intend to confirm whether the arrangement renews automatically or requires mutual written agreement.";
+      "Renewal terms will specify whether the arrangement renews automatically or requires mutual agreement.";
   }
 
   const startDate = parserMeta?.structured?.effective_date ||
