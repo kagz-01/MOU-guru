@@ -117,3 +117,43 @@ CREATE INDEX IF NOT EXISTS idx_departments_manager_id ON departments (manager_id
 
 ALTER TABLE IF EXISTS app_users
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+
+-- ============================================================================
+-- LEGAL STATUTES (RAG Knowledge Base)
+-- Verified, jurisdiction-specific law for AI-grounded analysis.
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS legal_statutes (
+  statute_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  jurisdiction TEXT NOT NULL DEFAULT 'Kenya',
+  act_title TEXT NOT NULL,
+  part_title TEXT,
+  section_title TEXT NOT NULL,
+  section_number TEXT,
+  content TEXT NOT NULL,
+  keywords TEXT[] DEFAULT '{}',
+  search_vector TSVECTOR,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_legal_statutes_jurisdiction ON legal_statutes (jurisdiction);
+CREATE INDEX IF NOT EXISTS idx_legal_statutes_act_title ON legal_statutes (act_title);
+CREATE INDEX IF NOT EXISTS idx_legal_statutes_search ON legal_statutes USING GIN (search_vector);
+
+-- Auto-update search_vector on insert/update
+CREATE OR REPLACE FUNCTION legal_statutes_search_vector_update() RETURNS TRIGGER AS $$
+BEGIN
+  NEW.search_vector :=
+    setweight(to_tsvector('english', COALESCE(NEW.act_title, '')), 'A') ||
+    setweight(to_tsvector('english', COALESCE(NEW.section_title, '')), 'A') ||
+    setweight(to_tsvector('english', COALESCE(NEW.part_title, '')), 'B') ||
+    setweight(to_tsvector('english', COALESCE(NEW.content, '')), 'C') ||
+    setweight(to_tsvector('english', COALESCE(array_to_string(NEW.keywords, ' '), '')), 'D');
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tsvector_update ON legal_statutes;
+CREATE TRIGGER tsvector_update
+  BEFORE INSERT OR UPDATE ON legal_statutes
+  FOR EACH ROW
+  EXECUTE FUNCTION legal_statutes_search_vector_update();
