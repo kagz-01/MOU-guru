@@ -476,7 +476,7 @@ const KENYA_STATUTES: Statute[] = [
   },
 ];
 
-async function seedKenyaLaws() {
+export async function seedKenyaLaws() {
   console.log("⚖️  [Legal Seeder] Starting Kenyan & General law seed...");
   let inserted = 0;
   let skipped = 0;

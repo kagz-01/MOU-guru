@@ -1,5 +1,6 @@
 import { execute } from "./connection.ts";
 import { seedDatabase } from "./seed.ts";
+import { seedKenyaLaws } from "../backend/scripts/seed_kenya_laws.ts";
 
 function splitSqlStatements(sql: string): string[] {
   const statements: string[] = [];
@@ -98,8 +99,11 @@ export async function runMigrationsAndSeed() {
   console.log(`📋 Running consolidated schema: ${schemaPath}`);
   await applySqlFile(schemaPath);
 
-  // Seed the database with default data
+  // Seed the database with default data (tenants, users, templates)
   await seedDatabase();
+
+  // Seed legal statutes for RAG (Kenyan & General law)
+  await seedKenyaLaws();
 
   return {
     appliedFiles: [schemaPath],
