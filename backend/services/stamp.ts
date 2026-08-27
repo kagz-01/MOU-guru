@@ -170,12 +170,8 @@ export const KRAStampProvider: StampProvider = {
 // ── Provider Registry ──
 const stampProviders = new Map<string, StampProvider>();
 
-export function registerStampProvider(provider: StampProvider) {
+function registerStampProvider(provider: StampProvider) {
   stampProviders.set(provider.name, provider);
-}
-
-export function listStampProviders(): string[] {
-  return Array.from(stampProviders.keys());
 }
 
 export function getStampProvider(name: string): StampProvider | undefined {

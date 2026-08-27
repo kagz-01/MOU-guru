@@ -57,7 +57,7 @@ export const handler: Handlers<DashboardData> = {
 };
 
 export default function Dashboard({ data, state }: PageProps<DashboardData>) {
-  const { stats, mous: _mous, recentSimulations, tenant, workQueue } = data;
+  const { stats, recentSimulations, tenant, workQueue } = data;
 
   // @ts-ignore: Deno Fresh ctx.state typing doesn't expose custom state fields
   const user = state.user as { name: string; role: string } | undefined;
@@ -69,23 +69,6 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
     : hour < 17
     ? "Good afternoon"
     : "Good evening";
-
-  // Segment message based on org type
-  let _segmentMessage =
-    "Get the pulse of your active MOUs, partner credibility, and legal risk alerts in one continuous view.";
-  if (tenant?.organization_type === "university") {
-    _segmentMessage =
-      "Manage academic partnerships, research grants, and student exchange agreements efficiently.";
-  } else if (tenant?.organization_type === "government") {
-    _segmentMessage =
-      "Oversee public sector MOUs, compliance requirements, and inter-agency collaborations.";
-  } else if (tenant?.organization_type === "ngo") {
-    _segmentMessage =
-      "Track donor agreements, project MOUs, and implementation partnerships.";
-  } else if (tenant?.organization_type === "corporate") {
-    _segmentMessage =
-      "Monitor B2B contracts, vendor agreements, and joint venture protocols.";
-  }
 
   // Triage data
   const overdueCount = stats?.overdue_obligations || 0;

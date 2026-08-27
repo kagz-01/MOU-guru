@@ -33,7 +33,7 @@ export const handler: Handlers = {
       const conditions = [
         "(t.visibility = 'public' OR (t.visibility = 'workspace' AND t.tenant_id = $2) OR (t.visibility = 'private' AND t.owner_id = $1))",
       ];
-      const params: unknown[] = [decoded.user_id, decoded.tenant_id ?? null];
+      const params: unknown[] = [decoded.user_id, decoded.tenant_id || null];
       let paramIdx = 3;
 
       if (safeVisibility) {
@@ -100,7 +100,7 @@ export const handler: Handlers = {
          RETURNING template_id`,
         [
           decoded.user_id,
-          decoded.tenant_id ?? null,
+          decoded.tenant_id || null,
           title.trim(),
           description || null,
           category || "General",

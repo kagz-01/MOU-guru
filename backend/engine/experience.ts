@@ -179,7 +179,6 @@ function buildExperiencePrompt(context: ExperienceContext): string {
     const due = new Date(o.due_date).getTime();
     return due >= Date.now() && due <= Date.now() + 1000 * 60 * 60 * 24 * 30;
   }).length;
-  const _missingParties = parties.length === 0;
   const riskCount = simulations.length;
   const finalized = mou.is_finalized;
   const recentActivityLines = recentActivity && recentActivity.length

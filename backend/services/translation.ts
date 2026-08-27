@@ -6,22 +6,6 @@ const LIBRETRANSLATE_URL = Deno.env.get("LIBRETRANSLATE_URL") ||
   "https://libretranslate.com/translate";
 const LIBRETRANSLATE_API_KEY = Deno.env.get("LIBRETRANSLATE_API_KEY") || "";
 
-// deno-lint-ignore no-unused-vars
-const SUPPORTED_SOURCE_LANGS = [
-  "en",
-  "sw",
-  "fr",
-  "es",
-  "pt",
-  "ar",
-  "zh",
-  "ja",
-  "ko",
-  "de",
-  "it",
-  "ru",
-];
-
 export type TranslationResult = {
   translated_text: string;
   source_lang: string;

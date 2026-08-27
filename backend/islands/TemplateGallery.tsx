@@ -6,6 +6,7 @@ import {
   MouFormData,
   MouTemplate,
 } from "../utils/templates.ts";
+import AiDrafterChat from "./AiDrafterChat.tsx";
 
 interface TemplateGalleryProps {
   onSelectTemplate: (data: MouFormData) => void;
@@ -86,9 +87,6 @@ export default function TemplateGallery(
     [],
   );
   const [useAi, setUseAi] = useState(true);
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
-  const [aiGenerateError, setAiGenerateError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [saveInProgress, setSaveInProgress] = useState(false);
@@ -167,66 +165,6 @@ export default function TemplateGallery(
 
   const applyImported = (data: MouFormData) => {
     onSelectTemplate({ ...emptyTemplateData, ...data });
-  };
-
-  const generateAiDraft = async () => {
-    setAiGenerateError(null);
-    if (!aiPrompt.trim()) {
-      setAiGenerateError(
-        "Please provide a brief description for the AI draft.",
-      );
-      return;
-    }
-
-    setIsGeneratingAi(true);
-    try {
-      const res = await fetch("/api/templates/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: aiPrompt.trim() }),
-      });
-
-      const payload = await res.json();
-      if (!res.ok) {
-        throw new Error(
-          payload.message || payload.error || "AI generation failed.",
-        );
-      }
-
-      const generated = payload.template;
-      if (!generated || !generated.content_html) {
-        throw new Error("AI returned an invalid draft.");
-      }
-
-      const aiTemplate: MouTemplate = {
-        id: `ai-${Date.now()}`,
-        title: String(generated.title || "AI Draft"),
-        description: String(generated.description || "AI generated MOU draft."),
-        icon: "ai-bot",
-        data: {
-          title: String(generated.title || "AI Draft"),
-          description: String(
-            generated.description || "AI generated MOU draft.",
-          ),
-          category: String(generated.category || "Generated"),
-          content_html: String(generated.content_html),
-          source_template_id: undefined,
-        },
-      };
-
-      setPending({
-        template: aiTemplate,
-        label: "AI Draft",
-        immediateUse: true,
-      });
-      setIsAiModalOpen(false);
-    } catch (err) {
-      setAiGenerateError(
-        err instanceof Error ? err.message : "AI generation failed.",
-      );
-    } finally {
-      setIsGeneratingAi(false);
-    }
   };
 
   const categoryTemplates = MOU_TEMPLATE_CATEGORIES.find(
@@ -879,87 +817,33 @@ export default function TemplateGallery(
         </div>
       )}
 
-      {/* AI Drafter Modal */}
+      {/* AI Drafter Modal — Conversational Chat */}
       {isAiModalOpen && (
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
-          <div class="bg-background/90 rounded-[2rem] border border-border/20 p-8 w-[min(900px,92%)] shadow-2xl relative overflow-hidden">
-            <div class="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent opacity-50 pointer-events-none">
+          <div class="bg-background/90 rounded-[2rem] border border-border/20 w-[min(700px,92%)] h-[min(600px,85vh)] shadow-2xl relative overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-border/10">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.35em] text-primary">
+                  <Bot size={14} />
+                  <span>AI DRAFTER</span>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAiModalOpen(false)}
+                class="w-9 h-9 flex items-center justify-center rounded-full bg-background/20 hover:bg-background/40 transition-colors text-sm"
+              >
+                ✕
+              </button>
             </div>
-
-            <div class="relative z-10 space-y-8">
-              <div class="flex items-start justify-between mb-4">
-                <div class="space-y-2">
-                  <span class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.35em] text-primary">
-                    <span>AI PROMPT</span>
-                  </span>
-                  <h3 class="text-3xl md:text-4xl font-black tracking-tight text-foreground max-w-3xl">
-                    Tell us the deal and we’ll draft the first MOU for you.
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsAiModalOpen(false)}
-                  class="w-10 h-10 flex items-center justify-center rounded-full bg-background/20 hover:bg-background/40 transition-colors"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div class="grid gap-4 bg-background/50 rounded-2xl p-5 border border-border/10">
-                <div class="flex items-start gap-3">
-                  <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary text-lg">
-                    👤
-                  </span>
-                  <div class="rounded-3xl border border-border/10 bg-background px-4 py-3 text-sm text-foreground shadow-sm">
-                    e.g. We are partnering to build a new AI data center in
-                    Nairobi over the next 5 years. Outline the obligations for
-                    both sides.
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent text-lg">
-                    🤖
-                  </span>
-                  <div class="rounded-3xl border border-border/10 bg-background px-4 py-3 text-sm text-foreground shadow-sm">
-                    I’ll draft a first agreement with clear objectives,
-                    deliverables, timelines, and governance for your review.
-                  </div>
-                </div>
-              </div>
-
-              <div class="space-y-4">
-                <textarea
-                  value={aiPrompt}
-                  onChange={(e) =>
-                    setAiPrompt((e.target as HTMLTextAreaElement).value)}
-                  placeholder="Type your prompt here... Be as specific as you like about the terms, parties, and scope."
-                  class="w-full min-h-[16rem] resize-none rounded-[1.75rem] border border-border/30 bg-background/80 px-6 py-5 text-lg text-foreground focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
-                />
-
-                {aiGenerateError && (
-                  <p class="text-sm text-rose-400 font-semibold">
-                    {aiGenerateError}
-                  </p>
-                )}
-
-                <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setAiPrompt("")}
-                    class="px-6 py-3 rounded-full border border-border/20 bg-background text-sm font-semibold hover:bg-foreground/5 transition-all"
-                  >
-                    Clear prompt
-                  </button>
-                  <button
-                    type="button"
-                    onClick={generateAiDraft}
-                    disabled={isGeneratingAi}
-                    class="px-8 py-3 rounded-full bg-primary text-primary-foreground text-sm font-bold uppercase tracking-widest shadow-lg hover:shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-50"
-                  >
-                    {isGeneratingAi ? "Generating..." : "Generate AI Draft"}
-                  </button>
-                </div>
-              </div>
+            <div class="flex-1 min-h-0 overflow-hidden">
+              <AiDrafterChat
+                onSelectTemplate={(data) => {
+                  onSelectTemplate(data);
+                  setIsAiModalOpen(false);
+                }}
+                onClose={() => setIsAiModalOpen(false)}
+              />
             </div>
           </div>
         </div>

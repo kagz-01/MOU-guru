@@ -53,28 +53,6 @@ export async function logAIGeneration(
   }
 }
 
-/** Phase 4: Finalize AI feedback with model tracking */
-export async function finalizeAIFeedback(
-  mouId: string,
-  finalText: string,
-  model: AIModel,
-): Promise<void> {
-  try {
-    // Phase 4: Use exact match for similarity (can be replaced with semantic similarity later)
-    const exactMatch = 1.0;
-    const accepted = true;
-
-    await execute(
-      `UPDATE ai_feedback_logs 
-       SET final_text = $1, similarity_score = $2, accepted = $3, model_used = $4
-       WHERE mou_id = $5 AND final_text IS NULL`,
-      [finalText, exactMatch, accepted, model, mouId],
-    );
-  } catch (e) {
-    console.error("[AI Telemetry] Failed to finalize feedback:", e);
-  }
-}
-
 /** Phase 4: Search similar clauses (unchanged, RAG functionality) */
 export async function searchSimilarClauses(
   category: string,

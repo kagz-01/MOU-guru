@@ -18,7 +18,8 @@ export const handler: Handlers = {
   async GET(req) {
     try {
       const decoded = await authenticateRequest(req);
-      const tenantId = (decoded as { tenant_id?: string })?.tenant_id || null;
+      const rawTenant = (decoded as { tenant_id?: string })?.tenant_id;
+      const tenantId = rawTenant && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawTenant) ? rawTenant : null;
 
       const tid = tenantId ? [tenantId] : [];
 

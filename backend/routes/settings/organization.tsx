@@ -6,11 +6,8 @@ import {
   Tenant,
   updateTenant,
 } from "../../../database/models/tenant.ts";
-import { SUPPORTED_AUTH_LANGS as _SUPPORTED_AUTH_LANGS } from "../../utils/auth_locale.ts";
-import { SECTORS as _SECTORS } from "../../utils/sectors.ts";
 import {
   buildTenantCredibilitySummary,
-  CredibilityEvidence as _CredibilityEvidence,
   CredibilitySummary,
 } from "../../services/credibility.ts";
 import OrganizationManager from "../../islands/OrganizationManager.tsx";

@@ -57,16 +57,8 @@ export interface DeliveryAdapter {
 
 const adapters = new Map<string, DeliveryAdapter>();
 
-export function registerDeliveryAdapter(adapter: DeliveryAdapter) {
+function registerDeliveryAdapter(adapter: DeliveryAdapter) {
   adapters.set(adapter.name, adapter);
-}
-
-export function listDeliveryAdapters(): string[] {
-  return Array.from(adapters.keys());
-}
-
-export function getDeliveryAdapter(name: string): DeliveryAdapter | null {
-  return adapters.get(name) ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -268,9 +260,6 @@ registerDeliveryAdapter(AfricaTalkingSMSAdapter);
 registerDeliveryAdapter(WhatsAppBusinessAdapter);
 
 export default {
-  registerDeliveryAdapter,
-  listDeliveryAdapters,
-  getDeliveryAdapter,
   sendDelivery,
   MockDeliveryAdapter,
   AfricaTalkingSMSAdapter,

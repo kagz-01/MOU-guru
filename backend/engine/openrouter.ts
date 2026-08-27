@@ -23,8 +23,6 @@ const FREE_MODELS = [
   "openai/gpt-oss-20b:free",
 ] as const;
 
-export type FreeModelId = (typeof FREE_MODELS)[number];
-
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 function fetchWithTimeout(
@@ -62,6 +60,7 @@ interface OpenRouterRequestOptions {
 
 /**
  * Send a raw chat-completion request to OpenRouter.
+ * Rotates through free models if the specified model fails.
  * Returns the assistant message content as a string.
  */
 export async function openrouterChat(
@@ -72,43 +71,68 @@ export async function openrouterChat(
     throw new Error("OPENROUTER_API_KEY is not configured");
   }
 
-  const model = options?.model ?? FREE_MODELS[0];
-  const body: Record<string, unknown> = {
-    model,
-    messages,
-    temperature: options?.temperature ?? 0.1,
-  };
-  if (options?.maxTokens) body.max_tokens = options.maxTokens;
-  if (options?.responseFormat) body.response_format = options.responseFormat;
+  const requestedModel = options?.model;
+  const models = requestedModel
+    ? [requestedModel, ...FREE_MODELS.filter((m) => m !== requestedModel)]
+    : [...FREE_MODELS];
 
-  const resp = await fetchWithTimeout(
-    `${OPENROUTER_BASE_URL}/chat/completions`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": Deno.env.get("APP_BASE") || "http://localhost:8000",
-        "X-OpenRouter-Title": "MOU-Guru",
-      },
-      body: JSON.stringify(body),
-    },
-    options?.timeoutMs ?? 15000,
+  const lastErrors: unknown[] = [];
+
+  for (const model of models) {
+    const body: Record<string, unknown> = {
+      model,
+      messages,
+      temperature: options?.temperature ?? 0.1,
+    };
+    if (options?.maxTokens) body.max_tokens = options.maxTokens;
+    if (options?.responseFormat) body.response_format = options.responseFormat;
+
+    try {
+      const resp = await fetchWithTimeout(
+        `${OPENROUTER_BASE_URL}/chat/completions`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": Deno.env.get("APP_BASE") || "http://localhost:8000",
+            "X-OpenRouter-Title": "MOU-Guru",
+          },
+          body: JSON.stringify(body),
+        },
+        options?.timeoutMs ?? 15000,
+      );
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        console.warn(`[OpenRouter] ${model} returned ${resp.status}: ${errText.slice(0, 200)}`);
+        lastErrors.push(new Error(`${resp.status}: ${errText.slice(0, 200)}`));
+        continue;
+      }
+
+      const json = await resp.json();
+      const content = json.choices?.[0]?.message?.content;
+      if (!content) {
+        lastErrors.push(new Error("Empty content"));
+        continue;
+      }
+      return { content, model: json.model ?? model };
+    } catch (err) {
+      console.warn(`[OpenRouter] ${model} failed:`, err instanceof Error ? err.message : err);
+      lastErrors.push(err);
+      continue;
+    }
+  }
+
+  throw new Error(
+    `All OpenRouter models failed. Last: ${
+      lastErrors.length > 0
+        ? (lastErrors[lastErrors.length - 1] instanceof Error
+          ? lastErrors[lastErrors.length - 1].message
+          : String(lastErrors[lastErrors.length - 1]))
+        : "no models attempted"
+    }`,
   );
-
-  if (!resp.ok) {
-    const errText = await resp.text();
-    throw new Error(
-      `OpenRouter ${resp.status}: ${errText.slice(0, 300)}`,
-    );
-  }
-
-  const json = await resp.json();
-  const content = json.choices?.[0]?.message?.content;
-  if (!content) {
-    throw new Error("OpenRouter returned empty content");
-  }
-  return { content, model: json.model ?? model };
 }
 
 // ─── High-level helpers used by llm.ts and other modules ────────────────────
@@ -219,27 +243,6 @@ export async function askOpenRouterText(
         : "no models"
     }`,
   );
-}
-
-/**
- * Health-check: returns true if at least one free model responds.
- */
-export async function openrouterHealthCheck(): Promise<boolean> {
-  if (!OPENROUTER_API_KEY) return false;
-  try {
-    const { content } = await openrouterChat(
-      [{ role: "user", content: "Say OK" }],
-      { model: FREE_MODELS[0], maxTokens: 10, timeoutMs: 8000 },
-    );
-    return content.toUpperCase().includes("OK");
-  } catch {
-    return false;
-  }
-}
-
-/** Expose the free-model list for health / diagnostics. */
-export function getFreeModels(): readonly string[] {
-  return FREE_MODELS;
 }
 
 export function hasOpenRouterKey(): boolean {

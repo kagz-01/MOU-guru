@@ -72,6 +72,7 @@ import * as $api_mou_id_versions from "./routes/api/mou/[id]/versions.ts";
 import * as $api_mou_analyze from "./routes/api/mou/analyze.ts";
 import * as $api_mou_context from "./routes/api/mou/context.ts";
 import * as $api_mou_create from "./routes/api/mou/create.ts";
+import * as $api_mou_drafter from "./routes/api/mou/drafter.ts";
 import * as $api_mou_extract from "./routes/api/mou/extract.ts";
 import * as $api_mou_simulate from "./routes/api/mou/simulate.ts";
 import * as $api_mou_suggest from "./routes/api/mou/suggest.ts";
@@ -143,6 +144,7 @@ import * as $synthesis from "./routes/synthesis.tsx";
 import * as $terms from "./routes/terms.tsx";
 import * as $verify from "./routes/verify.tsx";
 import * as $Accordion from "./islands/Accordion.tsx";
+import * as $AiDrafterChat from "./islands/AiDrafterChat.tsx";
 import * as $AmendmentManager from "./islands/AmendmentManager.tsx";
 import * as $AmendmentModal from "./islands/AmendmentModal.tsx";
 import * as $AnalyticsFilterIsland from "./islands/AnalyticsFilterIsland.tsx";
@@ -286,6 +288,7 @@ const manifest = {
     "./routes/api/mou/analyze.ts": $api_mou_analyze,
     "./routes/api/mou/context.ts": $api_mou_context,
     "./routes/api/mou/create.ts": $api_mou_create,
+    "./routes/api/mou/drafter.ts": $api_mou_drafter,
     "./routes/api/mou/extract.ts": $api_mou_extract,
     "./routes/api/mou/simulate.ts": $api_mou_simulate,
     "./routes/api/mou/suggest.ts": $api_mou_suggest,
@@ -360,6 +363,7 @@ const manifest = {
   },
   islands: {
     "./islands/Accordion.tsx": $Accordion,
+    "./islands/AiDrafterChat.tsx": $AiDrafterChat,
     "./islands/AmendmentManager.tsx": $AmendmentManager,
     "./islands/AmendmentModal.tsx": $AmendmentModal,
     "./islands/AnalyticsFilterIsland.tsx": $AnalyticsFilterIsland,
