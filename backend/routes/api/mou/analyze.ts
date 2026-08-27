@@ -2,8 +2,8 @@
 // Phase 3: AI Obligation Extraction & Risk Analysis
 import { Handlers } from "$fresh/server.ts";
 import * as obligationModel from "../../../../database/models/obligation.ts";
+import { hasOpenRouterKey } from "../../../engine/openrouter.ts";
 
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
 const OLLAMA_MODEL = Deno.env.get("OLLAMA_MODEL") || "llama3";
 
@@ -24,8 +24,8 @@ export const handler: Handlers = {
       console.log("📋 Extracting obligations from MOU...");
       let obligations: ExtractedObligation[] = [];
       try {
-        if (GEMINI_API_KEY) {
-          console.log("🤖 Running Gemini AI Obligation Extraction...");
+        if (hasOpenRouterKey()) {
+          console.log("🤖 Running OpenRouter AI Obligation Extraction...");
           obligations = await extractObligationsWithGemini(data);
         } else if (OLLAMA_URL) {
           console.log("🦙 Running Ollama AI Obligation Extraction...");
@@ -46,7 +46,7 @@ export const handler: Handlers = {
       console.log("🛡️ Running risk analysis...");
       let analysis;
       try {
-        if (GEMINI_API_KEY) {
+        if (hasOpenRouterKey()) {
           analysis = await analyzeWithGemini(data);
         } else if (OLLAMA_URL) {
           analysis = await analyzeWithOllama(data);
@@ -792,7 +792,7 @@ Schema for each obligation:
 
     return normalized;
   } catch (e) {
-    console.warn("[Analyze] Gemini extraction failed, using fallback", e);
+    console.warn("[Analyze] AI extraction failed, using fallback", e);
     return fallback;
   }
 }
@@ -1167,7 +1167,7 @@ Return a JSON object ONLY, with no markdown formatting, no backticks, and no ext
     return raw;
   } catch (e) {
     console.warn(
-      "[Analyze] Gemini legal analysis failed, falling back to local analysis",
+      "[Analyze] AI legal analysis failed, falling back to local analysis",
       e,
     );
     return analyzeLocally(data);

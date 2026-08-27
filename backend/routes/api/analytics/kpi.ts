@@ -8,7 +8,7 @@ export const handler: Handlers = {
   async GET(req) {
     try {
       const decoded = await authenticateRequest(req);
-      const tenantId = (decoded as { tenant_id?: string })?.tenant_id ?? null;
+      const tenantId = (decoded as { tenant_id?: string })?.tenant_id || null;
 
       const tid = tenantId ? [tenantId] : [];
       const tenantJoin = tenantId ? "JOIN mous m ON o.mou_id = m.mou_id" : "";

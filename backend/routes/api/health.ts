@@ -3,6 +3,7 @@
 
 import { Handlers } from "$fresh/server.ts";
 import { validateLLMConfig } from "../../engine/llm.ts";
+import { hasOpenRouterKey } from "../../engine/openrouter.ts";
 import { validateRuntimeConfig } from "../../../utils/config.ts";
 
 type HealthStatus = "ok" | "degraded" | "down";
@@ -77,7 +78,9 @@ async function checkLegalKB(): Promise<HealthCheck> {
 
 function checkLLM(): HealthCheck & { model?: string } {
   const { ok, message } = validateLLMConfig();
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-1.5-pro";
+  const model = hasOpenRouterKey()
+    ? "openrouter (free models)"
+    : Deno.env.get("OLLAMA_MODEL") || "llama3";
   return {
     status: ok ? "ok" : "degraded",
     message,

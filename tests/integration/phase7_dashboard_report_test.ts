@@ -6,7 +6,7 @@ import {
 
 Deno.env.set("MOCK_DB", "true");
 Deno.env.set("ENABLE_CRON", "false");
-Deno.env.set("GEMINI_API_KEY", "mock-key");
+Deno.env.set("OPENROUTER_API_KEY", "mock-key");
 
 Deno.test({
   name:

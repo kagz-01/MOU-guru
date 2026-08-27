@@ -9,12 +9,12 @@ Deno.test({
   async fn() {
     const previousMockDb = Deno.env.get("MOCK_DB");
     const previousEnableCron = Deno.env.get("ENABLE_CRON");
-    const previousGeminiKey = Deno.env.get("GEMINI_API_KEY");
+    const previousOpenRouterKey = Deno.env.get("OPENROUTER_API_KEY");
     const previousOllamaUrl = Deno.env.get("OLLAMA_URL");
 
     Deno.env.set("MOCK_DB", "true");
     Deno.env.set("ENABLE_CRON", "false");
-    Deno.env.delete("GEMINI_API_KEY");
+    Deno.env.delete("OPENROUTER_API_KEY");
     Deno.env.delete("OLLAMA_URL");
 
     const { runMigrationsAndSeed } = await import(
@@ -101,10 +101,10 @@ Deno.test({
       } else {
         Deno.env.set("ENABLE_CRON", String(previousEnableCron));
       }
-      if (previousGeminiKey === null) {
-        Deno.env.delete("GEMINI_API_KEY");
+      if (previousOpenRouterKey === null) {
+        Deno.env.delete("OPENROUTER_API_KEY");
       } else {
-        Deno.env.set("GEMINI_API_KEY", String(previousGeminiKey));
+        Deno.env.set("OPENROUTER_API_KEY", String(previousOpenRouterKey));
       }
       if (previousOllamaUrl === null) {
         Deno.env.delete("OLLAMA_URL");

@@ -1,22 +1,24 @@
 // backend/engine/llm.ts
+// Unified LLM layer: OpenRouter free models (primary) → Ollama (fallback).
 import {
   logAIGeneration,
   searchSimilarClauses,
 } from "../services/ai_telemetry.ts";
 import { CircuitBreaker } from "../utils/circuit_breaker.ts";
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-// Override model via env for easy testing/downgrade. Default to gemini-1.5-pro.
-const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-1.5-pro";
+import {
+  askOpenRouterJSON,
+  hasOpenRouterKey,
+} from "./openrouter.ts";
+
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
 const OLLAMA_MODEL = Deno.env.get("OLLAMA_MODEL") || "llama3";
-const MAX_RETRIES = 2;
 
 // Circuit breakers for each LLM provider to prevent cascading failures
-const geminiCb = new CircuitBreaker({
+const openrouterCb = new CircuitBreaker({
   failureThreshold: 3,
   successThreshold: 2,
-  resetTimeout: 60000, // 1 minute before retrying after open
-  timeout: 8000, // fail the call after 8s
+  resetTimeout: 60000,
+  timeout: 15000,
 });
 
 const ollamaCb = new CircuitBreaker({
@@ -31,21 +33,23 @@ const ollamaCb = new CircuitBreaker({
  * Call this once before enabling agents to avoid silent failures.
  */
 export function validateLLMConfig(): { ok: boolean; message: string } {
-  if (!GEMINI_API_KEY && !OLLAMA_URL) {
+  if (!hasOpenRouterKey() && !OLLAMA_URL) {
     return {
       ok: false,
       message:
-        "No LLM configured — set GEMINI_API_KEY or OLLAMA_URL for AI features.",
+        "No LLM configured — set OPENROUTER_API_KEY or OLLAMA_URL for AI features.",
     };
   }
-  const active = GEMINI_API_KEY
-    ? `gemini:${GEMINI_MODEL}`
+  const active = hasOpenRouterKey()
+    ? "openrouter (free models)"
     : `ollama:${OLLAMA_MODEL}`;
   return {
     ok: true,
     message: `LLM configured: ${active}`,
   };
 }
+
+// ─── Ollama fallback ────────────────────────────────────────────────────────
 
 async function askOllamaJSON<T>(
   prompt: string,
@@ -93,11 +97,8 @@ async function askOllamaJSON<T>(
   });
 }
 
-/**
- * Generic function to call Gemini with a highly-structured prompt and enforce JSON return.
- * Automatically falls back to the provided fallback value on any error. If Gemini returns
- * model-not-found or 400/404, will attempt Ollama if configured.
- */
+// ─── Helpers ────────────────────────────────────────────────────────────────
+
 function fetchWithTimeout(
   input: RequestInfo,
   init: RequestInit,
@@ -112,18 +113,17 @@ function fetchWithTimeout(
   }
 }
 
+/**
+ * Primary LLM entry-point.
+ * Tries OpenRouter free models → Ollama → hardcoded fallback.
+ * Named `askGeminiJSON` for backward compatibility with existing imports.
+ */
 export async function askGeminiJSON<T>(
   prompt: string,
   fallbackResponse: T,
   options?: { mouId?: string; ragCategory?: string; logTelemetry?: boolean },
 ): Promise<T> {
-  if (!GEMINI_API_KEY) {
-    console.warn(
-      "[Engine LLM] No GEMINI_API_KEY — falling back to Ollama or default.",
-    );
-    return await askOllamaJSON(prompt, fallbackResponse);
-  }
-
+  // ── RAG enrichment ──────────────────────────────────────────────────
   let ragContext = "";
   if (options?.ragCategory) {
     const similar = await searchSimilarClauses(options.ragCategory);
@@ -137,102 +137,52 @@ export async function askGeminiJSON<T>(
   const enhancedPrompt =
     `${prompt}${ragContext}\n\nRETURN ONLY VALID JSON. Do not include markdown fences (triple backticks). Just return the raw JSON object or array.`;
 
-  const apiUrl =
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-
-  return await geminiCb.execute<T>(async () => {
-    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-      try {
-        const response = await fetchWithTimeout(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: enhancedPrompt }] }],
-            generationConfig: {
-              temperature: 0.1, // Keep deterministic for agent tasks
-            },
-          }),
-        }, 8000);
-
-        if (!response.ok) {
-          const errText = await response.text();
-          // Don't retry on auth errors or model-not-found — log and fall back immediately
-          if (response.status === 400 || response.status === 404) {
-            console.warn(
-              `[Engine LLM] Gemini returned ${response.status}. Checking Ollama fallback. Message: ${
-                errText.slice(0, 200)
-              }`,
-            );
-            // Switch to Ollama fallback by throwing
-            throw new Error(`Gemini ${response.status}`);
-          }
+  // ── Try OpenRouter free models ──────────────────────────────────────
+  if (hasOpenRouterKey()) {
+    try {
+      const result = await openrouterCb.execute<T>(
+        async () => {
+          return await askOpenRouterJSON<T>(enhancedPrompt, fallbackResponse, {
+            temperature: 0.1,
+            timeoutMs: 15000,
+          });
+        },
+        () => {
           console.warn(
-            `[Engine LLM] Gemini API error (attempt ${attempt}/${MAX_RETRIES}) status=${response.status}`,
+            "[Engine LLM] OpenRouter circuit breaker open — falling back to Ollama",
           );
-          if (attempt < MAX_RETRIES) {
-            await new Promise((r) => setTimeout(r, 1000 * attempt)); // exponential backoff
-            continue;
-          }
-          throw new Error(
-            `Gemini API error after ${MAX_RETRIES} attempts: ${
-              errText.slice(0, 200)
-            }`,
-          );
-        }
+          throw new Error("OpenRouter circuit breaker open");
+        },
+      );
 
-        const data = await response.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-        if (!rawText) {
-          console.warn(
-            "[Engine LLM] Empty response from Gemini. Trying Ollama fallback.",
-          );
-          throw new Error("Empty Gemini response");
-        }
-
-        // Strip any markdown fencing if the model ignored instructions
-        const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "")
-          .trim();
-
-        if (options?.logTelemetry && options?.mouId) {
-          // Run asynchronously so it doesn't block the response
-          logAIGeneration(
-            options.mouId || "",
-            enhancedPrompt,
-            cleanText,
-            "gemini",
-            "success",
-            0,
-            undefined,
-          ).catch(console.error);
-        }
-
-        return JSON.parse(cleanText) as T;
-      } catch (error) {
-        console.warn(
-          `[Engine LLM] Network/parse error (attempt ${attempt}/${MAX_RETRIES}):`,
-          error instanceof Error ? error.message : error,
-        );
-        if (attempt < MAX_RETRIES) {
-          await new Promise((r) => setTimeout(r, 1000 * attempt));
-          continue;
-        }
-        throw error; // re-throw after all retries exhausted - circuit breaker will track this failure
+      if (options?.logTelemetry && options?.mouId) {
+        logAIGeneration(
+          options.mouId,
+          enhancedPrompt,
+          JSON.stringify(result),
+          "openrouter",
+          "success",
+          0,
+          undefined,
+        ).catch(console.error);
       }
+
+      return result;
+    } catch (err) {
+      console.warn(
+        "[Engine LLM] OpenRouter failed, trying Ollama fallback:",
+        err instanceof Error ? err.message : err,
+      );
     }
-    throw new Error("Unreachable"); // TypeScript satisfaction
-  }, () => {
-    console.warn(
-      "[Engine LLM] Gemini circuit breaker open — falling back to Ollama or default",
-    );
-    return askOllamaJSON(prompt, fallbackResponse);
-  });
+  }
+
+  // ── Fallback: Ollama ────────────────────────────────────────────────
+  return await askOllamaJSON(enhancedPrompt, fallbackResponse);
 }
 
 /**
  * Unified LLM call helper with circuit breaker, timeout, fallback, and telemetry.
  * Used by all agents to standardize LLM interactions.
- * Note: Uses the existing logAIGeneration signature (3 arguments: mouId, prompt, generatedText).
  */
 export async function callLLM<T>(
   prompt: string,
@@ -242,79 +192,56 @@ export async function callLLM<T>(
 ): Promise<T> {
   const start = Date.now();
 
-  // If no Gemini key, immediately use Ollama fallback
-  if (!Deno.env.get("GEMINI_API_KEY")) {
+  // If no OpenRouter key and no Ollama, return fallback immediately
+  if (!hasOpenRouterKey() && !OLLAMA_URL) {
     const duration = Date.now() - start;
     await logAIGeneration(
       mouId || "",
       prompt,
       JSON.stringify(fallback),
-      "ollama",
+      "none",
       "fallback",
       duration,
     );
     console.log(
-      `[callLLM] No Gemini key — using Ollama fallback for ${agentName}`,
+      `[callLLM] No LLM configured — using fallback for ${agentName}`,
     );
     return fallback;
   }
 
-  // Try via circuit breaker
+  // Try via askGeminiJSON (which handles OpenRouter → Ollama chain)
   try {
-    const result = await geminiCb.execute<T>(
-      async () => {
-        const response = await askGeminiJSON<T>(prompt, fallback, {
-          logTelemetry: true,
-          mouId: mouId || undefined,
-        });
-        return response;
-      },
-      async () => {
-        // Circuit breaker is OPEN — return fallback
-        const duration = Date.now() - start;
-        await logAIGeneration(
-          mouId || "",
-          prompt,
-          JSON.stringify(fallback),
-          "gemini",
-          "fallback",
-          duration,
-        );
-        console.warn(
-          `[callLLM] Gemini circuit breaker OPEN for ${agentName} — using fallback`,
-        );
-        return fallback;
-      },
-    );
+    const result = await askGeminiJSON<T>(prompt, fallback, {
+      logTelemetry: true,
+      mouId: mouId || undefined,
+    });
 
     const duration = Date.now() - start;
-
-    // Success — log with model=gemini and status=success
+    const provider = hasOpenRouterKey() ? "openrouter" : "ollama";
     await logAIGeneration(
       mouId || "",
       prompt,
       JSON.stringify(result),
-      "gemini",
+      provider,
       "success",
       duration,
     );
-    console.log(`[callLLM] Gemini success for ${agentName} in ${duration}ms`);
+    console.log(
+      `[callLLM] ${provider} success for ${agentName} in ${duration}ms`,
+    );
     return result;
   } catch (error) {
     const duration = Date.now() - start;
-
-    // All retries exhausted or circuit breaker tracked the failure
-    const modelUsed = geminiCb.state === "OPEN" ? "gemini (open)" : "gemini";
     await logAIGeneration(
       mouId || "",
       prompt,
       JSON.stringify(fallback),
-      modelUsed,
+      "error",
       "error",
       duration,
     );
     console.error(
-      `[callLLM] Gemini failed for ${agentName} after retries/breaker:`,
+      `[callLLM] All providers failed for ${agentName}:`,
       error,
     );
     return fallback;

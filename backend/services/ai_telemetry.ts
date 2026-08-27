@@ -1,10 +1,8 @@
 import { execute, queryObject } from "../../database/connection.ts";
 
 export type AIModel =
-  | "gemini-1.5-pro"
+  | "openrouter"
   | "gemini-1.5-flash"
-  | "gemini-1.5-flash-8k"
-  | "gemini-1.5-flash-1k"
   | "llama3"
   | "llama3.2:1b"
   | "deepseek-r1:1.5b"

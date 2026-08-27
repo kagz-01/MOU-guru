@@ -28,14 +28,14 @@ export const handler: Handlers<IntegrationsData> = {
       return new Response("", { status: 303, headers: { Location: "/login" } });
     }
 
-    const hasGemini = !!Deno.env.get("GEMINI_API_KEY");
+    const hasOpenRouter = !!Deno.env.get("OPENROUTER_API_KEY");
 
     const stored = await getSettingsByCategory(user.tenant_id, "integrations");
 
     return ctx.render({
       user,
       aiProvider: (stored.aiProvider as string) ||
-        (hasGemini ? "gemini" : "ollama"),
+        (hasOpenRouter ? "openrouter" : "ollama"),
       aiFeatures: {
         synthesis: (stored.aiSynthesis as boolean) ?? true,
         riskAnalysis: (stored.aiRiskAnalysis as boolean) ?? true,
@@ -58,7 +58,7 @@ export const handler: Handlers<IntegrationsData> = {
 
     const form = await req.formData();
     const settings: Record<string, unknown> = {
-      aiProvider: form.get("aiProvider")?.toString() || "gemini",
+      aiProvider: form.get("aiProvider")?.toString() || "openrouter",
       aiSynthesis: form.get("aiSynthesis") === "on",
       aiRiskAnalysis: form.get("aiRiskAnalysis") === "on",
       aiObligationExtraction: form.get("aiObligationExtraction") === "on",
@@ -147,10 +147,10 @@ export default function IntegrationsSettings(
               <div class="grid gap-6 md:grid-cols-2 mb-8">
                 <ProviderRadio
                   name="aiProvider"
-                  value="gemini"
-                  label="Gemini 1.5 Flash"
-                  description="Google's fast multimodal model. Requires GEMINI_API_KEY."
-                  checked={aiProvider === "gemini"}
+                  value="openrouter"
+                  label="OpenRouter (Free Models)"
+                  description="Rotates through free AI models automatically. Requires OPENROUTER_API_KEY."
+                  checked={aiProvider === "openrouter"}
                 />
                 <ProviderRadio
                   name="aiProvider"

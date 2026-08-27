@@ -1,4 +1,8 @@
 import { type MOU } from "../../database/models/mou.ts";
+import {
+  askOpenRouterJSON,
+  hasOpenRouterKey,
+} from "../engine/openrouter.ts";
 
 // ─── Cross-Protocol Thematic Synthesis ───────────────────────────────────────
 
@@ -17,13 +21,13 @@ export type SynthesisReport = {
   network_health_score: number; // 0-100
   generated_at: string;
   mous_analysed: number;
-  provider: "gemini" | "local";
+  provider: "openrouter" | "local";
 };
 
 /**
  * Analyses the entire active MOU network and synthesises cross-protocol
  * thematic trends, legal exposures, and strategic recommendations.
- * Runs exclusively through Gemini for its large context window.
+ * Tries OpenRouter free models first; falls back to local analysis.
  */
 export async function generateThematicSynthesis(
   mous: MOU[],
@@ -41,13 +45,13 @@ export async function generateThematicSynthesis(
     };
   }
 
-  // Try Gemini for its large context window; fallback gracefully
-  if (GEMINI_API_KEY) {
+  // Try OpenRouter free models; fallback gracefully
+  if (hasOpenRouterKey()) {
     try {
-      return await synthesiseWithGemini(mous);
+      return await synthesiseWithOpenRouter(mous);
     } catch (err) {
       console.error(
-        "[Synthesis] Gemini synthesis failed, using local fallback:",
+        "[Synthesis] OpenRouter synthesis failed, using local fallback:",
         err,
       );
     }
@@ -56,7 +60,7 @@ export async function generateThematicSynthesis(
   return buildLocalSynthesis(mous);
 }
 
-async function synthesiseWithGemini(
+async function synthesiseWithOpenRouter(
   mous: MOU[],
 ): Promise<SynthesisReport> {
   const mouSummaries = mous.map((m, i) =>
@@ -101,34 +105,29 @@ RETURN ONLY valid JSON with this exact structure (no markdown, no code fences):
 
 Be specific about Kenyan legal context (Kenya Data Protection Act, Contract Act, institutional policies). Focus on practical, actionable insights.`;
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+  const parsed = await askOpenRouterJSON<{
+    executive_summary: string;
+    dominant_themes: string[];
+    legal_exposures: ThematicInsight[];
+    strategic_recommendations: ThematicInsight[];
+    network_health_score: number;
+  }>(
+    prompt,
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.3,
-        },
-      }),
+      executive_summary: "Synthesis unavailable — local fallback used.",
+      dominant_themes: [],
+      legal_exposures: [],
+      strategic_recommendations: [],
+      network_health_score: 50,
     },
+    { temperature: 0.3, timeoutMs: 30000 },
   );
-
-  if (!response.ok) throw new Error(`Gemini returned ${response.status}`);
-
-  const json = await response.json();
-  const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) throw new Error("Empty Gemini response");
-
-  const parsed = JSON.parse(String(rawText).replace(/```json|```/g, "").trim());
 
   return {
     ...parsed,
     generated_at: new Date().toISOString(),
     mous_analysed: mous.length,
-    provider: "gemini",
+    provider: "openrouter",
   };
 }
 
@@ -199,7 +198,7 @@ function buildLocalSynthesis(
 
   return {
     executive_summary:
-      `The MOU network has ${mous.length} active agreement(s). ${exposures.length} exposure(s) were detected through local analysis. A Gemini API key is required for deep thematic synthesis.`,
+      `The MOU network has ${mous.length} active agreement(s). ${exposures.length} exposure(s) were detected through local analysis. An OpenRouter API key is required for deep thematic synthesis.`,
     dominant_themes: [
       "Collaborative Agreements",
       "Compliance Tracking",
@@ -240,10 +239,9 @@ export type AiAnalysisResult = {
   suggestions: Record<string, string>;
   obligationDrafts: ObligationDraft[];
   explanation: string[];
-  provider: "local" | "ollama" | "gemini";
+  provider: "local" | "ollama" | "openrouter";
 };
 
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
 const OLLAMA_MODEL = Deno.env.get("OLLAMA_MODEL") || "llama3";
 const OLLAMA_FALLBACK_MODELS_str = Deno.env.get("OLLAMA_FALLBACK_MODELS") || "";
@@ -284,6 +282,19 @@ export async function analyzeMOU(
     return local;
   }
 
+  // Try OpenRouter free models first
+  if (hasOpenRouterKey()) {
+    try {
+      return await analyzeWithOpenRouter(mou, local);
+    } catch (error) {
+      console.error(
+        "OpenRouter analysis failed, trying Ollama fallback:",
+        error,
+      );
+    }
+  }
+
+  // Then try Ollama models
   const ollamaModels: string[] = [OLLAMA_MODEL, ...OLLAMA_FALLBACK_MODELS];
   let current: AiAnalysisResult = local;
 
@@ -300,17 +311,6 @@ export async function analyzeMOU(
         error,
       );
       continue;
-    }
-  }
-
-  if (GEMINI_API_KEY) {
-    try {
-      return await analyzeWithGemini(mou, current);
-    } catch (error) {
-      console.error(
-        "Gemini analysis failed, falling back to local parser:",
-        error,
-      );
     }
   }
 
@@ -403,6 +403,71 @@ export function analyzeLocally(
   };
 }
 
+async function analyzeWithOpenRouter(
+  mou: Pick<
+    MOU,
+    | "title"
+    | "description"
+    | "governing_law"
+    | "ip_terms"
+    | "renewal_terms"
+    | "termination_clause"
+    | "binding_metadata"
+  >,
+  local: AiAnalysisResult,
+): Promise<AiAnalysisResult> {
+  const prompt = `Return only JSON.
+
+Analyze this MOU and provide riskScore, flaggedRisks, suggestions, obligationDrafts, and explanation.
+
+Title: ${mou.title}
+Description: ${mou.description || ""}
+Governing Law: ${mou.governing_law || ""}
+IP Terms: ${mou.ip_terms || ""}
+Renewal Terms: ${mou.renewal_terms || ""}
+Termination Clause: ${mou.termination_clause || ""}
+Binding Metadata: ${JSON.stringify(mou.binding_metadata || {})}
+
+Local baseline:
+${JSON.stringify(local)}
+`;
+
+  const parsed = await askOpenRouterJSON<{
+    riskScore: number;
+    flaggedRisks: ClauseRisk[];
+    suggestions: Record<string, string>;
+    obligationDrafts: ObligationDraft[];
+    explanation: string[];
+  }>(
+    prompt,
+    {
+      riskScore: local.riskScore,
+      flaggedRisks: local.flaggedRisks,
+      suggestions: local.suggestions,
+      obligationDrafts: local.obligationDrafts,
+      explanation: local.explanation,
+    },
+    { temperature: 0.1, timeoutMs: 15000 },
+  );
+
+  return {
+    riskScore: Number(parsed.riskScore ?? local.riskScore),
+    flaggedRisks: Array.isArray(parsed.flaggedRisks)
+      ? parsed.flaggedRisks
+      : local.flaggedRisks,
+    suggestions: typeof parsed.suggestions === "object" && parsed.suggestions
+      ? parsed.suggestions
+      : local.suggestions,
+    obligationDrafts: Array.isArray(parsed.obligationDrafts)
+      ? parsed.obligationDrafts
+      : local.obligationDrafts,
+    explanation: Array.isArray(parsed.explanation)
+      ? parsed.explanation
+      : local.explanation,
+    provider: "openrouter",
+  };
+}
+
 async function analyzeWithOllama(
   mou: Pick<
     MOU,
@@ -468,73 +533,5 @@ ${JSON.stringify(local)}
       ? parsed.explanation
       : local.explanation,
     provider: "ollama",
-  };
-}
-
-async function analyzeWithGemini(
-  mou: Pick<
-    MOU,
-    | "title"
-    | "description"
-    | "governing_law"
-    | "ip_terms"
-    | "renewal_terms"
-    | "termination_clause"
-    | "binding_metadata"
-  >,
-  local: AiAnalysisResult,
-): Promise<AiAnalysisResult> {
-  const prompt = `Return only JSON.
-
-Analyze this MOU and provide riskScore, flaggedRisks, suggestions, obligationDrafts, and explanation.
-
-Title: ${mou.title}
-Description: ${mou.description || ""}
-Governing Law: ${mou.governing_law || ""}
-IP Terms: ${mou.ip_terms || ""}
-Renewal Terms: ${mou.renewal_terms || ""}
-Termination Clause: ${mou.termination_clause || ""}
-Binding Metadata: ${JSON.stringify(mou.binding_metadata || {})}
-
-Local baseline:
-${JSON.stringify(local)}
-`;
-
-  const response = await fetchWithTimeout(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
-    },
-    8000,
-  );
-
-  if (!response.ok) throw new Error(`Gemini returned ${response.status}`);
-
-  const json = await response.json();
-  let rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) return { ...local, provider: "gemini" };
-
-  rawText = String(rawText).replace(/```json/g, "").replace(/```/g, "").trim();
-  const parsed = JSON.parse(rawText);
-  return {
-    riskScore: Number(parsed.riskScore ?? local.riskScore),
-    flaggedRisks: Array.isArray(parsed.flaggedRisks)
-      ? parsed.flaggedRisks
-      : local.flaggedRisks,
-    suggestions: typeof parsed.suggestions === "object" && parsed.suggestions
-      ? parsed.suggestions
-      : local.suggestions,
-    obligationDrafts: Array.isArray(parsed.obligationDrafts)
-      ? parsed.obligationDrafts
-      : local.obligationDrafts,
-    explanation: Array.isArray(parsed.explanation)
-      ? parsed.explanation
-      : local.explanation,
-    provider: "gemini",
   };
 }

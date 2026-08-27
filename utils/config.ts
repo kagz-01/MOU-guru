@@ -61,7 +61,7 @@ export function validateRuntimeConfig(
     }
   }
 
-  if (!env.GEMINI_API_KEY && !env.OLLAMA_URL) {
+  if (!env.OPENROUTER_API_KEY && !env.OLLAMA_URL) {
     if (isProduction) {
       warnings.push(
         "No LLM provider is configured; AI features will degrade gracefully.",

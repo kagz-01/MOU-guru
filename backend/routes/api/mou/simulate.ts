@@ -8,8 +8,11 @@ import {
 import * as disputeModel from "../../../../database/models/dispute.ts";
 import { getObligationsByMOU } from "../../../../database/models/obligation.ts";
 import { type JWTPayload, verifyJWT } from "../../../../utils/auth.ts";
+import {
+  askOpenRouterJSON,
+  hasOpenRouterKey,
+} from "../../../engine/openrouter.ts";
 
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const OLLAMA_URL = Deno.env.get("OLLAMA_URL");
 const OLLAMA_MODEL = Deno.env.get("OLLAMA_MODEL") || "llama3";
 
@@ -91,9 +94,9 @@ export const handler: Handlers = {
       console.log("⚖️  Running dispute simulation...");
       let analysis;
       try {
-        if (GEMINI_API_KEY) {
-          console.log("  🤖 Using Gemini AI for dispute analysis...");
-          analysis = await simulateDisputeWithGemini(
+        if (hasOpenRouterKey()) {
+          console.log("  🤖 Using OpenRouter AI for dispute analysis...");
+          analysis = await simulateDisputeWithOpenRouter(
             mou,
             obligations,
             scenario_title,
@@ -193,7 +196,7 @@ interface DisputeAnalysis {
   estimated_impact_financial?: number;
 }
 
-async function simulateDisputeWithGemini(
+async function simulateDisputeWithOpenRouter(
   mou: MOU,
   obligations: Awaited<ReturnType<typeof getObligationsByMOU>>,
   scenario_title: string,
@@ -245,27 +248,17 @@ Provide a structured legal analysis in JSON format with these fields:
 Return ONLY valid JSON with no markdown formatting or backticks.
 `;
 
-  const url =
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json" },
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Gemini API returned status ${response.status}`);
-  }
-
-  const json = await response.json();
-  let rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) throw new Error("Empty response from Gemini API");
-
-  rawText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
-  return JSON.parse(rawText);
+  return await askOpenRouterJSON<DisputeAnalysis>(
+    prompt,
+    {
+      ai_analysis: "Dispute analysis unavailable — local fallback used.",
+      legal_risk_level: "medium",
+      recommended_remedies: "Consult legal counsel for detailed remedies.",
+      estimated_impact_text: "Impact assessment unavailable.",
+      estimated_impact_financial: undefined,
+    },
+    { temperature: 0.1, timeoutMs: 20000 },
+  );
 }
 
 async function simulateDisputeWithOllama(

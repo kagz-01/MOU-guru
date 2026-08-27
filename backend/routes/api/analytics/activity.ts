@@ -18,7 +18,7 @@ export const handler: Handlers = {
   async GET(req) {
     try {
       const decoded = await authenticateRequest(req);
-      const tenantId = (decoded as { tenant_id?: string })?.tenant_id ?? null;
+      const tenantId = (decoded as { tenant_id?: string })?.tenant_id || null;
 
       const tid = tenantId ? [tenantId] : [];
 

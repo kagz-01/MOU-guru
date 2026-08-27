@@ -1,6 +1,8 @@
 import { Handlers } from "$fresh/server.ts";
-
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+import {
+  askOpenRouterText,
+  hasOpenRouterKey,
+} from "../../../engine/openrouter.ts";
 
 export const handler: Handlers = {
   async POST(req) {
@@ -21,9 +23,9 @@ export const handler: Handlers = {
       }
 
       let answer =
-        "AI follow-up questions require the Gemini integration to be configured. Please ask your administrator to set up the AI integration under Settings.";
+        "AI follow-up questions require an OpenRouter or Ollama integration to be configured. Please ask your administrator to set up the AI integration under Settings.";
 
-      if (GEMINI_API_KEY) {
+      if (hasOpenRouterKey()) {
         const prompt =
           `You are a senior legal advisor specialising in Kenyan contract law and MOUs.
 
@@ -36,22 +38,16 @@ The user asks: "${question}"
 
 Provide a concise, practical, and actionable answer (2-4 sentences). Focus on what they can do to address this, referencing Kenyan legal context where relevant. Do not use markdown formatting.`;
 
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.4 },
-            }),
-          },
-        );
-
-        if (res.ok) {
-          const json = await res.json();
-          const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) answer = text.trim();
+        try {
+          answer = await askOpenRouterText(prompt, {
+            temperature: 0.4,
+            timeoutMs: 15000,
+          });
+        } catch (err) {
+          console.warn(
+            "[Synthesis Follow-up] OpenRouter failed:",
+            err instanceof Error ? err.message : err,
+          );
         }
       }
 
