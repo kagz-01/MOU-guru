@@ -246,10 +246,10 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               </div>
             )
             : (
-              <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-green-500/10 border border-green-500/20">
+              <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-emerald-50 border border-emerald-200">
                 <span class="text-lg">✨</span>
-                <span class="text-sm font-bold text-green-500">All clear</span>
-                <span class="text-xs text-green-500/60">
+                <span class="text-sm font-bold text-emerald-700">All clear</span>
+                <span class="text-xs text-emerald-600">
                   No urgent items require your attention
                 </span>
               </div>
@@ -325,10 +325,10 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   <span
                     class={`text-sm font-black ${
                       completionRate >= 70
-                        ? "text-green-500"
+                        ? "text-emerald-700"
                         : completionRate >= 40
-                        ? "text-amber-500"
-                        : "text-red-500"
+                        ? "text-amber-600"
+                        : "text-red-600"
                     }`}
                   >
                     {completionRate}%
@@ -358,7 +358,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                     {mouTrend !== 0 && (
                       <span
                         class={`text-[10px] font-bold ${
-                          mouTrend > 0 ? "text-green-500" : "text-red-500"
+                          mouTrend > 0 ? "text-emerald-700" : "text-red-600"
                         }`}
                       >
                         {mouTrend > 0 ? "↑" : "↓"}
@@ -399,8 +399,8 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                     Recent Activity
                   </h3>
                 </div>
-                <div class="inline-flex items-center gap-2 rounded-full bg-green-500/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] font-bold text-green-500">
-                  <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] font-bold text-emerald-700">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Live
                 </div>
               </div>
@@ -518,7 +518,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                                 ? "bg-orange-500/10 text-orange-500"
                                 : sim.legal_risk_level === "medium"
                                 ? "bg-amber-500/10 text-amber-500"
-                                : "bg-green-500/10 text-green-500"
+                                : "bg-emerald-50 border border-emerald-200 text-emerald-700"
                             }`}
                           >
                             {sim.legal_risk_level}

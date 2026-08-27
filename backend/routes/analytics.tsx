@@ -540,8 +540,8 @@ export default function AnalyticsHub(
             value={`${kpi.completionRate}%`}
             sub="of all obligations"
             color={kpi.completionRate >= 70
-              ? "text-green-500"
-              : "text-amber-500"}
+              ? "text-emerald-700"
+              : "text-amber-600"}
             trend={trends.completedThisMonth - trends.completedLastMonth}
           />
           <KPICard
@@ -549,8 +549,8 @@ export default function AnalyticsHub(
             value={kpi.overdueObligations}
             sub="need attention"
             color={kpi.overdueObligations > 0
-              ? "text-red-500"
-              : "text-green-500"}
+              ? "text-red-600"
+              : "text-emerald-700"}
           />
           <KPICard
             label="Due in 14d"
@@ -955,7 +955,7 @@ export default function AnalyticsHub(
                   </p>
                 </div>
                 <div className="text-center p-3 border-2 border-border/30">
-                  <p className="text-2xl font-black text-green-500">
+                  <p className="text-2xl font-black text-emerald-700">
                     {reminderStats.total_sent - reminderStats.total_failed}
                   </p>
                   <p class="text-[9px] uppercase tracking-widest text-muted-foreground mt-1">
@@ -1020,7 +1020,7 @@ function KPICard(
         {trend !== undefined && trend !== 0 && (
           <span
             class={`text-[10px] font-bold mb-1 ${
-              trend > 0 ? "text-green-500" : "text-red-500"
+              trend > 0 ? "text-emerald-700" : "text-red-600"
             }`}
           >
             {trend > 0 ? "↑" : "↓"}
