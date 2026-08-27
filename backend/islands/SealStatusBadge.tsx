@@ -1,4 +1,4 @@
-import { type } from "lucide-preact";
+
 
 interface SealStatusBadgeProps {
   pqc_hash?: string | null;
