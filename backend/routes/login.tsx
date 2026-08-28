@@ -35,13 +35,7 @@ export const handler: Handlers<LoginData> = {
       headerLang && SUPPORTED_AUTH_LANGS.some((l) => l.code === headerLang)
         ? (headerLang as AuthLang)
         : getAuthLangFromCookie(req.headers.get("cookie"));
-
-    const res = ctx.render({ redirect, error, registered, currentLang });
-    // Clear stale auth_token so users can switch accounts
-    const headers = new Headers(res.headers);
-    headers.append("Set-Cookie",
-      "auth_token=; Path=/; HttpOnly; Max-Age=0; SameSite=Lax");
-    return new Response(res.body, { status: res.status, headers });
+    return ctx.render({ redirect, error, registered, currentLang });
   },
 
   async POST(req, ctx) {
@@ -271,6 +265,11 @@ export default function Login({ data }: PageProps<LoginData>) {
           <a href="/signup" class="text-primary font-bold hover:underline">
             {copy.signUpLink}
           </a>
+        </p>
+
+        {/* Clear stale session */}
+        <p class="text-center text-[10px] text-muted-foreground/50">
+          <a href="/api/auth/logout" class="hover:underline">Switch account</a>
         </p>
       </div>
     </AuthLayout>
