@@ -70,21 +70,21 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
     ? "Good afternoon"
     : "Good evening";
 
-  // Triage data
-  const overdueCount = stats?.overdue_obligations || 0;
-  const expiringCount = stats?.expiring_soon || 0;
-  const pendingSigCount = stats?.pending_signatures || 0;
-  const dueSoonCount = stats?.obligations_due_14d || 0;
+  // Triage data — coerce BigInt to Number
+  const overdueCount = Number(stats?.overdue_obligations || 0);
+  const expiringCount = Number(stats?.expiring_soon || 0);
+  const pendingSigCount = Number(stats?.pending_signatures || 0);
+  const dueSoonCount = Number(stats?.obligations_due_14d || 0);
   const hasUrgent = overdueCount > 0 || expiringCount > 0 ||
     pendingSigCount > 0;
 
-  // Trend calculations
-  const mouTrend = (stats?.mous_this_month || 0) -
-    (stats?.mous_last_month || 0);
-  const completionRate = stats?.total_obligations
-    ? Math.round(
-      ((stats?.completed_obligations || 0) / stats.total_obligations) * 100,
-    )
+  // Trend calculations — coerce BigInt to Number for arithmetic
+  const mouTrend = Number(stats?.mous_this_month || 0) -
+    Number(stats?.mous_last_month || 0);
+  const totalObs = Number(stats?.total_obligations || 0);
+  const completedObs = Number(stats?.completed_obligations || 0);
+  const completionRate = totalObs
+    ? Math.round((completedObs / totalObs) * 100)
     : 0;
 
   return (
