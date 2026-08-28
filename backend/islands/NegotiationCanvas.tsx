@@ -20,9 +20,9 @@ interface Message {
   comment_id: string;
   mou_id: string;
   user_id: string;
-  author_party_id: number | null;
+  author_party_id: string | null;
   parent_comment_id: string | null;
-  recipient_party_ids: number[] | null;
+  recipient_party_ids: string[] | null;
   clause_reference: string | null;
   comment_text: string;
   created_at: string;
@@ -58,8 +58,8 @@ interface NegotiationCanvasProps {
   mouId: string;
   isOpen: boolean;
   onClose: () => void;
-  currentPartyId: number | null;
-  parties: { party_id: number; name: string; role: string }[];
+  currentPartyId: string | null;
+  parties: { party_id: string; name: string; role: string }[];
   sseEvent?: Record<string, unknown> | null;
   onUnreadChange?: (count: number) => void;
   contentSelector?: string;
@@ -693,7 +693,7 @@ export default function NegotiationCanvas(
       const isGlobal = !sseEvent.recipient_party_ids;
       const isToMe = Array.isArray(sseEvent.recipient_party_ids) &&
         currentPartyId !== null &&
-        (sseEvent.recipient_party_ids as number[]).includes(currentPartyId);
+        (sseEvent.recipient_party_ids as string[]).includes(currentPartyId);
       const isFromMe = sseEvent.author_party_id === currentPartyId;
 
       if (isGlobal || isToMe || isFromMe) {
@@ -705,10 +705,10 @@ export default function NegotiationCanvas(
             comment_id: String(sseEvent.comment_id),
             mou_id: mouId,
             user_id: "system",
-            author_party_id: Number(sseEvent.author_party_id) || null,
+            author_party_id: String(sseEvent.author_party_id ?? ""),
             parent_comment_id: null,
             recipient_party_ids: Array.isArray(sseEvent.recipient_party_ids)
-              ? sseEvent.recipient_party_ids as number[]
+              ? sseEvent.recipient_party_ids as string[]
               : null,
             clause_reference: String(sseEvent.clause ?? ""),
             comment_text: String(sseEvent.comment_text ?? ""),

@@ -4,7 +4,7 @@ interface ReportBreachModalProps {
   mouId: string;
   isOpen: boolean;
   onClose: () => void;
-  parties: { party_id: number; name: string }[];
+  parties: { party_id: string; name: string }[];
 }
 
 export default function ReportBreachModal(

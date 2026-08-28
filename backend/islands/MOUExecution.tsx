@@ -27,9 +27,7 @@ export function buildExecutionPartyOptions(
   const normalized = (parties ?? [])
     .filter((party) => party?.name?.trim())
     .map((party) => ({
-      party_id: typeof party.party_id === "number"
-        ? party.party_id
-        : Number(party.party_id ?? 0),
+      party_id: String(party.party_id ?? ""),
       name: String(party.name).trim(),
       role: String(party.role || "Participant").trim(),
     }));
@@ -39,7 +37,7 @@ export function buildExecutionPartyOptions(
   }
 
   return [{
-    party_id: 0,
+    party_id: "0",
     name: "Counterparty Representative",
     role: "Participant",
   }];
@@ -259,12 +257,12 @@ export default function MOUExecution({
   const partyOptions = buildExecutionPartyOptions(parties);
   const hasBoundParty = currentUserPartyId !== undefined &&
     currentUserPartyId !== null;
-  const [selectedPartyId, setSelectedPartyId] = useState<number>(
+  const [selectedPartyId, setSelectedPartyId] = useState<string>(
     partyOptions.find((party) =>
       String(party.party_id) === String(currentUserPartyId)
     )?.party_id ??
       partyOptions[0]?.party_id ??
-      0,
+      "0",
   );
   const [signingField, setSigningField] = useState<string | null>(null);
   const [isSigning, setIsSigning] = useState(false);
@@ -362,7 +360,7 @@ export default function MOUExecution({
   const [paymentType, setPaymentType] = useState<
     "pay_per_document" | "premium_feature"
   >("pay_per_document");
-  const [paymentPartyId, setPaymentPartyId] = useState<number>(0);
+  const [paymentPartyId, setPaymentPartyId] = useState<string>("0");
   const [paymentStatusText, setPaymentStatusText] = useState<string | null>(
     null,
   );
@@ -1973,10 +1971,10 @@ export default function MOUExecution({
                   </label>
                   <select
                     value={selectedPartyId ?? 0}
-                    onChange={(e) =>
-                      setSelectedPartyId(
-                        Number((e.currentTarget as HTMLSelectElement).value),
-                      )}
+                     onChange={(e) =>
+                       setSelectedPartyId(
+                         (e.currentTarget as HTMLSelectElement).value,
+                       )}
                     disabled={hasBoundParty}
                     class="w-full px-4 py-3 rounded-xl border border-border/10 bg-background/40 text-foreground text-sm focus:border-primary focus:outline-none transition-colors disabled:opacity-50"
                   >
@@ -2494,9 +2492,9 @@ export default function MOUExecution({
                     class="w-full px-4 py-3 border-2 border-border focus:border-amber-500 focus:outline-none transition-colors text-sm"
                     value={paymentPartyId}
                     onChange={(e) =>
-                      setPaymentPartyId(Number(e.currentTarget.value))}
+                      setPaymentPartyId(e.currentTarget.value)}
                   >
-                    <option value={0}>-- Select Party --</option>
+                    <option value="0">-- Select Party --</option>
                     {partyOptions.map((party) => (
                       <option key={party.party_id} value={party.party_id}>
                         {party.name} ({party.role})
@@ -2973,9 +2971,9 @@ export default function MOUExecution({
         mouId={mouId}
         isOpen={isChatOpen}
         onClose={() => setIsChatOpen(false)}
-        currentPartyId={currentUserPartyId ? Number(currentUserPartyId) : null}
+        currentPartyId={currentUserPartyId ? String(currentUserPartyId) : null}
         parties={parties.map((p) => ({
-          party_id: Number(p.party_id),
+          party_id: String(p.party_id),
           name: String(p.name),
           role: String(p.role),
         }))}
@@ -2994,7 +2992,7 @@ export default function MOUExecution({
         isOpen={isBreachModalOpen}
         onClose={() => setIsBreachModalOpen(false)}
         parties={parties.map((p) => ({
-          party_id: Number(p.party_id),
+          party_id: String(p.party_id),
           name: String(p.name),
         }))}
       />

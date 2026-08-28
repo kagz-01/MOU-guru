@@ -155,7 +155,7 @@ export default function ExperienceRefreshIsland(props: {
       </div>
 
       <div class="grid gap-3">
-        {experience.workflowTiles.map((tile) => {
+        {(experience.workflowTiles ?? []).map((tile) => {
           const urgencyStyle = tile.urgency === "high"
             ? "border-rose-400/40 bg-rose-500/10 hover:bg-rose-500/15"
             : tile.urgency === "medium"

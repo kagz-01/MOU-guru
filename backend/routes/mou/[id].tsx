@@ -56,7 +56,7 @@ type MOUViewData = {
   amendments: Awaited<ReturnType<typeof getAmendmentsByMOU>>;
   experience: ExperienceProfile;
   auditLogs: Awaited<ReturnType<typeof getAuditTrailForRecord>>;
-  currentUserPartyId?: number;
+  currentUserPartyId?: string;
   latestPayment: Awaited<ReturnType<typeof getLatestPaymentForMou>>;
   paymentStatus: {
     isPaid: boolean;
@@ -145,7 +145,7 @@ export const handler: Handlers<
       ? await getContactByEmail(stateUser.user.email)
       : null;
     const currentUserPartyId = contact?.party_id
-      ? Number(contact.party_id)
+      ? String(contact.party_id)
       : undefined;
     const auditLogs = await getAuditTrailForRecord(id, "mou");
     const latestPayment = await getLatestPaymentForMou(id);
@@ -163,7 +163,7 @@ export const handler: Handlers<
     const amendments = await getAmendmentsByMOU(id);
 
     const persistedExperience = await getExperienceStateByMOU(id);
-    const experience = persistedExperience
+    const rawExperience = persistedExperience
       ? (persistedExperience as unknown as ExperienceProfile)
       : await generateExperienceProfile({
         mou,
@@ -173,6 +173,11 @@ export const handler: Handlers<
         currentUserRole: (ctx.state.user as { role: string } | undefined)?.role,
         recentActivity: [],
       });
+    const experience = {
+      ...rawExperience,
+      workflowTiles: rawExperience?.workflowTiles ?? [],
+      workflowFocus: rawExperience?.workflowFocus ?? "",
+    };
 
     return ctx.render({
       mou,
@@ -183,9 +188,7 @@ export const handler: Handlers<
       parties,
       experience,
       auditLogs,
-      currentUserPartyId: currentUserPartyId
-        ? Number(currentUserPartyId)
-        : undefined,
+      currentUserPartyId,
       latestPayment,
       paymentStatus,
       stamp,
