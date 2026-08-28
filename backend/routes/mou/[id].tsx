@@ -551,7 +551,7 @@ export default function MOUOperativeDossier(
                       </div>
                       <div>
                         <p class="font-semibold">Amount</p>
-                        <p>KES {latestPayment.amount.toFixed(2)}</p>
+                        <p>KES {Number(latestPayment.amount).toFixed(2)}</p>
                       </div>
                       <div>
                         <p class="font-semibold">Receipt</p>
@@ -617,7 +617,7 @@ export default function MOUOperativeDossier(
                             <div>
                               <p class="text-xs text-foreground/70">KRA Duty</p>
                               <p class="font-semibold">
-                                KES {stamp.kra_duty_amount.toFixed(2)}
+                                KES {Number(stamp.kra_duty_amount).toFixed(2)}
                               </p>
                             </div>
                           )
