@@ -878,6 +878,159 @@ export default function MOUOperativeDossier(
               />
             </section>
 
+            {/* Sealed Document — Stamp, Signatures & Hash Verification */}
+            {(stamp || mou.signed_state?.parties?.length || mou.blockchain_tx_hash) && (
+              <section class="glass-card rounded-[2rem] p-0 border border-border/40 overflow-hidden">
+                <div class="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 border-b border-border/20">
+                  <p class="text-xs uppercase tracking-widest text-muted-foreground mb-1">
+                    Sealed Document
+                  </p>
+                  <h2 class="text-xl font-bold text-foreground">
+                    Digital Signature & Verification
+                  </h2>
+                </div>
+
+                <div class="p-6 space-y-6">
+                  {/* Visual Stamp */}
+                  {stamp && (
+                    <div class="flex flex-col md:flex-row gap-6">
+                      <div class={`shrink-0 w-48 h-48 rounded-2xl border-2 flex flex-col items-center justify-center p-4 text-center relative ${
+                        stamp.stamp_status === "verified"
+                          ? "border-emerald-400/60 bg-emerald-400/5"
+                          : "border-muted-foreground/30 bg-muted/5"
+                      }`}>
+                        {stamp.stamp_status === "verified" && (
+                          <div class="absolute -top-3 -right-3 bg-emerald-400 text-black text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full">
+                            Verified
+                          </div>
+                        )}
+                        <svg class={`w-10 h-10 mb-2 ${stamp.stamp_status === "verified" ? "text-emerald-400" : "text-muted-foreground"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                        <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">E-Stamp</p>
+                        <p class="text-xs font-bold mt-1">{stamp.stamp_reference || "Pending"}</p>
+                        {stamp.kra_duty_amount && (
+                          <p class="text-[10px] text-muted-foreground mt-1">KES {Number(stamp.kra_duty_amount).toLocaleString()}</p>
+                        )}
+                      </div>
+
+                      <div class="flex-1 space-y-3">
+                        <h3 class="text-sm font-bold text-foreground">Stamp Details</h3>
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                          <div>
+                            <p class="text-[10px] text-muted-foreground uppercase tracking-widest">Status</p>
+                            <p class={`font-semibold ${stamp.stamp_status === "verified" ? "text-emerald-400" : ""}`}>
+                              {stamp.stamp_status?.charAt(0).toUpperCase()}{stamp.stamp_status?.slice(1)}
+                            </p>
+                          </div>
+                          {stamp.stamp_date && (
+                            <div>
+                              <p class="text-[10px] text-muted-foreground uppercase tracking-widest">Date</p>
+                              <p class="font-semibold">{new Date(stamp.stamp_date).toLocaleDateString()}</p>
+                            </div>
+                          )}
+                          {stamp.kra_reference && (
+                            <div>
+                              <p class="text-[10px] text-muted-foreground uppercase tracking-widest">KRA Receipt</p>
+                              <p class="font-mono text-xs">{stamp.kra_reference}</p>
+                            </div>
+                          )}
+                          {stamp.compliance_notes && (
+                            <div class="col-span-2">
+                              <p class="text-[10px] text-muted-foreground uppercase tracking-widest">Compliance</p>
+                              <p class="text-xs text-foreground/70">{stamp.compliance_notes}</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Party Signatures */}
+                  {mou.signed_state?.parties && mou.signed_state.parties.length > 0 && (
+                    <div class="border-t border-border/20 pt-6">
+                      <h3 class="text-sm font-bold text-foreground mb-4">Party Signatures</h3>
+                      <div class="grid gap-4 sm:grid-cols-2">
+                        {mou.signed_state.parties.map((sig: Record<string, unknown>) => (
+                          <div class="rounded-xl border border-border/30 bg-background/60 p-4 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-16 h-16 bg-emerald-400/5 rounded-bl-full" />
+                            <div class="relative z-10">
+                              <div class="flex items-center gap-2 mb-3">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-xs font-bold text-primary">
+                                  {String(sig.name || "?").charAt(0)}
+                                </div>
+                                <div>
+                                  <p class="text-sm font-bold text-foreground">{String(sig.name)}</p>
+                                  <p class="text-[10px] text-muted-foreground">{String(sig.role)}</p>
+                                </div>
+                              </div>
+                              <div class="flex items-center gap-2 text-emerald-400 text-xs mb-2">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span class="font-semibold">Signed</span>
+                                {sig.signed_at && (
+                                  <span class="text-muted-foreground">
+                                    {new Date(String(sig.signed_at)).toLocaleDateString()}
+                                  </span>
+                                )}
+                              </div>
+                              {sig.signature_metadata && typeof sig.signature_metadata === "object" && (
+                                <div class="text-[10px] text-muted-foreground mt-2 flex items-center gap-3">
+                                  {typeof (sig.signature_metadata as Record<string, unknown>).method === "string" && (
+                                    <span>Method: {(sig.signature_metadata as Record<string, unknown>).method}</span>
+                                  )}
+                                  {typeof (sig.signature_metadata as Record<string, unknown>).ip === "string" && (
+                                    <span>IP: {(sig.signature_metadata as Record<string, unknown>).ip}</span>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Blockchain Hash Verification */}
+                  {mou.blockchain_tx_hash && (
+                    <div class="border-t border-border/20 pt-6">
+                      <h3 class="text-sm font-bold text-foreground mb-4">Blockchain Verification</h3>
+                      <div class="rounded-xl border border-border/30 bg-background/60 p-4">
+                        <div class="flex items-center gap-3 mb-3">
+                          <div class="w-8 h-8 rounded-full bg-emerald-400/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                            </svg>
+                          </div>
+                          <div>
+                            <p class="text-xs font-bold text-foreground">Immutable Ledger Anchor</p>
+                            <p class="text-[10px] text-muted-foreground">This document has been sealed on the blockchain</p>
+                          </div>
+                        </div>
+                        <div class="bg-background/80 rounded-lg p-3 font-mono text-xs text-muted-foreground break-all border border-border/20">
+                          <span class="text-emerald-400 font-bold">TX:</span> {mou.blockchain_tx_hash}
+                        </div>
+                        <div class="mt-3 flex items-center gap-4">
+                          <div class="flex items-center gap-2 text-xs text-emerald-400">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                            <span class="font-semibold">Sealed & Verified</span>
+                          </div>
+                          {mou.is_finalized && (
+                            <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                              <span>Finalized {mou.finalized_at ? new Date(String(mou.finalized_at)).toLocaleDateString() : ""}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
             {/* Legal Parameters */}
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
               <h2 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-5 pb-4 border-b border-border/10">

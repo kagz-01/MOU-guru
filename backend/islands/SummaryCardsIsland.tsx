@@ -4,6 +4,7 @@ interface Counts {
   total: number;
   active: number;
   draft: number;
+  terminated: number;
 }
 
 export default function SummaryCardsIsland(
@@ -24,6 +25,7 @@ export default function SummaryCardsIsland(
             total: data.total,
             active: data.active,
             draft: data.draft,
+            terminated: data.terminated ?? 0,
           });
         }
       } catch (_) {
@@ -43,7 +45,7 @@ export default function SummaryCardsIsland(
   }, []);
 
   return (
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
       <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
         <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
         <div class="relative z-10">
@@ -76,6 +78,18 @@ export default function SummaryCardsIsland(
           </p>
           <p class="text-6xl font-serif font-black tracking-tighter text-amber-400">
             {counts.draft}
+          </p>
+        </div>
+      </div>
+
+      <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
+        <div class="absolute inset-0 bg-gradient-to-br from-rose-500/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+        <div class="relative z-10">
+          <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 group-hover:text-foreground transition-colors">
+            Terminated
+          </p>
+          <p class="text-6xl font-serif font-black tracking-tighter text-rose-400">
+            {counts.terminated}
           </p>
         </div>
       </div>

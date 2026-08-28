@@ -78,6 +78,9 @@ export default function AgreementsPage(
   const activeCount = mous.filter((m) => m.status === "Active").length;
   const totalCount = mous.length;
   const draftCount = mous.filter((m) => m.status === "Draft").length;
+  const terminatedCount = mous.filter((m) =>
+    m.status === "Terminated" || m.status === "Expired"
+  ).length;
 
   const jsonTemplates = JSON.stringify(templates).replace(/</g, "\\u003c");
 
@@ -122,6 +125,7 @@ export default function AgreementsPage(
               total: totalCount,
               active: activeCount,
               draft: draftCount,
+              terminated: terminatedCount,
             }}
           />
         </header>

@@ -17,10 +17,17 @@ export const handler: Handlers = {
       mous.filter((m: Record<string, unknown>) => m.status === "Active").length;
     const draft =
       mous.filter((m: Record<string, unknown>) => m.status === "Draft").length;
+    const terminated =
+      mous.filter((m: Record<string, unknown>) =>
+        m.status === "Terminated" || m.status === "Expired"
+      ).length;
 
-    return new Response(JSON.stringify({ total, active, draft }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ total, active, draft, terminated }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   },
 };

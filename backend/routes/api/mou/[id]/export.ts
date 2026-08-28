@@ -5,6 +5,7 @@
 import { Handlers } from "$fresh/server.ts";
 import {
   getAccessibleMOUById,
+  type MOU,
   type MOUSignedState,
 } from "../../../../../database/models/mou.ts";
 import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
@@ -96,14 +97,15 @@ export const handler: Handlers = {
 
     // Draw a diagonal watermark across a page
     const getWatermarkConfig = (
-      mou: ReturnType<
-        typeof import("../../../../../database/models/mou.ts").getAccessibleMOUById
-      >,
+      mou: MOU | null,
     ): {
       label: string;
       color: typeof EMERALD;
       opacity: number;
     } => {
+      if (!mou) {
+        return { label: "DRAFT — NOT EXECUTED", color: rgb(0.6, 0.6, 0.6), opacity: 0.07 };
+      }
       const isSealed = mou.status === "Active" && !!mou.pqc_hash;
       const isDraft = mou.status === "Draft";
       const isExpired = mou.status === "Expired" || mou.status === "Terminated";
