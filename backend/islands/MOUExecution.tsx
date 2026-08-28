@@ -381,6 +381,125 @@ export default function MOUExecution({
   const [isBreachModalOpen, setIsBreachModalOpen] = useState(false);
   const [isRemindersOpen, setIsRemindersOpen] = useState(false);
 
+  // Lifecycle Action State
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showTerminateModal, setShowTerminateModal] = useState(false);
+  const [terminateReason, setTerminateReason] = useState("");
+  const [isTerminating, setIsTerminating] = useState(false);
+  const [showStampModal, setShowStampModal] = useState(false);
+  const [stampRef, setStampRef] = useState("");
+  const [stampKraRef, setStampKraRef] = useState("");
+  const [stampDuty, setStampDuty] = useState("");
+  const [isStamping, setIsStamping] = useState(false);
+
+  // Lifecycle Actions
+  const submitForApproval = async () => {
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/mou/${mouId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target_status: "Pending Approval" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to submit");
+      setStatus("Pending Approval");
+      setSuccess("MOU submitted for approval");
+      setTimeout(() => setSuccess(null), 3000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const terminateMOU = async () => {
+    if (!terminateReason.trim()) {
+      setError("Termination reason is required");
+      return;
+    }
+    setIsTerminating(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/mou/${mouId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          target_status: "Terminated",
+          reason: terminateReason,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to terminate");
+      setStatus("Terminated");
+      setShowTerminateModal(false);
+      setTerminateReason("");
+      setSuccess("MOU terminated");
+      setTimeout(() => setSuccess(null), 3000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setIsTerminating(false);
+    }
+  };
+
+  const registerStamp = async () => {
+    if (!stampRef.trim()) {
+      setError("Stamp reference is required");
+      return;
+    }
+    setIsStamping(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/mou/${mouId}/stamp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          stamp_reference: stampRef,
+          kra_reference: stampKraRef || undefined,
+          kra_duty_amount: stampDuty ? Number(stampDuty) : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to register stamp");
+      setShowStampModal(false);
+      setStampRef("");
+      setStampKraRef("");
+      setStampDuty("");
+      setSuccess("E-Stamp registered successfully");
+      setTimeout(() => globalThis.location.reload(), 1000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setIsStamping(false);
+    }
+  };
+
+  const approveParty = async (partyId: string, approved: boolean) => {
+    try {
+      const res = await fetch(`/api/mou/${mouId}/approve-party`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          party_id: partyId,
+          approval_status: approved ? "Approved" : "Rejected",
+        }),
+      });
+      if (res.ok) {
+        setPartyApprovalStatuses((prev) => ({
+          ...prev,
+          [partyId]: {
+            ...prev[partyId],
+            approval_status: approved ? "Approved" : "Rejected",
+          },
+        }));
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   // --- Offline / Network Detection ---
   const [isOffline, setIsOffline] = useState(
     typeof navigator !== "undefined" ? !navigator.onLine : false,
@@ -1342,6 +1461,152 @@ export default function MOUExecution({
         </div>
       )}
 
+      {/* Success/Error Toasts */}
+      {success && (
+        <div class="fixed bottom-6 right-6 z-50 px-6 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold text-sm shadow-lg animate-in slide-in-from-bottom-4">
+          {success}
+        </div>
+      )}
+      {error && (
+        <div class="fixed bottom-6 right-6 z-50 px-6 py-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 font-semibold text-sm shadow-lg animate-in slide-in-from-bottom-4">
+          {error}
+          <button onClick={() => setError(null)} class="ml-3 underline">dismiss</button>
+        </div>
+      )}
+
+      {/* === LIFECYCLE ACTION BUTTONS === */}
+
+      {/* Draft → Submit for Approval */}
+      {status === "Draft" && (
+        <div class="bg-gradient-to-r from-amber-500/10 to-transparent border border-amber-500/30 rounded-2xl p-6">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-serif font-bold text-amber-400">Ready to Submit?</h3>
+              <p class="text-sm text-amber-400/80 mt-1">
+                Once you've added parties and drafted content, submit for approval to proceed.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={submitForApproval}
+              disabled={isSubmitting}
+              class="shrink-0 px-6 py-3 font-bold bg-amber-500 hover:bg-amber-600 text-black rounded-xl transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50"
+            >
+              {isSubmitting ? "Submitting..." : "Submit for Approval →"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Active → Actions */}
+      {status === "Active" && (
+        <div class="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setShowStampModal(true)}
+            class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 font-semibold text-sm transition-all"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            Register E-Stamp
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowTerminateModal(true)}
+            class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 font-semibold text-sm transition-all"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+            </svg>
+            Terminate Agreement
+          </button>
+        </div>
+      )}
+
+      {/* === TERMINATE MODAL === */}
+      {showTerminateModal && (
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm" onClick={() => setShowTerminateModal(false)}>
+          <div class="bg-background border border-border/40 rounded-2xl p-6 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 class="text-lg font-serif font-bold text-foreground mb-2">Terminate Agreement</h3>
+            <p class="text-sm text-muted-foreground mb-4">This action cannot be undone. All parties will be notified.</p>
+            <textarea
+              value={terminateReason}
+              onInput={(e) => setTerminateReason((e.target as HTMLTextAreaElement).value)}
+              placeholder="Reason for termination (required)..."
+              class="w-full px-4 py-3 rounded-xl bg-background border border-border/40 text-foreground text-sm resize-none h-24 focus:outline-none focus:border-rose-500/50"
+            />
+            <div class="flex gap-3 mt-4 justify-end">
+              <button
+                type="button"
+                onClick={() => setShowTerminateModal(false)}
+                class="px-4 py-2 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={terminateMOU}
+                disabled={isTerminating || !terminateReason.trim()}
+                class="px-6 py-2 rounded-xl bg-rose-500 text-white font-bold text-sm hover:bg-rose-600 transition-all disabled:opacity-50"
+              >
+                {isTerminating ? "Terminating..." : "Confirm Termination"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* === STAMP MODAL === */}
+      {showStampModal && (
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm" onClick={() => setShowStampModal(false)}>
+          <div class="bg-background border border-border/40 rounded-2xl p-6 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 class="text-lg font-serif font-bold text-foreground mb-2">Register E-Stamp</h3>
+            <p class="text-sm text-muted-foreground mb-4">Enter the e-stamp details from the Kenya Revenue Authority.</p>
+            <div class="space-y-3">
+              <input
+                type="text"
+                value={stampRef}
+                onInput={(e) => setStampRef((e.target as HTMLInputElement).value)}
+                placeholder="Stamp Reference (required)"
+                class="w-full px-4 py-3 rounded-xl bg-background border border-border/40 text-foreground text-sm focus:outline-none focus:border-primary/50"
+              />
+              <input
+                type="text"
+                value={stampKraRef}
+                onInput={(e) => setStampKraRef((e.target as HTMLInputElement).value)}
+                placeholder="KRA Receipt Number"
+                class="w-full px-4 py-3 rounded-xl bg-background border border-border/40 text-foreground text-sm focus:outline-none focus:border-primary/50"
+              />
+              <input
+                type="number"
+                value={stampDuty}
+                onInput={(e) => setStampDuty((e.target as HTMLInputElement).value)}
+                placeholder="KRA Duty Amount (KES)"
+                class="w-full px-4 py-3 rounded-xl bg-background border border-border/40 text-foreground text-sm focus:outline-none focus:border-primary/50"
+              />
+            </div>
+            <div class="flex gap-3 mt-4 justify-end">
+              <button
+                type="button"
+                onClick={() => setShowStampModal(false)}
+                class="px-4 py-2 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={registerStamp}
+                disabled={isStamping || !stampRef.trim()}
+                class="px-6 py-2 rounded-xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-600 transition-all disabled:opacity-50"
+              >
+                {isStamping ? "Registering..." : "Register Stamp"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Celebration Overlay */}
       {showCelebration && (
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm pointer-events-none">
@@ -1586,6 +1851,32 @@ export default function MOUExecution({
                                   ? "Rejected"
                                   : "Pending"}
                               </span>
+                            );
+                          })()}
+                          {/* Approve/Reject Buttons (Admin only, for Approver/Reviewer roles) */}
+                          {(() => {
+                            const aInfo = partyApprovalStatuses[String(party.party_id)];
+                            if (!aInfo) return null;
+                            if (aInfo.approval_role === "Participant") return null;
+                            if (aInfo.approval_status === "Approved" || aInfo.approval_status === "Rejected") return null;
+                            if (status !== "Pending Approval") return null;
+                            return (
+                              <div class="flex gap-1.5 mt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => approveParty(String(party.party_id), true)}
+                                  class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-bold uppercase tracking-wider hover:bg-emerald-500/20 transition-colors"
+                                >
+                                  ✓ Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => approveParty(String(party.party_id), false)}
+                                  class="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[9px] font-bold uppercase tracking-wider hover:bg-rose-500/20 transition-colors"
+                                >
+                                  ✗ Reject
+                                </button>
+                              </div>
                             );
                           })()}
                           {/* Invite Status Badge */}

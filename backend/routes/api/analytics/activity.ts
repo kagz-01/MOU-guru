@@ -40,7 +40,7 @@ export const handler: Handlers = {
            COALESCE(new_values->>'title', entity_type || ' ' || action) as detail,
            created_at::text as timestamp,
            COALESCE(entity_type, 'system') as entity_type,
-           COALESCE(entity_id, '') as entity_id
+           COALESCE(entity_id::text, 'unknown') as entity_id
          FROM audit_logs
          ${
           tenantId

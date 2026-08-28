@@ -352,6 +352,47 @@ export default function MOUOperativeDossier(
                     )}
                   </div>
 
+                  {/* Lifecycle Stepper */}
+                  {(() => {
+                    const steps = ["Draft", "Pending Approval", "Active", "Completed"];
+                    const statusOrder: Record<string, number> = {
+                      "Draft": 0,
+                      "Pending Approval": 1,
+                      "Active": 2,
+                      "Terminated": 3,
+                      "Expired": 2,
+                      "Renewed": 2,
+                    };
+                    const currentIdx = statusOrder[mou.status ?? "Draft"] ?? 0;
+                    return (
+                      <div class="flex items-center gap-1 mb-6">
+                        {steps.map((step, i) => {
+                          const isActive = i === currentIdx;
+                          const isDone = i < currentIdx;
+                          return (
+                            <div key={step} class="flex items-center gap-1">
+                              <div
+                                class={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider transition-all ${
+                                  isActive
+                                    ? "bg-primary/15 text-primary border border-primary/30"
+                                    : isDone
+                                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                    : "bg-background/50 text-muted-foreground/50 border border-border/20"
+                                }`}
+                              >
+                                {isDone ? "✓" : ""}
+                                {step}
+                              </div>
+                              {i < steps.length - 1 && (
+                                <div class={`w-4 h-px ${isDone ? "bg-emerald-500/30" : "bg-border/30"}`} />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+
                   <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black text-foreground tracking-tight mb-4">
                     {mou.title}
                   </h1>
