@@ -4,7 +4,11 @@ import MouWizard from "./MouWizard.tsx";
 import TemplateLibrary from "./TemplateLibrary.tsx";
 import { emptyTemplateData, MouFormData } from "../utils/templates.ts";
 
-export default function MouFlow() {
+interface MouFlowProps {
+  partnerId?: string;
+}
+
+export default function MouFlow({ partnerId }: MouFlowProps) {
   const [selectedTemplate, setSelectedTemplate] = useState<MouFormData | null>(
     null,
   );
@@ -20,7 +24,7 @@ export default function MouFlow() {
         >
           <span>←</span> Back to Templates
         </button>
-        <MouWizard initialData={selectedTemplate} />
+        <MouWizard initialData={selectedTemplate} partnerId={partnerId} />
       </div>
     );
   }

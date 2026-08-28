@@ -17,6 +17,7 @@ type FlaggedRisk = {
 
 interface MouWizardProps {
   initialData?: MouFormData;
+  partnerId?: string;
 }
 
 interface UserContext {
@@ -40,7 +41,7 @@ interface FieldSuggestion {
   text: string;
 }
 
-export default function MouWizard({ initialData }: MouWizardProps) {
+export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<MouFormData>(
     initialData || emptyTemplateData,
@@ -49,6 +50,7 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [_createdMouId, setCreatedMouId] = useState<string | null>(null);
+  const [partnerName, setPartnerName] = useState<string | null>(null);
 
   // AI Analyzer State
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -92,6 +94,24 @@ export default function MouWizard({ initialData }: MouWizardProps) {
   useEffect(() => {
     fetchUserContext();
   }, []);
+
+  // Pre-fill partner when partnerId is provided (from Partner Directory)
+  useEffect(() => {
+    if (partnerId) {
+      fetch(`/api/parties/${partnerId}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.party?.name) {
+            setPartnerName(d.party.name);
+            setData((prev) => ({
+              ...prev,
+              party_names: [d.party.name, ...(prev.party_names || ["", ""]).slice(1)],
+            }));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [partnerId]);
 
   // Fetch field suggestions when agreement type changes
   useEffect(() => {
@@ -732,6 +752,11 @@ export default function MouWizard({ initialData }: MouWizardProps) {
         <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-focus-within:text-primary transition-colors pl-4 mb-3">
           Parties *
         </label>
+        {partnerName && (
+          <p class="text-xs text-primary pl-4 mb-2">
+            Pre-filled from Partner Directory: <span class="font-bold">{partnerName}</span>
+          </p>
+        )}
         <div class="space-y-3">
           {(data.party_names || ["", ""]).map((p, idx) => (
             <div class="flex items-center gap-3 relative" key={idx}>

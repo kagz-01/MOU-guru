@@ -84,6 +84,7 @@ import * as $api_notifications_stream from "./routes/api/notifications/stream.ts
 import * as $api_obligations_id_status from "./routes/api/obligations/[id]/status.ts";
 import * as $api_obligations_set_reminder from "./routes/api/obligations/set_reminder.ts";
 import * as $api_parties from "./routes/api/parties.ts";
+import * as $api_parties_id_ from "./routes/api/parties/[id].ts";
 import * as $api_parties_create from "./routes/api/parties/create.ts";
 import * as $api_reminders_calendar from "./routes/api/reminders/calendar.ts";
 import * as $api_reminders_index from "./routes/api/reminders/index.ts";
@@ -301,6 +302,7 @@ const manifest = {
     "./routes/api/obligations/[id]/status.ts": $api_obligations_id_status,
     "./routes/api/obligations/set_reminder.ts": $api_obligations_set_reminder,
     "./routes/api/parties.ts": $api_parties,
+    "./routes/api/parties/[id].ts": $api_parties_id_,
     "./routes/api/parties/create.ts": $api_parties_create,
     "./routes/api/reminders/calendar.ts": $api_reminders_calendar,
     "./routes/api/reminders/index.ts": $api_reminders_index,

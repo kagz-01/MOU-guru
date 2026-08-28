@@ -454,6 +454,12 @@ export default function PartnerDirectoryIsland(
                   {/* Actions */}
                   <div class="relative z-10 flex gap-3 mt-auto">
                     <a
+                      href={`/mou/new?partner=${party.party_id}`}
+                      class="flex-1 text-center py-3 px-4 rounded-full text-[11px] font-black uppercase tracking-widest text-primary-foreground bg-primary hover:bg-primary/90 transition-all duration-300 shadow-lg shadow-primary/20"
+                    >
+                      + Create MOU
+                    </a>
+                    <a
                       href={`/mou?party=${party.party_id}`}
                       class="flex-1 text-center py-3 px-4 rounded-full text-[11px] font-black uppercase tracking-widest text-foreground bg-background/50 border border-border/40 hover:border-primary/50 hover:bg-primary/10 transition-all duration-300"
                     >

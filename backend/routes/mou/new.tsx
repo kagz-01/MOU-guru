@@ -3,13 +3,19 @@ import { Handlers, PageProps } from "$fresh/server.ts";
 import AppLayout from "../../islands/AppLayout.tsx";
 import MouFlow from "../../islands/MouFlow.tsx";
 
+interface NewMOUData {
+  partnerId?: string;
+}
+
 export const handler: Handlers = {
-  GET(_, ctx) {
-    return ctx.render();
+  GET(req, ctx) {
+    const url = new URL(req.url);
+    const partnerId = url.searchParams.get("partner") || undefined;
+    return ctx.render({ partnerId });
   },
 };
 
-export default function NewMOU({ state }: PageProps) {
+export default function NewMOU({ data, state }: PageProps<NewMOUData>) {
   return (
     <AppLayout
       user={state.user as { name: string; role: string } | undefined}
@@ -25,7 +31,7 @@ export default function NewMOU({ state }: PageProps) {
           </a>
         </div>
 
-        <MouFlow />
+        <MouFlow partnerId={data?.partnerId} />
       </div>
     </AppLayout>
   );

@@ -64,6 +64,15 @@ type MOUViewData = {
     payment?: unknown;
   };
   stamp: MOUStamp | null;
+  partnerMOUs: {
+    mou_id: string;
+    reference_no: string;
+    title: string;
+    status: string;
+    start_date: string;
+    end_date: string;
+    party_names: string[];
+  }[];
 };
 
 export const handler: Handlers<
@@ -162,6 +171,31 @@ export const handler: Handlers<
 
     const amendments = await getAmendmentsByMOU(id);
 
+    // Fetch partner relationship history (other MOUs with same parties)
+    const partnerMOUs = await queryObject<{
+      mou_id: string;
+      reference_no: string;
+      title: string;
+      status: string;
+      start_date: string;
+      end_date: string;
+      party_names: string[];
+    }>(
+      `SELECT DISTINCT m.mou_id, m.reference_no, m.title, m.status, m.start_date::text, m.end_date::text,
+              array_agg(DISTINCT p.name) as party_names
+       FROM mous m
+       JOIN mou_parties mp2 ON mp2.mou_id = m.mou_id
+       JOIN parties p ON p.party_id = mp2.party_id
+       WHERE mp2.party_id IN (
+         SELECT party_id FROM mou_parties WHERE mou_id = $1
+       )
+       AND m.mou_id != $1
+       GROUP BY m.mou_id, m.reference_no, m.title, m.status, m.start_date, m.end_date
+       ORDER BY m.start_date DESC
+       LIMIT 10`,
+      [id],
+    );
+
     const persistedExperience = await getExperienceStateByMOU(id);
     const rawExperience = persistedExperience
       ? (persistedExperience as unknown as ExperienceProfile)
@@ -192,6 +226,7 @@ export const handler: Handlers<
       latestPayment,
       paymentStatus,
       stamp,
+      partnerMOUs: partnerMOUs.rows || [],
     });
   },
 };
@@ -213,6 +248,7 @@ export default function MOUOperativeDossier(
     latestPayment,
     paymentStatus,
     stamp,
+    partnerMOUs,
   } = data;
 
   // Calculate days until expiration
@@ -732,6 +768,61 @@ export default function MOUOperativeDossier(
                 </div>
               </div>
             </section>
+
+            {partnerMOUs.length > 0 && (
+              <section class="glass-card rounded-[2rem] p-6 border border-border/40">
+                <div class="flex items-center justify-between gap-4 mb-4">
+                  <div>
+                    <p class="text-xs uppercase tracking-widest text-muted-foreground">
+                      Partner History
+                    </p>
+                    <h2 class="text-xl font-bold text-foreground">
+                      Other MOUs with these partners
+                    </h2>
+                  </div>
+                  <span class="text-xs font-semibold uppercase tracking-widest text-primary">
+                    {partnerMOUs.length} agreements
+                  </span>
+                </div>
+                <div class="space-y-3">
+                  {partnerMOUs.map((pm) => (
+                    <a
+                      key={pm.mou_id}
+                      href={`/mou/${pm.mou_id}`}
+                      class="block rounded-2xl border border-border/30 bg-background/50 p-4 hover:border-primary/30 hover:bg-primary/5 transition-all"
+                    >
+                      <div class="flex items-start justify-between gap-4">
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-mono text-muted-foreground">
+                              {pm.reference_no}
+                            </span>
+                            <span
+                              class={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                pm.status === "Active"
+                                  ? "bg-emerald-500/10 text-emerald-400"
+                                  : pm.status === "Draft"
+                                  ? "bg-amber-500/10 text-amber-400"
+                                  : "bg-rose-500/10 text-rose-400"
+                              }`}
+                            >
+                              {pm.status}
+                            </span>
+                          </div>
+                          <p class="text-sm font-semibold text-foreground truncate">
+                            {pm.title}
+                          </p>
+                          <p class="text-xs text-muted-foreground mt-1">
+                            {pm.party_names?.join(" & ") || "Unknown parties"}
+                          </p>
+                        </div>
+                        <span class="text-muted-foreground">→</span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <section class="glass-card rounded-[2rem] p-6 border border-border/40">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
