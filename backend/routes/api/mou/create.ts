@@ -10,6 +10,12 @@ import { analyzeMOU } from "../../../services/hybrid-ai.ts";
 import { getConnection } from "../../../../database/connection.ts";
 import { AGREEMENT_TYPE_CONFIGS } from "../../../utils/agreement_fields.ts";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function asUUID(v: unknown): string | undefined {
+  if (typeof v === "string" && UUID_RE.test(v)) return v;
+  return undefined;
+}
+
 type CreateContext = HandlerContext;
 
 export const handler: Handlers = {
@@ -96,11 +102,11 @@ export const handler: Handlers = {
         ip_terms: data.ip_terms || "",
         renewal_terms: data.renewal_terms || "",
         termination_clause: data.termination_clause || "",
-        tenant_id: user.tenant_id || user.department_id || "default",
-        owning_department_id: data.owning_department_id || user.department_id,
-        created_by: user.user_id,
+        tenant_id: asUUID(user.tenant_id) || asUUID(user.department_id) || "00000000-0000-4000-8000-000000000000",
+        owning_department_id: asUUID(data.owning_department_id) || asUUID(user.department_id),
+        created_by: asUUID(user.user_id),
         content_html: data.content_html || "",
-        source_template_id: data.source_template_id || undefined,
+        source_template_id: asUUID(data.source_template_id),
         binding_metadata: bindingMetadata,
       });
 
