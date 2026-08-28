@@ -49,7 +49,7 @@ export const handler: Handlers<
       : { rows: [] };
 
     return ctx.render({
-      parties: (parties as { rows: PartyWithStats[] }).rows ?? [],
+      parties: parties as PartyWithStats[],
       tenantId,
     });
   },
