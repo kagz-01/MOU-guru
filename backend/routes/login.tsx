@@ -35,7 +35,13 @@ export const handler: Handlers<LoginData> = {
       headerLang && SUPPORTED_AUTH_LANGS.some((l) => l.code === headerLang)
         ? (headerLang as AuthLang)
         : getAuthLangFromCookie(req.headers.get("cookie"));
-    return ctx.render({ redirect, error, registered, currentLang });
+
+    const res = ctx.render({ redirect, error, registered, currentLang });
+    // Clear stale auth_token so users can switch accounts
+    const headers = new Headers(res.headers);
+    headers.append("Set-Cookie",
+      "auth_token=; Path=/; HttpOnly; Max-Age=0; SameSite=Lax");
+    return new Response(res.body, { status: res.status, headers });
   },
 
   async POST(req, ctx) {
