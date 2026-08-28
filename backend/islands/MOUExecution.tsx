@@ -354,6 +354,13 @@ export default function MOUExecution({
     ),
   );
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [addPartyModalOpen, setAddPartyModalOpen] = useState(false);
+  const [addPartyName, setAddPartyName] = useState("");
+  const [addPartyRole, setAddPartyRole] = useState("Participant");
+  const [addPartyApprovalRole, setAddPartyApprovalRole] = useState("Participant");
+  const [addPartyReason, setAddPartyReason] = useState("");
+  const [addPartyLoading, setAddPartyLoading] = useState(false);
+  const [addPartyError, setAddPartyError] = useState<string | null>(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentPhoneNumber, setPaymentPhoneNumber] = useState("");
   const [paymentAmount, setPaymentAmount] = useState(100); // 100 KES = 1 Token
@@ -957,6 +964,49 @@ export default function MOUExecution({
 
   const openInviteModal = () => {
     setInviteModalOpen(true);
+  };
+
+  const handleAddParty = async () => {
+    if (!addPartyName.trim()) {
+      setAddPartyError("Party name is required");
+      return;
+    }
+
+    setAddPartyLoading(true);
+    setAddPartyError(null);
+
+    try {
+      const isDraft = initialStatus === "Draft";
+      const endpoint = isDraft
+        ? `/api/mou/${mouId}/add-party`
+        : `/api/mou/${mouId}/add-party-amendment`;
+
+      const body = isDraft
+        ? { party_name: addPartyName.trim(), role: addPartyRole, approval_role: addPartyApprovalRole }
+        : { party_name: addPartyName.trim(), role: addPartyRole, reason: addPartyReason.trim() };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (res.ok) {
+        setAddPartyModalOpen(false);
+        setAddPartyName("");
+        setAddPartyRole("Participant");
+        setAddPartyApprovalRole("Participant");
+        setAddPartyReason("");
+        await refreshMOUState();
+      } else {
+        const err = await res.json();
+        setAddPartyError(err.message || "Failed to add party");
+      }
+    } catch (err) {
+      setAddPartyError("Network error");
+    } finally {
+      setAddPartyLoading(false);
+    }
   };
 
   const openPaymentModal = () => {
@@ -2056,6 +2106,16 @@ export default function MOUExecution({
                 party{pendingParties.length === 1 ? "" : "ies"}.
               </p>
             )}
+            <button
+              type="button"
+              onClick={() => setAddPartyModalOpen(true)}
+              class="mt-4 w-full py-3 px-4 rounded-xl border-2 border-dashed border-border/30 hover:border-primary/50 hover:bg-primary/5 transition-all text-sm font-bold text-muted-foreground hover:text-primary flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+              {initialStatus === "Draft" ? "Add Party to Draft" : "Propose Adding Party (Amendment)"}
+            </button>
           </div>
 
           {bindingFields.length === 0
@@ -2696,9 +2756,107 @@ export default function MOUExecution({
             onClose={() => setInviteModalOpen(false)}
             mouId={mouId}
             mouTitle={mouTitle}
+            mouStatus={initialStatus}
             // @ts-ignore: mock
             parties={partyOptions as unknown[]}
           />
+
+          {addPartyModalOpen && (
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
+              <div class="backdrop-blur-xl rounded-[2rem] border border-border/30 shadow-2xl w-full max-w-md p-8 space-y-6 animate-fade-in">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h2 class="text-2xl font-serif font-black text-foreground">
+                      {initialStatus === "Draft" ? "Add Party" : "Propose Adding Party"}
+                    </h2>
+                    <p class="text-sm text-muted-foreground mt-1">
+                      {initialStatus === "Draft"
+                        ? "Add a party to this draft agreement."
+                        : "This will create an amendment requiring approval from all parties."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAddPartyModalOpen(false)}
+                    class="w-9 h-9 rounded-full border border-border/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+                  >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                      Party Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={addPartyName}
+                      onChange={(e) => setAddPartyName((e.target as HTMLInputElement).value)}
+                      placeholder="e.g. Ministry of Education"
+                      class="w-full px-4 py-3 bg-background/40 border border-border/30 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                      Role
+                    </label>
+                    <select
+                      value={addPartyRole}
+                      onChange={(e) => setAddPartyRole((e.target as HTMLSelectElement).value)}
+                      class="w-full px-4 py-3 bg-background/40 border border-border/30 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-sm"
+                    >
+                      <option value="Participant">Participant</option>
+                      <option value="Approver">Approver</option>
+                      <option value="Reviewer">Reviewer</option>
+                    </select>
+                  </div>
+
+                  {initialStatus !== "Draft" && (
+                    <div>
+                      <label class="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                        Reason for Adding *
+                      </label>
+                      <textarea
+                        value={addPartyReason}
+                        onChange={(e) => setAddPartyReason((e.target as HTMLTextAreaElement).value)}
+                        placeholder="Explain why this party needs to be added..."
+                        rows={3}
+                        class="w-full px-4 py-3 bg-background/40 border border-border/30 rounded-xl focus:border-primary/50 focus:ring-1 focus:ring-primary/30 focus:bg-background/60 focus:outline-none transition-all font-serif text-sm resize-none"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {addPartyError && (
+                  <div class="p-3 bg-red-950/20 text-red-400 border border-red-500/30 rounded-xl text-xs font-bold">
+                    {addPartyError}
+                  </div>
+                )}
+
+                <div class="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setAddPartyModalOpen(false)}
+                    class="flex-1 px-6 py-3 rounded-xl border border-border/30 text-muted-foreground hover:text-foreground hover:border-border transition-colors text-sm font-bold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddParty}
+                    disabled={addPartyLoading}
+                    class="flex-1 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold shadow-lg shadow-primary/20 transition-all disabled:opacity-50"
+                  >
+                    {addPartyLoading ? "Adding..." : initialStatus === "Draft" ? "Add Party" : "Propose Amendment"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {showWelcome && welcomeData && (
             <>

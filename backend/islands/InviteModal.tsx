@@ -13,6 +13,7 @@ interface InviteModalProps {
   mouId: string;
   mouTitle: string;
   parties: Party[];
+  mouStatus?: string;
 }
 
 type InviteChannel = "whatsapp" | "sms" | "email" | "in_app" | "copy_link";
@@ -26,7 +27,7 @@ interface InviteHistoryEntry {
 }
 
 export default function InviteModal(
-  { isOpen, onClose, mouId, mouTitle, parties }: InviteModalProps,
+  { isOpen, onClose, mouId, mouTitle, parties, mouStatus }: InviteModalProps,
 ) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
@@ -172,6 +173,29 @@ export default function InviteModal(
               ✕
             </button>
           </div>
+
+          {/* State-aware banner */}
+          {mouStatus === "Draft" && (
+            <div class="px-6 py-3 bg-amber-500/10 border-b border-amber-500/20">
+              <p class="text-xs text-amber-400 font-bold">
+                Draft Mode — Party will be added to the draft. No legal commitment until finalized.
+              </p>
+            </div>
+          )}
+          {mouStatus === "Active" && (
+            <div class="px-6 py-3 bg-emerald-500/10 border-b border-emerald-500/20">
+              <p class="text-xs text-emerald-400 font-bold">
+                Active Agreement — Adding a party requires an amendment approved by all existing parties.
+              </p>
+            </div>
+          )}
+          {(mouStatus === "Completed" || mouStatus === "Terminated") && (
+            <div class="px-6 py-3 bg-rose-500/10 border-b border-rose-500/20">
+              <p class="text-xs text-rose-400 font-bold">
+                {mouStatus === "Completed" ? "Completed" : "Terminated"} — No new parties can be added.
+              </p>
+            </div>
+          )}
 
           <div class="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Step 1: Select Party */}

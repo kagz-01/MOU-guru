@@ -42,6 +42,8 @@ import * as $api_identity_verify from "./routes/api/identity/verify.ts";
 import * as $api_invites_token_ from "./routes/api/invites/[token].ts";
 import * as $api_legal_search from "./routes/api/legal/search.ts";
 import * as $api_mou_id_accept_invite from "./routes/api/mou/[id]/accept-invite.ts";
+import * as $api_mou_id_add_party_amendment from "./routes/api/mou/[id]/add-party-amendment.ts";
+import * as $api_mou_id_add_party from "./routes/api/mou/[id]/add-party.ts";
 import * as $api_mou_id_amend from "./routes/api/mou/[id]/amend.ts";
 import * as $api_mou_id_approve_party from "./routes/api/mou/[id]/approve-party.ts";
 import * as $api_mou_id_breach from "./routes/api/mou/[id]/breach.ts";
@@ -260,6 +262,9 @@ const manifest = {
     "./routes/api/invites/[token].ts": $api_invites_token_,
     "./routes/api/legal/search.ts": $api_legal_search,
     "./routes/api/mou/[id]/accept-invite.ts": $api_mou_id_accept_invite,
+    "./routes/api/mou/[id]/add-party-amendment.ts":
+      $api_mou_id_add_party_amendment,
+    "./routes/api/mou/[id]/add-party.ts": $api_mou_id_add_party,
     "./routes/api/mou/[id]/amend.ts": $api_mou_id_amend,
     "./routes/api/mou/[id]/approve-party.ts": $api_mou_id_approve_party,
     "./routes/api/mou/[id]/breach.ts": $api_mou_id_breach,
