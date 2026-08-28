@@ -228,6 +228,7 @@ export default function Login({ data }: PageProps<LoginData>) {
               name="email"
               required
               autocomplete="off"
+              data-1p-ignore="true"
               placeholder="a.kamau@techventures.co.ke"
               class="block w-full px-4 py-3.5 bg-background border border-border/50 rounded-xl text-foreground text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all placeholder:text-muted-foreground/40"
             />
@@ -248,7 +249,7 @@ export default function Login({ data }: PageProps<LoginData>) {
                 {copy.forgotPassword}
               </a>
             </div>
-            <PasswordInput id="password" name="password" required />
+            <PasswordInput id="password" name="password" required autocomplete="new-password" />
           </div>
 
           <button
