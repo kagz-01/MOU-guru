@@ -46,3 +46,4 @@ tmp/
 # Deno
 deno.lock
 tmp_check.ts
+static/uploads/
