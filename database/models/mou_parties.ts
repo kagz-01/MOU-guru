@@ -72,7 +72,7 @@ export async function getPartiesByMOUWithVerification(mouId: string | number) {
 
 export async function setPartyVerificationStatus(
   mouId: string | number,
-  partyId: number,
+  partyId: number | string,
   status: string,
   provider?: string,
 ) {
@@ -94,7 +94,7 @@ export async function setPartyVerificationStatus(
 
 export async function setPartyApprovalStatus(
   mouId: string | number,
-  partyId: number,
+  partyId: number | string,
   approvalStatus: "Pending" | "Approved" | "Rejected" | "Not Required",
   reviewComments: string | null,
 ) {

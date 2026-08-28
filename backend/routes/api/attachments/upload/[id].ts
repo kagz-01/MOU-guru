@@ -132,7 +132,7 @@ export const handler: Handlers<unknown, UserState> = {
       const fileUrl = await saveFile(file, id);
 
       await createAttachment({
-        mou_id: Number(id),
+        mou_id: id,
         category,
         file_name: file.name,
         storage_url: fileUrl,

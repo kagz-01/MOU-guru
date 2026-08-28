@@ -68,8 +68,8 @@ export const handler: Handlers = {
       }
 
       await addPartyToMOU(
-        Number(id),
-        Number(party_id),
+        id,
+        party_id,
         role,
         String(approval_role || "Participant"),
       );
@@ -108,7 +108,7 @@ export const handler: Handlers = {
         return new Response("Missing party_id", { status: 400 });
       }
 
-      await removePartyFromMOU(Number(id), Number(party_id));
+      await removePartyFromMOU(id, party_id);
       return new Response(
         JSON.stringify({ message: "Party removed successfully" }),
         { status: 200 },

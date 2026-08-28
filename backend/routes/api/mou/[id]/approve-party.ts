@@ -65,8 +65,8 @@ export const handler: Handlers = {
       }
 
       await setPartyApprovalStatus(
-        Number(id),
-        Number(partyId),
+        id,
+        partyId,
         approvalStatus,
         reviewComments,
       );

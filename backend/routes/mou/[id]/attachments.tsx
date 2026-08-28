@@ -21,12 +21,12 @@ type PageData = {
 export const handler: Handlers<PageData | null> = {
   async GET(_, ctx) {
     const { id } = ctx.params;
-    const mouId = Number(id);
+    const mouId = id;
     const user = ctx.state.user as { tenant_id?: string } | undefined;
     const tenantId = user?.tenant_id;
 
     const mou = tenantId
-      ? await getAccessibleMOUById(mouId.toString(), tenantId)
+      ? await getAccessibleMOUById(mouId, tenantId)
       : null;
     if (!mou) {
       return ctx.renderNotFound();

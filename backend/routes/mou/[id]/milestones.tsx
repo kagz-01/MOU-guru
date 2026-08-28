@@ -21,12 +21,12 @@ type PageData = {
 export const handler: Handlers<PageData | null> = {
   async GET(_, ctx) {
     const { id } = ctx.params;
-    const mouId = Number(id);
+    const mouId = id;
     const user = ctx.state.user as { tenant_id?: string } | undefined;
     const tenantId = user?.tenant_id;
 
     const mou = tenantId
-      ? await getAccessibleMOUById(mouId.toString(), tenantId)
+      ? await getAccessibleMOUById(mouId, tenantId)
       : null;
     if (!mou) {
       return ctx.renderNotFound();
@@ -44,7 +44,7 @@ export const handler: Handlers<PageData | null> = {
 
   async POST(req, ctx) {
     const { id } = ctx.params;
-    const mouId = Number(id);
+    const mouId = id;
     const form = await req.formData();
 
     const action = form.get("action")?.toString();
@@ -54,9 +54,7 @@ export const handler: Handlers<PageData | null> = {
         mou_id: mouId,
         title: form.get("title")?.toString() || "",
         due_date: new Date(form.get("due_date")?.toString() || ""),
-        responsible_party_id: form.get("responsible_party_id")
-          ? Number(form.get("responsible_party_id"))
-          : null,
+        responsible_party_id: form.get("responsible_party_id")?.toString() || null,
         status: "Pending",
         notes: form.get("notes")?.toString() || null,
       };

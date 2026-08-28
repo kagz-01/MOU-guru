@@ -44,7 +44,7 @@ export const handler: Handlers = {
       );
     }
 
-    const party = await getPartyByIdForTenant(Number(partyId), user.tenant_id);
+    const party = await getPartyByIdForTenant(partyId, user.tenant_id);
     if (!party) {
       return new Response(
         JSON.stringify({ error: true, message: "Partner not found" }),

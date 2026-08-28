@@ -145,7 +145,7 @@ export const handler: Handlers = {
       }
 
       const body = await req.json().catch(() => ({}));
-      const partyId = Number(body?.party_id);
+      const partyId = String(body?.party_id || "");
       const channel = String(body?.channel || "whatsapp") as InviteChannel;
       if (!partyId) {
         return new Response(
@@ -160,7 +160,7 @@ export const handler: Handlers = {
       }
 
       const parties = await getPartiesByMOU(id);
-      const party = parties.find((p) => Number(p.party_id) === partyId);
+      const party = parties.find((p) => String(p.party_id) === partyId);
       if (!party) {
         return new Response(
           JSON.stringify({ message: "Party not assigned to this MOU" }),

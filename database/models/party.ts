@@ -36,7 +36,7 @@ export async function getAllParties(tenantId?: string) {
   }
 }
 
-export async function getPartyById(id: number) {
+export async function getPartyById(id: number | string) {
   const conn = await getConnection();
   try {
     const result = await conn.queryObject(
@@ -52,7 +52,7 @@ export async function getPartyById(id: number) {
 }
 
 export async function getPartyByIdForTenant(
-  id: number,
+  id: number | string,
   tenantId: string,
 ) {
   const conn = await getConnection();
@@ -113,7 +113,7 @@ export async function createParty(
 }
 
 export async function updateParty(
-  id: number,
+  id: number | string,
   party: Partial<Omit<Party, "party_id">>,
 ) {
   const conn = await getConnection();

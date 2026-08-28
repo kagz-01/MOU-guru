@@ -131,7 +131,7 @@ export const handler: Handlers = {
 
       // Bind user to the party on this MOU
       await addPartyToMOU(
-        Number(mouId),
+        mouId,
         invite.party_id,
         "Counterparty",
         "Participant",

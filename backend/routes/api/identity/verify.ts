@@ -83,7 +83,7 @@ export const handler: Handlers = {
           if (record.mou_id && record.party_id) {
             await setPartyVerificationStatus(
               record.mou_id,
-              Number(record.party_id),
+              String(record.party_id),
               "verified",
               provider,
             );

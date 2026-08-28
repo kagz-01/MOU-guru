@@ -108,7 +108,7 @@ export const handler: Handlers<
               [invite.party_id, userEmail, userEmail],
             ).catch(() => {});
             await addPartyToMOU(
-              Number(id),
+              id,
               invite.party_id,
               "Counterparty",
               "Participant",

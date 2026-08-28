@@ -43,8 +43,8 @@ export const handler: Handlers = {
         tenant_id: user.tenant_id,
       });
       await addPartyToMOU(
-        Number(ctx.params.id),
-        Number(partyId),
+        ctx.params.id,
+        partyId,
         String(role),
         String(approval_role || "Participant"),
       );
