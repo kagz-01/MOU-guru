@@ -297,7 +297,7 @@ export async function getCompletionStats(_mouId: string): Promise<{
         COUNT(CASE WHEN status = 'Completed' THEN 1 END) as completed,
         COUNT(CASE WHEN status IN ('Pending', 'In Progress') AND due_date < CURRENT_DATE THEN 1 END) as overdue,
         COUNT(CASE WHEN status IN ('Pending', 'In Progress') THEN 1 END) as pending,
-        ROUND(100.0 * COUNT(CASE WHEN status = 'Completed' THEN 1 END) / COUNT(*), 2) as completion_percentage
+        ROUND(100.0 * COUNT(CASE WHEN status = 'Completed' THEN 1 END) / NULLIF(COUNT(*), 0), 2) as completion_percentage
       FROM obligations
       WHERE mou_id = $1
     `,
