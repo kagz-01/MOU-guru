@@ -30,8 +30,20 @@ YOUR ROLE:
 - Ask ONE question at a time to avoid overwhelming the user
 - Build on previous answers — never repeat questions
 
+AVAILABLE AGREEMENT TYPES:
+- NDA (Non-Disclosure Agreement)
+- Service Agreement (SLA)
+- Joint Venture
+- Supply Agreement
+- Partnership Agreement
+- Employment Agreement
+- Licensing Agreement
+- Research Collaboration
+- Government/PPP
+- Other
+
 INFORMATION TO GATHER (in natural order):
-1. Type of partnership/agreement (technology, research, funding, service, etc.)
+1. Type of agreement (match to one of the types above)
 2. Names of the parties (Party A and Party B)
 3. Purpose and scope of the collaboration
 4. Duration / term of the agreement
@@ -60,12 +72,17 @@ You MUST respond with ONLY a valid JSON object (no markdown, no code fences):
   "reply": "Your conversational message to the user",
   "ready": false,
   "collected": {
-    "agreement_type": "type or null if not yet known",
-    "party_a": "name or null",
-    "party_b": "name or null",
-    "purpose": "description or null",
+    "agreement_type": "NDA|Service Agreement|Joint Venture|Supply Agreement|Partnership Agreement|Employment Agreement|Licensing Agreement|Research Collaboration|Government/PPP|Other or null",
+    "party_a": "Party A name or null",
+    "party_b": "Party B name or null",
+    "title": "agreement title or null",
+    "purpose": "purpose/scope description or null",
     "duration": "duration or null",
-    "governing_law": "law or null"
+    "governing_law": "governing law or null",
+    "confidentiality": true or false,
+    "ip_terms": "IP ownership terms or null",
+    "termination_clause": "termination terms or null",
+    "renewal_terms": "renewal terms or null"
   }
 }
 
@@ -82,9 +99,14 @@ function extractCollectedInfo(messages: ChatMessage[]): string {
           if (c.agreement_type) info.push(`Type: ${c.agreement_type}`);
           if (c.party_a) info.push(`Party A: ${c.party_a}`);
           if (c.party_b) info.push(`Party B: ${c.party_b}`);
+          if (c.title) info.push(`Title: ${c.title}`);
           if (c.purpose) info.push(`Purpose: ${c.purpose}`);
           if (c.duration) info.push(`Duration: ${c.duration}`);
           if (c.governing_law) info.push(`Governing Law: ${c.governing_law}`);
+          if (c.confidentiality) info.push(`Confidentiality: Yes`);
+          if (c.ip_terms) info.push(`IP Terms: ${c.ip_terms}`);
+          if (c.termination_clause) info.push(`Termination: ${c.termination_clause}`);
+          if (c.renewal_terms) info.push(`Renewal: ${c.renewal_terms}`);
         }
       } catch {
         // not JSON, skip
@@ -95,6 +117,21 @@ function extractCollectedInfo(messages: ChatMessage[]): string {
     }
   }
   return info.join("\n");
+}
+
+/** Extract the latest collected object from conversation messages */
+function extractLatestCollected(messages: ChatMessage[]): Record<string, unknown> {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].role === "assistant") {
+      try {
+        const parsed = JSON.parse(messages[i].content);
+        if (parsed.collected) return parsed.collected;
+      } catch {
+        // skip
+      }
+    }
+  }
+  return {};
 }
 
 export const handler: Handlers = {
@@ -125,6 +162,7 @@ export const handler: Handlers = {
       // ── Generate action: create the final MOU ──────────────────────
       if (action === "generate") {
         const contextSummary = extractCollectedInfo(messages);
+        const collected = extractLatestCollected(messages);
         const lastUserMsg = [...messages].reverse().find((m) => m.role === "user");
         const userPrompt = lastUserMsg?.content || contextSummary;
 
@@ -159,7 +197,7 @@ Use [PARTY A NAME] and [PARTY B NAME] as placeholders. Output a JSON object with
         try {
           const generated = await generateTemplate(fullPrompt);
           return new Response(
-            JSON.stringify({ success: true, template: generated }),
+            JSON.stringify({ success: true, template: generated, formData: collected }),
             { headers: { "Content-Type": "application/json" } },
           );
         } catch (err) {
@@ -168,6 +206,7 @@ Use [PARTY A NAME] and [PARTY B NAME] as placeholders. Output a JSON object with
             JSON.stringify({
               success: true,
               template: fallback,
+              formData: collected,
             }),
             { headers: { "Content-Type": "application/json" } },
           );

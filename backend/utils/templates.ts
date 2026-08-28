@@ -34,6 +34,28 @@ export type MouFormData = {
   delivery_terms?: string;
   quality_standards?: string;
   volume_commitments?: string;
+  job_title?: string;
+  employment_type?: string;
+  salary_range?: string;
+  benefits?: string;
+  probation_period?: string;
+  notice_period?: string;
+  license_scope?: string;
+  territory?: string;
+  royalty_terms?: string;
+  sublicensing_allowed?: boolean;
+  quality_control?: string;
+  research_area?: string;
+  funding_source?: string;
+  ip_ownership?: string;
+  publication_rights?: string;
+  data_sharing_terms?: string;
+  ethics_compliance?: boolean;
+  procurement_type?: string;
+  compliance_requirements?: string;
+  public_interest_clause?: string;
+  transparency_obligations?: string;
+  audit_rights?: string;
 };
 
 export interface MouTemplate {

@@ -5,7 +5,6 @@ import { Bot, Send, Sparkles, User } from "lucide-preact";
 import {
   emptyTemplateData,
   MouFormData,
-  MouTemplate,
 } from "../utils/templates.ts";
 
 interface AiDrafterChatProps {
@@ -139,28 +138,53 @@ export default function AiDrafterChat(
 
       const data = await res.json();
       const generated = data.template;
+      const collected = data.formData || {};
 
       if (!generated || !generated.content_html) {
         throw new Error("AI returned an invalid draft.");
       }
 
-      const aiTemplate: MouTemplate = {
-        id: `ai-${Date.now()}`,
-        title: String(generated.title || "AI Draft"),
-        description: String(generated.description || "AI generated MOU draft."),
-        icon: "ai-bot",
-        data: {
-          title: String(generated.title || "AI Draft"),
-          description: String(
-            generated.description || "AI generated MOU draft.",
-          ),
-          category: String(generated.category || "Generated"),
-          content_html: String(generated.content_html),
-          source_template_id: undefined,
-        },
+      // Map collected conversation data to MouFormData
+      const today = new Date().toISOString().split("T")[0];
+      const nextYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+
+      // Parse duration string to end date
+      let endDate = nextYear;
+      const durationStr = String(collected.duration || "").toLowerCase();
+      const durationMatch = durationStr.match(/(\d+)\s*(year|month|day)/);
+      if (durationMatch) {
+        const num = parseInt(durationMatch[1]);
+        const unit = durationMatch[2];
+        const d = new Date();
+        if (unit === "year") d.setFullYear(d.getFullYear() + num);
+        else if (unit === "month") d.setMonth(d.getMonth() + num);
+        else if (unit === "day") d.setDate(d.getDate() + num);
+        endDate = d.toISOString().split("T")[0];
+      }
+
+      const formData: MouFormData = {
+        ...emptyTemplateData,
+        title: String(generated.title || collected.title || "AI Draft"),
+        description: String(generated.description || ""),
+        agreement_type: String(collected.agreement_type || "Other"),
+        party_names: [
+          String(collected.party_a || ""),
+          String(collected.party_b || ""),
+        ],
+        start_date: today,
+        end_date: endDate,
+        business_objective: String(collected.purpose || ""),
+        governing_law: String(collected.governing_law || "Laws of Kenya"),
+        confidentiality: Boolean(collected.confidentiality),
+        ip_terms: String(collected.ip_terms || ""),
+        termination_clause: String(collected.termination_clause || ""),
+        renewal_terms: String(collected.renewal_terms || ""),
+        category: String(generated.category || "Generated"),
+        content_html: String(generated.content_html),
+        source_template_id: undefined,
       };
 
-      onSelectTemplate({ ...emptyTemplateData, ...aiTemplate.data });
+      onSelectTemplate(formData);
       onClose();
     } catch (err) {
       setError(

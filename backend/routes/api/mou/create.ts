@@ -8,6 +8,7 @@ import { addPartyToMOU } from "../../../../database/models/mou_parties.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
 import { analyzeMOU } from "../../../services/hybrid-ai.ts";
 import { getConnection } from "../../../../database/connection.ts";
+import { AGREEMENT_TYPE_CONFIGS } from "../../../utils/agreement_fields.ts";
 
 type CreateContext = HandlerContext;
 
@@ -51,6 +52,25 @@ export const handler: Handlers = {
           JSON.stringify({ message: "Missing required agreement metadata" }),
           { status: 400 },
         );
+      }
+
+      // Validate type-specific required fields
+      const typeConfig = AGREEMENT_TYPE_CONFIGS[data.agreement_type];
+      if (typeConfig) {
+        const missingFields: string[] = [];
+        for (const field of typeConfig.fields) {
+          if (field.required && !data[field.name]) {
+            missingFields.push(field.label);
+          }
+        }
+        if (missingFields.length > 0) {
+          return new Response(
+            JSON.stringify({
+              message: `Missing required fields for ${typeConfig.label}: ${missingFields.join(", ")}`,
+            }),
+            { status: 400 },
+          );
+        }
       }
 
       const confidentialityLevel = data.confidentiality_level || (
