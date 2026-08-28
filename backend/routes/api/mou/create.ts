@@ -7,7 +7,7 @@ import { createParty } from "../../../../database/models/party.ts";
 import { addPartyToMOU } from "../../../../database/models/mou_parties.ts";
 import { verifyJWT } from "../../../../utils/auth.ts";
 import { analyzeMOU } from "../../../services/hybrid-ai.ts";
-import { getConnection } from "../../../../database/connection.ts";
+import { getConnection, queryObject } from "../../../../database/connection.ts";
 import { AGREEMENT_TYPE_CONFIGS } from "../../../utils/agreement_fields.ts";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -84,6 +84,13 @@ export const handler: Handlers = {
       );
       const bindingMetadata = data.binding_metadata || {};
 
+      // Fetch department_id from DB (not in JWT)
+      const userRows = await queryObject<{ department_id: string }>(
+        "SELECT department_id FROM app_users WHERE user_id = $1",
+        [user.user_id],
+      );
+      const departmentId = userRows[0]?.department_id;
+
       // 3. Create MOU in database (with UUID support)
       const mou = await createMOU({
         reference_no: data.reference_no,
@@ -102,8 +109,8 @@ export const handler: Handlers = {
         ip_terms: data.ip_terms || "",
         renewal_terms: data.renewal_terms || "",
         termination_clause: data.termination_clause || "",
-        tenant_id: asUUID(user.tenant_id) || asUUID(user.department_id) || "00000000-0000-4000-8000-000000000000",
-        owning_department_id: asUUID(data.owning_department_id) || asUUID(user.department_id),
+        tenant_id: asUUID(user.tenant_id) || "00000000-0000-4000-8000-000000000000",
+        owning_department_id: asUUID(data.owning_department_id) || asUUID(departmentId),
         created_by: asUUID(user.user_id),
         content_html: data.content_html || "",
         source_template_id: asUUID(data.source_template_id),

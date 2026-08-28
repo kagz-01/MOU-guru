@@ -142,7 +142,7 @@ export const handler: Handlers = {
 
       const partyResult = await queryObject<{ name: string; role: string }>(
         `SELECT name, role FROM mou_parties WHERE mou_id = $1 AND party_id = $2`,
-        [Number(mouId), invite.party_id],
+        [mouId, invite.party_id],
       );
 
       const role = partyResult[0]?.role || "Participant";
