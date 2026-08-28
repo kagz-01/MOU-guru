@@ -45,3 +45,4 @@ tmp/
 
 # Deno
 deno.lock
+tmp_check.ts
