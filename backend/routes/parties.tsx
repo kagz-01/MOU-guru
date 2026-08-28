@@ -32,7 +32,7 @@ export const handler: Handlers<
               WHEN p.type = 'organization' THEN 'Organization'
               ELSE 'External Entity'
             END AS type,
-            MAX(c.name) AS contact_name,
+            MAX(c.fullname) AS contact_name,
             MAX(c.email) AS email,
             p.address,
             COUNT(DISTINCT mp.mou_id)::int as mou_count,
