@@ -123,7 +123,7 @@ export const handler: Handlers = {
               type: "organization",
             });
             await addPartyToMOU(
-              Number(mou.mou_id),
+              mou.mou_id,
               partyId,
               index === 0 ? "Party A" : "Party B",
             );

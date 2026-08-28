@@ -111,8 +111,8 @@ export async function setPartyApprovalStatus(
 }
 
 export async function addPartyToMOU(
-  mouId: number,
-  partyId: number,
+  mouId: number | string,
+  partyId: number | string,
   role: string,
   approvalRole: string = "Participant",
 ) {
@@ -122,7 +122,7 @@ export async function addPartyToMOU(
       `INSERT INTO mou_parties (mou_id, party_id, role, approval_role)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (mou_id, party_id) DO UPDATE SET role = EXCLUDED.role, approval_role = EXCLUDED.approval_role`,
-      [mouId, partyId, role, approvalRole],
+      [String(mouId), String(partyId), role, approvalRole],
     );
     return true;
   } finally {
@@ -130,12 +130,12 @@ export async function addPartyToMOU(
   }
 }
 
-export async function removePartyFromMOU(mouId: number, partyId: number) {
+export async function removePartyFromMOU(mouId: number | string, partyId: number | string) {
   const conn = await getConnection();
   try {
     await conn.queryObject(
       "DELETE FROM mou_parties WHERE mou_id = $1 AND party_id = $2",
-      [mouId, partyId],
+      [String(mouId), String(partyId)],
     );
     return true;
   } finally {
