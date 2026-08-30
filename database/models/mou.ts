@@ -77,6 +77,7 @@ export type MOU = {
   compliance_notes?: string;
   content_html?: string;
   source_template_id?: string;
+  signing_deadline?: Date;
 };
 
 export async function getAllMOUs(tenantId: string): Promise<MOU[]> {

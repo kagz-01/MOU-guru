@@ -82,6 +82,22 @@ export const handler: Handlers = {
           },
         );
       }
+
+      // Check signing deadline - if passed, auto-expire instead
+      if (mou.signing_deadline && new Date(mou.signing_deadline) < new Date()) {
+        await updateMOU(id, { status: "Expired" as never });
+        return new Response(
+          JSON.stringify({
+            error: "Signing deadline has passed",
+            message: `This MOU has expired. Signing deadline was ${new Date(mou.signing_deadline).toLocaleDateString()}.`,
+            auto_expired: true,
+          }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
+      }
     }
 
     // Active → Terminated: require reason

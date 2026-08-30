@@ -72,8 +72,12 @@ async function runCronTasks() {
     log.info("Task 5: Cleaning up old processed reminders...");
     await reminderModel.deleteOldReminders(30);
 
-    // Task 6: Trigger MOU-GAE (Autonomous Engine)
-    log.info("Task 6: Waking up MOU-GAE Autonomous Operatives...");
+    // Task 6: Check for expired signing deadlines
+    log.info("Task 6: Checking for expired signing deadlines...");
+    await checkExpiredSigningDeadlines();
+
+    // Task 7: Trigger MOU-GAE (Autonomous Engine)
+    log.info("Task 7: Waking up MOU-GAE Autonomous Operatives...");
     await runEngineCycle();
 
     log.info("All cron tasks completed successfully");
@@ -355,6 +359,53 @@ async function checkOverdueObligations() {
     }
   } catch (error) {
     log.error("Error checking overdue obligations:", error);
+  }
+}
+
+/**
+ * Task 6: Auto-expire MOUs that have passed their signing deadline
+ */
+async function checkExpiredSigningDeadlines() {
+  try {
+    // Find MOUs in Pending Approval with expired signing deadlines
+    const expiredMOUs = await queryObject<{ mou_id: string; reference_no: string; title: string; signing_deadline: string }>(
+      `SELECT mou_id, reference_no, title, signing_deadline::text
+       FROM mous
+       WHERE status = 'Pending Approval'
+       AND signing_deadline IS NOT NULL
+       AND signing_deadline < CURRENT_TIMESTAMP`,
+    );
+
+    log.info(`Found ${expiredMOUs.length} MOUs with expired signing deadlines`);
+
+    for (const mou of expiredMOUs) {
+      try {
+        await mouModel.updateMOU(mou.mou_id, { status: "Expired" as never });
+        log.info(`Auto-expired MOU ${mou.reference_no} (${mou.title}) - signing deadline was ${mou.signing_deadline}`);
+
+        // Notify all parties
+        const parties = await queryObject<{ name: string }>(
+          `SELECT p.name FROM parties p
+           JOIN mou_parties mp ON mp.party_id = p.party_id
+           WHERE mp.mou_id = $1`,
+          [mou.mou_id],
+        );
+
+        for (const party of parties) {
+          await dispatchNotification({
+            user_id: party.name,
+            title: "MOU Expired - Signing Deadline Passed",
+            message: `The MOU "${mou.title}" (${mou.reference_no}) has expired because the signing deadline of ${new Date(mou.signing_deadline).toLocaleDateString()} has passed.`,
+            type: "warning",
+            mou_id: mou.mou_id,
+          });
+        }
+      } catch (err) {
+        log.error(`Error auto-expiring MOU ${mou.mou_id}:`, err);
+      }
+    }
+  } catch (error) {
+    log.error("Error checking signing deadlines:", error);
   }
 }
 
