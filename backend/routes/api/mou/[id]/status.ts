@@ -4,6 +4,7 @@ import { Handlers } from "$fresh/server.ts";
 import { getAccessibleMOUById, updateMOU } from "../../../../../database/models/mou.ts";
 import { getPartiesByMOU } from "../../../../../database/models/mou_parties.ts";
 import { getStampByMou } from "../../../../../database/models/stamp.ts";
+import { queryObject } from "../../../../../database/connection.ts";
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   "Draft": ["Pending Approval"],
@@ -112,6 +113,19 @@ export const handler: Handlers = {
     }
 
     await updateMOU(id, { status: target_status as never });
+
+    // Bulk-reject Proposed amendments when MOU is terminated or expired
+    if (target_status === "Terminated" || target_status === "Expired") {
+      try {
+        await queryObject(
+          `UPDATE amendments SET status = 'Rejected', review_comments = 'Auto-rejected: MOU ${target_status.toLowerCase()}', reviewed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+           WHERE mou_id = $1 AND status = 'Proposed'`,
+          [id],
+        );
+      } catch (_) {
+        // Non-critical, continue
+      }
+    }
 
     return new Response(
       JSON.stringify({
