@@ -46,10 +46,27 @@ export const handler: Handlers = {
     const dueDate = new Date(check[0].due_date);
     const scheduledFor = new Date(dueDate.getTime() - days_before * 86_400_000);
 
+    // Look up the responsible party's contact for the reminder
+    const responsibleParty = await queryObject<{ responsible_party_id: string }>(
+      `SELECT responsible_party_id FROM obligations WHERE obligation_id = $1`,
+      [obligation_id],
+    );
+
+    let recipientContactId = "";
+    if (responsibleParty[0]?.responsible_party_id) {
+      const contact = await queryObject<{ contact_id: string }>(
+        `SELECT contact_id FROM contacts WHERE party_id = $1 AND contact_id IS NOT NULL LIMIT 1`,
+        [responsibleParty[0].responsible_party_id],
+      );
+      if (contact[0]) {
+        recipientContactId = contact[0].contact_id;
+      }
+    }
+
     await createReminder({
       obligation_id,
       mou_id,
-      recipient_contact_id: "",
+      recipient_contact_id: recipientContactId,
       reminder_type: reminder_type as "email" | "sms" | "in_app",
       scheduled_for: scheduledFor,
       status: "Scheduled",
