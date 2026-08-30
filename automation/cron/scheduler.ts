@@ -333,7 +333,7 @@ async function retryFailedReminders() {
 }
 
 /**
- * Task 4: Monitor overdue obligations and update their status
+ * Task 4: Monitor overdue obligations, update status, and escalate notifications
  */
 async function checkOverdueObligations() {
   try {
@@ -349,6 +349,26 @@ async function checkOverdueObligations() {
             "Automatically marked as overdue by system",
           );
           log.info(`Marked overdue: ${obligation.title}`);
+
+          // Send escalation notification to responsible party
+          if (obligation.responsible_party_id && obligation.mou_id) {
+            try {
+              await dispatchNotification(
+                ["email", "sms", "in_app"],
+                {
+                  userId: obligation.responsible_party_id,
+                  title: "⚠️ Obligation Overdue",
+                  body: `Obligation "${obligation.title}" is now overdue. Due date was ${new Date(obligation.due_date).toLocaleDateString()}.`,
+                  type: "warning",
+                  entityType: "obligation",
+                  entityId: obligation.obligation_id,
+                },
+              );
+              log.info(`Sent overdue escalation for: ${obligation.title}`);
+            } catch (notifyErr) {
+              log.error(`Failed to send overdue notification for ${obligation.obligation_id}:`, notifyErr);
+            }
+          }
         } catch (err) {
           log.error(
             `Error updating obligation ${obligation.obligation_id}:`,
@@ -392,13 +412,17 @@ async function checkExpiredSigningDeadlines() {
         );
 
         for (const party of parties) {
-          await dispatchNotification({
-            user_id: party.name,
-            title: "MOU Expired - Signing Deadline Passed",
-            message: `The MOU "${mou.title}" (${mou.reference_no}) has expired because the signing deadline of ${new Date(mou.signing_deadline).toLocaleDateString()} has passed.`,
-            type: "warning",
-            mou_id: mou.mou_id,
-          });
+          await dispatchNotification(
+            ["email", "sms", "in_app"],
+            {
+              userId: party.name,
+              title: "MOU Expired - Signing Deadline Passed",
+              body: `The MOU "${mou.title}" (${mou.reference_no}) has expired because the signing deadline of ${new Date(mou.signing_deadline).toLocaleDateString()} has passed.`,
+              type: "warning",
+              entityType: "mou",
+              entityId: mou.mou_id,
+            },
+          );
         }
       } catch (err) {
         log.error(`Error auto-expiring MOU ${mou.mou_id}:`, err);
