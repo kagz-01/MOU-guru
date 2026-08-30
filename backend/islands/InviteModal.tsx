@@ -347,21 +347,56 @@ export default function InviteModal(
                               </div>
                             </div>
                           </div>
-                          <span
-                            class={`text-[10px] font-bold uppercase px-2 py-1 rounded-md ${
-                              h.status === "accepted"
-                                ? "bg-emerald-500/10 text-emerald-500"
-                                : h.status === "delivered"
-                                ? "bg-primary/10 text-primary"
-                                : h.status === "expired"
-                                ? "bg-amber-500/10 text-amber-500"
-                                : h.status === "failed"
-                                ? "bg-rose-500/10 text-rose-500"
-                                : "bg-sky-500/10 text-sky-500"
-                            }`}
-                          >
-                            {h.status}
-                          </span>
+                          <div class="flex items-center gap-2">
+                            <span
+                              class={`text-[10px] font-bold uppercase px-2 py-1 rounded-md ${
+                                h.status === "accepted"
+                                  ? "bg-emerald-500/10 text-emerald-500"
+                                  : h.status === "delivered"
+                                  ? "bg-primary/10 text-primary"
+                                  : h.status === "expired"
+                                  ? "bg-amber-500/10 text-amber-500"
+                                  : h.status === "failed"
+                                  ? "bg-rose-500/10 text-rose-500"
+                                  : "bg-sky-500/10 text-sky-500"
+                              }`}
+                            >
+                              {h.status}
+                            </span>
+                            {(h.status === "expired" || h.status === "failed" || h.status === "sent") && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!selectedParty) return;
+                                  try {
+                                    const res = await fetch(`/api/mou/${mouId}/resend-invite`, {
+                                      method: "POST",
+                                      headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify({
+                                        party_id: selectedParty.party_id,
+                                        channel: h.channel,
+                                      }),
+                                    });
+                                    if (res.ok) {
+                                      const data = await res.json();
+                                      setStatusText({ text: "Invite resent!", type: "success" });
+                                      // Refresh history
+                                      const histRes = await fetch(
+                                        `/api/mou/${mouId}/invite-history?party_id=${selectedParty.party_id}`,
+                                      );
+                                      if (histRes.ok) {
+                                        const d = await histRes.json();
+                                        setHistory(d.history || []);
+                                      }
+                                    }
+                                  } catch (_) { /* ignore */ }
+                                }}
+                                class="text-[9px] font-bold uppercase px-2 py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                              >
+                                Resend
+                              </button>
+                            )}
+                          </div>
                         </div>
                       ))}
                     </div>
