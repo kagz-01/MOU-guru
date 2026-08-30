@@ -132,8 +132,12 @@ async function runCronTasks() {
     log.info("Task 6: Checking for expired signing deadlines...");
     await checkExpiredSigningDeadlines();
 
-    // Task 7: Trigger MOU-GAE (Autonomous Engine)
-    log.info("Task 7: Waking up MOU-GAE Autonomous Operatives...");
+    // Task 7: Check for expired invites and notify creators
+    log.info("Task 7: Checking for expired invites...");
+    await checkExpiredInvites();
+
+    // Task 8: Trigger MOU-GAE (Autonomous Engine)
+    log.info("Task 8: Waking up MOU-GAE Autonomous Operatives...");
     await runEngineCycle();
 
     log.info("All cron tasks completed successfully");
@@ -489,6 +493,63 @@ async function checkExpiredSigningDeadlines() {
     }
   } catch (error) {
     log.error("Error checking signing deadlines:", error);
+  }
+}
+
+/**
+ * Task 7: Notify MOU creators about expired invites
+ */
+async function checkExpiredInvites() {
+  try {
+    // Find expired invites that haven't been notified about
+    const expiredInvites = await queryObject<{
+      mou_id: string;
+      reference_no: string;
+      title: string;
+      invited_by: string;
+      party_name: string;
+      created_at: string;
+    }>(
+      `SELECT it.mou_id, m.reference_no, m.title, it.invited_by,
+              p.name as party_name, it.created_at::text
+       FROM invite_tokens it
+       JOIN mous m ON m.mou_id = it.mou_id
+       JOIN parties p ON p.party_id = it.party_id
+       WHERE it.expires_at < CURRENT_TIMESTAMP
+       AND it.status != 'expired'
+       AND it.notified_of_expiry IS NULL`,
+    );
+
+    log.info(`Found ${expiredInvites.length} expired invites to notify about`);
+
+    for (const invite of expiredInvites) {
+      try {
+        // Mark as notified
+        await queryObject(
+          `UPDATE invite_tokens SET notified_of_expiry = CURRENT_TIMESTAMP, status = 'expired'
+           WHERE mou_id = $1 AND invited_by = $2 AND expires_at < CURRENT_TIMESTAMP AND notified_of_expiry IS NULL`,
+          [invite.mou_id, invite.invited_by],
+        );
+
+        // Notify the creator
+        await dispatchNotification(
+          ["email", "in_app"],
+          {
+            userId: invite.invited_by,
+            title: "⏰ Invite Expired",
+            body: `The invite to ${invite.party_name} for MOU "${invite.title}" (${invite.reference_no}) has expired. Consider resending the invite.`,
+            type: "warning",
+            entityType: "mou",
+            entityId: invite.mou_id,
+          },
+        );
+        log.info(`Notified creator about expired invite for ${invite.party_name}`);
+      } catch (err) {
+        log.error(`Error notifying about expired invite:`, err);
+      }
+    }
+  } catch (error) {
+    log.error("Error checking expired invites:", error);
   }
 }
 
