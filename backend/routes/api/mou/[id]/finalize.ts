@@ -105,6 +105,25 @@ export const handler: Handlers = {
         );
       }
 
+      // Validate status transition is allowed (Pending Approval → Active)
+      const VALID_TRANSITIONS: Record<string, string[]> = {
+        "Draft": ["Pending Approval"],
+        "Pending Approval": ["Active", "Draft"],
+        "Active": ["Terminated", "Expired", "Renewed"],
+        "Expired": ["Renewed", "Terminated"],
+        "Terminated": [],
+        "Renewed": [],
+      };
+      const allowedTransitions = VALID_TRANSITIONS[mou.status] ?? [];
+      if (!allowedTransitions.includes("Active")) {
+        return new Response(
+          JSON.stringify({
+            message: `Status transition from "${mou.status}" to "Active" is not allowed`,
+          }),
+          { status: 400, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
       // Authorization: require the user to be part of the tenant or an assigned party
       const contact = user?.user_id
         ? await getContactByEmail(
