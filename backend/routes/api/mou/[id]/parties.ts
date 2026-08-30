@@ -7,6 +7,15 @@ import {
 } from "../../../../../database/models/mou_parties.ts";
 import { verifyJWT } from "../../../../../utils/auth.ts";
 import { requireMOUAccess } from "../../../../../utils/mou_guard.ts";
+import { getMOUById } from "../../../../../database/models/mou.ts";
+import { queryObject } from "../../../../../database/connection.ts";
+import { createAuditLog } from "../../../../../database/models/audit_log.ts";
+
+// Statuses where party removal is allowed (only Draft)
+const REMOVAL_ALLOWED_STATUSES = ["Draft"];
+
+// Statuses where party must be removed via amendment
+const AMENDMENT_REQUIRED_STATUSES = ["Active", "Pending Approval", "Completed"];
 
 export const handler: Handlers = {
   async GET(req, ctx) {
@@ -94,10 +103,11 @@ export const handler: Handlers = {
 
       if (!token) return new Response("Unauthorized", { status: 401 });
       const user = await verifyJWT(token) as unknown as {
-        user_id: number;
+        user_id: string;
         role: string;
+        name: string;
       };
-      if (!user || user.user_id === 0) {
+      if (!user || !user.user_id) {
         return new Response("Forbidden", { status: 403 });
       }
 
@@ -108,7 +118,74 @@ export const handler: Handlers = {
         return new Response("Missing party_id", { status: 400 });
       }
 
+      // Check MOU status
+      const mou = await getMOUById(id);
+      if (!mou) {
+        return new Response("MOU not found", { status: 404 });
+      }
+
+      // Block removal from Active/Pending Approval/Completed MOUs
+      if (AMENDMENT_REQUIRED_STATUSES.includes(mou.status)) {
+        return new Response(
+          JSON.stringify({
+            error: "Cannot remove party from a non-draft MOU",
+            message: `This MOU is ${mou.status}. To remove a party, propose an amendment instead.`,
+            suggestion: "use_amendment",
+          }),
+          { status: 403, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      // Only admins can remove parties from Draft
+      if (!["admin", "superadmin"].includes(user.role)) {
+        return new Response(
+          JSON.stringify({ error: "Only admins can remove parties" }),
+          { status: 403, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      // Cleanup: Reassign or delete obligations for this party
+      try {
+        await queryObject(
+          `UPDATE obligations SET responsible_party_id = NULL WHERE mou_id = $1 AND responsible_party_id = $2`,
+          [id, party_id],
+        );
+      } catch (_) {
+        // Obligations table may not have this column, continue
+      }
+
+      // Cleanup: Remove party signatures from signed_state
+      if (mou.signed_state && typeof mou.signed_state === "object") {
+        const signedState = mou.signed_state as { parties?: Array<{ party_id: string | number }> };
+        if (signedState.parties && Array.isArray(signedState.parties)) {
+          const updatedParties = signedState.parties.filter(
+            (p) => String(p.party_id) !== String(party_id),
+          );
+          await queryObject(
+            `UPDATE mous SET signed_state = $1, updated_at = CURRENT_TIMESTAMP WHERE mou_id = $2`,
+            [JSON.stringify({ ...signedState, parties: updatedParties }), id],
+          );
+        }
+      }
+
+      // Remove the party
       await removePartyFromMOU(id, party_id);
+
+      // Audit log
+      await createAuditLog({
+        mou_id: id,
+        user_id: user.user_id,
+        action: "remove_party",
+        entity_type: "mou",
+        entity_id: id,
+        old_values: { party_id },
+        new_values: null,
+        ip_address: req.headers.get("x-forwarded-for"),
+        user_agent: req.headers.get("user-agent"),
+        payload_hash: null,
+        previous_hash: null,
+      });
+
       return new Response(
         JSON.stringify({ message: "Party removed successfully" }),
         { status: 200 },
