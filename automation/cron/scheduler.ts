@@ -16,6 +16,46 @@ const log = createLogger("Scheduler");
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
 let schedulerTimer: ReturnType<typeof setTimeout> | undefined;
 let isShuttingDown = false;
+let isRunning = false; // Prevent concurrent runs
+const LOCK_KEY = "scheduler_lock";
+
+/**
+ * Acquire a distributed lock to prevent multiple instances from running simultaneously.
+ * Uses a simple DB-based lock with TTL.
+ */
+async function acquireLock(): Promise<boolean> {
+  try {
+    // Try to insert a lock record with TTL (30 minutes)
+    const result = await queryObject<{ lock_id: string }>(
+      `INSERT INTO scheduler_locks (lock_key, locked_at, expires_at)
+       VALUES ($1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '30 minutes')
+       ON CONFLICT (lock_key) DO UPDATE
+       SET locked_at = CURRENT_TIMESTAMP,
+           expires_at = CURRENT_TIMESTAMP + INTERVAL '30 minutes'
+       WHERE scheduler_locks.expires_at < CURRENT_TIMESTAMP
+       RETURNING lock_key as lock_id`,
+      [LOCK_KEY],
+    );
+    return result[0]?.lock_id === LOCK_KEY;
+  } catch {
+    // If table doesn't exist, allow run (single instance mode)
+    return true;
+  }
+}
+
+/**
+ * Release the distributed lock.
+ */
+async function releaseLock(): Promise<void> {
+  try {
+    await queryObject(
+      `DELETE FROM scheduler_locks WHERE lock_key = $1`,
+      [LOCK_KEY],
+    );
+  } catch {
+    // Ignore errors on lock release
+  }
+}
 
 /**
  * Get the first admin user for a tenant to use their notification preferences.
@@ -49,6 +89,22 @@ function scheduleNextRun() {
 }
 
 async function runCronTasks() {
+  // Prevent concurrent runs
+  if (isRunning) {
+    log.warn("Cron tasks already running, skipping this cycle");
+    scheduleNextRun();
+    return;
+  }
+
+  // Try to acquire distributed lock
+  const lockAcquired = await acquireLock();
+  if (!lockAcquired) {
+    log.warn("Could not acquire distributed lock, another instance may be running");
+    scheduleNextRun();
+    return;
+  }
+
+  isRunning = true;
   log.info("Starting automated cron tasks...");
 
   try {
@@ -83,6 +139,9 @@ async function runCronTasks() {
     log.info("All cron tasks completed successfully");
   } catch (error) {
     log.error("Error in cron tasks:", error);
+  } finally {
+    isRunning = false;
+    await releaseLock();
   }
 
   // Schedule the next run
