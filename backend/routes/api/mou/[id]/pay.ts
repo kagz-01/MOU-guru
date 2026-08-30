@@ -30,6 +30,7 @@ import {
   createPaymentRecord,
 } from "../../../../../database/models/mpesa_payment.ts";
 import { deductTokens } from "../../../../../database/models/wallet.ts";
+import { getConnection } from "../../../../../database/connection.ts";
 
 export const handler: Handlers = {
   async POST(req, ctx) {
@@ -106,7 +107,7 @@ export const handler: Handlers = {
         );
       }
 
-      // 6. Deduct Tokens from Wallet
+      // 6. Atomic: Deduct Tokens + Record Payment in a Transaction
       // 1 Token = 100 KES.
       const tokensRequired = Math.max(1, Math.ceil(amount / 100));
       const descPrefix = payment_type === "premium_feature"
@@ -116,61 +117,77 @@ export const handler: Handlers = {
         mou.title || mouId
       } (Party ${party_id})`;
 
-      let newBalance = 0;
+      const conn = await getConnection();
       try {
-        newBalance = await deductTokens(tenantId, tokensRequired, description);
-      } catch (err: unknown) {
-        const msg = err instanceof Error
-          ? err.message
-          : "Insufficient tokens or wallet error";
-        return new Response(
-          JSON.stringify({ error: msg }),
-          { status: 402 },
+        await conn.queryObject("BEGIN");
+
+        // Deduct tokens within transaction
+        let newBalance = 0;
+        try {
+          newBalance = await deductTokens(tenantId, tokensRequired, description);
+        } catch (err: unknown) {
+          await conn.queryObject("ROLLBACK");
+          const msg = err instanceof Error
+            ? err.message
+            : "Insufficient tokens or wallet error";
+          return new Response(
+            JSON.stringify({ error: msg }),
+            { status: 402 },
+          );
+        }
+
+        // Generate a mock checkout ID for compatibility with the payment table
+        const checkoutRequestId = `wallet-${crypto.randomUUID()}`;
+
+        // Record payment within same transaction
+        const payment = await createPaymentRecord(
+          mouId,
+          party_id,
+          tenantId,
+          amount,
+          phone_number,
+          checkoutRequestId,
+          payment_type || "pay_per_document",
+          {
+            ...metadata,
+            tokens_deducted: tokensRequired,
+            wallet_balance: newBalance,
+          },
         );
-      }
 
-      // Generate a mock checkout ID for compatibility with the payment table
-      const checkoutRequestId = `wallet-${crypto.randomUUID()}`;
+        if (!payment) {
+          await conn.queryObject("ROLLBACK");
+          return new Response(
+            JSON.stringify({
+              error: "Payment recording failed, tokens NOT deducted",
+              checkout_request_id: checkoutRequestId,
+            }),
+            { status: 502 },
+          );
+        }
 
-      // 7. Record payment transaction (store tokens converted back to KES conceptually or just the amount)
-      const payment = await createPaymentRecord(
-        mouId,
-        party_id,
-        tenantId,
-        amount, // Storing original fiat amount for history
-        phone_number,
-        checkoutRequestId,
-        payment_type || "pay_per_document",
-        {
-          ...metadata,
-          tokens_deducted: tokensRequired,
-          wallet_balance: newBalance,
-        },
-      );
+        // Both succeeded - commit
+        await conn.queryObject("COMMIT");
 
-      if (!payment) {
+        console.log(
+          `[Payment] Deducted ${tokensRequired} token(s) for MOU ${mouId}, Party ${party_id}. New balance: ${newBalance}`,
+        );
+
         return new Response(
           JSON.stringify({
-            error: "Payment deducted but recording failed",
-            checkout_request_id: checkoutRequestId,
+            success: true,
+            checkout_request_id: payment.checkout_request_id,
+            new_balance: newBalance,
+            message: `Payment successful! Deducted ${tokensRequired} Token(s).`,
           }),
-          { status: 502 },
+          { status: 201 },
         );
+      } catch (err) {
+        await conn.queryObject("ROLLBACK");
+        throw err;
+      } finally {
+        conn.release();
       }
-
-      console.log(
-        `[Payment] Deducted ${tokensRequired} token(s) for MOU ${mouId}, Party ${party_id}. New balance: ${newBalance}`,
-      );
-
-      return new Response(
-        JSON.stringify({
-          success: true,
-          checkout_request_id: payment.checkout_request_id,
-          new_balance: newBalance,
-          message: `Payment successful! Deducted ${tokensRequired} Token(s).`,
-        }),
-        { status: 201 },
-      );
     } catch (e) {
       console.error("[Payment Route Error]:", e);
       return new Response(
