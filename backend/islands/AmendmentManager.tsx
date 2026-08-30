@@ -108,6 +108,25 @@ export default function AmendmentManager(
     }
   };
 
+  const handleWithdraw = async (amendmentId: string) => {
+    if (!confirm("Are you sure you want to withdraw this amendment?")) return;
+    try {
+      const res = await fetch(`/api/amendments/${amendmentId}/withdraw`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (res.ok) {
+        onAmendmentReviewed();
+      } else {
+        const err = await res.json();
+        alert(err.error || "Failed to withdraw amendment");
+      }
+    } catch {
+      alert("Network error");
+    }
+  };
+
   if (amendments.length === 0) {
     return (
       <div class="bg-foreground/20 border border-border/5 rounded-xl p-5 text-center">
@@ -341,6 +360,19 @@ export default function AmendmentManager(
                           Review Amendment
                         </button>
                       )}
+                  </div>
+                )}
+
+                {/* Withdraw button for proposer (only on Proposed amendments) */}
+                {amend.status === "Proposed" && amend.proposed_by === currentUserPartyId && (
+                  <div class="pt-3 border-t border-border/10">
+                    <button
+                      type="button"
+                      onClick={() => handleWithdraw(amend.amendment_id)}
+                      class="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg hover:bg-amber-500/20 transition-colors"
+                    >
+                      ↩️ Withdraw Amendment
+                    </button>
                   </div>
                 )}
               </div>
