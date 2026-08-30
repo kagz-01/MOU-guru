@@ -16,6 +16,8 @@ interface AmendmentManagerProps {
   amendments: Amendment[];
   isAdmin: boolean;
   onAmendmentReviewed: () => void;
+  currentUserPartyId?: string;
+  mouId?: string;
 }
 
 const STATUS_COLORS: Record<
@@ -45,7 +47,7 @@ const STATUS_COLORS: Record<
 };
 
 export default function AmendmentManager(
-  { amendments, isAdmin, onAmendmentReviewed }: AmendmentManagerProps,
+  { amendments, isAdmin, onAmendmentReviewed, currentUserPartyId, mouId }: AmendmentManagerProps,
 ) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
@@ -54,6 +56,7 @@ export default function AmendmentManager(
   );
   const [reviewComments, setReviewComments] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [partyVotingId, setPartyVotingId] = useState<string | null>(null);
 
   const handleReview = async (amendmentId: string) => {
     setIsSubmitting(true);
@@ -79,6 +82,29 @@ export default function AmendmentManager(
       alert("Network error");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handlePartyVote = async (amendmentId: string, action: "Accepted" | "Rejected") => {
+    if (!currentUserPartyId) return;
+    setPartyVotingId(amendmentId);
+    try {
+      const res = await fetch(`/api/amendments/${amendmentId}/party-approve`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, party_id: currentUserPartyId }),
+      });
+
+      if (res.ok) {
+        onAmendmentReviewed();
+      } else {
+        const err = await res.json();
+        alert(err.error || "Failed to vote");
+      }
+    } catch {
+      alert("Network error");
+    } finally {
+      setPartyVotingId(null);
     }
   };
 
@@ -170,6 +196,68 @@ export default function AmendmentManager(
                     <p class="text-sm text-foreground/80 italic">
                       {amend.review_comments}
                     </p>
+                  </div>
+                )}
+
+                {/* Party approval progress for add_party amendments */}
+                {amend.changes_json &&
+                  (amend.changes_json as Record<string, unknown>).type === "add_party" &&
+                  amend.status === "Proposed" && (
+                  <div class="pt-3 border-t border-border/10">
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                      Approval Progress
+                    </p>
+                    {(() => {
+                      const changes = amend.changes_json as Record<string, unknown>;
+                      const required = (changes.required_approvals as string[]) || [];
+                      const approved = (changes.approved_by as string[]) || [];
+                      const percentage = required.length > 0 ? Math.round((approved.length / required.length) * 100) : 0;
+                      const currentUserVoted = currentUserPartyId ? approved.includes(currentUserPartyId) : false;
+
+                      return (
+                        <div class="space-y-3">
+                          <div class="flex items-center gap-3">
+                            <div class="flex-1 h-2 bg-foreground/10 rounded-full overflow-hidden">
+                              <div
+                                class={`h-full rounded-full transition-all ${percentage === 100 ? "bg-emerald-500" : "bg-amber-500"}`}
+                                style={{ width: `${percentage}%` }}
+                              />
+                            </div>
+                            <span class="text-xs font-bold text-foreground">
+                              {approved.length}/{required.length}
+                            </span>
+                          </div>
+
+                          {/* Party voting buttons */}
+                          {currentUserPartyId && !currentUserVoted && (
+                            <div class="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handlePartyVote(amend.amendment_id, "Accepted")}
+                                disabled={partyVotingId === amend.amendment_id}
+                                class="flex-1 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/20 transition-colors disabled:opacity-50"
+                              >
+                                {partyVotingId === amend.amendment_id ? "Voting..." : "✓ Approve"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handlePartyVote(amend.amendment_id, "Rejected")}
+                                disabled={partyVotingId === amend.amendment_id}
+                                class="flex-1 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg hover:bg-red-500/20 transition-colors disabled:opacity-50"
+                              >
+                                {partyVotingId === amend.amendment_id ? "Voting..." : "✗ Reject"}
+                              </button>
+                            </div>
+                          )}
+
+                          {currentUserVoted && (
+                            <p class="text-xs text-emerald-400 font-bold">
+                              ✓ Your party has approved this amendment
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
 

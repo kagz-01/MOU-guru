@@ -181,7 +181,7 @@ export const handler: Handlers<
       end_date: string;
       party_names: string[];
     }>(
-      `SELECT DISTINCT m.mou_id, m.reference_no, m.title, m.status, m.start_date::text, m.end_date::text,
+      `SELECT m.mou_id, m.reference_no, m.title, m.status, m.start_date::text, m.end_date::text,
               array_agg(DISTINCT p.name) as party_names
        FROM mous m
        JOIN mou_parties mp2 ON mp2.mou_id = m.mou_id
@@ -191,7 +191,7 @@ export const handler: Handlers<
        )
        AND m.mou_id != $1
        GROUP BY m.mou_id, m.reference_no, m.title, m.status, m.start_date, m.end_date
-       ORDER BY m.start_date DESC
+       ORDER BY m.start_date::text DESC
        LIMIT 10`,
       [id],
     );
@@ -226,7 +226,7 @@ export const handler: Handlers<
       latestPayment,
       paymentStatus,
       stamp,
-      partnerMOUs: partnerMOUs.rows || [],
+      partnerMOUs: partnerMOUs || [],
     });
   },
 };
@@ -1007,6 +1007,8 @@ export default function MOUOperativeDossier(
                   (state as { user?: { role?: string } })?.user?.role || "",
                 )}
                 onAmendmentReviewed={() => globalThis.location.reload()}
+                currentUserPartyId={currentUserPartyId}
+                mouId={id}
               />
             </section>
 
