@@ -76,12 +76,25 @@ export const handler: Handlers = {
         );
       }
 
-      // Get current changes_json
-      const changes = (amendment.changes_json || {}) as Record<string, unknown>;
+      // Use SELECT FOR UPDATE to prevent race condition on concurrent approvals
+      const lockedRows = await queryObject<{ changes_json: Record<string, unknown> | null }>(
+        `SELECT changes_json FROM amendments WHERE amendment_id = $1 FOR UPDATE`,
+        [amendmentId],
+      );
+
+      if (!lockedRows[0]) {
+        return new Response(JSON.stringify({ error: "Amendment not found" }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      const lockedAmendment = lockedRows[0];
+      const changes = (lockedAmendment.changes_json || {}) as Record<string, unknown>;
       const requiredApprovals = (changes.required_approvals as string[]) || [];
       const approvedBy = (changes.approved_by as string[]) || [];
 
-      // Check if this party already approved
+      // Check if this party already approved (re-check after lock)
       if (approvedBy.includes(String(party_id))) {
         return new Response(
           JSON.stringify({ error: "Party has already voted on this amendment" }),
@@ -110,17 +123,17 @@ export const handler: Handlers = {
         );
       }
 
-      // Party accepted - add to approved_by
+      // Party accepted - add to approved_by (within locked transaction)
       approvedBy.push(String(party_id));
       const updatedChanges = { ...changes, approved_by: approvedBy };
 
-      // Update the amendment's changes_json
+      // Update the amendment's changes_json (still within lock)
       await queryObject(
         `UPDATE amendments SET changes_json = $1, updated_at = CURRENT_TIMESTAMP WHERE amendment_id = $2`,
         [JSON.stringify(updatedChanges), amendmentId],
       );
 
-      // Check if all required approvals are received
+      // Check if all required approvals are received (re-evaluate after our update)
       const allApproved = requiredApprovals.every((id) => approvedBy.includes(id));
 
       if (allApproved) {
