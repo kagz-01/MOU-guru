@@ -70,41 +70,103 @@ function buildSmsMessage(mouTitle: string, link: string): string {
   }". Open: ${link}`;
 }
 
-function buildEmailMessage(link: string, mouRef: string): string {
+function buildEmailMessage(
+  link: string,
+  mouRef: string,
+  mouTitle: string,
+  partyName: string,
+  role: string,
+  inviterOrg: string,
+): string {
+  const displayName = partyName || "Party";
+  const displayRole = role || "Signatory";
+  const displayOrg = inviterOrg || "an organization on MOU-Guru";
+  const displayTitle = mouTitle || mouRef;
+
   return `<!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You've been invited to sign an MOU</title>
     <style>
-      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; padding: 40px 20px; margin: 0; color: #111827; }
-      .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e7eb; }
-      .header { padding: 32px 32px 24px; text-align: center; border-bottom: 1px solid #f3f4f6; }
-      .logo { font-size: 24px; font-weight: 900; font-family: serif; color: #4338ca; letter-spacing: -0.5px; }
-      .content { padding: 32px; text-align: center; }
-      .title { font-size: 20px; font-weight: 700; margin: 0 0 16px; color: #111827; }
-      .subtitle { font-size: 15px; line-height: 1.6; color: #4b5563; margin: 0 0 8px; }
-      .ref-badge { display: inline-block; background-color: #f3f4f6; padding: 6px 12px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 13px; color: #374151; font-weight: 600; margin: 0 0 32px; }
-      .button { display: inline-block; background-color: #4f46e5; color: #ffffff !important; font-weight: 600; font-size: 15px; padding: 14px 28px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(79, 70, 229, 0.3); transition: all 0.2s; }
-      .footer { padding: 24px 32px; background-color: #f9fafb; text-align: center; border-top: 1px solid #f3f4f6; }
-      .footer-text { font-size: 12px; color: #6b7280; margin: 0 0 8px; line-height: 1.5; }
+      * { box-sizing: border-box; }
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0d0d10; padding: 40px 20px; margin: 0; color: #e5e7eb; }
+      .wrapper { max-width: 600px; margin: 0 auto; }
+      .card { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
+      .header { padding: 32px 40px 28px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); background: linear-gradient(180deg, rgba(79,70,229,0.1) 0%, transparent 100%); }
+      .logo { font-size: 22px; font-weight: 900; font-family: Georgia, serif; color: #a5b4fc; letter-spacing: -0.5px; margin-bottom: 4px; }
+      .logo-tagline { font-size: 11px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.15em; }
+      .content { padding: 36px 40px; }
+      .greeting { font-size: 13px; color: rgba(255,255,255,0.5); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+      .headline { font-size: 24px; font-weight: 800; color: #f9fafb; margin: 0 0 24px; line-height: 1.3; font-family: Georgia, serif; }
+      .role-badge { display: inline-block; background: rgba(79,70,229,0.2); border: 1px solid rgba(99,102,241,0.4); color: #a5b4fc; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; padding: 5px 12px; border-radius: 20px; margin-bottom: 24px; }
+      .detail-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 20px; margin: 0 0 28px; }
+      .detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+      .detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+      .detail-label { font-size: 11px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; flex-shrink: 0; margin-right: 16px; padding-top: 1px; }
+      .detail-value { font-size: 13px; color: #e5e7eb; font-weight: 600; text-align: right; }
+      .body-text { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.6); margin: 0 0 28px; }
+      .cta-wrap { text-align: center; margin: 0 0 12px; }
+      .button { display: inline-block; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #ffffff !important; font-weight: 700; font-size: 15px; padding: 16px 36px; border-radius: 10px; text-decoration: none; letter-spacing: 0.02em; box-shadow: 0 4px 24px rgba(79,70,229,0.4); }
+      .link-note { font-size: 12px; color: rgba(255,255,255,0.3); text-align: center; margin: 0 0 0; }
+      .link-url { font-size: 11px; color: #6366f1; word-break: break-all; text-align: center; display: block; margin-top: 8px; }
+      .footer { padding: 24px 40px; background: rgba(0,0,0,0.3); border-top: 1px solid rgba(255,255,255,0.05); text-align: center; }
+      .footer-text { font-size: 12px; color: rgba(255,255,255,0.25); margin: 0 0 6px; line-height: 1.6; }
+      .expiry { font-size: 12px; color: rgba(255,255,255,0.4); font-weight: 600; }
     </style>
   </head>
   <body>
-    <div class="container">
-      <div class="header">
-        <div class="logo">MOU-Guru</div>
-      </div>
-      <div class="content">
-        <h1 class="title">You have been invited to sign a Memorandum of Understanding</h1>
-        <p class="subtitle">An organization has prepared a document requiring your review and signature.</p>
-        <div class="ref-badge">REF: ${mouRef}</div>
-        <div>
-          <a href="${link}" class="button">Review & Sign Agreement &rarr;</a>
+    <div class="wrapper">
+      <div class="card">
+        <div class="header">
+          <div class="logo">MOU-Guru</div>
+          <div class="logo-tagline">Protocol · Precision · Partnership</div>
         </div>
-      </div>
-      <div class="footer">
-        <p class="footer-text">This invitation will expire in <strong>7 days</strong> for security purposes.</p>
-        <p class="footer-text">If you were not expecting this email, you can safely ignore it.</p>
+
+        <div class="content">
+          <p class="greeting">Invitation to Sign</p>
+          <h1 class="headline">You've been invited to review &amp; sign an MOU</h1>
+
+          <div class="role-badge">Your Role: ${displayRole}</div>
+
+          <div class="detail-card">
+            <div class="detail-row">
+              <span class="detail-label">Party</span>
+              <span class="detail-value">${displayName}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Agreement</span>
+              <span class="detail-value">${displayTitle}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Reference</span>
+              <span class="detail-value">${mouRef}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Invited by</span>
+              <span class="detail-value">${displayOrg}</span>
+            </div>
+          </div>
+
+          <p class="body-text">
+            ${displayOrg} has prepared a Memorandum of Understanding and designated <strong>${displayName}</strong> as <strong>${displayRole}</strong>.
+            Please review the document, verify your identity, and apply your signature to proceed.
+          </p>
+
+          <div class="cta-wrap">
+            <a href="${link}" class="button">Review &amp; Sign Agreement &rarr;</a>
+          </div>
+
+          <p class="link-note">Or copy this link into your browser:</p>
+          <span class="link-url">${link}</span>
+        </div>
+
+        <div class="footer">
+          <p class="expiry">⏳ This invitation expires in <strong>7 days</strong></p>
+          <p class="footer-text">If you were not expecting this invitation, you can safely ignore this email.</p>
+          <p class="footer-text">MOU-Guru · Secure Agreement Intelligence Platform</p>
+        </div>
       </div>
     </div>
   </body>
@@ -273,10 +335,17 @@ export const handler: Handlers = {
       } else {
         // email
         outboundMessage = outboundMessage ||
-          buildEmailMessage(link, mou.reference_no);
+          buildEmailMessage(
+            link,
+            mou.reference_no,
+            mouTitle,
+            party.name,
+            party.role,
+            user.email || "an organization"
+          );
         const emailSent = await sendEmail(
           recipient,
-          `MOU-Guru: Invitation to sign ${mou.reference_no}`,
+          `MOU-Guru: Invitation to sign ${mouTitle}`,
           outboundMessage,
         );
         deliveryResult = { success: emailSent, id: null };

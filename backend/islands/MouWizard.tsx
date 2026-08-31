@@ -49,7 +49,7 @@ export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [_createdMouId, setCreatedMouId] = useState<string | null>(null);
+  const [createdMouId, setCreatedMouId] = useState<string | null>(null);
   const [partnerName, setPartnerName] = useState<string | null>(null);
 
   // AI Analyzer State
@@ -105,7 +105,10 @@ export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
             setPartnerName(d.party.name);
             setData((prev) => ({
               ...prev,
-              party_names: [d.party.name, ...(prev.party_names || ["", ""]).slice(1)],
+              party_names: [
+                d.party.name,
+                ...(prev.party_names || ["", ""]).slice(1),
+              ],
             }));
           }
         })
@@ -437,9 +440,7 @@ export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
       const result = await response.json();
       setCreatedMouId(result.mou_id);
       setIsSubmitted(true);
-      setTimeout(() => {
-        globalThis.location.href = `/mou/${result.mou_id}`;
-      }, 1500);
+      // No auto-redirect — user will choose their next action via the success panel
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to create agreement",
@@ -754,7 +755,8 @@ export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
         </label>
         {partnerName && (
           <p class="text-xs text-primary pl-4 mb-2">
-            Pre-filled from Partner Directory: <span class="font-bold">{partnerName}</span>
+            Pre-filled from Partner Directory:{" "}
+            <span class="font-bold">{partnerName}</span>
           </p>
         )}
         <div class="space-y-3">
@@ -928,7 +930,8 @@ export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
             Review & Create Draft
           </h3>
           <p class="text-sm text-muted-foreground">
-            Verify all details below. This creates a draft — you'll invite and verify parties next on the execution page.
+            Verify all details below. This creates a draft — you'll invite and
+            verify parties next on the execution page.
           </p>
         </div>
 
@@ -1100,14 +1103,25 @@ export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
                 { icon: "✍️", label: "Sign Clauses" },
                 { icon: "🔒", label: "Finalize & Anchor" },
               ].map((s, i) => (
-                <div key={i} class={`flex flex-col items-center gap-1 p-2 rounded-lg ${s.active ? "bg-primary/10 border border-primary/20" : "bg-foreground/10"}`}>
+                <div
+                  key={i}
+                  class={`flex flex-col items-center gap-1 p-2 rounded-lg ${
+                    s.active
+                      ? "bg-primary/10 border border-primary/20"
+                      : "bg-foreground/10"
+                  }`}
+                >
                   <span class="text-lg">{s.icon}</span>
-                  <span class="text-[10px] font-bold text-center text-muted-foreground">{s.label}</span>
+                  <span class="text-[10px] font-bold text-center text-muted-foreground">
+                    {s.label}
+                  </span>
                 </div>
               ))}
             </div>
             <p class="text-[11px] text-muted-foreground">
-              After creating this draft, you'll be taken to the execution page where you can invite parties, verify their identities, collect signatures, and finalize the agreement.
+              After creating this draft, you'll be taken to the execution page
+              where you can invite parties, verify their identities, collect
+              signatures, and finalize the agreement.
             </p>
           </div>
         </div>
@@ -1118,9 +1132,10 @@ export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
   return (
     <div class="relative">
       {/* Success Toast Overlay */}
-      {isSubmitted && (
+      {isSubmitted && createdMouId && (
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
-          <div class="backdrop-blur-xl p-10 rounded-[2.5rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center max-w-sm space-y-4">
+          <div class="backdrop-blur-xl p-8 rounded-[2rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/10 text-center max-w-md w-full mx-4 space-y-6">
+            {/* Success icon */}
             <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto">
               <svg
                 class="w-8 h-8 text-emerald-400"
@@ -1136,17 +1151,91 @@ export default function MouWizard({ initialData, partnerId }: MouWizardProps) {
                 />
               </svg>
             </div>
-            <h3 class="text-2xl font-serif font-black text-foreground">
-              Draft Created
-            </h3>
-            <p class="text-sm text-muted-foreground">
-              Your draft is saved. Next steps: invite parties → verify identities → approve → sign → finalize.
-            </p>
-            <div class="w-full bg-border/20 rounded-full h-1 overflow-hidden">
-              <div
-                class="h-full bg-emerald-500 rounded-full animate-pulse"
-                style="width: 100%"
-              />
+
+            <div>
+              <h3 class="text-2xl font-serif font-black text-foreground mb-2">
+                Draft Created ✓
+              </h3>
+              <p class="text-sm text-muted-foreground">
+                Your MOU draft is saved and ready. Now invite the other parties
+                to review, verify, and sign.
+              </p>
+            </div>
+
+            {/* Next-steps flow indicator */}
+            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider">
+              {["Invite", "Verify", "Approve", "Sign", "Finalize"].map((
+                s,
+                i,
+              ) => (
+                <>
+                  <span
+                    key={s}
+                    class={`px-2 py-1 rounded-full ${
+                      i === 0
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-border/30 text-muted-foreground"
+                    }`}
+                  >
+                    {s}
+                  </span>
+                  {i < 4 && (
+                    <span key={`arrow-${i}`} class="text-muted-foreground/40">
+                      →
+                    </span>
+                  )}
+                </>
+              ))}
+            </div>
+
+            {/* Action buttons */}
+            <div class="flex flex-col gap-3">
+              <a
+                href={`/mou/${createdMouId}?action=invite`}
+                class="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(var(--primary),0.3)]"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+                Invite Parties Now →
+              </a>
+
+              <a
+                href={`/mou/${createdMouId}`}
+                class="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-border/40 text-foreground font-semibold text-sm hover:bg-border/20 transition-all"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                View Agreement
+              </a>
+
+              <a
+                href="/dashboard"
+                class="w-full text-center text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
+              >
+                ← Back to Dashboard
+              </a>
             </div>
           </div>
         </div>

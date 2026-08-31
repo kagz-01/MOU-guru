@@ -11,7 +11,9 @@ import * as $admin_templates_id_edit from "./routes/admin/templates/[id]/edit.ts
 import * as $admin_templates_new from "./routes/admin/templates/new.tsx";
 import * as $admin_users from "./routes/admin/users.tsx";
 import * as $analytics from "./routes/analytics.tsx";
+import * as $api_amendments_id_party_approve from "./routes/api/amendments/[id]/party-approve.ts";
 import * as $api_amendments_id_review from "./routes/api/amendments/[id]/review.ts";
+import * as $api_amendments_id_withdraw from "./routes/api/amendments/[id]/withdraw.ts";
 import * as $api_analytics_activity from "./routes/api/analytics/activity.ts";
 import * as $api_analytics_kpi from "./routes/api/analytics/kpi.ts";
 import * as $api_attachments_upload_id_ from "./routes/api/attachments/upload/[id].ts";
@@ -64,6 +66,8 @@ import * as $api_mou_id_pay from "./routes/api/mou/[id]/pay.ts";
 import * as $api_mou_id_presence from "./routes/api/mou/[id]/presence.ts";
 import * as $api_mou_id_reactions from "./routes/api/mou/[id]/reactions.ts";
 import * as $api_mou_id_refresh from "./routes/api/mou/[id]/refresh.ts";
+import * as $api_mou_id_resend_invite from "./routes/api/mou/[id]/resend-invite.ts";
+import * as $api_mou_id_retry_payment from "./routes/api/mou/[id]/retry-payment.ts";
 import * as $api_mou_id_sign from "./routes/api/mou/[id]/sign.ts";
 import * as $api_mou_id_sign_sse from "./routes/api/mou/[id]/sign_sse.ts";
 import * as $api_mou_id_stamp from "./routes/api/mou/[id]/stamp.ts";
@@ -227,7 +231,10 @@ const manifest = {
     "./routes/admin/templates/new.tsx": $admin_templates_new,
     "./routes/admin/users.tsx": $admin_users,
     "./routes/analytics.tsx": $analytics,
+    "./routes/api/amendments/[id]/party-approve.ts":
+      $api_amendments_id_party_approve,
     "./routes/api/amendments/[id]/review.ts": $api_amendments_id_review,
+    "./routes/api/amendments/[id]/withdraw.ts": $api_amendments_id_withdraw,
     "./routes/api/analytics/activity.ts": $api_analytics_activity,
     "./routes/api/analytics/kpi.ts": $api_analytics_kpi,
     "./routes/api/attachments/upload/[id].ts": $api_attachments_upload_id_,
@@ -285,6 +292,8 @@ const manifest = {
     "./routes/api/mou/[id]/presence.ts": $api_mou_id_presence,
     "./routes/api/mou/[id]/reactions.ts": $api_mou_id_reactions,
     "./routes/api/mou/[id]/refresh.ts": $api_mou_id_refresh,
+    "./routes/api/mou/[id]/resend-invite.ts": $api_mou_id_resend_invite,
+    "./routes/api/mou/[id]/retry-payment.ts": $api_mou_id_retry_payment,
     "./routes/api/mou/[id]/sign.ts": $api_mou_id_sign,
     "./routes/api/mou/[id]/sign_sse.ts": $api_mou_id_sign_sse,
     "./routes/api/mou/[id]/stamp.ts": $api_mou_id_stamp,
