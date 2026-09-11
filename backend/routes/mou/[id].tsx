@@ -1008,7 +1008,7 @@ export default function MOUOperativeDossier(
                 )}
                 onAmendmentReviewed={() => globalThis.location.reload()}
                 currentUserPartyId={currentUserPartyId}
-                mouId={id}
+                mouId={`${mou.mou_id}`}
               />
             </section>
 

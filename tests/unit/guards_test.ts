@@ -12,7 +12,7 @@ import {
 Deno.test("buildSecurityHeaders includes basic hardening headers", () => {
   const headers = buildSecurityHeaders();
   assertEquals(headers.get("X-Content-Type-Options"), "nosniff");
-  assertEquals(headers.get("X-Frame-Options"), "DENY");
+  assertEquals(headers.get("X-Frame-Options"), "SAMEORIGIN");
   assert(
     headers.get("Content-Security-Policy")?.includes("default-src 'self'"),
   );
@@ -22,7 +22,7 @@ Deno.test("applySecurityHeaders preserves status and adds security headers", () 
   const res = new Response(JSON.stringify({ ok: true }), { status: 200 });
   const wrapped = applySecurityHeaders(res);
   assertEquals(wrapped.status, 200);
-  assertEquals(wrapped.headers.get("X-Frame-Options"), "DENY");
+  assertEquals(wrapped.headers.get("X-Frame-Options"), "SAMEORIGIN");
 });
 
 Deno.test("jsonError returns JSON payload for guard failures", async () => {

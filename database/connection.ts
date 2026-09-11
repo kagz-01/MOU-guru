@@ -212,7 +212,7 @@ export const getConnection = async (): Promise<DBConnection> => {
     // Reset pool on DNS/network errors so next request retries
     if (
       msg.includes("lookup address") || msg.includes("ECONNRESET") ||
-      msg.includes("ETIMEDOUT")
+      msg.includes("ETIMEDOUT") || msg.includes("connection reset by peer")
     ) {
       try {
         await connectionPool?.end();
