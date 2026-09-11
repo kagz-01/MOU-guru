@@ -1559,14 +1559,36 @@ export default function MOUExecution({
                 approval to proceed.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={submitForApproval}
-              disabled={isSubmitting}
-              class="shrink-0 px-6 py-3 font-bold bg-amber-500 hover:bg-amber-600 text-black rounded-xl transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50"
-            >
-              {isSubmitting ? "Submitting..." : "Submit for Approval →"}
-            </button>
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!confirm("Delete this draft agreement? This cannot be undone.")) return;
+                  try {
+                    const res = await fetch(`/api/mou/${mouId}/delete`, { method: "DELETE" });
+                    if (res.ok) {
+                      globalThis.location.href = "/mou";
+                    } else {
+                      const data = await res.json();
+                      alert(data.message || data.error || "Failed to delete");
+                    }
+                  } catch {
+                    alert("Failed to delete agreement");
+                  }
+                }}
+                class="shrink-0 px-4 py-3 font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500 hover:text-white rounded-xl transition-all"
+              >
+                🗑 Delete Draft
+              </button>
+              <button
+                type="button"
+                onClick={submitForApproval}
+                disabled={isSubmitting}
+                class="shrink-0 px-6 py-3 font-bold bg-amber-500 hover:bg-amber-600 text-black rounded-xl transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50"
+              >
+                {isSubmitting ? "Submitting..." : "Submit for Approval →"}
+              </button>
+            </div>
           </div>
         </div>
       )}

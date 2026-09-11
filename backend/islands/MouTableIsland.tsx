@@ -115,6 +115,8 @@ export default function MouTableIsland(
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterTab>("All");
   const [sort, setSort] = useState<SortKey>("expiry");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const tabs: FilterTab[] = [
     "All",
@@ -144,6 +146,26 @@ export default function MouTableIsland(
     if (sort === "alpha") return a.title.localeCompare(b.title);
     return 0;
   });
+
+  const handleDelete = async (mouId: string) => {
+    setDeletingId(mouId);
+    try {
+      const res = await fetch(`/api/mou/${mouId}/delete`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        globalThis.location.reload();
+      } else {
+        const data = await res.json();
+        alert(data.message || data.error || "Failed to delete agreement");
+      }
+    } catch {
+      alert("Failed to delete agreement");
+    } finally {
+      setDeletingId(null);
+      setConfirmDeleteId(null);
+    }
+  };
 
   return (
     <div class="space-y-6">
@@ -337,12 +359,51 @@ export default function MouTableIsland(
                         </a>
                       )}
                     </div>
-                    <a
-                      href={`/mou/${mou.mou_id}`}
-                      class="text-[10px] font-bold uppercase tracking-wider px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 transition-all"
-                    >
-                      View →
-                    </a>
+                    <div class="flex items-center gap-2">
+                      {mou.status === "Draft" && (
+                        <>
+                          {confirmDeleteId === mou.mou_id
+                            ? (
+                              <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] text-rose-400 font-bold">
+                                  Delete?
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(mou.mou_id)}
+                                  disabled={deletingId === mou.mou_id}
+                                  class="text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-rose-500 text-white hover:bg-rose-600 transition-colors disabled:opacity-50"
+                                >
+                                  {deletingId === mou.mou_id ? "..." : "Yes"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  class="text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-border/30 text-muted-foreground hover:bg-border/50 transition-colors"
+                                >
+                                  No
+                                </button>
+                              </div>
+                            )
+                            : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(mou.mou_id)}
+                                class="text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/20 transition-all"
+                                title="Delete draft agreement"
+                              >
+                                🗑
+                              </button>
+                            )}
+                        </>
+                      )}
+                      <a
+                        href={`/mou/${mou.mou_id}`}
+                        class="text-[10px] font-bold uppercase tracking-wider px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 transition-all"
+                      >
+                        View →
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -52,6 +52,7 @@ import * as $api_mou_id_breach from "./routes/api/mou/[id]/breach.ts";
 import * as $api_mou_id_chat_metrics from "./routes/api/mou/[id]/chat-metrics.ts";
 import * as $api_mou_id_comments from "./routes/api/mou/[id]/comments.ts";
 import * as $api_mou_id_content from "./routes/api/mou/[id]/content.ts";
+import * as $api_mou_id_delete from "./routes/api/mou/[id]/delete.ts";
 import * as $api_mou_id_experience from "./routes/api/mou/[id]/experience.ts";
 import * as $api_mou_id_experience_sse from "./routes/api/mou/[id]/experience_sse.ts";
 import * as $api_mou_id_export from "./routes/api/mou/[id]/export.ts";
@@ -278,6 +279,7 @@ const manifest = {
     "./routes/api/mou/[id]/chat-metrics.ts": $api_mou_id_chat_metrics,
     "./routes/api/mou/[id]/comments.ts": $api_mou_id_comments,
     "./routes/api/mou/[id]/content.ts": $api_mou_id_content,
+    "./routes/api/mou/[id]/delete.ts": $api_mou_id_delete,
     "./routes/api/mou/[id]/experience.ts": $api_mou_id_experience,
     "./routes/api/mou/[id]/experience_sse.ts": $api_mou_id_experience_sse,
     "./routes/api/mou/[id]/export.ts": $api_mou_id_export,

@@ -3,13 +3,19 @@ import { queryObject } from "../connection.ts";
 
 function parseMOURow(row: MOU): MOU {
   if (row.party_names && typeof row.party_names === "string") {
-    try { row.party_names = JSON.parse(row.party_names); } catch { /* keep as-is */ }
+    try {
+      row.party_names = JSON.parse(row.party_names);
+    } catch { /* keep as-is */ }
   }
   if (row.binding_metadata && typeof row.binding_metadata === "string") {
-    try { row.binding_metadata = JSON.parse(row.binding_metadata); } catch { /* keep as-is */ }
+    try {
+      row.binding_metadata = JSON.parse(row.binding_metadata);
+    } catch { /* keep as-is */ }
   }
   if (row.signed_state && typeof row.signed_state === "string") {
-    try { row.signed_state = JSON.parse(row.signed_state); } catch { /* keep as-is */ }
+    try {
+      row.signed_state = JSON.parse(row.signed_state);
+    } catch { /* keep as-is */ }
   }
   return row;
 }
@@ -81,25 +87,29 @@ export type MOU = {
 };
 
 export async function getAllMOUs(tenantId: string): Promise<MOU[]> {
-  return parseMOU(await queryObject<MOU>(
-    `SELECT * FROM mous WHERE tenant_id = $1 ORDER BY created_at DESC`,
-    [tenantId],
-  ));
+  return parseMOU(
+    await queryObject<MOU>(
+      `SELECT * FROM mous WHERE tenant_id = $1 ORDER BY created_at DESC`,
+      [tenantId],
+    ),
+  );
 }
 
 export async function getAccessibleMOUsForTenant(
   tenantId: string,
 ): Promise<MOU[]> {
-  return parseMOU(await queryObject<MOU>(
-    `SELECT DISTINCT m.*
+  return parseMOU(
+    await queryObject<MOU>(
+      `SELECT DISTINCT m.*
      FROM mous m
      LEFT JOIN mou_parties mp ON mp.mou_id = m.mou_id
      LEFT JOIN parties p ON p.party_id = mp.party_id
      WHERE m.tenant_id = $1
         OR (p.tenant_id = $1 AND p.party_id IS NOT NULL)
      ORDER BY m.created_at DESC`,
-    [tenantId],
-  ));
+      [tenantId],
+    ),
+  );
 }
 
 export async function getMOUById(
@@ -165,10 +175,12 @@ export async function getMOUByReferenceNo(refNo: string): Promise<MOU | null> {
 export async function getMOUsByDepartment(
   departmentId: string,
 ): Promise<MOU[]> {
-  return parseMOU(await queryObject<MOU>(
-    `SELECT * FROM mous WHERE owning_department_id = $1 ORDER BY created_at DESC`,
-    [departmentId],
-  ));
+  return parseMOU(
+    await queryObject<MOU>(
+      `SELECT * FROM mous WHERE owning_department_id = $1 ORDER BY created_at DESC`,
+      [departmentId],
+    ),
+  );
 }
 
 export async function getMOUsByStatus(
@@ -257,7 +269,9 @@ export async function updateMOU(
     if (field in updates) {
       updateFields.push(`${field} = $${paramIndex++}`);
       const val = updates[field];
-      if ((field === "party_names" || field === "binding_metadata") && val != null) {
+      if (
+        (field === "party_names" || field === "binding_metadata") && val != null
+      ) {
         params.push(JSON.stringify(val));
       } else {
         params.push(val);
@@ -322,4 +336,23 @@ export async function getMOUsExpiringIn(
   }
   sql += ` ORDER BY end_date ASC`;
   return await queryObject<MOU>(sql, params);
+}
+
+/**
+ * Delete a MOU by ID. Only allows deletion of Draft status MOUs.
+ * Returns the deleted MOU row, or null if not found or not deletable.
+ */
+export async function deleteMOU(
+  mouId: string,
+  tenantId?: string,
+): Promise<MOU | null> {
+  let sql = `DELETE FROM mous WHERE mou_id = $1 AND status = 'Draft'`;
+  const params: unknown[] = [mouId];
+  if (tenantId) {
+    sql += ` AND tenant_id = $2`;
+    params.push(tenantId);
+  }
+  sql += ` RETURNING *`;
+  const rows = await queryObject<MOU>(sql, params);
+  return parseMOURow(rows[0]) ?? null;
 }
