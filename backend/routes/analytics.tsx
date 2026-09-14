@@ -227,7 +227,7 @@ export const handler: Handlers<AnalyticsData> = {
       // 7. Upcoming deadlines (next 30 days)
       queryObject<UpcomingDeadline>(
         `SELECT o.title, m.title as mou_title, o.due_date::text,
-                (o.due_date - CURRENT_DATE)::int as days_until,
+                EXTRACT(DAY FROM o.due_date::timestamp - CURRENT_DATE::timestamp)::int as days_until,
                 o.status, COALESCE(o.obligation_type, 'General') as obligation_type
          FROM obligations o
          JOIN mous m ON o.mou_id = m.mou_id
