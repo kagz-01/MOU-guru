@@ -187,7 +187,7 @@ export const handler: Handlers<AnalyticsData> = {
          FROM obligations o ${tenantJoin}
          WHERE 1=1 ${dateFilter} ${deptFilter}
          GROUP BY o.status ORDER BY count DESC`,
-        tenantId ? tid : [],
+        [],
       ),
 
       // 4. Obligations by type
@@ -196,7 +196,7 @@ export const handler: Handlers<AnalyticsData> = {
          FROM obligations o ${tenantJoin}
          WHERE 1=1 ${dateFilter} ${deptFilter}
          GROUP BY obligation_type ORDER BY count DESC LIMIT 8`,
-        tenantId ? tid : [],
+        [],
       ),
 
       // 5. Party activity (completed vs overdue)
@@ -211,7 +211,7 @@ export const handler: Handlers<AnalyticsData> = {
          WHERE 1=1 ${dateFilter} ${deptFilter}
          GROUP BY p.party_id, p.name
          ORDER BY total DESC LIMIT 10`,
-        tenantId ? tid : [],
+        [],
       ),
 
       // 6. Risk breakdown
@@ -221,7 +221,7 @@ export const handler: Handlers<AnalyticsData> = {
          FROM dispute_simulations s ${tenantJoinAlt}
          WHERE 1=1 ${dateFilter}
          GROUP BY s.legal_risk_level`,
-        tenantId ? tid : [],
+        [],
       ),
 
       // 7. Upcoming deadlines (next 30 days)
@@ -248,7 +248,7 @@ export const handler: Handlers<AnalyticsData> = {
          WHERE 1=1 ${dateFilter} ${deptFilter}
          GROUP BY month, DATE_TRUNC('month', created_at)
          ORDER BY DATE_TRUNC('month', created_at) DESC LIMIT 8`,
-        tenantId ? tid : [],
+        [],
       ),
 
       // 9. Department MOU distribution
@@ -301,7 +301,7 @@ export const handler: Handlers<AnalyticsData> = {
          WHERE o.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '60 days'
          ${deptFilter}
          GROUP BY o.due_date ORDER BY o.due_date`,
-        tenantId ? tid : [],
+        [],
       ),
 
       // 13. Trend data (this month vs last month)
