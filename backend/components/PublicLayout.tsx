@@ -31,10 +31,10 @@ export default function PublicLayout(
 
       {/* Clean Minimal Footer */}
       {showFooter && (
-        <footer class="bg-background border-t border-border/40 pt-16 pb-8 px-4 sm:px-8 md:px-12">
+        <footer class="bg-background border-t border-border/40 pt-10 sm:pt-16 pb-20 md:pb-8 px-4 sm:px-8 md:px-12">
           <div class="w-full">
             {/* Top Row: Logo + Nav Columns */}
-            <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-12 md:gap-24 mb-16">
+            <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-8 sm:gap-12 md:gap-24 mb-10 sm:mb-16">
               {/* Brand Block — logo only, no name text */}
               <div class="space-y-5 max-w-xs">
                 <a

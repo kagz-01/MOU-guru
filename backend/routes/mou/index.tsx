@@ -78,9 +78,9 @@ export default function AgreementsPage(
   const activeCount = mous.filter((m) => m.status === "Active").length;
   const totalCount = mous.length;
   const draftCount = mous.filter((m) => m.status === "Draft").length;
-  const terminatedCount = mous.filter((m) =>
-    m.status === "Terminated" || m.status === "Expired"
-  ).length;
+  const terminatedCount =
+    mous.filter((m) => m.status === "Terminated" || m.status === "Expired")
+      .length;
 
   const jsonTemplates = JSON.stringify(templates).replace(/</g, "\\u003c");
 
@@ -98,13 +98,13 @@ export default function AgreementsPage(
       </div>
 
       <div class="bg-transparent text-foreground p-4 md:p-8 relative z-10">
-        <header class="mb-10 space-y-8">
+        <header class="mb-8 sm:mb-10 space-y-6 sm:space-y-8">
           <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-border/40 pb-8">
             <div>
               <p class="text-sm uppercase tracking-[0.35em] text-primary font-bold mb-3">
                 Agreement Registry
               </p>
-              <h1 class="text-3xl font-serif font-black tracking-tight">
+              <h1 class="text-2xl sm:text-3xl font-serif font-black tracking-tight">
                 All Agreements
               </h1>
               <p class="mt-3 max-w-2xl text-base text-muted-foreground leading-relaxed">
@@ -114,7 +114,7 @@ export default function AgreementsPage(
             </div>
             <a
               href="/mou/new"
-              class="rounded-full bg-primary px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.2em] text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:scale-105 shrink-0"
+              class="rounded-xl sm:rounded-full bg-primary px-5 sm:px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] sm:tracking-[0.2em] text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:scale-105 shrink-0 w-full sm:w-auto text-center"
             >
               + Create Agreement
             </a>

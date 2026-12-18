@@ -4,16 +4,16 @@ import ScrollReveal from "../islands/ScrollReveal.tsx";
 import ParallaxSection from "../islands/ParallaxSection.tsx";
 import SystemShowcase from "../islands/SystemShowcase.tsx";
 import {
-  IconHandshake,
   IconBuildingSmall,
+  IconChat,
   IconFileSmall,
   IconFileTextSmall,
   IconFolderSmall,
+  IconHandshake,
   IconKeySmall,
   IconLandmarkSmall,
   IconLockSmall,
   IconMail,
-  IconChat,
   IconPenSmall,
   IconRadioSmall,
 } from "../components/Icons.tsx";
@@ -39,9 +39,9 @@ export default function Home(_props: PageProps) {
         }
         {/* We use data-theme="dark" to lock this section into the dark theme variables permanently */}
         <section
+          id="public-hero"
           data-theme="dark"
-          class="section-fullbleed relative overflow-hidden flex items-center bg-background text-foreground"
-          style={{ height: "75vh", minHeight: "520px", maxHeight: "800px" }}
+          class="section-fullbleed relative overflow-hidden flex items-center bg-background text-foreground h-[min(680px,88dvh)] md:h-[75vh] md:min-h-[520px] md:max-h-[800px]"
         >
           {/* Particle background */}
           <div class="absolute inset-0 bg-background/60">
@@ -66,11 +66,17 @@ export default function Home(_props: PageProps) {
           <HeroNetworkGraphic />
 
           {/* Radial mask — fades left side for text readability */}
-          <div class="absolute inset-0 pointer-events-none" style={{background: "radial-gradient(ellipse 70% 100% at 25% 50%, rgba(9,9,11,0.95) 0%, rgba(9,9,11,0.5) 40%, transparent 70%)"}} />
+          <div
+            class="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(ellipse 70% 100% at 25% 50%, rgba(9,9,11,0.95) 0%, rgba(9,9,11,0.5) 40%, transparent 70%)",
+            }}
+          />
 
           {/* ── Content grid — never overflows the section ── */}
           <div
-            class="relative z-10 w-full grid lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] gap-6 px-6 sm:px-10 lg:px-14 items-center"
+            class="relative z-10 w-full grid lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] gap-6 px-4 sm:px-10 lg:px-14 items-center py-8 md:py-0"
             style={{ maxHeight: "100%" }}
           >
             {/* ── LEFT: Hero text ── */}
@@ -88,7 +94,7 @@ export default function Home(_props: PageProps) {
               </div>
 
               {/* Headline */}
-              <h1 class="type-hero font-serif font-black text-foreground leading-tight">
+              <h1 class="type-hero font-serif font-black text-foreground leading-[0.98] text-[clamp(2.35rem,12vw,4.5rem)] md:text-[clamp(3.5rem,5vw,6.5rem)]">
                 Every MOU you sign<br />
                 <span class="gradient-text-enforce">
                   should enforce itself.
@@ -96,14 +102,14 @@ export default function Home(_props: PageProps) {
               </h1>
 
               {/* Subtitle */}
-              <p class="text-[13px] text-muted-foreground/90 leading-relaxed max-w-md">
+              <p class="text-sm sm:text-[13px] text-muted-foreground/90 leading-relaxed max-w-md">
                 MOU-Guru gives every agreement the structure, intelligence, and
                 auditability it needs — so nothing slips through the cracks
                 again.
               </p>
 
               {/* Feature pills */}
-              <div class="flex flex-wrap gap-x-5 gap-y-2">
+              <div class="hidden sm:flex flex-wrap gap-x-5 gap-y-2">
                 {[
                   { label: "AI-Powered Clarity", icon: "sparkle" },
                   { label: "Automated Enforcement", icon: "shield" },
@@ -114,21 +120,61 @@ export default function Home(_props: PageProps) {
                     class="flex items-center gap-1.5 text-[11px] text-muted-foreground"
                   >
                     {f.icon === "sparkle" && (
-                      <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                      <svg
+                        class="w-3.5 h-3.5 text-primary shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                      >
                         <path d="M12 2l2.09 6.26L20.18 10l-6.09 1.74L12 18l-2.09-6.26L3.82 10l6.09-1.74L12 2z" />
                       </svg>
                     )}
                     {f.icon === "shield" && (
-                      <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg
+                        class="w-3.5 h-3.5 text-primary shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                      >
+                        <path
+                          d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M9 12l2 2 4-4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     )}
                     {f.icon === "check" && (
-                      <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" stroke-linecap="round" stroke-linejoin="round" />
-                        <rect x="9" y="3" width="6" height="4" rx="1" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M9 14l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg
+                        class="w-3.5 h-3.5 text-primary shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                      >
+                        <path
+                          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <rect
+                          x="9"
+                          y="3"
+                          width="6"
+                          height="4"
+                          rx="1"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M9 14l2 2 4-4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     )}
                     <span class="font-semibold">{f.label}</span>
@@ -137,18 +183,18 @@ export default function Home(_props: PageProps) {
               </div>
 
               {/* CTAs */}
-              <div class="flex flex-wrap items-center gap-3 pt-1">
+              <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
                 <a
                   href="/login"
                   id="hero-cta-primary"
-                  class="btn bg-primary text-primary-foreground border-none text-[11px] font-bold uppercase tracking-wider shadow-[0_0_30px_rgba(var(--glow-color),0.2)] hover:shadow-[0_0_50px_rgba(var(--glow-color),0.4)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 px-7 py-3 rounded-full"
+                  class="btn bg-primary text-primary-foreground border-none text-[11px] font-bold uppercase tracking-wider shadow-[0_0_30px_rgba(var(--glow-color),0.2)] hover:shadow-[0_0_50px_rgba(var(--glow-color),0.4)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 px-6 py-3.5 rounded-xl w-full sm:w-auto"
                 >
                   OPEN THE WORKSPACE &rarr;
                 </a>
                 <a
                   href="/solutions"
                   id="hero-cta-secondary"
-                  class="btn-outline bg-transparent border-border/30 text-foreground text-[11px] font-bold uppercase tracking-wider hover:border-primary/50 transition-all duration-300 flex items-center gap-2 group/btn px-7 py-3 rounded-full"
+                  class="btn-outline bg-transparent border-border/30 text-foreground text-[11px] font-bold uppercase tracking-wider hover:border-primary/50 transition-all duration-300 flex items-center justify-center gap-2 group/btn px-6 py-3.5 rounded-xl w-full sm:w-auto"
                 >
                   SEE IT IN ACTION
                   <span class="transition-transform duration-200 group-hover/btn:translate-x-1 text-primary">
@@ -158,7 +204,7 @@ export default function Home(_props: PageProps) {
               </div>
 
               {/* Stats */}
-              <div class="flex items-center gap-8 pt-4 border-t border-border/10">
+              <div class="hidden sm:flex items-center gap-8 pt-4 border-t border-border/10">
                 <div class="flex items-center gap-8 px-5 py-3 rounded-xl border border-border/10 bg-white/[0.02]">
                   {[
                     { n: "24+", label: "Active MOUs", color: "text-primary" },
@@ -167,7 +213,11 @@ export default function Home(_props: PageProps) {
                       label: "Parties Linked",
                       color: "text-emerald-accent",
                     },
-                    { n: "100%", label: "Auditable", color: "text-teal-accent" },
+                    {
+                      n: "100%",
+                      label: "Auditable",
+                      color: "text-teal-accent",
+                    },
                   ].map((s) => (
                     <div key={s.label} class="space-y-0.5">
                       <p
@@ -225,7 +275,12 @@ export default function Home(_props: PageProps) {
                       title: "Quarterly Audit Sync",
                       status: "Triggered",
                       icon: (
-                        <svg class="w-3 h-3 text-emerald-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <svg
+                          class="w-3 h-3 text-emerald-400"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
                           <circle cx="12" cy="12" r="6" fill="currentColor" />
                         </svg>
                       ),
@@ -237,8 +292,16 @@ export default function Home(_props: PageProps) {
                       title: "Compliance Review Signature",
                       status: "Pending",
                       icon: (
-                        <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M3 21v-3l11-11 3 3L6 21H3z" fill="currentColor" />
+                        <svg
+                          class="w-3 h-3 text-amber-400"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M3 21v-3l11-11 3 3L6 21H3z"
+                            fill="currentColor"
+                          />
                         </svg>
                       ),
                       statusColor: "text-amber-400 bg-amber-400/10",
@@ -249,9 +312,26 @@ export default function Home(_props: PageProps) {
                       title: "Secure Document Vault",
                       status: "Secure",
                       icon: (
-                        <svg class="w-3 h-3 text-blue-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <rect x="4" y="10" width="16" height="10" rx="2" fill="currentColor" />
-                          <path d="M8 10V8a4 4 0 018 0v2" stroke="currentColor" stroke-width="1" fill="none" />
+                        <svg
+                          class="w-3 h-3 text-blue-400"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <rect
+                            x="4"
+                            y="10"
+                            width="16"
+                            height="10"
+                            rx="2"
+                            fill="currentColor"
+                          />
+                          <path
+                            d="M8 10V8a4 4 0 018 0v2"
+                            stroke="currentColor"
+                            stroke-width="1"
+                            fill="none"
+                          />
                         </svg>
                       ),
                       statusColor: "text-blue-400 bg-blue-400/10",
@@ -315,7 +395,7 @@ export default function Home(_props: PageProps) {
           Sleek dark pain point grid cards with dynamic hovers.
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-20">
+        <section class="py-12 sm:py-16 lg:py-20">
           <ScrollReveal animation="slide-up">
             <div class="text-center mb-16">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
@@ -337,68 +417,128 @@ export default function Home(_props: PageProps) {
           <ScrollReveal animation="fade-in" delay={100}>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                    {
-                      icon: (
-                        <svg class="w-5 h-5 text-rose-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                          <rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.2" fill="none" />
-                        </svg>
-                      ),
-                      title: "Follow-ups by email",
-                      body:
-                        "Unstructured updates are sent via email threads. They are ignored or buried, and milestones are missed.",
-                      hoverAccent:
-                        "group-hover:border-rose-accent/30 group-hover:bg-rose-accent/[0.02]",
-                      tag: "Pain #1",
-                      tagColor:
-                        "text-rose-accent bg-rose-accent/10 border-rose-accent/20",
-                    },
-                    {
-                      icon: (
-                        <svg class="w-5 h-5 text-orange-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none" />
-                        </svg>
-                      ),
-                      title: "Negotiations in chat",
-                      body:
-                        "Key contract terms are agreed verbally in chats. Nothing is linked to the legal document. Disputes follow.",
-                      hoverAccent:
-                        "group-hover:border-amber-accent/30 group-hover:bg-amber-accent/[0.02]",
-                      tag: "Pain #2",
-                      tagColor:
-                        "text-amber-accent bg-amber-accent/10 border-amber-accent/20",
-                    },
-                    {
-                      icon: (
-                        <svg class="w-5 h-5 text-amber-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke="currentColor" stroke-width="1.2" fill="none" />
-                        </svg>
-                      ),
-                      title: "PDF archives",
-                      body:
-                        "Signed versions sit on static servers. Hard to locate, search, or audit when something breaks.",
-                      hoverAccent:
-                        "group-hover:border-orange-accent/30 group-hover:bg-orange-accent/[0.02]",
-                      tag: "Pain #3",
-                      tagColor:
-                        "text-orange-accent bg-orange-accent/10 border-orange-accent/20",
-                    },
-                    {
-                      icon: (
-                        <svg class="w-5 h-5 text-rose-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <rect x="4" y="11" width="16" height="9" rx="2" stroke="currentColor" stroke-width="1.2" fill="none" />
-                          <path d="M8 11V9a4 4 0 018 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
-                        </svg>
-                      ),
-                      title: "Blind execution",
-                      body:
-                        "No historical audit trails exist. Organizations have no centralized proof of who approved what.",
-                      hoverAccent:
-                        "group-hover:border-red-accent/30 group-hover:bg-red-accent/[0.02]",
-                      tag: "Pain #4",
-                      tagColor:
-                        "text-red-accent bg-red-accent/10 border-red-accent/20",
-                    },
+                {
+                  icon: (
+                    <svg
+                      class="w-5 h-5 text-rose-accent"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <rect
+                        x="3"
+                        y="6"
+                        width="18"
+                        height="12"
+                        rx="2"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        fill="none"
+                      />
+                    </svg>
+                  ),
+                  title: "Follow-ups by email",
+                  body:
+                    "Unstructured updates are sent via email threads. They are ignored or buried, and milestones are missed.",
+                  hoverAccent:
+                    "group-hover:border-rose-accent/30 group-hover:bg-rose-accent/[0.02]",
+                  tag: "Pain #1",
+                  tagColor:
+                    "text-rose-accent bg-rose-accent/10 border-rose-accent/20",
+                },
+                {
+                  icon: (
+                    <svg
+                      class="w-5 h-5 text-orange-accent"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linejoin="round"
+                        fill="none"
+                      />
+                    </svg>
+                  ),
+                  title: "Negotiations in chat",
+                  body:
+                    "Key contract terms are agreed verbally in chats. Nothing is linked to the legal document. Disputes follow.",
+                  hoverAccent:
+                    "group-hover:border-amber-accent/30 group-hover:bg-amber-accent/[0.02]",
+                  tag: "Pain #2",
+                  tagColor:
+                    "text-amber-accent bg-amber-accent/10 border-amber-accent/20",
+                },
+                {
+                  icon: (
+                    <svg
+                      class="w-5 h-5 text-amber-accent"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        fill="none"
+                      />
+                    </svg>
+                  ),
+                  title: "PDF archives",
+                  body:
+                    "Signed versions sit on static servers. Hard to locate, search, or audit when something breaks.",
+                  hoverAccent:
+                    "group-hover:border-orange-accent/30 group-hover:bg-orange-accent/[0.02]",
+                  tag: "Pain #3",
+                  tagColor:
+                    "text-orange-accent bg-orange-accent/10 border-orange-accent/20",
+                },
+                {
+                  icon: (
+                    <svg
+                      class="w-5 h-5 text-rose-accent"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect
+                        x="4"
+                        y="11"
+                        width="16"
+                        height="9"
+                        rx="2"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        fill="none"
+                      />
+                      <path
+                        d="M8 11V9a4 4 0 018 0v2"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  ),
+                  title: "Blind execution",
+                  body:
+                    "No historical audit trails exist. Organizations have no centralized proof of who approved what.",
+                  hoverAccent:
+                    "group-hover:border-red-accent/30 group-hover:bg-red-accent/[0.02]",
+                  tag: "Pain #4",
+                  tagColor:
+                    "text-red-accent bg-red-accent/10 border-red-accent/20",
+                },
               ].map((p) => (
                 <div
                   key={p.title}
@@ -444,9 +584,9 @@ export default function Home(_props: PageProps) {
           Real system showcase.
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-20">
+        <section class="py-12 sm:py-16 lg:py-20">
           <ScrollReveal animation="slide-up">
-            <div class="mb-12">
+            <div class="mb-8 sm:mb-12">
               <p class="text-xs uppercase tracking-[0.35em] text-primary font-bold mb-4">
                 The Platform
               </p>
@@ -470,7 +610,7 @@ export default function Home(_props: PageProps) {
           Numbered timeline cards with hover connections.
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-20">
+        <section class="py-12 sm:py-16 lg:py-20">
           <ScrollReveal animation="slide-up">
             <div class="text-center mb-16">
               <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground mb-4">
@@ -491,15 +631,30 @@ export default function Home(_props: PageProps) {
             <div class="hidden lg:block absolute top-14 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none" />
 
             <ScrollReveal animation="fade-in" delay={50}>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 {[
                   {
                     step: "01",
                     title: "Drafting",
                     icon: (
-                      <svg class="w-5 h-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" stroke="currentColor" stroke-width="1.2" fill="none" />
-                        <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.2" fill="none" />
+                      <svg
+                        class="w-5 h-5 text-muted-foreground"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          fill="none"
+                        />
+                        <polyline
+                          points="14 2 14 8 20 8"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          fill="none"
+                        />
                       </svg>
                     ),
                     actions: ["Create", "Structure", "Define"],
@@ -509,8 +664,18 @@ export default function Home(_props: PageProps) {
                     step: "02",
                     title: "Negotiation",
                     icon: (
-                      <svg class="w-5 h-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.2" fill="none" />
+                      <svg
+                        class="w-5 h-5 text-muted-foreground"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          fill="none"
+                        />
                       </svg>
                     ),
                     actions: ["Align", "Collaborate", "Approve"],
@@ -520,8 +685,16 @@ export default function Home(_props: PageProps) {
                     step: "03",
                     title: "Execution",
                     icon: (
-                      <svg class="w-5 h-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 21v-3l11-11 3 3L6 21H3z" fill="currentColor" />
+                      <svg
+                        class="w-5 h-5 text-muted-foreground"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M3 21v-3l11-11 3 3L6 21H3z"
+                          fill="currentColor"
+                        />
                       </svg>
                     ),
                     actions: ["Formalize", "Assign", "Activate"],
@@ -532,7 +705,12 @@ export default function Home(_props: PageProps) {
                     step: "04",
                     title: "Operations",
                     icon: (
-                      <svg class="w-5 h-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <svg
+                        class="w-5 h-5 text-muted-foreground"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
                         <circle cx="12" cy="12" r="6" fill="currentColor" />
                       </svg>
                     ),
@@ -543,14 +721,14 @@ export default function Home(_props: PageProps) {
                 ].map((phase, i) => (
                   <div
                     key={phase.step}
-                    class="relative flex flex-col group hover:scale-[1.02] transition-transform duration-300"
+                    class="relative flex flex-row sm:flex-col items-start gap-4 sm:gap-0 p-4 sm:p-0 rounded-xl border border-border/30 sm:border-0 bg-card/40 sm:bg-transparent group hover:border-primary/30 sm:hover:border-0 transition-all duration-300"
                   >
                     <div
-                      class={`w-10 h-10 rounded-xl border flex items-center justify-center text-xs font-black mb-6 ${phase.color} transition-all duration-300 group-hover:scale-110`}
+                      class={`w-10 h-10 shrink-0 rounded-xl border flex items-center justify-center text-xs font-black mb-0 sm:mb-6 ${phase.color} transition-all duration-300 group-hover:scale-110`}
                     >
                       {phase.step}
                     </div>
-                    <p class="text-3xl mb-4 transition-transform duration-300 group-hover:-translate-y-1">
+                    <p class="hidden sm:block text-3xl mb-4 transition-transform duration-300 group-hover:-translate-y-1">
                       {phase.icon}
                     </p>
                     <h3 class="text-sm font-serif font-black text-foreground mb-2">
@@ -583,9 +761,9 @@ export default function Home(_props: PageProps) {
           SECTION 5 · WHO IT'S FOR
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-20">
+        <section class="py-12 sm:py-16 lg:py-20">
           <ScrollReveal animation="slide-up">
-            <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-center">
+            <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-8 lg:gap-12 items-center">
               <div class="space-y-6">
                 <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
                   Built for
@@ -616,8 +794,19 @@ export default function Home(_props: PageProps) {
                     desc:
                       "For inter-departmental data sharing and compliance protocols.",
                     icon: (
-                      <svg class="w-5 h-5 text-emerald-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 11h18M5 11l7-6 7 6M4 20h16" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg
+                        class="w-5 h-5 text-emerald-accent"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M3 11h18M5 11l7-6 7 6M4 20h16"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     ),
                   },
@@ -625,9 +814,28 @@ export default function Home(_props: PageProps) {
                     title: "Enterprise Ecosystems",
                     desc: "For managing complex supply chains and vendor SLAs.",
                     icon: (
-                      <svg class="w-5 h-5 text-amber-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.2" fill="none" />
-                        <path d="M8 8h1M12 8h1M16 8h1M8 12h1M12 12h1M16 12h1" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+                      <svg
+                        class="w-5 h-5 text-amber-accent"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          x="3"
+                          y="4"
+                          width="18"
+                          height="16"
+                          rx="2"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          fill="none"
+                        />
+                        <path
+                          d="M8 8h1M12 8h1M16 8h1M8 12h1M12 12h1M16 12h1"
+                          stroke="currentColor"
+                          stroke-width="1"
+                          stroke-linecap="round"
+                        />
                       </svg>
                     ),
                   },
@@ -636,9 +844,26 @@ export default function Home(_props: PageProps) {
                     desc:
                       "For high-stakes partnerships requiring absolute transparency.",
                     icon: (
-                      <svg class="w-5 h-5 text-teal-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="m11 17 2 2a1 1 0 1 0 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg
+                        class="w-5 h-5 text-teal-accent"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="m11 17 2 2a1 1 0 1 0 3-3"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     ),
                   },
@@ -668,9 +893,9 @@ export default function Home(_props: PageProps) {
           SECTION 6 · TRUST SIGNALS
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-20">
+        <section class="py-12 sm:py-16 lg:py-20">
           <ScrollReveal animation="slide-up">
-            <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-16 items-center">
+            <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16 items-center">
               <div class="space-y-6">
                 <div>
                   <p class="text-xs uppercase tracking-[0.35em] text-primary mb-4">
@@ -701,8 +926,18 @@ export default function Home(_props: PageProps) {
                     n: "20+",
                     label: "Smart Contracts",
                     icon: (
-                      <svg class="w-5 h-5 text-emerald-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke="currentColor" stroke-width="1.2" fill="none" />
+                      <svg
+                        class="w-5 h-5 text-emerald-accent"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          fill="none"
+                        />
                       </svg>
                     ),
                     color: "text-primary",
@@ -711,9 +946,26 @@ export default function Home(_props: PageProps) {
                     n: "15",
                     label: "Neutral Territory",
                     icon: (
-                      <svg class="w-5 h-5 text-amber-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="m11 17 2 2a1 1 0 1 0 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg
+                        class="w-5 h-5 text-amber-accent"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="m11 17 2 2a1 1 0 1 0 3-3"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     ),
                     color: "text-emerald-accent",
@@ -722,9 +974,24 @@ export default function Home(_props: PageProps) {
                     n: "10",
                     label: "Cryptographic Proof",
                     icon: (
-                      <svg class="w-5 h-5 text-amber-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M7 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="currentColor" stroke-width="1.2" fill="none" />
-                        <path d="M7 14v6h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                      <svg
+                        class="w-5 h-5 text-amber-accent"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M7 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          fill="none"
+                        />
+                        <path
+                          d="M7 14v6h6"
+                          stroke="currentColor"
+                          stroke-width="1.2"
+                          stroke-linecap="round"
+                        />
                       </svg>
                     ),
                     color: "text-teal-accent",
@@ -733,7 +1000,12 @@ export default function Home(_props: PageProps) {
                     n: "100%",
                     label: "Always On",
                     icon: (
-                      <svg class="w-5 h-5 text-teal-accent" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <svg
+                        class="w-5 h-5 text-teal-accent"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
                         <circle cx="12" cy="12" r="6" fill="currentColor" />
                       </svg>
                     ),
@@ -763,7 +1035,7 @@ export default function Home(_props: PageProps) {
           SECTION 7 · THE CTA CLOSE
         ──────────────────────────────────────────────────────────────── */
         }
-        <section class="py-20 mt-8 text-center space-y-8 bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.03)_0%,transparent_70%)] rounded-[2.5rem]">
+        <section class="py-12 sm:py-16 lg:py-20 mt-4 sm:mt-8 text-center space-y-6 sm:space-y-8 bg-[radial-gradient(circle_at_center,rgba(var(--primary),0.03)_0%,transparent_70%)] rounded-2xl sm:rounded-[2.5rem]">
           <ScrollReveal animation="slide-up">
             <p class="text-xs uppercase tracking-[0.35em] text-muted-foreground">
               Your move

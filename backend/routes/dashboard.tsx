@@ -100,8 +100,8 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               ZONE 1: Identity Bar
               ══════════════════════════════════════════════════════════════ */
           }
-          <header class="glass-card px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-0">
-            <div class="flex items-center gap-4">
+          <header class="glass-card px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-0">
+            <div class="flex items-center gap-3 sm:gap-4 w-full">
               <span class="text-xs uppercase tracking-[0.2em] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
                 {tenant?.organization_type || "Workspace"}
               </span>
@@ -118,8 +118,8 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 </p>
               </div>
             </div>
-            <div class="flex items-center gap-4">
-              <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-background/50 border border-white/5">
+            <div class="grid grid-cols-1 sm:flex w-full sm:w-auto items-stretch sm:items-center gap-2 sm:gap-4">
+              <div class="flex items-center justify-between sm:justify-start gap-2 px-4 py-2.5 rounded-xl bg-background/50 border border-white/5">
                 <span class="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
                   Wallet
                 </span>
@@ -130,7 +130,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               </div>
               <a
                 href="/mou/new"
-                class="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-primary/20"
+                class="px-5 py-3 sm:py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-primary/20 text-center w-full sm:w-auto"
               >
                 New Agreement
               </a>
@@ -231,7 +231,9 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
             : (
               <div class="flex items-center gap-3 px-5 py-3 rounded-xl bg-emerald-50 border border-emerald-200">
                 <span class="text-lg">✨</span>
-                <span class="text-sm font-bold text-emerald-700">All clear</span>
+                <span class="text-sm font-bold text-emerald-700">
+                  All clear
+                </span>
                 <span class="text-xs text-emerald-600">
                   No urgent items require your attention
                 </span>

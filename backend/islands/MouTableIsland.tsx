@@ -172,7 +172,7 @@ export default function MouTableIsland(
       {/* Controls Bar */}
       <div class="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
         {/* Filter Tabs */}
-        <div class="flex gap-1 flex-wrap">
+        <div class="flex gap-1.5 overflow-x-auto w-full pb-1 sm:flex-wrap sm:overflow-visible">
           {tabs.map((tab) => {
             const count = tab === "All"
               ? mous.length
@@ -182,7 +182,7 @@ export default function MouTableIsland(
                 type="button"
                 key={tab}
                 onClick={() => setFilter(tab)}
-                class={`px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all border ${
+                class={`shrink-0 px-3 sm:px-4 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all border ${
                   filter === tab
                     ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20"
                     : "text-muted-foreground border-border/30 hover:border-primary/40 hover:text-foreground bg-background/40"

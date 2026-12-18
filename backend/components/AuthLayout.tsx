@@ -129,7 +129,7 @@ export default function AuthLayout(
         />
 
         {/* Top bar */}
-        <div class="absolute top-6 left-6 z-20">
+        <div class="absolute top-3 sm:top-6 left-3 sm:left-6 z-20">
           <a
             href="/"
             class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border/40 bg-background/80 backdrop-blur-sm text-xs font-bold text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all duration-200 group"
@@ -150,12 +150,12 @@ export default function AuthLayout(
             Back to home
           </a>
         </div>
-        <div class="absolute top-6 right-6 z-20">
+        <div class="absolute top-3 sm:top-6 right-3 sm:right-6 z-20">
           <LanguageToggle />
         </div>
 
         {/* Form container */}
-        <div class="flex-1 overflow-y-auto flex flex-col items-center justify-center p-6 pt-20 pb-12 relative z-10">
+        <div class="flex-1 overflow-y-auto flex flex-col items-center justify-start sm:justify-center p-4 sm:p-6 pt-16 sm:pt-20 pb-8 sm:pb-12 relative z-10">
           <div class="w-full max-w-md">
             {children}
           </div>

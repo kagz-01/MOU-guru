@@ -17,20 +17,27 @@ export default function PublicHeader() {
     setCurrentPath(globalThis.location?.pathname ?? "/");
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
   return (
     <>
-      <header class="flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-4 w-full max-w-[1600px] mx-auto">
+      <header class="flex items-center justify-between px-3 sm:px-6 md:px-8 lg:px-12 xl:px-16 h-14 md:h-20 w-full max-w-[1600px] mx-auto">
         <a
           href="/"
-          class="flex flex-col items-center justify-center shrink-0 hover:scale-105 transition-transform group"
+          class="flex items-center gap-2 shrink-0 hover:opacity-90 transition-opacity group"
         >
           <img
             src="/logo.png"
             alt="MOU-Guru"
-            class="h-16 w-16 object-contain rounded-xl shadow-lg shadow-black/10 mb-1"
+            class="h-10 w-10 md:h-14 md:w-14 object-contain rounded-lg md:rounded-xl"
           />
-          <span class="text-[8px] font-bold uppercase tracking-widest text-primary group-hover:text-foreground transition-colors">
-            Protocol. Precision. Partnership.
+          <span class="hidden sm:block text-[9px] md:text-[10px] font-black uppercase tracking-[0.18em] text-primary group-hover:text-foreground transition-colors">
+            MOU-Guru
           </span>
         </a>
 
@@ -98,8 +105,8 @@ export default function PublicHeader() {
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div class="md:hidden border-t border-border/10 bg-background/95 backdrop-blur-xl">
-          <div class="px-6 py-4 space-y-1">
+        <div class="fixed inset-x-0 top-14 bottom-0 z-50 md:hidden bg-background/98 backdrop-blur-xl border-t border-border/20 pb-[env(safe-area-inset-bottom)]">
+          <nav aria-label="Mobile navigation" class="px-4 py-5 space-y-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -110,16 +117,16 @@ export default function PublicHeader() {
                 {link.label}
               </a>
             ))}
-            <div class="pt-3 flex items-center gap-4">
+            <div class="pt-5 flex items-center gap-3">
               <ThemeToggle />
               <a
                 href="/login"
-                class="btn-outline rounded-full px-6 py-2 text-xs flex-1 text-center"
+                class="btn rounded-xl px-6 py-3 text-sm flex-1 text-center"
               >
                 Portal Login
               </a>
             </div>
-          </div>
+          </nav>
         </div>
       )}
     </>

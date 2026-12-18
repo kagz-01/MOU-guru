@@ -83,7 +83,7 @@ export default function Login({ data }: PageProps<LoginData>) {
       <div class="space-y-8">
         {/* Header */}
         <div class="space-y-2">
-          <h1 class="text-3xl font-serif font-black tracking-tight text-foreground">
+          <h1 class="text-2xl sm:text-3xl font-serif font-black tracking-tight text-foreground">
             {copy.signInHeading}
           </h1>
           <p class="text-sm text-muted-foreground">
@@ -249,7 +249,12 @@ export default function Login({ data }: PageProps<LoginData>) {
                 {copy.forgotPassword}
               </a>
             </div>
-            <PasswordInput id="password" name="password" required autocomplete="new-password" />
+            <PasswordInput
+              id="password"
+              name="password"
+              required
+              autocomplete="new-password"
+            />
           </div>
 
           <button

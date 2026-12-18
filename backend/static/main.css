@@ -618,6 +618,88 @@ body {
   will-change: transform, opacity;
 }
 
+/* ── Mobile HCI layout ── */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 767px) {
+  #public-hero {
+    height: auto !important;
+    min-height: calc(100dvh - 56px);
+    max-height: none;
+  }
+
+  #public-hero .feature-pill,
+  #public-hero [class*="gap-x-5"] {
+    gap: 0.5rem;
+  }
+
+  html {
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  span {
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  [class*="overflow-x"] {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fixed.bottom-6,
+  .fixed.bottom-8,
+  .fixed.bottom-24 {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
   *,

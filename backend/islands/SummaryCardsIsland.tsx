@@ -45,50 +45,50 @@ export default function SummaryCardsIsland(
   }, []);
 
   return (
-    <div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
       <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
         <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
         <div class="relative z-10">
           <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 group-hover:text-foreground transition-colors">
             Total agreements
           </p>
-          <p class="text-6xl font-serif font-black tracking-tighter text-foreground">
+          <p class="text-4xl sm:text-6xl font-serif font-black tracking-tighter text-foreground">
             {counts.total}
           </p>
         </div>
       </div>
 
-      <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
+      <div class="relative bg-background/40 backdrop-blur-xl rounded-2xl sm:rounded-[2.5rem] border border-border/30 p-4 sm:p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
         <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
         <div class="relative z-10">
           <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 group-hover:text-foreground transition-colors">
             Active protocols
           </p>
-          <p class="text-6xl font-serif font-black tracking-tighter text-primary">
+          <p class="text-4xl sm:text-6xl font-serif font-black tracking-tighter text-primary">
             {counts.active}
           </p>
         </div>
       </div>
 
-      <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
+      <div class="relative bg-background/40 backdrop-blur-xl rounded-2xl sm:rounded-[2.5rem] border border-border/30 p-4 sm:p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
         <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
         <div class="relative z-10">
           <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 group-hover:text-foreground transition-colors">
             In draft
           </p>
-          <p class="text-6xl font-serif font-black tracking-tighter text-amber-400">
+          <p class="text-4xl sm:text-6xl font-serif font-black tracking-tighter text-amber-400">
             {counts.draft}
           </p>
         </div>
       </div>
 
-      <div class="relative bg-background/40 backdrop-blur-xl rounded-[2.5rem] border border-border/30 p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
+      <div class="relative bg-background/40 backdrop-blur-xl rounded-2xl sm:rounded-[2.5rem] border border-border/30 p-4 sm:p-7 shadow-lg hover:border-primary/40 hover:bg-background/60 hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 overflow-visible group">
         <div class="absolute inset-0 bg-gradient-to-br from-rose-500/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
         <div class="relative z-10">
           <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 group-hover:text-foreground transition-colors">
             Terminated
           </p>
-          <p class="text-6xl font-serif font-black tracking-tighter text-rose-400">
+          <p class="text-4xl sm:text-6xl font-serif font-black tracking-tighter text-rose-400">
             {counts.terminated}
           </p>
         </div>

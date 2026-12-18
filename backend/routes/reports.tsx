@@ -38,7 +38,7 @@ export default function ReportsPage({ data, state }: PageProps<ReportsData>) {
         {/* Ambient orbs */}
 
         <div class="relative z-10 max-w-5xl mx-auto">
-          <header class="mb-10">
+          <header class="mb-8 sm:mb-10">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 text-accent text-[10px] font-black uppercase tracking-widest mb-4">
               <div class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
               Reports Center

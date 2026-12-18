@@ -1,5 +1,5 @@
 import { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import ThemeToggle from "../islands/ThemeToggle.tsx";
 import NotificationBell from "../islands/NotificationBell.tsx";
 import SemanticSearch from "../islands/SemanticSearch.tsx";
@@ -37,6 +37,13 @@ export default function AppLayout(
   { children, user, active = "dashboard" }: AppLayoutProps,
 ) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
 
   const isAdmin = user?.role === "admin" || user?.role === "superadmin";
 
@@ -263,7 +270,8 @@ export default function AppLayout(
           <li key={item.id}>
             <a
               href={item.href}
-              class={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-sm ${
+              onClick={() => setMobileOpen(false)}
+              class={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-sm ${
                 active === item.id
                   ? "bg-primary text-primary-foreground font-black shadow-md shadow-primary/20"
                   : "text-muted-foreground hover:bg-primary/8 hover:text-foreground hover:translate-x-0.5"
@@ -300,8 +308,8 @@ export default function AppLayout(
   return (
     <div class="min-h-screen text-foreground transition-colors duration-300 bg-background">
       {/* Header */}
-      <header class="sticky top-0 z-40 border-b border-border/50 bg-secondary/50 backdrop-blur-md">
-        <div class="flex items-center justify-between px-4 md:px-8 h-14">
+      <header class="sticky top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-xl">
+        <div class="flex items-center justify-between px-3 sm:px-4 md:px-8 h-14 sm:h-16">
           {/* Left: hamburger + logo */}
           <div class="flex items-center gap-3">
             <button
@@ -334,7 +342,7 @@ export default function AppLayout(
                   )}
               </svg>
             </button>
-            <a href="/" class="hidden md:flex items-center gap-2.5">
+            <a href="/" class="flex items-center gap-2.5 min-h-11">
               <div class="w-8 h-8 bg-primary/10 flex items-center justify-center rounded-lg border border-primary/20 overflow-hidden">
                 <img
                   src="/logo.png"
@@ -354,21 +362,21 @@ export default function AppLayout(
           </div>
 
           {/* Right: user actions */}
-          <div class="flex items-center gap-2 md:gap-3">
+          <div class="flex items-center gap-0.5 sm:gap-2 md:gap-3">
             <span class="hidden lg:block text-xs font-bold text-muted-foreground">
               {user?.name}
             </span>
             <span class="hidden lg:block text-[9px] uppercase tracking-widest text-primary font-black px-2 py-0.5 border border-primary/30 rounded">
               {user?.role}
             </span>
-            <div class="w-px h-5 bg-border" />
+            <div class="hidden sm:block w-px h-5 bg-border" />
             <NotificationBell />
-            <div class="w-px h-5 bg-border" />
+            <div class="hidden sm:block w-px h-5 bg-border" />
             <ThemeToggle />
-            <div class="w-px h-5 bg-border" />
+            <div class="hidden sm:block w-px h-5 bg-border" />
             <a
               href="/logout"
-              class="text-[10px] border border-border px-3 py-1.5 rounded-full font-bold uppercase tracking-wider text-muted-foreground hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors"
+              class="hidden md:inline-flex text-[10px] border border-border px-3 py-1.5 rounded-full font-bold uppercase tracking-wider text-muted-foreground hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors"
             >
               Sign Out
             </a>
@@ -389,9 +397,29 @@ export default function AppLayout(
               class="absolute inset-0 bg-background/60 backdrop-blur-sm"
               onClick={() => setMobileOpen(false)}
             />
-            <div class="absolute left-0 top-0 bottom-0 w-[260px] bg-background border-r border-border shadow-2xl overflow-y-auto">
-              <div class="flex items-center justify-between px-4 py-4 border-b border-border">
-                <div></div>
+            <div class="absolute left-0 top-0 bottom-0 w-[min(82vw,320px)] bg-background border-r border-border shadow-2xl overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+              <div class="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b border-border bg-background/95 backdrop-blur-xl">
+                <a
+                  href="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  class="flex items-center gap-2.5 min-h-11"
+                >
+                  <div class="w-9 h-9 bg-primary/10 flex items-center justify-center rounded-lg border border-primary/20 overflow-hidden">
+                    <img
+                      src="/logo.png"
+                      alt="MOU-Guru"
+                      class="w-full h-full object-cover p-0.5"
+                    />
+                  </div>
+                  <div>
+                    <span class="block font-black text-sm uppercase">
+                      MOU-Guru
+                    </span>
+                    <span class="block text-[9px] uppercase tracking-widest text-muted-foreground">
+                      Workspace
+                    </span>
+                  </div>
+                </a>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
@@ -420,9 +448,80 @@ export default function AppLayout(
         )}
 
         {/* Main content */}
-        <main class="flex-1 p-4 md:p-8 lg:p-10 animate-fade-in overflow-y-auto min-h-0 pb-12">
+        <main class="flex-1 px-0 md:px-0 lg:px-0 animate-fade-in overflow-y-auto min-h-0 pb-24 md:pb-12">
           {children}
         </main>
+
+        {/* Mobile bottom navigation */}
+        <nav
+          aria-label="Primary navigation"
+          class="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-border/70 bg-background/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+        >
+          <div class="grid grid-cols-5 h-[68px] px-1">
+            {[
+              {
+                id: "dashboard",
+                label: "Home",
+                href: "/dashboard",
+                icon: <IconDashboard class="w-5 h-5" />,
+              },
+              {
+                id: "mous",
+                label: "Agreements",
+                href: "/mou",
+                icon: <IconDocument class="w-5 h-5" />,
+              },
+              {
+                id: "parties",
+                label: "Partners",
+                href: "/parties",
+                icon: <IconHandshake class="w-5 h-5" />,
+              },
+              {
+                id: "reports",
+                label: "Reports",
+                href: "/reports",
+                icon: <IconTarget class="w-5 h-5" />,
+              },
+            ].map((item) => (
+              <a
+                href={item.href}
+                class={`flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-bold transition-colors ${
+                  active === item.id ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
+                <span
+                  class={`flex h-8 w-10 items-center justify-center rounded-xl ${
+                    active === item.id ? "bg-primary/10" : ""
+                  }`}
+                >
+                  {item.icon}
+                </span>
+                <span class="truncate max-w-full px-1">{item.label}</span>
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              class="flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-bold text-muted-foreground"
+              aria-label="Open menu"
+            >
+              <span class="flex h-8 w-10 items-center justify-center rounded-xl">
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width={2}
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </span>
+              <span>More</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   );

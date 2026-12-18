@@ -67,14 +67,14 @@ export default function EntityDirectory(
         {/* Ambient orbs */}
 
         <div class="relative z-10 max-w-[1600px] mx-auto">
-          <header class="mb-10">
+          <header class="mb-8 sm:mb-10">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                   <div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                   Network Map
                 </div>
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-foreground tracking-tight">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-foreground tracking-tight leading-tight">
                   Partner Directory
                 </h1>
                 <p class="text-muted-foreground mt-2 text-base leading-relaxed max-w-xl">
