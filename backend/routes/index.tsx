@@ -94,7 +94,7 @@ export default function Home(_props: PageProps) {
               </div>
 
               {/* Headline */}
-              <h1 class="type-hero font-serif font-black text-foreground leading-[0.98] text-[clamp(2.35rem,12vw,4.5rem)] md:text-[clamp(3.5rem,5vw,6.5rem)]">
+              <h1 class="type-hero font-serif font-black text-foreground leading-[0.98]">
                 Every MOU you sign<br />
                 <span class="gradient-text-enforce">
                   should enforce itself.

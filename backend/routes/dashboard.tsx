@@ -106,7 +106,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 {tenant?.organization_type || "Workspace"}
               </span>
               <div>
-                <h1 class="text-base sm:text-lg font-bold text-foreground leading-tight">
+                <h1 class="ui-h1 font-extrabold text-foreground leading-tight">
                   {greeting}, {user?.name?.split(" ")[0] || "there"}
                 </h1>
                 <p class="text-xs text-muted-foreground">
@@ -253,7 +253,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                     Portfolio Health
                   </p>
-                  <h3 class="text-base sm:text-lg font-bold text-foreground">
+                  <h3 class="ui-h3 font-bold text-foreground">
                     Agreement Overview
                   </h3>
                 </div>
@@ -380,7 +380,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                     Live Feed
                   </p>
-                  <h3 class="text-base sm:text-lg font-bold text-foreground">
+                  <h3 class="ui-h3 font-bold text-foreground">
                     Recent Activity
                   </h3>
                 </div>
@@ -404,7 +404,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                   Your Tasks
                 </p>
-                <h3 class="text-base sm:text-lg font-bold text-foreground">
+                <h3 class="ui-h3 font-bold text-foreground">
                   Work Queue
                 </h3>
                 <p class="text-xs text-muted-foreground mt-1">
@@ -443,7 +443,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                     Intelligence
                   </p>
-                  <h3 class="text-base sm:text-lg font-bold text-foreground">
+                  <h3 class="ui-h3 font-bold text-foreground">
                     Risk Summary
                   </h3>
                 </div>
@@ -534,7 +534,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                     Quick Access
                   </p>
-                  <h3 class="text-base sm:text-lg font-bold text-foreground">
+                  <h3 class="ui-h3 font-bold text-foreground">
                     Actions
                   </h3>
                 </div>

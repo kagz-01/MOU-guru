@@ -74,7 +74,7 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
             <span class="text-[10px] font-bold font-mono text-primary uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
               REF // {data.reference_no}
             </span>
-            <h1 class="text-2xl sm:text-xl sm:text-lg sm:text-xl md:text-2xl font-serif font-black text-foreground tracking-wide mt-4">
+            <h1 class="text-2xl sm:text-xl md:text-2xl font-serif font-black text-foreground tracking-wide mt-4">
               Re-Draft Parameters
             </h1>
             <p class="text-muted-foreground mt-2 text-lg font-bold">
@@ -343,16 +343,16 @@ export default function EditMOU({ data, state }: PageProps<MOU>) {
             </div>
 
             {/* Form Actions */}
-            <div class="flex justify-end gap-6 pt-6 border-t border-border/50 mt-8">
+            <div class="sticky bottom-0 z-20 -mx-4 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex gap-3 sm:gap-6 justify-end border-t border-border/50 mt-8 bg-background/95 backdrop-blur-xl md:static md:mx-0 md:px-0 md:py-0 md:pb-0 md:bg-transparent md:backdrop-blur-none">
               <a
                 href={`/mou/${data.mou_id}`}
-                class="btn bg-transparent border border-border text-foreground hover:bg-border/30 rounded-full px-8 py-3"
+                class="btn bg-transparent border border-border text-foreground hover:bg-border/30 rounded-xl sm:rounded-full px-5 sm:px-8 py-3 flex-1 sm:flex-none text-center"
               >
                 Cancel
               </a>
               <button
                 type="submit"
-                class="btn rounded-full px-8 py-3"
+                class="btn rounded-xl sm:rounded-full px-5 sm:px-8 py-3 flex-1 sm:flex-none"
               >
                 Save Parameters
               </button>

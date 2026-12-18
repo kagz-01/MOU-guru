@@ -574,10 +574,10 @@ export default function OrganizationManager(
           )}
 
           {/* Sticky Save Button (Applies to all tabs) */}
-          <div class="mt-10 pt-6 border-t border-border/20 flex gap-4">
+          <div class="sticky bottom-0 z-20 -mx-6 px-6 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] mt-6 border-t border-border/20 flex gap-4 bg-background/95 backdrop-blur-xl lg:static lg:mx-0 lg:px-0 lg:py-0 lg:pb-0 lg:mt-10 lg:border-t">
             <button
               type="submit"
-              class="btn bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm"
+              class="btn w-full lg:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm"
             >
               Save Changes
             </button>

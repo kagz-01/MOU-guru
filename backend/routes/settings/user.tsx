@@ -182,10 +182,10 @@ export default function UserSettings(
                   </p>
                 </div>
 
-                <div class="pt-4 flex justify-end">
+                <div class="sticky bottom-0 z-20 -mx-6 px-6 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex justify-end border-t border-border/20 bg-background/95 backdrop-blur-xl md:static md:mx-0 md:px-0 md:py-0 md:pb-0 md:border-0 md:bg-transparent md:backdrop-blur-none">
                   <button
                     type="submit"
-                    class="btn-primary rounded-full px-8 py-3 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all"
+                    class="btn-primary w-full md:w-auto rounded-xl md:rounded-full px-8 py-3 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all"
                   >
                     Save Preferences
                   </button>

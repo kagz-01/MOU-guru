@@ -2,7 +2,7 @@
 import { create, verify } from "https://deno.land/x/djwt@v2.8/mod.ts";
 import { createTenant } from "../database/models/tenant.ts";
 import { createUser, getUserByEmail, User } from "../database/models/user.ts";
-import { compare, hash } from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
+import bcrypt from "npm:bcryptjs@2.4.3";
 import { isProductionEnvironment } from "./config.ts";
 
 export interface AuthConfigResult {
@@ -103,14 +103,14 @@ export function validatePassword(
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return await hash(password);
+  return await bcrypt.hash(password, 10);
 }
 
 export async function comparePassword(
   password: string,
   hash: string,
 ): Promise<boolean> {
-  return await compare(password, hash);
+  return await bcrypt.compare(password, hash);
 }
 
 export interface RegisterTenantAdminOptions {

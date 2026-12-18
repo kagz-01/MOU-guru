@@ -1085,6 +1085,33 @@ video {
   color: hsl(var(--primary));
 }
 
+h1,
+  .ui-h1 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+h2,
+  .ui-h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+h3,
+  .ui-h3 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  font-weight: 750;
+}
+
 /* ── Status Badges ── */
 
 .status-badge {
@@ -1504,6 +1531,10 @@ video {
   top: -10%;
 }
 
+.top-\[100px\] {
+  top: 100px;
+}
+
 .top-full {
   top: 100%;
 }
@@ -1586,6 +1617,26 @@ video {
 
 .col-span-full {
   grid-column: 1 / -1;
+}
+
+.-mx-3 {
+  margin-left: -0.75rem;
+  margin-right: -0.75rem;
+}
+
+.-mx-4 {
+  margin-left: -1rem;
+  margin-right: -1rem;
+}
+
+.-mx-6 {
+  margin-left: -1.5rem;
+  margin-right: -1.5rem;
+}
+
+.mx-0 {
+  margin-left: 0px;
+  margin-right: 0px;
 }
 
 .mx-1 {
@@ -2316,6 +2367,10 @@ video {
   min-width: 0px;
 }
 
+.min-w-11 {
+  min-width: 2.75rem;
+}
+
 .min-w-\[1\.2rem\] {
   min-width: 1.2rem;
 }
@@ -2418,6 +2473,10 @@ video {
 
 .flex-1 {
   flex: 1 1 0%;
+}
+
+.flex-none {
+  flex: none;
 }
 
 .flex-shrink {
@@ -3068,6 +3127,10 @@ video {
 
 .gap-6 {
   gap: 1.5rem;
+}
+
+.gap-7 {
+  gap: 1.75rem;
 }
 
 .gap-8 {
@@ -5404,6 +5467,10 @@ video {
   padding-bottom: 2rem;
 }
 
+.pb-0 {
+  padding-bottom: 0px;
+}
+
 .pb-1 {
   padding-bottom: 0.25rem;
 }
@@ -5446,6 +5513,10 @@ video {
 
 .pb-8 {
   padding-bottom: 2rem;
+}
+
+.pb-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\] {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
 }
 
 .pb-\[env\(safe-area-inset-bottom\)\] {
@@ -5661,10 +5732,6 @@ video {
 
 .text-\[9px\] {
   font-size: 9px;
-}
-
-.text-\[clamp\(2\.35rem\2c 12vw\2c 4\.5rem\)\] {
-  font-size: clamp(2.35rem,12vw,4.5rem);
 }
 
 .text-base {
@@ -6881,6 +6948,12 @@ video {
           backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
 }
 
+.backdrop-blur-none {
+  --tw-backdrop-blur: blur(0);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+          backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}
+
 .backdrop-blur-sm {
   --tw-backdrop-blur: blur(4px);
   -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
@@ -6996,6 +7069,27 @@ video {
    Reusable themed classes — never hardcode bg/backdrop/border in markup.
    ═══════════════════════════════════════════════════════════════════════════════ */
 
+.ui-eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.ui-meta {
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.ui-action {
+  min-height: 44px;
+  font-size: 0.8125rem;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  font-weight: 800;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════════
    FLUID TYPOGRAPHY SCALE
    Uses clamp(min, preferred, max) so text scales smoothly from
@@ -7003,13 +7097,13 @@ video {
    ═══════════════════════════════════════════════════════════════════════════════ */
 
 .type-hero {
-  font-size: clamp(1.75rem, 3vw + 1rem, 2.75rem);
+  font-size: clamp(2.25rem, 5vw, 4.75rem);
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
 .type-display {
-  font-size: clamp(1.5rem, 2.5vw + 1rem, 2.25rem);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
   line-height: 1.25;
   letter-spacing: -0.015em;
 }
@@ -7348,6 +7442,44 @@ body {
   filter: blur(80px);
   pointer-events: none;
   will-change: transform, opacity;
+}
+
+/* ── Semantic typography overrides ── */
+
+.ui-h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.ui-h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.ui-h3 {
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  font-weight: 750;
+}
+
+.ui-lead {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.ui-body {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.ui-caption {
+  font-size: 0.75rem;
+  line-height: 1.45;
 }
 
 /* ── Mobile HCI layout ── */
@@ -8541,6 +8673,11 @@ body {
     top: 1.5rem;
   }
 
+  .sm\:mx-0 {
+    margin-left: 0px;
+    margin-right: 0px;
+  }
+
   .sm\:mb-10 {
     margin-bottom: 2.5rem;
   }
@@ -8555,6 +8692,10 @@ body {
 
   .sm\:mb-6 {
     margin-bottom: 1.5rem;
+  }
+
+  .sm\:mb-8 {
+    margin-bottom: 2rem;
   }
 
   .sm\:mt-0 {
@@ -8585,12 +8726,12 @@ body {
     display: none;
   }
 
-  .sm\:h-16 {
-    height: 4rem;
-  }
-
   .sm\:h-8 {
     height: 2rem;
+  }
+
+  .sm\:h-\[72px\] {
+    height: 72px;
   }
 
   .sm\:max-h-\[400px\] {
@@ -8615,6 +8756,10 @@ body {
 
   .sm\:max-w-none {
     max-width: none;
+  }
+
+  .sm\:flex-none {
+    flex: none;
   }
 
   .sm\:grid-cols-2 {
@@ -8765,6 +8910,11 @@ body {
     padding: 1.75rem;
   }
 
+  .sm\:px-0 {
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+
   .sm\:px-10 {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
@@ -8788,6 +8938,11 @@ body {
   .sm\:px-8 {
     padding-left: 2rem;
     padding-right: 2rem;
+  }
+
+  .sm\:py-0 {
+    padding-top: 0px;
+    padding-bottom: 0px;
   }
 
   .sm\:py-1 {
@@ -8906,6 +9061,10 @@ body {
 }
 
 @media (min-width: 768px) {
+  .md\:static {
+    position: static;
+  }
+
   .md\:col-span-1 {
     grid-column: span 1 / span 1;
   }
@@ -8920,6 +9079,15 @@ body {
 
   .md\:col-span-5 {
     grid-column: span 5 / span 5;
+  }
+
+  .md\:mx-0 {
+    margin-left: 0px;
+    margin-right: 0px;
+  }
+
+  .md\:mb-8 {
+    margin-bottom: 2rem;
   }
 
   .md\:block {
@@ -8942,8 +9110,8 @@ body {
     height: 3.5rem;
   }
 
-  .md\:h-20 {
-    height: 5rem;
+  .md\:h-\[72px\] {
+    height: 72px;
   }
 
   .md\:h-\[75vh\] {
@@ -9022,6 +9190,10 @@ body {
     gap: 0.75rem;
   }
 
+  .md\:gap-4 {
+    gap: 1rem;
+  }
+
   .md\:space-y-12 > :not([hidden]) ~ :not([hidden]) {
     --tw-space-y-reverse: 0;
     margin-top: calc(3rem * calc(1 - var(--tw-space-y-reverse)));
@@ -9032,8 +9204,20 @@ body {
     align-self: auto;
   }
 
+  .md\:overflow-visible {
+    overflow: visible;
+  }
+
+  .md\:rounded-full {
+    border-radius: 9999px;
+  }
+
   .md\:rounded-xl {
     border-radius: 0.75rem;
+  }
+
+  .md\:border-0 {
+    border-width: 0px;
   }
 
   .md\:border-l {
@@ -9042,6 +9226,10 @@ body {
 
   .md\:border-t-0 {
     border-top-width: 0px;
+  }
+
+  .md\:bg-transparent {
+    background-color: transparent;
   }
 
   .md\:p-10 {
@@ -9083,6 +9271,10 @@ body {
   .md\:py-20 {
     padding-top: 5rem;
     padding-bottom: 5rem;
+  }
+
+  .md\:pb-0 {
+    padding-bottom: 0px;
   }
 
   .md\:pb-12 {
@@ -9131,21 +9323,23 @@ body {
     line-height: 1;
   }
 
-  .md\:text-\[10px\] {
-    font-size: 10px;
-  }
-
-  .md\:text-\[clamp\(3\.5rem\2c 5vw\2c 6\.5rem\)\] {
-    font-size: clamp(3.5rem,5vw,6.5rem);
-  }
-
   .md\:text-xs {
     font-size: 0.75rem;
     line-height: 1rem;
   }
+
+  .md\:backdrop-blur-none {
+    --tw-backdrop-blur: blur(0);
+    -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+            backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+  }
 }
 
 @media (min-width: 1024px) {
+  .lg\:static {
+    position: static;
+  }
+
   .lg\:sticky {
     position: sticky;
   }
@@ -9192,6 +9386,15 @@ body {
 
   .lg\:col-span-9 {
     grid-column: span 9 / span 9;
+  }
+
+  .lg\:mx-0 {
+    margin-left: 0px;
+    margin-right: 0px;
+  }
+
+  .lg\:mt-10 {
+    margin-top: 2.5rem;
   }
 
   .lg\:block {
@@ -9282,6 +9485,10 @@ body {
     gap: 6rem;
   }
 
+  .lg\:border-t {
+    border-top-width: 1px;
+  }
+
   .lg\:px-0 {
     padding-left: 0px;
     padding-right: 0px;
@@ -9302,9 +9509,18 @@ body {
     padding-right: 4rem;
   }
 
+  .lg\:py-0 {
+    padding-top: 0px;
+    padding-bottom: 0px;
+  }
+
   .lg\:py-20 {
     padding-top: 5rem;
     padding-bottom: 5rem;
+  }
+
+  .lg\:pb-0 {
+    padding-bottom: 0px;
   }
 
   .lg\:pt-6 {

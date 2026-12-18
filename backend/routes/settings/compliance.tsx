@@ -437,10 +437,10 @@ export default function ComplianceSettings(
               </div>
             </section>
 
-            <div class="flex gap-4">
+            <div class="sticky bottom-0 z-20 -mx-4 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex gap-4 border-t border-border/20 bg-background/95 backdrop-blur-xl md:static md:mx-0 md:px-0 md:py-0 md:pb-0 md:border-0 md:bg-transparent md:backdrop-blur-none">
               <button
                 type="submit"
-                class="btn bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm disabled:opacity-50"
+                class="btn w-full md:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 py-3 rounded-xl transition-all shadow-lg shadow-primary/20 text-sm disabled:opacity-50"
               >
                 Save Compliance Settings
               </button>

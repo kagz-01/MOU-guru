@@ -308,8 +308,8 @@ export default function AppLayout(
   return (
     <div class="min-h-screen text-foreground transition-colors duration-300 bg-background">
       {/* Header */}
-      <header class="sticky top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-xl">
-        <div class="flex items-center justify-between px-3 sm:px-4 md:px-8 h-14 sm:h-16">
+      <header class="sticky top-0 z-40 border-b border-border/50 bg-background/95 backdrop-blur-xl">
+        <div class="flex items-center justify-between px-4 sm:px-4 md:px-8 h-16 sm:h-[72px]">
           {/* Left: hamburger + logo */}
           <div class="flex items-center gap-3">
             <button
@@ -350,7 +350,7 @@ export default function AppLayout(
                   class="w-full h-full object-cover p-0.5"
                 />
               </div>
-              <span class="font-black text-xs tracking-tight uppercase hidden lg:block">
+              <span class="font-extrabold text-sm tracking-tight hidden lg:block">
                 MOU-Guru
               </span>
             </a>

@@ -299,6 +299,33 @@
     color: hsl(var(--primary));
   }
 
+  h1,
+  .ui-h1 {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+  }
+
+  h2,
+  .ui-h2 {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+  }
+
+  h3,
+  .ui-h3 {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    font-weight: 750;
+  }
+
   /* ── Status Badges ── */
   .status-badge {
     @apply inline-flex items-center px-3 py-1.5 text-xs font-bold uppercase
@@ -323,6 +350,27 @@
   }
 }
 
+.ui-eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.ui-meta {
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.ui-action {
+  min-height: 44px;
+  font-size: 0.8125rem;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  font-weight: 800;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════════
    FLUID TYPOGRAPHY SCALE
    Uses clamp(min, preferred, max) so text scales smoothly from
@@ -330,12 +378,12 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 
 .type-hero {
-  font-size: clamp(1.75rem, 3vw + 1rem, 2.75rem);
+  font-size: clamp(2.25rem, 5vw, 4.75rem);
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 .type-display {
-  font-size: clamp(1.5rem, 2.5vw + 1rem, 2.25rem);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
   line-height: 1.25;
   letter-spacing: -0.015em;
 }
@@ -616,6 +664,43 @@ body {
   filter: blur(80px);
   pointer-events: none;
   will-change: transform, opacity;
+}
+
+/* ── Semantic typography overrides ── */
+.ui-h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.ui-h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.ui-h3 {
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  font-weight: 750;
+}
+
+.ui-lead {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.ui-body {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.ui-caption {
+  font-size: 0.75rem;
+  line-height: 1.45;
 }
 
 /* ── Mobile HCI layout ── */

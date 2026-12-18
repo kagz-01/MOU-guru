@@ -46,9 +46,9 @@ export default function MouPageTabs(
   { mouId, active, counts }: MouPageTabsProps,
 ) {
   return (
-    <div class="mb-8">
+    <div class="sticky top-14 z-30 -mx-4 md:static md:mx-0 mb-5 md:mb-8 px-4 md:px-0 py-2 md:py-0 bg-background/95 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border-b border-border/20 md:border-0">
       {/* Glassmorphic floating tab bar */}
-      <div class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-[2rem] bg-background/40 backdrop-blur-2xl border border-border/30 shadow-xl">
+      <div class="flex md:inline-flex gap-1.5 p-1.5 rounded-[2rem] bg-background/60 backdrop-blur-2xl border border-border/30 shadow-xl overflow-x-auto md:overflow-visible scrollbar-none">
         {tabs.map((tab) => {
           const isActive = active === tab.id;
 
@@ -74,7 +74,7 @@ export default function MouPageTabs(
             <a
               key={tab.id}
               href={tab.href(mouId)}
-              class={`relative flex items-center gap-2 px-5 py-2.5 rounded-[1.5rem] text-[11px] font-black uppercase tracking-widest transition-all duration-300 ${
+              class={`relative shrink-0 flex items-center gap-2 px-4 sm:px-5 min-h-11 sm:min-h-0 py-2.5 rounded-[1.5rem] text-[10px] sm:text-[11px] font-black uppercase tracking-widest transition-all duration-300 ${
                 isActive
                   ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
                   : "text-muted-foreground hover:text-foreground hover:bg-background/60"

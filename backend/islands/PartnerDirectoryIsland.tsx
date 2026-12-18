@@ -169,7 +169,7 @@ export default function PartnerDirectoryIsland(
       </div>
 
       {/* Search, Filter, Add */}
-      <div class="flex flex-col sm:flex-row gap-3 mb-8">
+      <div class="sticky top-14 md:static z-20 -mx-4 px-4 py-2 flex flex-col sm:flex-row gap-3 mb-5 sm:mb-8 border-b border-border/20 md:border-0 bg-background/95 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none md:mx-0 md:px-0 md:py-0">
         <div class="relative flex-1">
           <svg
             class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"

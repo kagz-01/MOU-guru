@@ -170,7 +170,7 @@ export default function MouTableIsland(
   return (
     <div class="space-y-6">
       {/* Controls Bar */}
-      <div class="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+      <div class="sticky top-14 md:static z-20 -mx-3 sm:mx-0 px-3 sm:px-0 py-2 sm:py-0 flex flex-col md:flex-row gap-3 md:gap-4 items-start md:items-center justify-between bg-background/95 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border-b border-border/20 md:border-0">
         {/* Filter Tabs */}
         <div class="flex gap-1.5 overflow-x-auto w-full pb-1 sm:flex-wrap sm:overflow-visible">
           {tabs.map((tab) => {

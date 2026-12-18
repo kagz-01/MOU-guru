@@ -49,7 +49,7 @@ export default function Signup({ data }: PageProps<SignupData>) {
         {/* Header */}
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <h1 class="text-3xl font-serif font-black tracking-tight text-foreground">
+            <h1 class="ui-h1 font-serif font-black tracking-tight text-foreground">
               {copy.registerHeading}
             </h1>
             <a
