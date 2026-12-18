@@ -91,12 +91,18 @@ const shutdown = async () => {
   }
 };
 
-Deno.addSignalListener("SIGINT", () => {
-  void shutdown();
-});
-Deno.addSignalListener("SIGTERM", () => {
-  void shutdown();
-});
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  try {
+    Deno.addSignalListener(signal, () => {
+      void shutdown();
+    });
+  } catch (error) {
+    log.warn("Signal handling unavailable in this runtime", {
+      signal,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
 
 const runtimeConfig = {
   ...config,
