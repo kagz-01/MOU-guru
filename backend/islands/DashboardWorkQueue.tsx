@@ -106,21 +106,21 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
         return (
           <div
             key={`${item.mou_id}-${item.item_title}-${idx}`}
-            class={`flex items-center gap-3 p-3 rounded-xl bg-background/30 border border-white/5 hover:bg-background/50 hover:border-primary/20 transition-all group ${
+            class={`flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 sm:p-3 rounded-xl bg-background/30 border border-white/5 hover:bg-background/50 hover:border-primary/20 transition-all group ${
               item.priority === "urgent" ? "border-l-2 border-l-red-500" : ""
             }`}
           >
             {/* Type icon */}
             <div
-              class={`w-9 h-9 rounded-lg ${typeConfig.bg} flex items-center justify-center shrink-0`}
+              class={`hidden sm:flex w-9 h-9 rounded-lg ${typeConfig.bg} items-center justify-center shrink-0`}
             >
               <span class="text-sm">{typeConfig.icon}</span>
             </div>
 
             {/* Content */}
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 mb-0.5">
-                <p class="text-xs font-bold text-foreground truncate">
+              <div class="flex items-start sm:items-center justify-between gap-2 mb-1">
+                <p class="text-sm sm:text-xs font-bold text-foreground line-clamp-2 sm:truncate">
                   {item.item_title}
                 </p>
                 <span
@@ -129,7 +129,7 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
                   {priorityConfig.label}
                 </span>
               </div>
-              <p class="text-[10px] text-muted-foreground truncate">
+              <p class="text-xs sm:text-[10px] text-muted-foreground line-clamp-2 sm:truncate">
                 {item.mou_title}
               </p>
             </div>
@@ -137,7 +137,7 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
             {/* Due date */}
             {dueLabel && (
               <span
-                class={`text-[10px] font-mono shrink-0 ${
+                class={`text-[11px] sm:text-[10px] font-mono shrink-0 ${
                   item.priority === "urgent"
                     ? "text-red-500 font-bold"
                     : "text-muted-foreground"
@@ -150,7 +150,7 @@ export default function DashboardWorkQueue({ items }: DashboardWorkQueueProps) {
             {/* Action button */}
             <a
               href={item.action_url}
-              class={`shrink-0 text-[9px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg transition-all ${
+              class={`w-full sm:w-auto min-h-11 sm:min-h-0 text-center shrink-0 text-[10px] sm:text-[9px] font-bold uppercase tracking-wider px-3 py-2.5 sm:py-1.5 rounded-lg transition-all ${
                 item.item_type === "obligation"
                   ? "bg-green-500/10 text-green-500 hover:bg-green-500 hover:text-white"
                   : item.item_type === "signature"

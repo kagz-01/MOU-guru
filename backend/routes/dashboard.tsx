@@ -89,12 +89,12 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
 
   return (
     <AppLayout user={user} active="dashboard">
-      <div class="bg-background text-foreground p-4 md:p-8 xl:p-12 relative overflow-hidden min-h-screen">
+      <div class="bg-background text-foreground px-3 py-4 sm:p-4 md:p-8 xl:p-12 relative overflow-hidden min-h-screen">
         {/* Ambient background gradients */}
         <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
         <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none" />
 
-        <div class="relative z-10 max-w-[1600px] mx-auto space-y-6">
+        <div class="relative z-10 max-w-[1600px] mx-auto space-y-4 sm:space-y-6">
           {
             /* ══════════════════════════════════════════════════════════════
               ZONE 1: Identity Bar
@@ -102,11 +102,11 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
           }
           <header class="glass-card px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-0">
             <div class="flex items-center gap-3 sm:gap-4 w-full">
-              <span class="text-xs uppercase tracking-[0.2em] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
+              <span class="hidden sm:inline text-xs uppercase tracking-[0.2em] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full shrink-0">
                 {tenant?.organization_type || "Workspace"}
               </span>
               <div>
-                <h1 class="text-lg font-bold text-foreground">
+                <h1 class="text-base sm:text-lg font-bold text-foreground leading-tight">
                   {greeting}, {user?.name?.split(" ")[0] || "there"}
                 </h1>
                 <p class="text-xs text-muted-foreground">
@@ -144,11 +144,11 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
           }
           {hasUrgent
             ? (
-              <div class="flex flex-wrap gap-3">
+              <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 sm:gap-3">
                 {overdueCount > 0 && (
                   <a
                     href="/mou?filter=overdue"
-                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all group"
+                    class="w-full sm:w-auto inline-flex items-center gap-2.5 px-4 sm:px-5 py-3.5 sm:py-3 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all group"
                   >
                     <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
                     <span class="text-sm font-bold text-red-500">
@@ -175,7 +175,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 {expiringCount > 0 && (
                   <a
                     href="/mou?filter=expiring"
-                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all group"
+                    class="w-full sm:w-auto inline-flex items-center gap-2.5 px-4 sm:px-5 py-3.5 sm:py-3 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all group"
                   >
                     <span class="h-2 w-2 rounded-full bg-amber-500" />
                     <span class="text-sm font-bold text-amber-500">
@@ -202,7 +202,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                 {pendingSigCount > 0 && (
                   <a
                     href="/mou?filter=pending_signature"
-                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-amber-accent/10 border border-amber-accent/20 hover:bg-amber-accent/20 transition-all group"
+                    class="w-full sm:w-auto inline-flex items-center gap-2.5 px-4 sm:px-5 py-3.5 sm:py-3 rounded-xl bg-amber-accent/10 border border-amber-accent/20 hover:bg-amber-accent/20 transition-all group"
                   >
                     <span class="h-2 w-2 rounded-full bg-amber-accent" />
                     <span class="text-sm font-bold text-amber-accent">
@@ -247,13 +247,13 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
           }
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
             {/* ZONE 3: Portfolio Health Pulse */}
-            <div class="xl:col-span-7 glass-card p-6">
-              <div class="flex items-center justify-between mb-6">
+            <div class="xl:col-span-7 glass-card p-4 sm:p-6">
+              <div class="flex items-start sm:items-center justify-between gap-3 mb-4 sm:mb-6">
                 <div>
                   <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                     Portfolio Health
                   </p>
-                  <h3 class="text-lg font-bold text-foreground">
+                  <h3 class="text-base sm:text-lg font-bold text-foreground">
                     Agreement Overview
                   </h3>
                 </div>
@@ -266,8 +266,8 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               </div>
 
               {/* Stats Row */}
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-                <div class="text-center p-4 rounded-xl bg-background/30 border border-white/5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 mb-5 sm:mb-6">
+                <div class="text-center p-3 sm:p-4 rounded-xl bg-background/30 border border-white/5 min-h-[72px] flex flex-col justify-center">
                   <p class="text-2xl font-black text-foreground">
                     {stats?.active_mous || 0}
                   </p>
@@ -275,7 +275,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                     Active
                   </p>
                 </div>
-                <div class="text-center p-4 rounded-xl bg-background/30 border border-white/5">
+                <div class="text-center p-3 sm:p-4 rounded-xl bg-background/30 border border-white/5 min-h-[72px] flex flex-col justify-center">
                   <p class="text-2xl font-black text-foreground">
                     {stats?.total_mous || 0}
                   </p>
@@ -283,7 +283,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                     Total
                   </p>
                 </div>
-                <div class="text-center p-4 rounded-xl bg-background/30 border border-white/5">
+                <div class="text-center p-3 sm:p-4 rounded-xl bg-background/30 border border-white/5 min-h-[72px] flex flex-col justify-center">
                   <p class="text-2xl font-black text-amber-500">
                     {stats?.draft_mous || 0}
                   </p>
@@ -291,7 +291,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                     Drafts
                   </p>
                 </div>
-                <div class="text-center p-4 rounded-xl bg-background/30 border border-white/5">
+                <div class="text-center p-3 sm:p-4 rounded-xl bg-background/30 border border-white/5 min-h-[72px] flex flex-col justify-center">
                   <p class="text-2xl font-black text-muted-foreground">
                     {stats?.expired_mous || 0}
                   </p>
@@ -374,13 +374,13 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
             </div>
 
             {/* ZONE 4: Live Activity Feed */}
-            <div class="xl:col-span-5 glass-card p-6">
-              <div class="flex items-center justify-between mb-6">
+            <div class="xl:col-span-5 glass-card p-4 sm:p-6">
+              <div class="flex items-center justify-between mb-4 sm:mb-6">
                 <div>
                   <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                     Live Feed
                   </p>
-                  <h3 class="text-lg font-bold text-foreground">
+                  <h3 class="text-base sm:text-lg font-bold text-foreground">
                     Recent Activity
                   </h3>
                 </div>
@@ -398,13 +398,13 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
               ZONE 5: My Active Work Queue
               ══════════════════════════════════════════════════════════════ */
           }
-          <div class="glass-card p-6">
-            <div class="flex items-center justify-between mb-6">
+          <div class="glass-card p-4 sm:p-6">
+            <div class="flex items-center justify-between mb-4 sm:mb-6">
               <div>
                 <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                   Your Tasks
                 </p>
-                <h3 class="text-lg font-bold text-foreground">
+                <h3 class="text-base sm:text-lg font-bold text-foreground">
                   Work Queue
                 </h3>
                 <p class="text-xs text-muted-foreground mt-1">
@@ -443,7 +443,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                     Intelligence
                   </p>
-                  <h3 class="text-lg font-bold text-foreground">
+                  <h3 class="text-base sm:text-lg font-bold text-foreground">
                     Risk Summary
                   </h3>
                 </div>
@@ -534,7 +534,7 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
                   <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground mb-1">
                     Quick Access
                   </p>
-                  <h3 class="text-lg font-bold text-foreground">
+                  <h3 class="text-base sm:text-lg font-bold text-foreground">
                     Actions
                   </h3>
                 </div>

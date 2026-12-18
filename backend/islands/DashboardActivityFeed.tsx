@@ -99,7 +99,7 @@ export default function DashboardActivityFeed() {
   }
 
   return (
-    <div class="space-y-3 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+    <div class="space-y-2.5 sm:space-y-3 sm:max-h-[400px] sm:overflow-y-auto pr-0 sm:pr-1 custom-scrollbar">
       {events.slice(0, 8).map((event, idx) => (
         <div
           key={event.id || idx}
@@ -108,18 +108,18 @@ export default function DashboardActivityFeed() {
           }`}
           style={{ animationDelay: `${idx * 50}ms` }}
         >
-          <div class="w-8 h-8 rounded-full bg-background/80 flex items-center justify-center shrink-0 text-sm shadow-sm">
+          <div class="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-background/80 flex items-center justify-center shrink-0 text-sm shadow-sm">
             {EVENT_ICONS[event.type] || "📌"}
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-foreground truncate">
+            <p class="text-sm sm:text-xs font-bold text-foreground line-clamp-2 sm:truncate">
               {event.title}
             </p>
-            <p class="text-[11px] text-muted-foreground truncate mt-0.5">
+            <p class="text-xs sm:text-[11px] text-muted-foreground line-clamp-2 sm:truncate mt-0.5">
               {event.detail}
             </p>
           </div>
-          <span class="text-[9px] font-mono text-muted-foreground/60 shrink-0 mt-0.5">
+          <span class="text-[9px] font-mono text-muted-foreground/60 shrink-0 mt-0.5 hidden sm:inline">
             {formatRelativeTime(event.timestamp)}
           </span>
         </div>
