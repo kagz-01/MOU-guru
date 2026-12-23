@@ -2034,8 +2034,8 @@ h3,
   height: calc(100vh - 8rem);
 }
 
-.h-\[min\(600px\2c 85vh\)\] {
-  height: min(600px,85vh);
+.h-\[min\(600px\2c calc\(100dvh_-_2rem\)\)\] {
+  height: min(600px,calc(100dvh - 2rem));
 }
 
 .h-\[min\(680px\2c 88dvh\)\] {
@@ -2346,10 +2346,6 @@ h3,
   width: min(320px,45vw);
 }
 
-.w-\[min\(700px\2c 92\%\)\] {
-  width: min(700px,92%);
-}
-
 .w-\[min\(800px\2c 92\%\)\] {
   width: min(800px,92%);
 }
@@ -2450,6 +2446,10 @@ h3,
 
 .max-w-\[250px\] {
   max-width: 250px;
+}
+
+.max-w-\[700px\] {
+  max-width: 700px;
 }
 
 .max-w-\[80\%\] {
@@ -3052,6 +3052,10 @@ h3,
 
 .flex-wrap {
   flex-wrap: wrap;
+}
+
+.place-items-center {
+  place-items: center;
 }
 
 .items-start {
@@ -4267,6 +4271,10 @@ h3,
 
 .bg-black\/50 {
   background-color: rgb(0 0 0 / 0.5);
+}
+
+.bg-black\/55 {
+  background-color: rgb(0 0 0 / 0.55);
 }
 
 .bg-black\/60 {
@@ -8990,6 +8998,11 @@ body {
   .sm\:py-3 {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
+  }
+
+  .sm\:py-4 {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
   }
 
   .sm\:pb-12 {

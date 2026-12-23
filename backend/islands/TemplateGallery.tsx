@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { createPortal } from "preact/compat";
 import { Bot } from "lucide-preact";
 import {
   emptyTemplateData,
@@ -92,6 +93,22 @@ export default function TemplateGallery(
   const [saveInProgress, setSaveInProgress] = useState(false);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (!isAiModalOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsAiModalOpen(false);
+    };
+    globalThis.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      globalThis.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isAiModalOpen]);
 
   const mapApiTemplate = (template: Record<string, unknown>): MouTemplate => {
     return {
@@ -818,36 +835,54 @@ export default function TemplateGallery(
       )}
 
       {/* AI Drafter Modal — Conversational Chat */}
-      {isAiModalOpen && (
-        <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
-          <div class="bg-background/90 rounded-[2rem] border border-border/20 w-[min(700px,92%)] h-[min(600px,85vh)] shadow-2xl relative overflow-hidden flex flex-col">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-border/10">
-              <div class="flex items-center gap-3">
-                <span class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.35em] text-primary">
-                  <Bot size={14} />
-                  <span>AI DRAFTER</span>
-                </span>
+      {isAiModalOpen && typeof document !== "undefined" &&
+        createPortal(
+          <div
+            class="fixed inset-0 z-[100] grid place-items-center bg-black/55 p-4 backdrop-blur-sm animate-fade-in"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                setIsAiModalOpen(false);
+              }
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ai-drafter-title"
+              class="flex h-[min(600px,calc(100dvh_-_2rem))] w-full max-w-[700px] flex-col overflow-hidden rounded-[2rem] border border-border/20 bg-background shadow-2xl"
+            >
+              <div class="flex items-center justify-between border-b border-border/10 px-4 py-3 sm:px-6 sm:py-4">
+                <div class="flex items-center gap-3">
+                  <span
+                    id="ai-drafter-title"
+                    class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.35em] text-primary"
+                  >
+                    <Bot size={14} />
+                    <span>AI DRAFTER</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close AI Drafter"
+                  onClick={() => setIsAiModalOpen(false)}
+                  class="flex h-9 w-9 items-center justify-center rounded-full bg-background/20 text-sm transition-colors hover:bg-background/40"
+                >
+                  ✕
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsAiModalOpen(false)}
-                class="w-9 h-9 flex items-center justify-center rounded-full bg-background/20 hover:bg-background/40 transition-colors text-sm"
-              >
-                ✕
-              </button>
+              <div class="min-h-0 flex-1 overflow-hidden">
+                <AiDrafterChat
+                  onSelectTemplate={(data) => {
+                    onSelectTemplate(data);
+                    setIsAiModalOpen(false);
+                  }}
+                  onClose={() => setIsAiModalOpen(false)}
+                />
+              </div>
             </div>
-            <div class="flex-1 min-h-0 overflow-hidden">
-              <AiDrafterChat
-                onSelectTemplate={(data) => {
-                  onSelectTemplate(data);
-                  setIsAiModalOpen(false);
-                }}
-                onClose={() => setIsAiModalOpen(false)}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
