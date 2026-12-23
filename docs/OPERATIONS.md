@@ -290,3 +290,26 @@ All 40 architecture audit issues resolved (4 critical, 22 high, 14 medium).
 - `53c0f11` — Token blacklist, auth rate limiting, logout API
 - `285fecf` — Formatting pass + hardening
 - `1dc9b4f` — Remove guest bypass, request size limits, remove password bypass
+
+# Public demo preview
+
+The one-click preview uses a dedicated synthetic tenant and a read-only viewer
+session. It does not use or copy a customer account. To enable it:
+
+1. Set `PG_CA_CERT_PATH` to the Supabase project root certificate and verify the
+   database connection uses TLS.
+2. Apply `database/migrations/012_align_live_preview_schema.sql` in a
+   transaction.
+3. Run `deno task db:seed-demo-preview` with `DATABASE_URL` set for the target
+   database. The script inserts only the fixed demo tenant and its sample data.
+4. Deploy the application code, then set `DEMO_LOGIN_ENABLED=true` in the app
+   environment. Keep the preview data synthetic; demo writes are rejected.
+
+Set `DEMO_LOGIN_ENABLED=false` to hide the preview entry point and disable
+one-click demo sessions.
+
+For Supabase production databases, use the root certificate downloaded from the
+project's Database Settings. Set `PG_CA_CERT_PATH` for local runs or
+`PG_CA_CERT` to the PEM value in Deno Deploy. The connection layer requires TLS
+for `sslmode=require` and fails closed if certificate verification fails; do not
+use `sslmode=prefer` or `sslmode=disable` in production.

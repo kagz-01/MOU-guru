@@ -35,7 +35,7 @@ export default function PublicHeader() {
 
   return (
     <>
-      <header class="fixed inset-x-0 top-0 z-50 md:relative md:z-auto flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 h-16 md:h-[72px] w-full max-w-[1600px] mx-auto bg-background/95 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
+      <header class="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 h-16 md:h-[72px] w-full max-w-[1600px] mx-auto bg-background/95 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
         <a
           href="/"
           class="flex items-center gap-2 shrink-0 hover:opacity-90 transition-opacity group"

@@ -9,6 +9,7 @@
     "start": "deno run -A --env --watch=backend/static/,backend/routes/,backend/islands/,backend/components/ dev.ts",
     "build": "deno task css:prod && deno run -A dev.ts build",
     "preview": "deno run -A main.ts",
+    "db:seed-demo-preview": "deno run -A database/seed_demo_preview.ts",
     "update": "deno run -A -r https://fresh.deno.dev/update .",
     "db:setup": "deno run -A --env database/bootstrap.ts",
     "css:prod": "cd backend && npx tailwindcss -i static/main.css -o static/styles.css --config tailwind.config.ts --minify"

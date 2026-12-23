@@ -155,7 +155,10 @@ export async function registerTenantAdmin(
   return { token, user };
 }
 
-export async function createJWT(user: unknown): Promise<string> {
+export async function createJWT(
+  user: unknown,
+  options: { isDemo?: boolean; expiresInSeconds?: number } = {},
+): Promise<string> {
   // Accept unknown to make the helper usable from tests/scripts that pass
   // loosely-typed fixtures. Cast to `User` for runtime access.
   const u = user as User;
@@ -166,7 +169,9 @@ export async function createJWT(user: unknown): Promise<string> {
     email: u.email,
     role: u.role,
     tenant_id: u.tenant_id,
-    exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24, // 24 hours
+    exp: Math.floor(Date.now() / 1000) +
+      (options.expiresInSeconds ?? 60 * 60 * 24),
+    ...(options.isDemo ? { is_demo: true } : {}),
   };
   const key = await getSigningKey();
   return await create({ alg: "HS512", typ: "JWT" }, payload, key);
@@ -191,6 +196,7 @@ export interface JWTPayload {
   email?: string;
   role?: string;
   tenant_id?: string;
+  is_demo?: boolean;
   exp?: number;
   [key: string]: unknown;
 }

@@ -17,11 +17,11 @@ export default function PublicLayout(
       {/* Layer 0: Ambient background orbs */}
       <AmbientBackground />
       {/* Header */}
-      <div class="md:sticky md:top-0 md:z-50 bg-background/95 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
+      <div class="h-16 md:h-[72px]">
         <PublicHeader />
       </div>
 
-      <main class="flex-1 overflow-x-hidden pt-[64px] md:pt-0">
+      <main class="flex-1 overflow-x-hidden">
         {fullWidth ? children : (
           <div class="w-full px-5 sm:px-10 lg:px-16">
             {children}

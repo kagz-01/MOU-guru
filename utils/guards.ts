@@ -35,7 +35,7 @@ export function applySecurityHeaders(response: Response): Response {
  */
 export function forbidGuestWrites(
   req: Request,
-  user: { id: string } | null,
+  user: { id: string; is_demo?: boolean } | null,
 ): Response | null {
   const method = req.method.toUpperCase();
   const writeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -44,6 +44,14 @@ export function forbidGuestWrites(
 
   const url = new URL(req.url);
   const isGuestExplicit = url.searchParams.get("guest") === "true";
+
+  if (user?.is_demo) {
+    return jsonError(
+      403,
+      "demo_read_only",
+      "The demo workspace is read-only; changes are not saved.",
+    );
+  }
 
   // If the request is a write method and either explicitly a guest request
   // or there is no authenticated user, block it.

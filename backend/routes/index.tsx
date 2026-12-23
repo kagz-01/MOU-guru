@@ -19,6 +19,7 @@ import {
 } from "../components/Icons.tsx";
 import HeroCanvas from "../islands/HeroCanvas.tsx";
 import HeroNetworkGraphic from "../islands/HeroNetworkGraphic.tsx";
+import { isDemoPreviewEnabled } from "../../utils/demo_preview.ts";
 
 export const handler: Handlers = {
   GET(_, ctx) {
@@ -27,6 +28,8 @@ export const handler: Handlers = {
 };
 
 export default function Home(_props: PageProps) {
+  const demoEnabled = isDemoPreviewEnabled();
+
   return (
     <PublicLayout>
       <div class="bg-background text-foreground space-y-0 selection:bg-primary/20">
@@ -185,11 +188,12 @@ export default function Home(_props: PageProps) {
               {/* CTAs */}
               <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
                 <a
-                  href="/login"
+                  href={demoEnabled ? "/login?demo=1" : "/login"}
                   id="hero-cta-primary"
                   class="btn bg-primary text-primary-foreground border-none text-[11px] font-bold uppercase tracking-wider shadow-[0_0_30px_rgba(var(--glow-color),0.2)] hover:shadow-[0_0_50px_rgba(var(--glow-color),0.4)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 px-6 py-3.5 rounded-xl w-full sm:w-auto"
                 >
-                  OPEN THE WORKSPACE &rarr;
+                  {demoEnabled ? "EXPLORE THE DEMO" : "OPEN THE WORKSPACE"}{" "}
+                  &rarr;
                 </a>
                 <a
                   href="/solutions"

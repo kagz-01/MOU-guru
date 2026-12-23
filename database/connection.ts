@@ -71,25 +71,34 @@ const getPool = () => {
       const urlDatabase = parsedUrl.pathname.replace(/^\//, "");
       const database = Deno.env.get("DB_NAME") || urlDatabase || "defaultdb";
       const sslMode = parsedUrl.searchParams.get("sslmode") || "verify-full";
+      if (
+        !["disable", "prefer", "require", "verify-ca", "verify-full"].includes(
+          sslMode,
+        )
+      ) {
+        throw new Error(`Unsupported PostgreSQL sslmode: ${sslMode}`);
+      }
       const needsCaCert = sslMode === "verify-full" || sslMode === "verify-ca";
-      const caCert = needsCaCert
-        ? (() => {
+      const configuredCaCert = Deno.env.get("PG_CA_CERT")?.trim();
+      const caCert = sslMode !== "disable"
+        ? configuredCaCert || (() => {
           try {
             return Deno.readTextFileSync(caCertPath);
           } catch {
-            console.warn(
-              `[DB] CA cert not found at ${caCertPath}, falling back to sslmode=require`,
-            );
+            if (needsCaCert) {
+              console.warn(
+                `[DB] CA cert not found at ${caCertPath}; using runtime trust roots`,
+              );
+            }
             return null;
           }
         })()
         : null;
 
       const tlsConfig = {
-        enabled: true,
-        enforce: sslMode === "verify-full" || sslMode === "verify-ca",
+        enabled: sslMode !== "disable",
+        enforce: sslMode !== "disable" && sslMode !== "prefer",
         ...(caCert ? { caCertificates: [caCert] } : {}),
-        verify: sslMode !== "disable" && sslMode !== "require",
       };
 
       connectionPool = new Pool(
@@ -125,7 +134,6 @@ const getPool = () => {
             enabled: true,
             enforce: false,
             ...(directCaCert ? { caCertificates: [directCaCert] } : {}),
-            verify: false,
           },
         },
         POOL_CONNECTIONS,
@@ -207,8 +215,8 @@ export const getConnection = async (): Promise<DBConnection> => {
   try {
     return await getPool().connect();
   } catch (error) {
-    const msg = (error as Error).message;
-    console.warn("[DB] Live connection failed, falling back to mock:", msg);
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error("[DB] Live database connection failed:", msg);
     // Reset pool on DNS/network errors so next request retries
     if (
       msg.includes("lookup address") || msg.includes("ECONNRESET") ||
@@ -219,7 +227,7 @@ export const getConnection = async (): Promise<DBConnection> => {
       } catch { /* ignore */ }
       connectionPool = null;
     }
-    return createMockConnection();
+    throw error;
   }
 };
 

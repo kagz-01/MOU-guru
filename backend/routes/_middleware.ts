@@ -26,6 +26,7 @@ interface State {
     name: string;
     role: string;
     tenant_id: string;
+    is_demo: boolean;
   };
 }
 
@@ -93,6 +94,24 @@ export async function handler(
 
   // Allow auth API endpoints (signup/login) to be public but rate limited
   if (url.pathname.startsWith("/api/auth")) {
+    const method = req.method.toUpperCase();
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+      const cookies = req.headers.get("cookie") || "";
+      const tokenMatch = cookies.match(/auth_token=([^;]+)/);
+      const bearerToken = req.headers.get("authorization")?.match(
+        /^Bearer\s+(.+)$/i,
+      )?.[1];
+      const token = tokenMatch?.[1] || bearerToken;
+      const payload = token ? await verifyJWT(token) : null;
+      if (payload?.is_demo === true && url.pathname !== "/api/auth/logout") {
+        const demoWriteResponse = forbidGuestWrites(req, {
+          id: typeof payload.user_id === "string" ? payload.user_id : "",
+          is_demo: true,
+        });
+        if (demoWriteResponse) return applySecurityHeaders(demoWriteResponse);
+      }
+    }
+
     const authRateLimitKey = `auth:${rateLimitKey}`;
     const authRateLimited = rateLimiter.check(req, authRateLimitKey);
     if (authRateLimited) {
@@ -223,6 +242,7 @@ export async function handler(
     name: typeof payload.name === "string" ? payload.name : "",
     role: typeof payload.role === "string" ? payload.role : "",
     tenant_id: tenantId,
+    is_demo: payload.is_demo === true,
   };
 
   // Resolve language preference for SSR: user -> tenant -> cookie -> default

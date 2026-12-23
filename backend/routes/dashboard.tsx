@@ -21,6 +21,7 @@ type DashboardData = {
   tenant: Tenant | null;
   workQueue: WorkQueueItem[];
   isGuest?: boolean;
+  isDemo?: boolean;
 };
 
 export const handler: Handlers<DashboardData> = {
@@ -44,6 +45,7 @@ export const handler: Handlers<DashboardData> = {
     const recentSimulations = await getRecentSimulations(user.tenant_id, 3);
     const tenant = await getTenantById(user.tenant_id);
     const workQueue = await getUserWorkQueue(user.tenant_id, user.id);
+    const sessionUser = ctx.state.user as { is_demo?: boolean } | undefined;
 
     return ctx.render({
       stats,
@@ -52,6 +54,7 @@ export const handler: Handlers<DashboardData> = {
       tenant,
       workQueue,
       isGuest: req.url.includes("guest=true"),
+      isDemo: sessionUser?.is_demo === true,
     });
   },
 };
@@ -60,7 +63,9 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
   const { stats, recentSimulations, tenant, workQueue } = data;
 
   // @ts-ignore: Deno Fresh ctx.state typing doesn't expose custom state fields
-  const user = state.user as { name: string; role: string } | undefined;
+  const user = state.user as
+    | { name: string; role: string; is_demo?: boolean }
+    | undefined;
 
   // Greeting based on time of day
   const hour = new Date().getHours();
@@ -90,6 +95,15 @@ export default function Dashboard({ data, state }: PageProps<DashboardData>) {
   return (
     <AppLayout user={user} active="dashboard">
       <div class="bg-background text-foreground px-3 py-4 sm:p-4 md:p-8 xl:p-12 relative overflow-hidden min-h-screen">
+        {data.isDemo && (
+          <div
+            class="relative z-10 mb-4 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-muted-foreground"
+            role="status"
+          >
+            <strong class="text-foreground">Preview workspace:</strong>{" "}
+            sample data only; changes are not saved.
+          </div>
+        )}
         {/* Ambient background gradients */}
         <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
         <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none" />

@@ -1584,6 +1584,10 @@ h3,
   z-index: 9999;
 }
 
+.z-auto {
+  z-index: auto;
+}
+
 .col-span-1 {
   grid-column: span 1 / span 1;
 }
@@ -5664,10 +5668,6 @@ h3,
   padding-top: 12vh;
 }
 
-.pt-\[64px\] {
-  padding-top: 64px;
-}
-
 .text-left {
   text-align: left;
 }
@@ -9080,26 +9080,6 @@ body {
 @media (min-width: 768px) {
   .md\:static {
     position: static;
-  }
-
-  .md\:relative {
-    position: relative;
-  }
-
-  .md\:sticky {
-    position: sticky;
-  }
-
-  .md\:top-0 {
-    top: 0px;
-  }
-
-  .md\:z-50 {
-    z-index: 50;
-  }
-
-  .md\:z-auto {
-    z-index: auto;
   }
 
   .md\:col-span-1 {

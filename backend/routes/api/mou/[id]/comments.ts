@@ -181,9 +181,11 @@ export const handler: Handlers = {
 
       // Mark returned comments as read by this user
       // (background, non-blocking)
-      for (const c of comments) {
-        if (c.user_id !== userId) {
-          markCommentAsRead(c.comment_id, userId).catch(() => {});
+      if (decoded.is_demo !== true) {
+        for (const c of comments) {
+          if (c.user_id !== userId) {
+            markCommentAsRead(c.comment_id, userId).catch(() => {});
+          }
         }
       }
 

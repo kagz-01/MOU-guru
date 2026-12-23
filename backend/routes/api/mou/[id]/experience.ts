@@ -13,7 +13,9 @@ import { generateExperienceProfile } from "../../../../engine/experience.ts";
 export const handler: Handlers = {
   async GET(req, ctx) {
     const { id } = ctx.params;
-    const user = ctx.state.user as { tenant_id?: string } | undefined;
+    const user = ctx.state.user as
+      | { tenant_id?: string; is_demo?: boolean }
+      | undefined;
     const mou = user?.tenant_id
       ? await getAccessibleMOUById(id, user.tenant_id)
       : await getMOUById(id);
@@ -25,6 +27,16 @@ export const handler: Handlers = {
     }
 
     const forceRefresh = new URL(req.url).searchParams.get("force") === "true";
+    if (user?.is_demo && forceRefresh) {
+      return new Response(
+        JSON.stringify({
+          error: "demo_read_only",
+          message: "The demo workspace does not allow profile refreshes.",
+        }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
     const persisted = await getExperienceStateByMOU(id);
 
     const obligations = await getObligationsByMOU(id);

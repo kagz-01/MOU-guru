@@ -1,6 +1,6 @@
 import { Handlers, PageProps } from "$fresh/server.ts";
 import { authenticateUser, createJWT } from "../../utils/auth.ts";
-import { getUserByEmail } from "../../database/models/user.ts";
+import { getUserByEmail, getUserById } from "../../database/models/user.ts";
 import AuthLayout from "../components/AuthLayout.tsx";
 import { SSOButton } from "../components/SSOButton.tsx";
 import PasswordInput from "../islands/PasswordInput.tsx";
@@ -12,17 +12,63 @@ import {
   getAuthLangFromCookie,
   SUPPORTED_AUTH_LANGS,
 } from "../utils/auth_locale.ts";
+import {
+  DEMO_PREVIEW_EMAIL,
+  DEMO_PREVIEW_TENANT_ID,
+  DEMO_PREVIEW_USER_ID,
+  isDemoPreviewEnabled,
+} from "../../utils/demo_preview.ts";
 
 type LoginData = {
   error?: string;
   registered?: boolean;
   redirect?: string;
   currentLang?: AuthLang;
+  demoEnabled?: boolean;
 };
 
 export const handler: Handlers<LoginData> = {
-  GET(req, ctx) {
+  async GET(req, ctx) {
     const url = new URL(req.url);
+    const demoEnabled = isDemoPreviewEnabled();
+
+    if (url.searchParams.get("demo") === "1") {
+      if (!demoEnabled) {
+        return new Response("Demo preview is not enabled.", { status: 404 });
+      }
+
+      const demoUser = await getUserById(
+        DEMO_PREVIEW_USER_ID,
+        DEMO_PREVIEW_TENANT_ID,
+      );
+      if (
+        !demoUser || !demoUser.is_active || demoUser.role !== "viewer" ||
+        demoUser.email !== DEMO_PREVIEW_EMAIL
+      ) {
+        console.error(
+          "Demo login is enabled, but the isolated demo viewer is not seeded.",
+        );
+        return new Response("Demo workspace is not available yet.", {
+          status: 503,
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
+
+      const token = await createJWT(demoUser, {
+        isDemo: true,
+        expiresInSeconds: 30 * 60,
+      });
+      const headers = new Headers({
+        Location: "/dashboard?demo=1",
+        "Cache-Control": "no-store",
+        "Set-Cookie":
+          `auth_token=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${
+            url.protocol === "https:" ? "; Secure" : ""
+          }`,
+      });
+      return new Response(null, { status: 303, headers });
+    }
+
     const redirect = url.searchParams.get("redirect") || "";
     const registered = url.searchParams.get("registered") === "1";
     const error = url.searchParams.get("error") === "oauth_failed"
@@ -35,7 +81,13 @@ export const handler: Handlers<LoginData> = {
       headerLang && SUPPORTED_AUTH_LANGS.some((l) => l.code === headerLang)
         ? (headerLang as AuthLang)
         : getAuthLangFromCookie(req.headers.get("cookie"));
-    return ctx.render({ redirect, error, registered, currentLang });
+    return ctx.render({
+      redirect,
+      error,
+      registered,
+      currentLang,
+      demoEnabled,
+    });
   },
 
   async POST(req, ctx) {
@@ -52,7 +104,11 @@ export const handler: Handlers<LoginData> = {
       const errorMsg = !existingUser
         ? `No account found under ${email}`
         : "Incorrect password. Please try again.";
-      return ctx.render({ error: errorMsg, redirect });
+      return ctx.render({
+        error: errorMsg,
+        redirect,
+        demoEnabled: isDemoPreviewEnabled(),
+      });
     }
 
     const token = await createJWT(user);
@@ -71,7 +127,7 @@ export const handler: Handlers<LoginData> = {
 };
 
 export default function Login({ data }: PageProps<LoginData>) {
-  const { error, registered, redirect, currentLang } = data;
+  const { error, registered, redirect, currentLang, demoEnabled } = data;
   const copy = AUTH_COPY[currentLang ?? DEFAULT_AUTH_LANG];
 
   return (
@@ -90,6 +146,26 @@ export default function Login({ data }: PageProps<LoginData>) {
             {copy.signInInstruction}
           </p>
         </div>
+
+        {demoEnabled && (
+          <div class="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+            <div>
+              <p class="text-sm font-bold text-foreground">
+                Take a look around first
+              </p>
+              <p class="text-xs text-muted-foreground mt-1">
+                Explore a sample workspace. It uses fictional data and is
+                read-only.
+              </p>
+            </div>
+            <a
+              href="/login?demo=1"
+              class="btn w-full rounded-xl py-3 text-sm font-bold text-center inline-flex justify-center"
+            >
+              Explore the demo workspace
+            </a>
+          </div>
+        )}
 
         {/* Error alert */}
         {error && (

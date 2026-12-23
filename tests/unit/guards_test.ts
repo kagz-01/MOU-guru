@@ -6,6 +6,7 @@ import {
   applySecurityHeaders,
   buildSecurityHeaders,
   createInMemoryRateLimiter,
+  forbidGuestWrites,
   jsonError,
 } from "../../utils/guards.ts";
 
@@ -44,4 +45,33 @@ Deno.test("createInMemoryRateLimiter blocks excess requests", () => {
   const blocked = limiter.check(req, "tenant-a");
   assert(blocked);
   assertEquals(blocked?.status, 429);
+});
+
+Deno.test("demo preview sessions cannot perform write requests", async () => {
+  const response = forbidGuestWrites(
+    new Request("https://example.com/api/mou/create", { method: "POST" }),
+    { id: "demo-user", is_demo: true },
+  );
+
+  assert(response);
+  assertEquals(response.status, 403);
+  assertEquals((await response.json()).error, "demo_read_only");
+});
+
+Deno.test("demo preview sessions can read", () => {
+  const response = forbidGuestWrites(
+    new Request("https://example.com/dashboard", { method: "GET" }),
+    { id: "demo-user", is_demo: true },
+  );
+
+  assertEquals(response, null);
+});
+
+Deno.test("regular authenticated sessions can perform write requests", () => {
+  const response = forbidGuestWrites(
+    new Request("https://example.com/api/mou/create", { method: "POST" }),
+    { id: "regular-user" },
+  );
+
+  assertEquals(response, null);
 });
