@@ -24,9 +24,18 @@ export default function PublicHeader() {
     };
   }, [mobileOpen]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    globalThis.addEventListener("keydown", closeOnEscape);
+    return () => globalThis.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
+
   return (
     <>
-      <header class="flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 h-16 md:h-[72px] w-full max-w-[1600px] mx-auto">
+      <header class="fixed inset-x-0 top-0 z-50 md:relative md:z-auto flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 h-16 md:h-[72px] w-full max-w-[1600px] mx-auto bg-background/95 backdrop-blur-xl border-b border-border/10 dark:border-border/5 shadow-sm">
         <a
           href="/"
           class="flex items-center gap-2 shrink-0 hover:opacity-90 transition-opacity group"
@@ -110,51 +119,31 @@ export default function PublicHeader() {
         </div>
       </header>
 
-      {/* Sticky mobile section navigation */}
-      <nav
-        aria-label="Public section navigation"
-        class="md:hidden grid grid-cols-4 h-11 border-t border-border/10 bg-background/95 backdrop-blur-xl"
-      >
-        {navLinks.map((link) => {
-          const isActive = currentPath === link.href ||
-            (link.href !== "/" && currentPath.startsWith(link.href));
-          return (
-            <a
-              key={link.href}
-              href={link.href}
-              aria-current={isActive ? "page" : undefined}
-              class={`flex items-center justify-center border-b-2 px-1 text-[10px] font-semibold tracking-normal transition-colors ${
-                isActive
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground"
-              }`}
-            >
-              {link.label}
-            </a>
-          );
-        })}
-      </nav>
-
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div class="fixed inset-x-0 top-[100px] bottom-0 z-50 md:hidden bg-background/98 backdrop-blur-xl border-t border-border/20 pb-[env(safe-area-inset-bottom)]">
-          <nav aria-label="Mobile navigation" class="px-4 py-5 space-y-1">
+        <div
+          class="fixed inset-x-0 z-50 md:hidden bg-background border-t border-border/20 overflow-y-auto pb-[env(safe-area-inset-bottom)]"
+          style={{ top: "64px", height: "calc(100dvh - 64px)" }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
+          <nav aria-label="Mobile navigation" class="px-5 pt-4 pb-6 space-y-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                class="block py-3 text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors border-b border-border/10"
+                class="flex items-center min-h-14 px-3 text-base font-semibold normal-case tracking-normal hover:text-primary transition-colors border-b border-border/10"
                 onClick={() => setMobileOpen(false)}
               >
                 {link.label}
               </a>
             ))}
-            <div class="pt-5 flex items-center gap-3">
-              <span class="text-xs text-muted-foreground">Theme</span>
-              <ThemeToggle />
+            <div class="pt-5">
               <a
                 href="/login"
-                class="btn rounded-xl px-6 py-3 text-sm flex-1 text-center"
+                class="ui-action btn rounded-xl px-6 py-3.5 text-sm w-full inline-flex justify-center"
+                onClick={() => setMobileOpen(false)}
               >
                 Portal Login
               </a>
